@@ -1,0 +1,32 @@
+# Sandbox Mundo (nome provisório)
+
+[🇺🇸 Read in English](README.md)
+
+> **Hoje (v2.0):** planeta, geologia, clima e desastres. Civilizações, economia, política e guerra estão no roteiro (`docs/02-marcos.md`).
+
+**Jogar (prévia mais recente):** https://berzeruska.github.io/sandbox-mundo/previa/atual/
+
+Versão estável (`main`): https://berzeruska.github.io/sandbox-mundo/
+
+Sandbox de deus num planeta redondo: civilizações que evoluem na ordem histórica, economia,
+ideologias, guerra com frentes fluidas, ecologia equilibrada e geologia viva.
+
+Roda no navegador do notebook. Instalável como app (PWA).
+
+## Documentação
+- `docs/00-visao.md` — o que é o jogo e seus pilares
+- `docs/01-arquitetura.md` — como é construído
+- `docs/02-marcos.md` — roteiro e progresso
+- `docs/M1-especificacao.md`, `docs/M2-especificacao.md` — especificação dos marcos concluídos
+- `docs/03` a `07` — sistemas do jogo
+- `docs/decisoes.md` — decisões tomadas e por quê
+- `CLAUDE.md` — regras de trabalho para o Claude Code
+
+## Rodar localmente
+```
+npm install
+npm run dev -- --host
+```
+
+## Jogar
+https://berzeruska.github.io/sandbox-mundo/
