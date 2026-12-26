@@ -59,4 +59,4 @@ I designed the game and its mechanics and ran every test. The code was written w
 
 ## License
 
-No license has been chosen yet.
+[MIT](LICENSE)
