@@ -1,9 +1,29 @@
 # Estado atual do projeto
 
-Atualizado em: **2026-11-10**, branch `marco-3`. **M2 no `main` com a tag `v2.0`. M3 terminado no `marco-3`, com o PR aberto e sem merge, esperando a revisão e os 6 testes do usuário.**
+Atualizado em: **2026-12-30**, branch `marco-3`. **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
 Jogo: **https://berzeruska.github.io/sandbox-mundo/** · Prévia: **https://berzeruska.github.io/sandbox-mundo/previa/atual/**
 O Claude Code reescreve este arquivo ao fim de cada tarefa. Se outro documento disser outra coisa sobre "onde
 estamos", vale este.
+
+## Bloco "pixel 2D" (decisão do usuário, 2026-12-30): **em andamento**
+O 3D de perto acabou: do chão até o globo o jogo passa a ser pixel 2D, com a aparência dos vídeos de referência do usuário
+(fora do repositório). Regras do estilo em **`docs/M3-estilo.md`**. A simulação não muda. Só neste bloco a regra 14 está
+suspensa (uma proposta por item).
+
+Para voltar ao 3D: tag **`m3-maquete-3d`** (commit `0f3ce8b`).
+
+- [x] **T1** tag `m3-maquete-3d` e `docs/M3-estilo.md`
+- [ ] T2 cena completa no jogo: savana com rio, árvores, animais vivos e zoom contínuo até o globo
+- [ ] T3 folha de imagens do que os vídeos não mostram (para o usuário validar)
+- [ ] T4 todos os biomas, plantas, rios, lagos e costas
+- [ ] T5 todas as espécies de terra, com andar, comer, caçar, filhote, morte e sangue leve; ícones do cartão Vida
+- [ ] T6 fogo, fumaça, explosão, cratera e árvore queimada
+- [ ] T7 o que o usuário validar da folha
+- [ ] T8 apagar o 3D que sobrou, medir tudo, docs e descrição do PR
+
+**Push:** a chave SSH do notebook está recusando assinar nesta sessão; o push vai por HTTPS com o login do `gh`.
+
+O que está abaixo é o estado de antes da troca (maquete 3D), mantido como histórico até a T8.
 
 ## Bloco "fechar o M3" (2026-11-09 e 10): **terminado, esperando a revisão do usuário**
 O Claude Code seguiu sozinho até o fim (regras em `docs/decisoes.md`, "Fechar o M3 com o máximo de autonomia"). **O `main` não recebeu nada:** o PR do `marco-3` está aberto, sem merge.
