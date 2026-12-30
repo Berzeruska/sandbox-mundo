@@ -1,4 +1,4 @@
-import { CHUNK_CELLS, DETAIL, finePoint, type Place } from '../maquete/chart';
+import { CHUNK_CELLS, DETAIL, finePoint, type Place } from './chart';
 import type { GlobeRenderer } from '../render/globe-renderer';
 import type { ViewCamera } from '../render/view-camera';
 import { buildAtlas, SHADOW_BASE, type AtlasRect } from './atlas';

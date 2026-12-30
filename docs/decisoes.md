@@ -1413,3 +1413,50 @@ O usuário pediu o M3 inteiro, sem consulta no meio, o mais idêntico possível 
 - **Passagem sem corte:** a malha de cada pedaço vai do mapa plano à esfera entre s = 0,5 e 0,2; os pedaços somem por cima do globo entre 0,26 e 0,2; o globo mostra um mapa fino (1024 × 1024 por face, pintado num ajudante) e os pontinhos das árvores, com a média dos pontinhos igual à cor da célula (somem sem salto). Quando o mapa fino cobre tudo, o shader do globo nem calcula o relevo do M2 (mesma imagem, ~3 ms de GPU a menos).
 - **Plantas e sombras como desenhos soltos, não pintados no chão.** Pintadas no chão, giravam junto quando o pedaço vinha de uma face vizinha girada. Soltas, ficam sempre em pé, com a sombra para a direita e para baixo; as sombras vão numa máscara e escurecem o chão uma vez só. De longe (s < 0,4) só as plantas grandes; o atlas tem 3 tamanhos (1, 2 e 4 pixels de arte por texel) para não cintilar.
 - **Três níveis de pedaço** (1, 2 e 4 pixels de arte por texel, abaixo de s = 0,5 e 0,35) e **3 ajudantes** de pintura, mais 1 do mapa fino. Com 2 ajudantes e só 2 níveis, refazer tudo à vista levava 1,03 s em s = 0,5 e 2,1 s em s = 0,3; agora 0,88 e 0,48 s. **Risco conhecido:** em 2026-11-10 dois ajudantes da maquete travaram a data com placas a 100% em 5×; a pintura em pixel é mais leve, mas a medição completa da T8 confere isso.
+
+## 2026-12-30 — Bloco pixel 2D: o que foi revertido (decisão do usuário)
+O usuário trocou a direção do M3: o jogo inteiro passa a ser **pixel 2D**, no estilo dos seus vídeos de referência
+(regras em `docs/M3-estilo.md`). A maquete 3D está guardada na tag `m3-maquete-3d`. Revertido:
+- **2026-11-03 — diorama low-poly de perto** (modelos 3D simples, luz suave, relevo em degraus e penhasco, plano B de
+  sprites pré-renderizados): sai. De perto agora é chão de cima em pixel, objetos de frente e um pouco de cima, sem
+  perspectiva nem rotação.
+- **2026-11-05 — corte sem mistura entre globo e maquete, e o estilo e a luz da maquete** (paleta, sombra projetada,
+  luz baixa): sai. O zoom é contínuo, sem corte, do perto ao globo (árvores inteiras → pontos → cor chapada com rios →
+  globo), e a sombra é uma mancha cinza-esverdeada para a direita e para baixo.
+- **2026-11-06 e 2026-11-09 — cor, relevo e jazidas da maquete** (tons do chão por bioma da maquete, terraços e
+  degraus de relevo, jazidas e petróleo aparentes): sai. As cores do chão, das copas e da água vêm do vídeo do globo
+  (tons em `docs/M3-estilo.md`). Degraus, montanha com neve, jazidas e petróleo visível foram para a **folha de
+  validação** (`docs/img/m3-pixel-t3-folha.png`) e só entram no jogo depois do usuário aprovar (T7).
+- `docs/img/referencias/` deixa de mandar na forma, na cor e na luz; os arquivos ficam, e a lista de espécies continua
+  valendo.
+
+Fica tudo o que não é desenho: placas, clima, desastres, ecologia, espécies, poderes, menu, velocidades e
+determinismo. A simulação não mudou.
+
+## 2026-12-30 — Bloco pixel 2D, T6 e T8 (decisões técnicas)
+- **Efeitos sem estado por partícula** (`src/pixel/fx.ts`): cada bola de fumaça, cascalho ou brasa é uma conta do tempo
+  desde o começo do efeito, com sorteio fixo pelo índice. Pausar congela tudo; não há lista de partículas para crescer.
+  Alternativa descartada: partículas com posição e velocidade guardadas (como a maquete fazia), mais memória e mais
+  código para o mesmo desenho.
+- **Fumaça e clarão na frente de tudo; chama ordenada pelo pé**, como as plantas e os bichos.
+- **Sumiço em pontilhado com sorteio inteiro por pixel de arte**: a conta antiga (com x·y) fazia anéis quando várias
+  bolas sumiam juntas.
+- **Borda dos estados do chão dobrada por ruído** (~2 células finas), só quando a janela tem algum estado; antes o fogo
+  e a cratera saíam em degraus da grade grossa. Custo: o pedaço com queimado leva ~10–20 ms a mais no ajudante.
+- **Cratera pintada como buraco** (fundo escuro, parede de dentro clara embaixo à direita e escura em cima à esquerda),
+  com a terra revirada em volta; sem tufos nem flores no chão de estado.
+- **T8, limpeza do 3D:** saíram os modelos, a malha do chão, as réplicas, o ajudante e a câmera da maquete, as páginas do
+  `prototipo/` e os testes que só conferiam malha ou modelo (terraços, malha dos pedaços). Foram para `src/pixel/` o mapa
+  das faces abertas (`chart.ts`) e os rios (`rivers.ts`), com os testes; o teste da população por bloco (E5) passou a
+  conferir a versão em pixel. **Ficam, só até a T7:** os modelos antigos dos bichos do mar e dos míticos
+  (`src/maquete/animals.ts`, `models.ts`, `hash.ts`), usados apenas no ícone do cartão Vida, porque o desenho em pixel
+  deles está na folha esperando a validação; saem quando ela for aprovada. O nome `maqueteSnapshot` do protocolo da
+  simulação ficou (é só o nome da cópia do mundo que a vista de perto pede).
+- **Medição de fechamento** (Firefox, 1920×1080, build de produção; `docs/medicao-m3-pixel.txt`): todos os cenários com
+  60 fps de média; GPU da vista em pixel 0,4–1,8 ms; globo ≤ 6,4 ms (pior, na transição); recomposição do mundo ≤ 0,9 s
+  sem o relógio esperar; recomposição da vista de perto 82–102 ms; memória do jogo ~114 MB. Quadros > 50 ms: um em "tempo
+  20×, placas paradas" (já estava na medição final do M3 antes do bloco, no mesmo ponto, 0,8 s) e dois em "perto,
+  andando" na segunda rodada; nos três a tela gastou 0 ms (fora do código do jogo, no compositor sem tela). Uma travada
+  da data (427 ms, aplicando recomposição) na primeira rodada, nenhuma na segunda: fica para conferir no notebook,
+  junto do risco registrado na T2 (3 ajudantes da vista de perto).
+

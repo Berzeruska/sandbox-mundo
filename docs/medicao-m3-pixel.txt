@@ -1,0 +1,102 @@
+Sandbox Mundo — medição de desempenho
+versão myanmejk · 30/12/2026, 18:49:07
+GPU: Radeon R9 200 Series, or similar (AMD)
+desenho: completo · núcleos: 8 · memória compartilhada: sim (recargas p/ isolar 0) · tela 1920×1080 @1.00 · desenho 1920×963 · ~63 Hz
+navegador: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:158.0) Gecko/20100101 Firefox/158.0
+energia: não informado pelo navegador
+
+cenário                    fps méd   mín  pior quadro  >50ms  tela ms   desenhados
+pausado, parado                 60    59        29 ms      0    0.1/0     0 de 298
+pausado, girando                60    60        18 ms      0    0.2/1   359 de 359
+de perto, girando               60    60        18 ms      0    0.4/1   359 de 359
+tempo 20×, placas paradas       59    53        95 ms      2    0.2/1   471 de 471
+    quadro de 95 ms aos 0.8 s · tela 0 ms · recebendo 0 ms · fora do código da tela
+    quadro de 69 ms aos 0.8 s · tela 0 ms · recebendo 0 ms · fora do código da tela
+  idem, painel c/ desfoque      60    60        18 ms      0    0.2/1   479 de 479
+tempo 20×, placas 100%          60    60        20 ms      0    0.3/2   719 de 719
+  idem, painel c/ desfoque      60    60        18 ms      0    0.2/3   599 de 599
+  idem, painel s/ desfoque      60    60        18 ms      0    0.3/4   599 de 599
+tempo 5×, placas 100%, de perto      60    60        18 ms      0    0.3/3 1199 de 1199
+deriva longa c/ colisões        60    60        18 ms      0    0.3/4 3599 de 3599
+ruptura forçada                 60    60        18 ms      0    0.2/2   599 de 599
+desastres "Muitos", 20×         60    60        17 ms      0    0.9/4 1199 de 1199
+tempo Máx, placas 100%          60    60        18 ms      0    0.4/3 1799 de 1799
+    travadas da data no cenário: 0
+perto, parada                   60    60        19 ms      0    0.4/1   366 de 366
+bem perto, parada               60    60        18 ms      0    0.3/1   364 de 364
+perto, andando                  59    55        72 ms      2    0.4/3   594 de 594
+    travadas da data no cenário: 0
+    quadro de 72 ms aos 0.1 s · tela 0 ms · recebendo 0 ms · fora do código da tela
+    quadro de 64 ms aos 0.1 s · tela 0 ms · recebendo 0 ms · fora do código da tela
+perto, correndo                 60    60        20 ms      0    0.4/3   605 de 605
+    travadas da data no cenário: 0
+árvores inteiras (0,5 px)       60    60        18 ms      0    1.4/4   360 de 360
+    travadas da data no cenário: 0
+zoom do perto ao globo e volta      60    60        19 ms      0    0.4/6   959 de 959
+    travadas da data no cenário: 0
+perto, 5×, placas 100%          60    60        19 ms      0    0.3/1   899 de 899
+meteoros, mesmo lugar           60    60        18 ms      0    1.3/5 1199 de 1199
+    travadas da data no cenário: 0
+meteoros, lugares variados      60    60        19 ms      0    1.2/3 1199 de 1199
+    travadas da data no cenário: 0
+
+("tela ms" = trabalho da thread principal por quadro: média/pior; "desenhados" = quadros em que o globo
+ foi desenhado. Parado, nada é desenhado e o fps é o ritmo que o aparelho dá a uma página parada.
+ A meta de "pausado" vale para "pausado, girando". "De perto" = zoom máximo, células quadradas.)
+
+GPU do globo (meta ≤ 8 ms por quadro): longe 2.5 ms (pior 3.3) · de perto 3.4 ms (pior 3.5) · de perto com placas andando 3.5 ms (pior 3.5) · de perto na transição 5.3 ms (pior 7.3) · meio com placas andando 5.0 ms (pior 5.3) · meio na transição 6.4 ms (pior 8.3) · longe com desastres "Muitos" 2.3 ms (pior 3.2) · perto (1 px de arte = 4 px), parada 0.5 ms (pior 0.5) · bem perto (8 px) 0.4 ms (pior 0.5) · perto, andando 0.5 ms (pior 0.6) · perto, correndo 0.3 ms (pior 0.4) · árvores inteiras (0,5 px) 0.6 ms (pior 0.7) — relógio da GPU: preciso
+memória (meta ≤ 400 MB): dados do jogo ~114 MB · página inteira: este navegador não informa
+
+pausado, parado: worker parado
+pausado, girando: worker parado
+de perto, girando: worker parado
+tempo 20×, placas paradas: worker 240 passos/s · 0.527 ms/passo · ocupado 13% · 9 msg/s
+  idem, painel c/ desfoque: worker 242 passos/s · 0.500 ms/passo · ocupado 12% · 9 msg/s
+tempo 20×, placas 100%: worker 240 passos/s · 0.687 ms/passo · ocupado 17% · 9 msg/s
+    3 recomposições (0 soldas · 0 rupturas · 6 pedaços absorvidos): média 445 ms (placas 254 · clima 75 · cores 73 · aplicar 43) · pior 483 ms · relógio esperou 0 ms
+    tela ao receber: média 6.6 · pior 7.6 ms
+  idem, painel c/ desfoque: worker 241 passos/s · 0.631 ms/passo · ocupado 15% · 9 msg/s
+    3 recomposições (0 soldas · 0 rupturas · 7 pedaços absorvidos): média 438 ms (placas 260 · clima 72 · cores 70 · aplicar 36) · pior 479 ms · relógio esperou 0 ms
+    tela ao receber: média 6.5 · pior 7.0 ms
+  idem, painel s/ desfoque: worker 241 passos/s · 0.706 ms/passo · ocupado 17% · 9 msg/s · clima 1× (média 101 ms no ajudante)
+    3 recomposições (1 soldas · 0 rupturas · 1 pedaços absorvidos): média 452 ms (placas 265 · clima 74 · cores 71 · aplicar 41) · pior 467 ms · relógio esperou 0 ms
+    tela ao receber: média 6.8 · pior 7.9 ms
+tempo 5×, placas 100%, de perto: worker 60 passos/s · 1.072 ms/passo · ocupado 6% · 10 msg/s
+    2 recomposições (0 soldas · 0 rupturas · 4 pedaços absorvidos): média 468 ms (placas 276 · clima 75 · cores 78 · aplicar 39) · pior 495 ms · relógio esperou 0 ms
+    tela ao receber: média 7.1 · pior 7.7 ms
+deriva longa c/ colisões: worker 240 passos/s · 0.663 ms/passo · ocupado 16% · 9 msg/s · clima 2× (média 100 ms no ajudante)
+    17 recomposições (0 soldas · 0 rupturas · 32 pedaços absorvidos): média 477 ms (placas 289 · clima 72 · cores 74 · aplicar 41) · pior 528 ms · relógio esperou 0 ms
+    tela ao receber: média 6.3 · pior 7.3 ms
+ruptura forçada: worker 242 passos/s · 0.664 ms/passo · ocupado 16% · 9 msg/s
+    3 recomposições (0 soldas · 1 rupturas · 10 pedaços absorvidos): média 549 ms (placas 357 · clima 71 · cores 79 · aplicar 42) · pior 571 ms · relógio esperou 0 ms
+    tela ao receber: média 6.4 · pior 6.8 ms
+desastres "Muitos", 20×: worker 241 passos/s · 1.227 ms/passo · ocupado 30% · 9 msg/s · clima 1× (média 107 ms no ajudante)
+    4 recomposições (0 soldas · 0 rupturas · 57 pedaços absorvidos): média 629 ms (placas 401 · clima 75 · cores 81 · aplicar 73) · pior 654 ms · relógio esperou 0 ms
+    tela ao receber: média 5.8 · pior 6.0 ms
+tempo Máx, placas 100%: worker 683 passos/s · 0.540 ms/passo · ocupado 37% · 9 msg/s · clima 4× (média 104 ms no ajudante)
+    20 recomposições (2 soldas · 0 rupturas · 110 pedaços absorvidos): média 545 ms (placas 355 · clima 72 · cores 74 · aplicar 43) · pior 636 ms · relógio esperou 0 ms
+    tela ao receber: média 6.1 · pior 7.0 ms
+perto, parada: worker parado
+bem perto, parada: worker parado
+perto, andando: worker parado
+perto, correndo: worker parado
+árvores inteiras (0,5 px): worker parado
+zoom do perto ao globo e volta: worker parado
+perto, 5×, placas 100%: worker 60 passos/s · 0.879 ms/passo · ocupado 5% · 10 msg/s
+meteoros, mesmo lugar: worker 12 passos/s · 25.141 ms/passo · ocupado 30% · 9 msg/s
+    1 recomposições (0 soldas · 0 rupturas · 13 pedaços absorvidos): média 666 ms (placas 415 · clima 76 · cores 79 · aplicar 96) · pior 666 ms · relógio esperou 0 ms
+    tela ao receber: média 6.8 · pior 6.8 ms
+meteoros, lugares variados: worker 12 passos/s · 13.488 ms/passo · ocupado 16% · 9 msg/s
+
+geração: 1057 ms do pedido ao globo (worker 1020 · tela ao receber 12)
+  etapas: grade 1 · terreno 335 · placas 414 · água 9 · clima 125 · recursos 27 · cores 110 · ajudante fez 52% do terreno
+primeira abertura: 1697 ms da página ao globo (pedido ao globo 1528 · worker 1332)
+  etapas: grade 92 · terreno 368 · placas 435 · água 8 · clima 259 · recursos 27 · cores 143
+
+desde que a página abriu (inclui a medição):
+travadas 0 da tela · 0 da data
+
+Vista de perto:
+recomposição da vista de perto (refazer tudo à vista): 82 ms em segundo plano, pior quadro 17 ms
+pedaços: 394 pintados nos ajudantes, média 15.5 ms, pior 112 ms · subir para a GPU, média 0.51 ms, pior 2.6 ms
+na tela: 2 pedaços · 1542 desenhos de pé · 8 desenhos · 134 MB na GPU (343 pedaços guardados) · 109 animais agora, 94 na entrada (onde há mais vida)

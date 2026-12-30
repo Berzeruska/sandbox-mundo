@@ -1,7 +1,7 @@
 import { Biome } from '../world/biomes';
 import { CellState } from '../world/disasters/ground';
-import { coarseIndex, DETAIL } from '../maquete/chart';
-import { RIVER_FLOW, type Hydro } from '../maquete/rivers';
+import { coarseIndex, DETAIL } from './chart';
+import { RIVER_FLOW, type Hydro } from './rivers';
 import { h3 } from './raster';
 import type { PlantKind } from './plants';
 

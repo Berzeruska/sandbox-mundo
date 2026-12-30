@@ -1,6 +1,6 @@
 import type { ViewCamera } from '../render/view-camera';
 import { measureFrames } from '../render/gpu-timer';
-import type { Place } from '../maquete/chart';
+import type { Place } from './chart';
 import { ATLAS_LEVELS, type Atlas } from './atlas';
 import { SHADOW_MUL } from './palette';
 

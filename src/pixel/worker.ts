@@ -1,5 +1,5 @@
-import { chunkKey, DETAIL } from '../maquete/chart';
-import { computeHydro, neighborTable, type Hydro } from '../maquete/rivers';
+import { chunkKey, DETAIL } from './chart';
+import { computeHydro, neighborTable, type Hydro } from './rivers';
 import { CHUNK, paintChunk, paintFarFace } from './paint';
 import type { CoarseWorld } from './fields';
 

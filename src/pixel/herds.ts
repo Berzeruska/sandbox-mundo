@@ -3,7 +3,7 @@ import { h3 } from './raster';
 import { hasLandArt } from './animals';
 import { animalSprite, BAR, STAIN, type AtlasRect } from './atlas';
 import { SPRITE_FLOATS, type SpriteList } from './renderer';
-import type { Place } from '../maquete/chart';
+import type { Place } from './chart';
 import type { ViewCamera } from '../render/view-camera';
 
 /**

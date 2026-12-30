@@ -54,6 +54,5 @@ redirect() {
 HTML
 }
 redirect "$out/previa/atual" "$target"
-[ -d "$out/previa/${latest:-none}/prototipo" ] && redirect "$out/previa/atual/prototipo" "${up}prototipo/"
 echo "previa/atual -> ${latest:-main}"
 cd "$root"

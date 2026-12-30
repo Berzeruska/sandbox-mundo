@@ -80,8 +80,17 @@ florestas só em montanhas e lugares isolados. A física é do clima (T7); o M3 
 reagirem. O comportamento das civilizações nesses extremos vai para o M5/M6
 (`docs/05-civilizacao-politica.md`, `docs/06-guerra.md`).
 
+**Direção visual nova (usuário, 2026-12-30): o jogo inteiro é pixel 2D**, como nos três vídeos de referência do
+usuário (fora do repositório; não se sobem vídeos nem quadros deles, e nada é recortado deles: todo desenho é feito
+em código). O vídeo do globo e da vila é a base do chão, das plantas, dos bichos, da água, da luz e do zoom; os dois
+vídeos de guerra são referência só da destruição. Regras em `docs/M3-estilo.md`. **A maquete 3D saiu** (tag
+`m3-maquete-3d` para voltar a ela); o que foi revertido está em `docs/decisoes.md` (2026-12-30). O texto abaixo,
+de 2026-11-03, fica como histórico: o diorama e o plano B de sprites pré-renderizados não valem mais.
+**Os vídeos também são referência visual do M4 (vila, casas, humanos) e do M6 (guerra).** Neles aparecem **noite e
+estações do ano**: isso **não está decidido** e não entra agora (nem humanos, casas, guerra, noite ou estações no M3).
+
 **Direção visual e escala (decisões do usuário, 2026-11-03, segunda mensagem; substitui o "diorama de
-cubos" da primeira; detalhes em `docs/decisoes.md`):**
+cubos" da primeira; detalhes em `docs/decisoes.md`; substituída em 2026-12-30 pelo pixel 2D, acima):**
 - **De perto: diorama** (referência em `docs/img/referencias/`): maquete de uma região com relevo em
   degraus e penhasco na borda, árvores, casas e prédios em quarteirões, rio com pontes, tanques, mísseis
   com fumaça e explosões; modelos 3D simples (low-poly), luz suave, cores vivas. **A maquete é viva:** é

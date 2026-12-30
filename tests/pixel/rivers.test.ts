@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeHydro, neighborTable, RIVER_FLOW } from '../../src/maquete/rivers';
+import { computeHydro, neighborTable, RIVER_FLOW } from '../../src/pixel/rivers';
 
 function fixture(n: number): { height: Int16Array; rgba: Uint8Array; ice: Uint8Array; neighbors: Int32Array } {
   const count = 6 * n * n, height = new Int16Array(count), rgba = new Uint8Array(count * 4), ice = new Uint8Array(count);

@@ -1,7 +1,7 @@
 import { Biome } from '../world/biomes';
 import { CellState } from '../world/disasters/ground';
-import { DETAIL } from '../maquete/chart';
-import type { Hydro } from '../maquete/rivers';
+import { DETAIL } from './chart';
+import type { Hydro } from './rivers';
 import { ART, CellWindow, clusterNoise, vnoise, groundStateKind, pickPlant, PLANT_STEP, TREES, type CoarseWorld, type PlantPick } from './fields';
 import { ASH, BASALT, BURNED, biomeTones, DIRT, FOAM, GROUND, hex, LAVA, mean, SEA_ICE, WATER_DEEP, WATER_SHALLOW, WATER_SHORE, type Rgb } from './palette';
 import { PLANT_KINDS, PLANT_STATES, PLANT_VARIANTS, plantArt, plantShadow, type PlantKind, type PlantState, type ShadowShape } from './plants';

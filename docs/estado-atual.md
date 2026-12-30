@@ -5,7 +5,7 @@ Jogo: **https://berzeruska.github.io/sandbox-mundo/** · Prévia: **https://berz
 O Claude Code reescreve este arquivo ao fim de cada tarefa. Se outro documento disser outra coisa sobre "onde
 estamos", vale este.
 
-## Bloco "pixel 2D" (decisão do usuário, 2026-12-30): **em andamento**
+## Bloco "pixel 2D" (decisão do usuário, 2026-12-30): **T1 a T6 e T8 feitas; a T7 espera o usuário validar a folha da T3**
 O 3D de perto acabou: do chão até o globo o jogo passa a ser pixel 2D, com a aparência dos vídeos de referência do usuário
 (fora do repositório). Regras do estilo em **`docs/M3-estilo.md`**. A simulação não muda. Só neste bloco a regra 14 está
 suspensa (uma proposta por item).
@@ -19,7 +19,7 @@ Para voltar ao 3D: tag **`m3-maquete-3d`** (commit `0f3ce8b`).
 - [x] **T5** espécies de terra (20) em pixel, com parado, andar (2 quadros), comer, filhote e morte; caça com mancha de sangue leve que cresce em 3 s. A lebre foi alargada (estava fina e em pé). Ícones do cartão Vida agora são o mesmo desenho em pixel; os do mar e os míticos usam o modelo antigo até a validação da folha da T3 (T7).
 - [x] **T6** destruição no estilo dos vídeos de guerra (`src/pixel/fx.ts`, `fx-art.ts`): chama nas células que queimam com fumaça subindo e indo com o vento; meteoro caindo em brasa com rastro; impacto = clarão branco-amarelo com anel laranja (0,6 s), cascalho e brasas voando, nuvem de bolas cinza-esverdeadas que nasce do clarão, se abre, sobe e some em pontilhado (11 s); coluna de fumaça e brasas no vulcão; poeira no terremoto; raio. Cratera pintada como buraco (fundo escuro, parede de dentro clara embaixo à direita) com terra revirada em volta; bordas de queimado, cinza, lava e terra dobradas por ruído (antes saíam em degraus da grade grossa); sem tufo nem flor no chão queimado. O pontilhado de sumiço trocou de conta (a antiga fazia anéis). De perto, o meteoro e o raio do globo saem e ficam os da vista em pixel.
 - [ ] T7 o que o usuário validar da folha
-- [ ] T8 apagar o 3D que sobrou, medir tudo, docs e descrição do PR
+- [x] **T8** o 3D que sobrou saiu (modelos, malha do chão, réplicas, ajudante e câmera da maquete, `prototipo/`, testes só de malha ou modelo); `chart.ts` e `rivers.ts` foram para `src/pixel/` com os testes. Fica, só até a T7, o modelo antigo dos bichos do mar e dos míticos, usado só no ícone do cartão Vida. "Medir desempenho" completo no build de produção: `docs/medicao-m3-pixel.txt` (resumo abaixo). Docs: reversões com datas em `docs/decisoes.md`, nota dos vídeos para o M4 e o M6 em `docs/02-marcos.md`, descrição do PR.
 
 ### T2: como ficou (código em `src/pixel/`)
 - **Câmera única** (`src/render/view-camera.ts`): o estado é o do globo; dele sai o `s` (pixels de tela por pixel de arte, até 8). De perto (s ≥ 0,2) arrastar e
@@ -32,8 +32,7 @@ Para voltar ao 3D: tag **`m3-maquete-3d`** (commit `0f3ce8b`).
   baixo mesmo quando o pedaço vem girado da face vizinha; todas as sombras numa máscara (sombra sobre sombra não escurece mais).
 - **Bichos:** a mesma regra da maquete (população do bloco da ecologia, nascer, pastar, caçar, fugir, morrer, sangue leve), agora como desenhos 2D de lado,
   virados para onde andam. Os desenhos ainda são os provisórios (a T5 refaz todos).
-- Desastres de perto: por enquanto os mesmos do globo, por cima (a T6 faz os de pixel).
-- O 3D antigo ainda está no código, sem uso (sai na T8); a câmera antiga virou `src/render/maquete-camera.ts` só para ele compilar.
+- Desastres de perto: os de pixel da T6 (`src/pixel/fx.ts`).
 
 **Medições da T2 (Firefox no notebook, janela 1920×1080, relógio da GPU, servidor de desenvolvimento, savana com rio da semente `terra`):**
 | Zoom (s) | GPU mediana / pior | CPU por quadro | Pedaços | Desenhos de pé |
@@ -46,11 +45,18 @@ Para voltar ao 3D: tag **`m3-maquete-3d`** (commit `0f3ce8b`).
 | 0,15 / 0,08 / 0,05 / 0,035 (globo) | 1,7 / 2,0 / 5,9 / 3,7 ms (pior 7,1) | — | — | — |
 
 Recomposição da vista de perto (refazer tudo à vista): 0,13 s (s = 4), 0,31 s (1), 0,71 a 0,88 s (0,5), 0,37 s (0,34), 0,48 s (0,3), 0,74 s (0,22);
-pior quadro durante ela 18 a 28 ms. Meta de 1 s fechada. O "Medir desempenho" completo (build de produção) roda na T8.
+pior quadro durante ela 18 a 28 ms. Meta de 1 s fechada.
+
+**"Medir desempenho" completo da T8** (Firefox 158, janela 1920×1080, build de produção, relógio da GPU; `docs/medicao-m3-pixel.txt`, duas rodadas):
+todos os cenários com **60 fps de média**; GPU da vista em pixel 0,4 a 1,8 ms; globo até 6,4 ms (pior, na transição; meta 8);
+recomposição do mundo até 0,9 s sem o relógio esperar; recomposição da vista de perto 82 a 102 ms; memória do jogo ~114 MB;
+geração 1,0 s, primeira abertura 1,7 s. Quadros > 50 ms: um em "tempo 20×, placas paradas" (já existia antes do bloco, no mesmo
+ponto) e dois em "perto, andando" na 2ª rodada, todos com 0 ms de trabalho da tela (fora do código do jogo, no compositor sem
+tela). Uma travada da data (427 ms) na 1ª rodada e nenhuma na 2ª: **conferir no notebook** (o relatório de lá é a verdade).
 
 **Push:** a chave SSH do notebook está recusando assinar nesta sessão; o push vai por HTTPS com o login do `gh`.
 
-O que está abaixo é o estado de antes da troca (maquete 3D), mantido como histórico até a T8.
+O que está abaixo é o estado de antes da troca (maquete 3D), mantido como histórico.
 
 ## Bloco "fechar o M3" (2026-11-09 e 10): **terminado, esperando a revisão do usuário**
 O Claude Code seguiu sozinho até o fim (regras em `docs/decisoes.md`, "Fechar o M3 com o máximo de autonomia"). **O `main` não recebeu nada:** o PR do `marco-3` está aberto, sem merge.

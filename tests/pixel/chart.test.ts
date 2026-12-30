@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chartChunk, chartPointToSphere, CHUNK_CELLS, coarseIndex, DETAIL, FACE_LINKS, fineToChart, finePoint, pointToFine, resolveFine } from '../../src/maquete/chart';
+import { chartChunk, chartPointToSphere, CHUNK_CELLS, coarseIndex, DETAIL, FACE_LINKS, fineToChart, finePoint, pointToFine, resolveFine } from '../../src/pixel/chart';
 import { CubeSphere } from '../../src/world/cubesphere';
 
 const n = 32, size = n * DETAIL;

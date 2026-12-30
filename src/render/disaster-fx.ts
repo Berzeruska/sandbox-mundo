@@ -142,7 +142,7 @@ export class DisasterFx {
       f.drawnAt = now;
     }
     this.list = this.list.filter((f) => (f.e.kind === DisasterKind.Meteor ? f.landed === undefined || now - f.landed < METEOR_AFTER_MS : now - f.start < f.ms));
-    // Na maquete quem desenha é `MaqueteFx`, em três dimensões.
+    // De perto quem desenha é `PixelFx`, na vista em pixel.
     if (flat) return;
     for (const f of this.list) {
       if (f.e.kind === DisasterKind.Lightning) drawLightning(ctx, camera, f.e, now - f.start, f.e.id, dpr);

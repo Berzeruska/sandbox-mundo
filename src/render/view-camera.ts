@@ -1,5 +1,5 @@
 import { quatFromAxisAngle, quatFromBasis, quatIdentity, quatMultiply, quatNormalize, type Quat, type V3 } from '../core/quat';
-import { chartChunk, chartPointToSphere, DETAIL, fineToChart, pointToFine, type ChartChunk } from '../maquete/chart';
+import { chartChunk, chartPointToSphere, DETAIL, fineToChart, pointToFine, type ChartChunk } from '../pixel/chart';
 import { ART } from '../pixel/fields';
 import { Camera } from './camera';
 

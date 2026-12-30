@@ -1,4 +1,4 @@
-import type { Place } from '../maquete/chart';
+import type { Place } from './chart';
 import type { ViewCamera } from '../render/view-camera';
 import { DisasterKind, type DisasterEvent } from '../world/disasters/types';
 import { FX, type AtlasRect } from './atlas';
