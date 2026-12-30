@@ -1,8 +1,9 @@
-import { CHUNK_CELLS, DETAIL, finePoint } from '../maquete/chart';
+import { CHUNK_CELLS, DETAIL, finePoint, type Place } from '../maquete/chart';
 import type { GlobeRenderer } from '../render/globe-renderer';
 import type { ViewCamera } from '../render/view-camera';
 import { buildAtlas, SHADOW_BASE, type AtlasRect } from './atlas';
 import type { CoarseWorld } from './fields';
+import { PixelFx } from './fx';
 import { PixelHerds } from './herds';
 import { h3 } from './raster';
 import { PixelRenderer, SPRITE_FLOATS, type ChunkDraw, type GpuChunk } from './renderer';
@@ -37,9 +38,10 @@ interface Entry {
   mask: Uint8Array | null;
   /** Os 4 cantos na esfera (x, y, z), na ordem 00, 10, 01, 11. */
   sph: Float32Array;
+  /** Onde o pedaço ficou no mapa plano da última vez que foi visto. */
+  place: Place | null;
 }
 
-const noop = (): void => undefined;
 
 const smooth = (a: number, b: number, x: number): number => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -51,7 +53,8 @@ export class PixelWorld {
   private atlasData: ReturnType<typeof buildAtlas>;
   readonly animals: PixelHerds;
   /** Fogo, fumaça e explosão em pixel chegam na T6; até lá os desastres de perto são os do globo. */
-  readonly fx: Record<'add' | 'land' | 'action' | 'setStorms', (...args: unknown[]) => void> = { add: noop, land: noop, action: noop, setStorms: noop };
+  /** Fogo, fumaça e explosões da vista de perto (T6). */
+  readonly fx: PixelFx;
   private rects: AtlasRect[];
   private workers: Worker[] = [];
   private farWorker: Worker;
@@ -84,6 +87,7 @@ export class PixelWorld {
     this.rects = atlas.rects;
     this.renderer.setAtlas(atlas);
     this.animals = new PixelHerds(this.rects);
+    this.fx = new PixelFx(this.rects);
     const onMessage = (e: MessageEvent<FromPixelWorker>): void => {
       const m = e.data;
       if (m.type === 'changed') {
@@ -123,6 +127,7 @@ export class PixelWorld {
       for (const e of this.entries.values()) this.renderer.deleteChunk(e.gpu);
       this.entries.clear();
       this.animals.clear();
+      this.fx.clear();
       this.farRows = 0;
       this.globe.farFaces = 0;
     }
@@ -173,7 +178,7 @@ export class PixelWorld {
     }
     const sph = new Float32Array(12);
     [0, 8, 72, 80].forEach((v, k) => sph.set(sphere.subarray(v * 3, v * 3 + 3), k * 3));
-    e = { key, face, cx, cz, gpu: this.renderer.newChunk(key, ox, oz, sphere), asking: -1, fresh: [false, false, false], used: 0, mask: null, sph };
+    e = { key, face, cx, cz, gpu: this.renderer.newChunk(key, ox, oz, sphere), asking: -1, fresh: [false, false, false], used: 0, mask: null, sph, place: null };
     this.entries.set(key, e);
     return e;
   }
@@ -233,6 +238,8 @@ export class PixelWorld {
       } else corner.fill(0);
       const has = e.gpu.tex[level] ? level : [0, 1, 2].find((l) => e.gpu.tex[l]) ?? -1;
       if (has < 0) this.holes++;
+      e.place = c.place;
+      this.fx.setPlace(e.key, c.place);
       want.push({ e, d: Math.hypot(pxx + 0.5 - cxm, pz + 0.5 - czm), draw: { c: e.gpu, level: has < 0 ? level : has, place: c.place, corner } });
     }
     want.sort((p, q) => p.d - q.d);
@@ -280,6 +287,7 @@ export class PixelWorld {
       for (let l = 0; l < 3; l++) if (l !== m.level && e.gpu.tex[l] && !e.fresh[l]) this.renderer.dropTexture(e.gpu, l);
       this.setPlants(e, m.plants);
       e.mask = m.mask;
+      if (e.place) this.fx.setFlames(e.key, m.flames, e.place);
       this.animals.setMask(e.key, m.mask);
       this.rebuilding.delete(e.key);
       this.uploadMs.push(performance.now() - u0);
@@ -315,6 +323,7 @@ export class PixelWorld {
       this.entries.delete(e.key);
       this.corners.delete(e.key);
       this.animals.removeChunk(e.key);
+      this.fx.removeChunk(e.key);
     }
   }
 
@@ -327,7 +336,8 @@ export class PixelWorld {
     const F = cam.frame();
     if (F.s >= 0.3) this.animals.update(time, paused, cam, this.wind);
     else { this.animals.sprites.count = 0; this.animals.shadows.count = 0; }
-    this.renderer.draw(cam, width, height, this.visible, a, F.s < SMALL_PLANTS, this.animals.sprites, this.animals.shadows);
+    this.fx.update(time, paused, cam, this.wind);
+    this.renderer.draw(cam, width, height, this.visible, a, F.s < SMALL_PLANTS, this.animals.sprites, this.animals.shadows, this.fx.sprites);
   }
 
   /** Quantos pedaços guardados (medição). */

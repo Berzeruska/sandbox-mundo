@@ -122,6 +122,12 @@ export class DisasterFx {
   }
 
   /** O meteoro `id` bateu no jogo: a rocha chega ao chão agora. Devolve o evento, se ele estava na tela. */
+  /** Quanto da queda do meteoro `id` já passou (0 a 1), para a vista de perto desenhar a rocha no mesmo ritmo. */
+  meteorProgress(id: number): number | undefined {
+    const f = this.list.find((q) => q.e.id === id && q.e.kind === DisasterKind.Meteor && q.landed === undefined);
+    return f ? (f.entry ?? 0) : undefined;
+  }
+
   land(id: number, now: number): DisasterEvent | undefined {
     const f = this.list.find((x) => x.e.id === id && x.e.kind === DisasterKind.Meteor);
     if (f) f.landed = now;

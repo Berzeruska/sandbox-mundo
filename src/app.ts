@@ -532,6 +532,7 @@ export class App {
     // Os programas e os desenhos da vista de perto ficam prontos aqui, atrás da tela de carregamento.
     if (!this.maquete) {
       this.maquete = new PixelWorld(this.renderer.context, this.renderer);
+      this.maquete.fx.meteorProgress = (id) => this.fx.meteorProgress(id);
       this.restoreGlobeState(this.renderer.context);
     }
     this.renderer.resourcesLayer = this.layers.resources;
@@ -702,15 +703,15 @@ export class App {
     if (events.length || impacts.length) this.maqueteFastUntil = now + 4000;
     for (const e of events) {
       this.fx.add(e, now);
-      this.maquete?.fx.add(e, now);
+      this.maquete?.fx.add(e);
       if (e.kind === DisasterKind.Quake) this.startShake(e, now);
     }
     // A rocha toca o chão: o clarão vem no próximo desenho e o meteoro grande e o gigante tremem a tela.
     for (const id of impacts) {
-      this.maquete?.fx.land(id, now, this.camera);
       // A cratera já vai para o ajudante, sem esperar a próxima cópia do mundo.
       this.maqueteAskedAt = -Infinity;
       const e = this.fx.land(id, now);
+      this.maquete?.fx.land(id, e ? 1 + Math.max(0, e.magnitude - 1) * 0.35 : 1);
       if (e && SHAKE_MAGNITUDE[e.magnitude]) this.startShake({ ...e, magnitude: SHAKE_MAGNITUDE[e.magnitude] as number }, now);
     }
     for (const e of events) if (isToast(e)) this.toasts.show(toEntry(e));
@@ -804,7 +805,7 @@ export class App {
    */
   private provoke(kind: DisasterKind, point: Vec3): void {
     // Resposta instantânea (decisão de 2026-11-06): o efeito começa no toque, antes de a simulação responder.
-    this.maquete?.fx.action(kind, point, performance.now());
+    this.maquete?.fx.action(kind, point);
     this.maqueteFastUntil = performance.now() + 4000;
     this.maqueteAskedAt = -Infinity;
     this.sim.triggerDisaster(kind, point, this.hud.strengthOf(kind));
@@ -1070,6 +1071,7 @@ export class App {
     const s = cam.artScale();
     if (blocked || s < 0.025) { renderer.pixelMix = 0; renderer.pixelDots = 0; renderer.pixelFlat = 0; return; }
     this.maquete ??= new PixelWorld(renderer.context, renderer);
+    this.maquete.fx.meteorProgress = (id) => this.fx.meteorProgress(id);
     const m = this.maquete;
     const every = now < this.maqueteFastUntil ? 280 : this.clock.speed === 0 ? 4000 : 1000;
     if (!this.maqueteWaiting && now - this.maqueteAskedAt > every) {
@@ -1575,7 +1577,8 @@ export class App {
       const now = performance.now();
       const rate = this.clock.speed === 'max' ? this.stats.ticksPerSecond : BASE_TICKS_PER_SECOND * this.clock.speed * (this.slowPace && this.clock.speed === 1 ? MAQUETE_PACE : 1);
       // O passo só chega a cada ~100 ms: entre uma mensagem e outra, estimado pelo ritmo.
-      this.fx.draw(this.overlay.context, this.camera, now, this.clock.tick + (rate * Math.min(now - this.clockAt, 2 * CLOCK_POST_MS)) / 1000, rate, dpr, false);
+      // De perto, o meteoro e o raio são da vista em pixel (`PixelFx`); o globo só desenha os seus de longe.
+      this.fx.draw(this.overlay.context, this.camera, now, this.clock.tick + (rate * Math.min(now - this.clockAt, 2 * CLOCK_POST_MS)) / 1000, rate, dpr, (this.maquete?.alpha(this.camera) ?? 0) > 0.5);
     }
     if (this.mode !== 'paint' || !this.brushScreen || !this.info) return;
     const p = this.camera.pick(this.brushScreen.x, this.brushScreen.y);

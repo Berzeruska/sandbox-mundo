@@ -101,7 +101,10 @@ void main() {
   if (c.a < 0.5) discard;
   // Some aos poucos sem ficar transparente: pixels somem em padrão (pixel de arte não tem meio-tom).
   if (vFade < 0.999) {
-    float b = fract(float(g.x * 7 + g.y * 13) * 0.1234567 + float(g.x * g.y) * 0.031);
+    // Sorteio inteiro por pixel de arte (a conta antiga, com x·y, fazia anéis quando várias bolas de fumaça somem juntas).
+    uint h = uint(g.x) * 73856093u ^ uint(g.y) * 19349663u;
+    h ^= h >> 13; h *= 1274126177u; h ^= h >> 16;
+    float b = float(h & 1023u) / 1024.0;
     if (b > vFade) discard;
   }
   outColor = uShadow == 1 ? vec4(1.0) : vec4(c.rgb, 1.0);
@@ -186,6 +189,7 @@ export class PixelRenderer {
   private atlas: WebGLTexture | null = null;
   private dyn: Instances & { cap: number };
   private shadowDyn: Instances & { cap: number };
+  private fxDyn: Instances & { cap: number };
   private mask: { fbo: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number } | null = null;
   private toView = new Float32Array(9);
   stats = { chunks: 0, sprites: 0, drawCalls: 0, gpuBytes: 0 };
@@ -208,6 +212,7 @@ export class PixelRenderer {
     gl.bindVertexArray(null);
     this.dyn = { ...this.instances(null, 4096), cap: 4096 };
     this.shadowDyn = { ...this.instances(null, 1024), cap: 1024 };
+    this.fxDyn = { ...this.instances(null, 2048), cap: 2048 };
   }
 
   setAtlas(a: Atlas): void {
@@ -353,7 +358,7 @@ export class PixelRenderer {
   /**
    * Um quadro. `alpha` &lt; 1 na passagem para o globo (o globo já está desenhado por baixo). `bigOnly`: de longe, sem capim nem flor.
    */
-  draw(cam: ViewCamera, w: number, h: number, chunks: readonly ChunkDraw[], alpha: number, bigOnly: boolean, animals: SpriteList, shadows: SpriteList): void {
+  draw(cam: ViewCamera, w: number, h: number, chunks: readonly ChunkDraw[], alpha: number, bigOnly: boolean, animals: SpriteList, shadows: SpriteList, effects: SpriteList | null = null): void {
     const gl = this.gl, F = cam.frame();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
@@ -440,6 +445,8 @@ export class PixelRenderer {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     perChunk((c) => ({ i: c.plants, n: bigOnly ? c.big : c.plants?.count ?? 0 }));
     if (animals.count) { gl.uniform1i(su.uMode ?? null, 1); this.drawDynamic(this.dyn, animals); }
+    // Efeitos (fogo, fumaça, explosão): os de chão ordenados pelo pé, os de cima na frente de tudo.
+    if (effects?.count) { gl.uniform1i(su.uMode ?? null, 1); this.drawDynamic(this.fxDyn, effects); }
     gl.disable(gl.DEPTH_TEST);
     gl.bindVertexArray(null);
   }

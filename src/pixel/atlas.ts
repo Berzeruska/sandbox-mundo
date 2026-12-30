@@ -1,5 +1,6 @@
 import { SPECIES_COUNT } from '../world/species';
 import { animalArt, FRAMES, hasLandArt, type Frame } from './animals';
+import { fxArt } from './fx-art';
 import { PLANT_COUNT, plantBank, shadowArt } from './paint';
 import { Img } from './raster';
 
@@ -15,6 +16,10 @@ export const SHADOW_BASE = PLANT_COUNT;
 export const ANIMAL_BASE = 2 * PLANT_COUNT;
 export const STAIN = ANIMAL_BASE + SPECIES_COUNT * FRAMES.length * 2;
 export const BAR = STAIN + 1;
+/** Efeitos (T6): fumaça, poeira, clarão, chama, cascalho, brasa, rocha e raio. Índices de `FX` já somam a base. */
+export const FX_BASE = BAR + 1;
+const FX_ART = fxArt();
+export const FX = { puff: FX_BASE + FX_ART.puff, dust: FX_BASE + FX_ART.dust, flash: FX_BASE + FX_ART.flash, flame: FX_BASE + FX_ART.flame, debris: FX_BASE + FX_ART.debris, ember: FX_BASE + FX_ART.ember, rock: FX_BASE + FX_ART.rock, bolt: FX_BASE + FX_ART.bolt } as const;
 export const ATLAS_LEVELS = 3;
 
 export function animalSprite(species: number, frame: number, baby: boolean): number {
@@ -58,7 +63,7 @@ export function buildAtlas(): Atlas {
   const imgs: (Img | null)[] = [...B.art];
   B.shadow.forEach((s, i) => imgs.push(s ? shadowArt(s, i) : null));
   for (let s = 0; s < SPECIES_COUNT; s++) for (let f = 0; f < FRAMES.length; f++) for (const baby of [false, true]) imgs.push(hasLandArt(s) ? animalArt(s, FRAMES[f] as Frame, baby) : null);
-  imgs.push(stain(), bar());
+  imgs.push(stain(), bar(), ...FX_ART.list);
   // Prateleiras, do mais alto para o mais baixo; tudo começa em múltiplo de 4 (os níveis menores caem certinho).
   const order = imgs.map((img, i) => ({ img, i })).filter((e) => e.img).sort((a, b) => (b.img as Img).h - (a.img as Img).h);
   const W = 1024, up = (v: number): number => Math.ceil(v / 4) * 4;

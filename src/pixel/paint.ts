@@ -177,7 +177,23 @@ interface GroundPx { r: number; g: number; b: number; water: boolean; biome: num
 
 
 /** Valores da grade já interpolados para um pixel (uma conta de índice por pixel, não uma por campo). */
-interface Here { land: number; sea: number; wx: number; wz: number; low: number; kind: number }
+interface Here { land: number; sea: number; wx: number; wz: number; low: number; kind: number; states: boolean }
+
+/** Cratera (no estilo dos vídeos de guerra): fundo escuro, parede de dentro clara embaixo à direita (pega a luz) e escura em cima à esquerda. */
+const PIT = [hex('#2b241a'), hex('#31291e'), hex('#3a3122')], PIT_LIT = [hex('#7d6c4c'), hex('#8a7a58')], PIT_DARK = [hex('#221c14'), hex('#1b1610')];
+
+/**
+ * Onde o estado da célula (queimado, cinza, lava, terra revirada) acaba, a borda é dobrada por um ruído lento de ~2 células finas: sem isso a
+ * mancha do fogo ou da cratera sai em degraus da grade grossa.
+ */
+const STATE_WARP = 2.2;
+/** Chão sem tufo nem flor (queimado, cinza, lava, terra revirada, cratera). */
+const NO_DECO = 254;
+function stateAt(win: CellWindow, x: number, z: number, ax: number, az: number, face: number): number {
+  const dx = vnoise(ax * 0.011, az * 0.011, 501 + face) * STATE_WARP + vnoise(ax * 0.05, az * 0.05, 503) * 0.5;
+  const dz = vnoise(ax * 0.011, az * 0.011, 507 + face) * STATE_WARP + vnoise(ax * 0.05, az * 0.05, 509) * 0.5;
+  return win.state[win.at(x + dx, z + dz)] as number;
+}
 
 /** Um número de 32 bits por pixel: cada byte é um sorteio (tom, deslocamento x e z, e um extra). */
 function hash32(x: number, y: number, z: number): number {
@@ -223,8 +239,16 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   const beachW = biome === Biome.Ice || biome === Biome.SnowyPeak ? 0 : biome === Biome.Swamp || biome === Biome.TropicalForest ? 4 : 8;
   if (H.sea < beachW + r3 * 3 - 1.5) list = biome === Biome.Ice ? SNOW : BEACH;
   else if (land < 2.2 && H.kind !== 0 && biome !== Biome.Ice) list = biome === Biome.Swamp ? MUD : BEACH;
-  const st = stateTones(groundStateKind(win.state[q] as number));
-  if (st) list = st;
+  const state = H.states ? stateAt(win, H.wx, H.wz, ax, az, face) : (win.state[q] as number);
+  const st = stateTones(groundStateKind(state));
+  if (state === CellState.Impact) {
+    // A parede de dentro: vê se o vizinho para a luz (cima à esquerda) ou para o lado contrário já é fora da cratera.
+    const o = 0.55;
+    const outUL = stateAt(win, H.wx - o, H.wz - o, ax - 9, az - 9, face) !== CellState.Impact;
+    const outDR = stateAt(win, H.wx + o, H.wz + o, ax + 9, az + 9, face) !== CellState.Impact;
+    list = outUL ? PIT_DARK : outDR ? PIT_LIT : PIT;
+    out.biome = NO_DECO;
+  } else if (st) { list = st; out.biome = NO_DECO; }
   else if (biome === Biome.Swamp || biome === Biome.SnowyPeak) {
     // Pântano: poças de água parada com borda de lama; pico nevado: pedra aparecendo no meio da neve. Manchas largas (ruído de baixa frequência).
     const v = vnoise(ax * 0.018 + face * 37, az * 0.018, 71 + biome) + vnoise(ax * 0.07, az * 0.07, 73) * 0.25 + r1 * 0.04;
@@ -317,7 +341,7 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
   const g: GroundPx = { r: 0, g: 0, b: 0, water: false, biome: 0 };
   // Todos os níveis sorteiam o tom por texel: de longe o pontilhado do chão continua lá, como no vídeo.
   const avg = false;
-  const H: Here = { land: 0, sea: 0, wx: 0, wz: 0, low: 0, kind: 0 }, ln = L.n;
+  const H: Here = { land: 0, sea: 0, wx: 0, wz: 0, low: 0, kind: 0, states: win.state.some((v) => groundStateKind(v) !== null) }, ln = L.n;
   for (let j = 0; j < size; j++) {
     const v = (oz + ((j + 0.5) * t) / ART - L.Z0) / L.step, iv = Math.min(ln - 2, Math.floor(v)), tv = v - iv;
     for (let i = 0; i < size; i++) {
