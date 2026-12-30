@@ -12,6 +12,10 @@ suspensa (uma proposta por item).
 
 Para voltar ao 3D: tag **`m3-maquete-3d`** (commit `0f3ce8b`).
 
+**Capturas do jogo** (Firefox, 1920×1080; só o jogo, sem quadro dos vídeos) em `docs/img/m3-pixel/`: `zoom-perto-ao-globo.png`
+(s = 8, 1, 0,3, 0,12, 0,04), `biomas-1.png` e `biomas-2.png`, `bichos-quadros.png` (parado, andar A e B, comer, morto, filhote andando e morto),
+`cartao-vida.png`, `explosao.png` (0,06 a 3 s depois do impacto), `fogo-meteoro-cratera.png`. A comparação lado a lado com os vídeos ficou local, fora do git.
+
 - [x] **T1** tag `m3-maquete-3d` e `docs/M3-estilo.md`
 - [x] **T2** cena completa no jogo: savana com rio, árvores, animais vivos e zoom contínuo até o globo
 - [x] **T3** folha de imagens do que os vídeos não mostram: `docs/img/m3-pixel-t3-folha.png`, lista para validar em `docs/M3-estilo.md`, item 11. **Esperando o usuário** (a T7 depende disso; o resto segue).
