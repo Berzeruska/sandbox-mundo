@@ -90,5 +90,24 @@ Ao aproximar, o caminho inverso.
 Montanha com neve, degraus e penhascos, vulcão e lava, tsunami, terremoto, meteoro, furacão, tempestade de areia, geleira, dunas,
 jazidas, petróleo aparente, animais do mar e míticos: criados neste estilo numa **folha de imagens para o usuário validar** antes de entrar no jogo.
 
+**Folha da T3 (2026-12-30), esperando a validação do usuário:** `docs/img/m3-pixel-t3-folha.png` (ampliada 3×).
+Desenhos em `src/pixel/extras.ts`; a folha sai de `scripts/pixel/folha.ts` e `folha.py`. Nada dela está no jogo: entra na T7 o que for aprovado.
+Para cada número da folha, diga **aprovado**, **mudar (o quê)** ou **fora**:
+
+1. Montanha com neve: picos de pedra de frente, neve no topo e em manchas no chão, pinheiros com neve.
+2. Degraus e penhascos: planalto em cima, a face de pedra listrada de frente, sombra no pé, pedras caídas.
+3. Vulcão e lava: cone de basalto, boca com lava, rios de lava (miolo claro, crosta escura), fumaça em blocos.
+4. Tsunami: a parede da onda com crista de espuma e respingos, enchente cobrindo a terra na frente.
+5. Terremoto: rachaduras em zigue-zague (miolo escuro, borda clara de um lado e sombra do outro) e poeira.
+6. Meteoro e cratera: rocha caindo com rastro de fogo e fumaça; cratera no estilo dos vídeos de guerra, com brasa e árvore queimada.
+7. Furacão: espiral de nuvem vista de cima, olho no meio, sombra no mar.
+8. Tempestade de areia: parede de poeira em pontilhado vindo de um lado.
+9. Geleira: gelo com fendas azuis, paredão de frente para o mar e blocos soltos.
+10. Dunas: cristas em meia-lua, lado de trás em sombra, ondinhas na areia.
+11. Petróleo visível: poça preta com brilho furta-cor e chão manchado em volta.
+12. Jazidas na superfície: pedras com a cor de cada minério do jogo (veios, pontos, crosta ou bloco), na ordem Ferro, Cobre, Ouro, Prata, Estanho, Bauxita / Manganês, Cromo, Nióbio, Terras raras, Lítio, Carvão / Urânio, Potássio, Nitratos, Sal, Enxofre.
+13. Bichos do mar, vistos de cima e meio debaixo d'água: cardume, baleia (esguicho), cachalote, tubarão (barbatana de fora), lula, lula-gigante.
+14. Míticos: dragão de lado com asas abertas e sombra; kraken com tentáculos saindo da água; baleia branca com cicatrizes.
+
 ## 12. O que não muda
 A simulação inteira: placas, clima, desastres, ecologia, espécies, poderes, menu, velocidades e determinismo. Humanos, casas, guerra, noite e estações não entram agora.
