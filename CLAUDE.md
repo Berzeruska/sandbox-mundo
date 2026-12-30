@@ -1,3 +1,6 @@
+> **Modo contínuo ativo: leia docs/ORDEM-FINAL.md e docs/estado-atual.md e continue de onde parou.**
+> (Ordem do usuário, 2026-12-30: suspende até o fim as regras 1, 9, 14 e as paradas da 11.)
+
 # CLAUDE.md — instruções para o Claude Code neste repositório
 
 Este arquivo é lido automaticamente pelo Claude Code ao abrir a pasta.
