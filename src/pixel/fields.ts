@@ -198,7 +198,7 @@ export const FLORA: Partial<Record<number, readonly Entry[]>> = {
   [Biome.Swamp]: [e('mangrove', 0.05, 0.4), e('reedClump', 0.08), e('shrub', 0.03)],
   [Biome.Mountain]: [e('pine', 0.04, 0.5), e('rock', 0.03), e('boulder', 0.01), e('shrub', 0.02)],
   [Biome.Beach]: [e('palm', 0.003)],
-  [Biome.SnowyPeak]: [e('rock', 0.004)],
+  [Biome.SnowyPeak]: [e('boulder', 0.012, 0.4), e('rock', 0.02, 0.4)],
 };
 
 const ROCKS = new Set<PlantKind>(['rock', 'sandRock', 'boulder']);

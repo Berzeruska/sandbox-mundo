@@ -15,7 +15,7 @@ Para voltar ao 3D: tag **`m3-maquete-3d`** (commit `0f3ce8b`).
 - [x] **T1** tag `m3-maquete-3d` e `docs/M3-estilo.md`
 - [x] **T2** cena completa no jogo: savana com rio, árvores, animais vivos e zoom contínuo até o globo
 - [x] **T3** folha de imagens do que os vídeos não mostram: `docs/img/m3-pixel-t3-folha.png`, lista para validar em `docs/M3-estilo.md`, item 11. **Esperando o usuário** (a T7 depende disso; o resto segue).
-- [ ] T4 todos os biomas, plantas, rios, lagos e costas
+- [x] **T4** todos os biomas, plantas, rios, lagos e costas: os 14 biomas de terra conferidos de perto no Firefox; o pântano ganhou poças de água parada com borda de lama e o pico nevado, pedra aparecendo na neve e pedras soltas. Costas com espuma em degraus, faixa clara no raso, praia; rios e lagos com margem de areia (lama no pântano).
 - [ ] T5 todas as espécies de terra, com andar, comer, caçar, filhote, morte e sangue leve; ícones do cartão Vida
 - [ ] T6 fogo, fumaça, explosão, cratera e árvore queimada
 - [ ] T7 o que o usuário validar da folha

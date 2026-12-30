@@ -2,7 +2,7 @@ import { Biome } from '../world/biomes';
 import { CellState } from '../world/disasters/ground';
 import { DETAIL } from '../maquete/chart';
 import type { Hydro } from '../maquete/rivers';
-import { ART, CellWindow, clusterNoise, groundStateKind, pickPlant, PLANT_STEP, TREES, type CoarseWorld, type PlantPick } from './fields';
+import { ART, CellWindow, clusterNoise, vnoise, groundStateKind, pickPlant, PLANT_STEP, TREES, type CoarseWorld, type PlantPick } from './fields';
 import { ASH, BASALT, BURNED, biomeTones, DIRT, FOAM, GROUND, hex, LAVA, mean, SEA_ICE, WATER_DEEP, WATER_SHALLOW, WATER_SHORE, type Rgb } from './palette';
 import { PLANT_KINDS, PLANT_STATES, PLANT_VARIANTS, plantArt, plantShadow, type PlantKind, type PlantState, type ShadowShape } from './plants';
 import { h3, Img } from './raster';
@@ -76,6 +76,9 @@ function stateTones(kind: ReturnType<typeof groundStateKind>): readonly Rgb[] | 
   }
 }
 const MUD = [hex('#6a5a3e'), hex('#615237'), hex('#706043')];
+/** Água parada do pântano: verde-escura, mais funda no meio. */
+const BOG = [hex('#3e6259'), hex('#436858'), hex('#3a5c52')], BOG_EDGE = [hex('#4c5a3c'), hex('#526040'), hex('#475537')];
+const ROCKY = GROUND[Biome.Mountain] as readonly Rgb[];
 const BEACH = GROUND[Biome.Beach] as readonly Rgb[];
 const SNOW = GROUND[Biome.Ice] as readonly Rgb[];
 
@@ -222,6 +225,12 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   else if (land < 2.2 && H.kind !== 0 && biome !== Biome.Ice) list = biome === Biome.Swamp ? MUD : BEACH;
   const st = stateTones(groundStateKind(win.state[q] as number));
   if (st) list = st;
+  else if (biome === Biome.Swamp || biome === Biome.SnowyPeak) {
+    // Pântano: poças de água parada com borda de lama; pico nevado: pedra aparecendo no meio da neve. Manchas largas (ruído de baixa frequência).
+    const v = vnoise(ax * 0.018 + face * 37, az * 0.018, 71 + biome) + vnoise(ax * 0.07, az * 0.07, 73) * 0.25 + r1 * 0.04;
+    if (biome === Biome.Swamp && v > 0.36) list = v > 0.42 ? BOG : BOG_EDGE;
+    else if (biome === Biome.SnowyPeak && vnoise(ax * 0.04 + face * 37, az * 0.04, 79) + r1 * 0.06 > 0.5) list = ROCKY;
+  }
   put(out, avg ? meanOf(list) : pick(list, r0, H.low));
 }
 
