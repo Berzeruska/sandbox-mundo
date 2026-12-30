@@ -1,10 +1,25 @@
 import { ANIMALS, animalModel } from '../maquete/animals';
 import { MODEL_FLOATS } from '../maquete/models';
+import { animalArt, hasLandArt } from '../pixel/animals';
 
 /**
- * Ícone de cada espécie para o cartão "Vida" e para o globo: o próprio modelo da maquete visto de lado, pintado em 2D (as facetas de trás primeiro).
- * Assim o ícone é sempre o bicho da folha, sem imagem à parte.
+ * Ícone de cada espécie para o cartão "Vida" e para o globo: o mesmo desenho em pixel do bicho no jogo (quadro parado), ampliado em
+ * número inteiro sem suavizar. Bichos do mar e míticos ainda não têm desenho em pixel (esperam a validação da folha da T3) e usam o
+ * modelo antigo visto de lado até lá.
  */
+function pixelIcon(c: HTMLCanvasElement, species: number, size: number): void {
+  const img = animalArt(species, 'idle', false), g = c.getContext('2d');
+  if (!g) return;
+  const k = Math.max(1, Math.floor((size - 4) / Math.max(img.w, img.h)));
+  const ox = Math.floor((size - img.w * k) / 2), oy = Math.floor((size - img.h * k) / 2);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+    const o = (y * img.w + x) * 4;
+    if ((img.d[o + 3] as number) < 128) continue;
+    g.fillStyle = `rgb(${img.d[o] as number},${img.d[o + 1] as number},${img.d[o + 2] as number})`;
+    g.fillRect(ox + x * k, oy + y * k, k, k);
+  }
+}
+
 const cache = new Map<number, HTMLCanvasElement>();
 
 export function speciesIcon(species: number, size = 56): HTMLCanvasElement {
@@ -13,6 +28,7 @@ export function speciesIcon(species: number, size = 56): HTMLCanvasElement {
   if (c) return c;
   c = document.createElement('canvas');
   c.width = size; c.height = size;
+  if (hasLandArt(species)) { pixelIcon(c, species, size); cache.set(key, c); return c; }
   const m = animalModel(ANIMALS[species] as (typeof ANIMALS)[number], 'idle');
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (let o = 0; o < m.length; o += MODEL_FLOATS) { x0 = Math.min(x0, m[o] as number); x1 = Math.max(x1, m[o] as number); y0 = Math.min(y0, m[o + 1] as number); y1 = Math.max(y1, m[o + 1] as number); }
