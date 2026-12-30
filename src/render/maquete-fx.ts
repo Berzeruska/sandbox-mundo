@@ -3,7 +3,7 @@ import { sequence } from '../maquete/hash';
 import { flameModel, logModel, lump, meteorRock, Model, rgb, smokeCube, type Rgb } from '../maquete/models';
 import { DisasterKind, type DisasterEvent } from '../world/disasters/types';
 import { ANIMAL_FLOATS, type InstanceBatch, type MaqueteRenderer } from './maquete-renderer';
-import type { ViewCamera } from './view-camera';
+import type { OldViewCamera as ViewCamera } from './maquete-camera';
 
 /**
  * Desastres dentro da maquete (C1–C7): tudo em três dimensões e em tempo real, por cima do que a simulação já fez. Rocha caindo, poeira, fumaça que sobe, chamas,

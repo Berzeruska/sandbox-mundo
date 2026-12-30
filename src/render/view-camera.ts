@@ -1,246 +1,252 @@
-import { quatFromBasis, quatIdentity, type Quat, type V3 } from '../core/quat';
-import { chartChunk, chartPointToSphere, CHUNK_CELLS, DETAIL, FACE_LINKS, fineToChart, pointToFine, resolveFine, type ChartChunk, type Place } from '../maquete/chart';
+import { quatFromAxisAngle, quatFromBasis, quatIdentity, quatMultiply, quatNormalize, type Quat, type V3 } from '../core/quat';
+import { chartChunk, chartPointToSphere, DETAIL, fineToChart, pointToFine, type ChartChunk } from '../maquete/chart';
+import { ART } from '../pixel/fields';
 import { Camera } from './camera';
-import { eyeOf, lookAt, multiply, perspective, type MaqueteCamera } from './maquete-renderer';
-
-/** O corte: de quantos pixels por célula o globo vira maquete. Antes, os pedaços já vão carregando. */
-export const CUT_PIXELS = 32;
-export const PRELOAD_PIXELS = 18;
-const FOV = 25;
-const PITCH_MID = 0.82, PITCH_NEAR = 0.5;
-/** No corte a maquete olha quase de cima, como o globo; ao aproximar, ela inclina aos poucos. */
-const PITCH_TOP = 1.48;
-/** Zoom máximo: a mesma ideia do globo (48 px por célula grande é pouco para a maquete), aqui em px por célula fina. */
-const MAX_FINE_PIXELS = 46;
-const EXIT_FACTOR = 1.12;
 
 /**
- * A câmera única do jogo. No globo, é a câmera de sempre. Na maquete, os mesmos comandos (arrastar, pinça, setas, tocar, pincel, animações)
- * valem no plano: arrastar anda, ←/→ gira, ↑/↓ e a pinça aproximam, e tocar devolve o ponto do planeta. Assim o menu, os poderes e os efeitos funcionam nas duas vistas.
+ * A câmera única do jogo (`docs/M3-estilo.md`, itens 1 e 9). O estado é sempre o do globo (orientação e zoom); dele sai, a cada quadro,
+ * a vista de perto em pixel 2D: o mapa plano da face do centro (`chart`), o ponto do centro nele e `s`, quantos pixels de tela vale um pixel de arte.
+ *
+ * - De perto (s ≥ 0,5) o mapa é plano, sem perspectiva, sem giro e sem inclinação: o eixo da grade fica alinhado com a tela, de 90° em 90°.
+ * - De 0,5 a 0,2 o mapa plano vai se curvando até ficar exatamente sobre a esfera; abaixo de 0,2 é o globo.
+ * Nada corta nem troca de tela: o zoom é contínuo.
  */
+/** Zoom máximo: 1 pixel de arte = 8 pixels de tela. */
+export const MAX_ART_SCALE = 8;
+/** Abaixo deste `s` os comandos são os do globo (girar a esfera); acima, os do mapa plano. */
+export const NEAR_SCALE = 0.2;
+/** Onde o mapa plano começa a se curvar e onde termina sobre a esfera. */
+export const MORPH_FLAT = 0.5, MORPH_SPHERE = 0.2;
+/** A vida de perto: a partir daqui os bichos aparecem e o tempo anda no ritmo de perto. */
+export const LIFE_SCALE = 0.3;
+
+const smooth = (a: number, b: number, x: number): number => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** O que a vista de perto precisa saber neste quadro. */
+export interface PixelFrame {
+  chart: number;
+  X0: number;
+  Z0: number;
+  /** Pixels de tela por pixel de arte. */
+  s: number;
+  /** Quarto de volta do mapa na tela (0 a 3). */
+  q: number;
+  /** 0 = mapa plano; 1 = sobre a esfera. */
+  t: number;
+  /** Tela por célula fina, no mapa plano: eixo X e eixo Z do mapa. */
+  ax: number; ay: number; bx: number; by: number;
+}
+
 export class ViewCamera extends Camera {
-  /** Maquete na tela. */
-  inMaquete = false;
-  view: MaqueteCamera = { x: 0, y: 1, z: 0, yaw: 0, pitch: PITCH_TOP, distance: 300, fov: FOV };
-  /** Face do cubo no centro do plano. */
-  chart = 0;
-  /** Giro acumulado do plano desde a entrada (o sol acompanha). */
-  chartTurn = 0;
-  /** Afastou além do limite: a tela volta ao globo. */
-  wantsExit = false;
-  /** Quantas vezes o jogador arrastou a maquete (quem acompanha um animal solta a câmera quando muda). */
+  /** Quantas vezes o jogador arrastou (quem acompanha um animal solta a câmera quando muda). */
   userDrags = 0;
-  private vp: Float32Array = new Float32Array(16);
+  private cache: PixelFrame | null = null;
+  private cacheKey = new Float64Array(8);
 
-  private fineSize(): number { return Math.round((Math.PI / 2 / this.cellAngle)) * DETAIL; }
-
-  /** Pixels por célula do globo, sem a maquete. */
-  globePixels(): number { return this.radius() * this.cellAngle; }
-
-  private entryDistance(): number { return this.height / (2 * (CUT_PIXELS / DETAIL) * Math.tan((FOV * Math.PI) / 360)); }
-  private minDistance(): number { return this.height / (2 * MAX_FINE_PIXELS * Math.tan((FOV * Math.PI) / 360)); }
-
-  /** Inclinação segue o zoom: de perto, mais baixa, como na folha-mestra. */
-  private applyPitch(): void {
-    const min = this.minDistance(), entry = this.entryDistance();
-    const t = (this.view.distance - min) / (entry - min);
-    // De perto até 70% do caminho: da inclinação baixa à média. Daí até o corte: sobe até quase vertical.
-    const k = Math.max(0, Math.min(1, (t - 0.68) / 0.32));
-    const low = PITCH_NEAR + (PITCH_MID - PITCH_NEAR) * Math.min(1, t / 0.68);
-    this.view.pitch = low + (PITCH_TOP - PITCH_MID) * k * k * (3 - 2 * k);
+  constructor() {
+    super();
+    // 8 pixels de tela por pixel de arte = 8 × 16 × 4 pixels por célula do globo.
+    // A célula fina não tem o mesmo tamanho em toda a face (até ~1,4× do centro para a borda): o zoom do globo deixa folga e quem limita é `s`.
+    this.maxCellPixels = MAX_ART_SCALE * ART * DETAIL * 1.5;
   }
 
-  /** Aponta a maquete para o ponto no centro do globo, com o "para cima" da tela. */
-  aimAtGlobeCenter(): void {
-    const size = this.fineSize();
-    const c = super.centerPoint();
-    const q = pointToFine(c, size);
-    this.chart = q.face;
-    this.chartTurn = 0;
-    this.view.x = q.x;
-    this.view.z = size - q.y;
-    this.view.distance = this.entryDistance();
-    this.applyPitch();
-    // A direção "para cima" da tela vista no plano.
-    const up = this.viewToWorld([0, 1, 0]);
-    const a = chartPointToSphere(this.chart, this.view.x, this.view.z, size);
-    const step = 2;
-    const b = chartPointToSphere(this.chart, this.view.x + step, this.view.z, size), d = chartPointToSphere(this.chart, this.view.x, this.view.z + step, size);
-    const dotUp = (p: V3) => (p[0] - a[0]) * up[0] + (p[1] - a[1]) * up[1] + (p[2] - a[2]) * up[2];
-    this.view.yaw = Math.atan2(-dotUp(b), -dotUp(d));
+  private fineSize(): number { return Math.round(Math.PI / 2 / this.cellAngle) * DETAIL; }
+  get coarseN(): number { return Math.round(Math.PI / 2 / this.cellAngle); }
+
+  /** A vista de perto deste quadro (calculada uma vez por orientação e zoom). */
+  frame(): PixelFrame {
+    const o = this.orientation, k0 = this.cacheKey;
+    if (this.cache && k0[0] === o[0] && k0[1] === o[1] && k0[2] === o[2] && k0[3] === o[3] && k0[4] === this.zoom && k0[5] === this.width && k0[6] === this.height && k0[7] === this.cellAngle) return this.cache;
+    k0[0] = o[0] as number; k0[1] = o[1] as number; k0[2] = o[2] as number; k0[3] = o[3] as number; k0[4] = this.zoom; k0[5] = this.width; k0[6] = this.height; k0[7] = this.cellAngle;
+    const size = this.fineSize(), p = super.centerPoint(), f = pointToFine(p, size);
+    const chart = f.face, X0 = f.x, Z0 = size - f.y;
+    const e = 0.25, R = this.radius();
+    const a = chartPointToSphere(chart, X0, Z0, size), bx = chartPointToSphere(chart, X0 + e, Z0, size), bz = chartPointToSphere(chart, X0, Z0 + e, size);
+    const va = this.worldToView(a as V3), vx = this.worldToView(bx as V3), vz = this.worldToView(bz as V3);
+    // Tela por célula fina, na esfera (y para baixo).
+    const sxx = ((vx[0] - va[0]) / e) * R, sxy = (-(vx[1] - va[1]) / e) * R, szx = ((vz[0] - va[0]) / e) * R, szy = (-(vz[1] - va[1]) / e) * R;
+    const s = Math.sqrt(Math.abs(sxx * szy - sxy * szx)) / ART;
+    const ang = Math.atan2(sxy, sxx), q = ((Math.round(ang / (Math.PI / 2)) % 4) + 4) % 4;
+    const k = s * ART, c = [1, 0, -1, 0][q] as number, sn = [0, 1, 0, -1][q] as number;
+    // Para que lado o eixo Z do mapa vai na tela, visto com o X para a direita (o mesmo da esfera: o mapa plano não espelha).
+    const hand = sxx * szy - sxy * szx >= 0 ? 1 : -1;
+    this.cache = { chart, X0, Z0, s, q, t: smooth(MORPH_FLAT, MORPH_SPHERE, s), ax: k * c, ay: k * sn, bx: -k * sn * hand, by: k * c * hand };
+    return this.cache;
   }
 
-  enter(): void {
-    this.inMaquete = true;
-    this.wantsExit = false;
-    this.stopSpin();
-    this.refresh();
-  }
+  /** Pixels de tela por pixel de arte agora. */
+  artScale(): number { return this.frame().s; }
 
-  /** Volta ao globo olhando o mesmo lugar, com o mesmo "para cima". */
-  exit(): void {
-    const size = this.fineSize();
-    const z = chartPointToSphere(this.chart, this.view.x, this.view.z, size) as V3;
-    const step = 2, cy = Math.cos(this.view.yaw), sy = Math.sin(this.view.yaw);
-    const ahead = chartPointToSphere(this.chart, this.view.x - sy * step, this.view.z - cy * step, size);
-    const uRaw: V3 = [ahead[0] - z[0], ahead[1] - z[1], ahead[2] - z[2]];
-    const k = uRaw[0] * z[0] + uRaw[1] * z[1] + uRaw[2] * z[2];
-    const u0: V3 = [uRaw[0] - z[0] * k, uRaw[1] - z[1] * k, uRaw[2] - z[2] * k];
-    const l = Math.hypot(u0[0], u0[1], u0[2]) || 1;
-    const u: V3 = [u0[0] / l, u0[1] / l, u0[2] / l];
-    const r: V3 = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]];
-    this.inMaquete = false;
-    this.wantsExit = false;
-    this.setOrientation(quatFromBasis(r, u, z));
-    this.zoom = Math.max(this.minZoom, (CUT_PIXELS * 0.86) / (this.baseRadius() * this.cellAngle));
-  }
-
-  /** Matriz de agora; recalcular depois de mudar a vista. */
-  refresh(): void {
-    const v = this.view;
-    const near = Math.max(1, v.distance * 0.1), far = v.distance * 4 + 200;
-    this.vp = multiply(perspective(v.fov, this.width / this.height, near, far), lookAt(eyeOf(v), [v.x, v.y, v.z], [0, 1, 0]));
-  }
-
-  /** Passou da aresta: a face vizinha vira o centro do plano e nenhum pedaço muda. */
-  rechart(): boolean {
-    const size = this.fineSize(), v = this.view;
-    let dir = -1;
-    if (v.x < 0) dir = 1; else if (v.x > size) dir = 0; else if (v.z < 0) dir = 2; else if (v.z > size) dir = 3;
-    if (dir < 0) return false;
-    const p = resolveFine(this.chart, v.x, size - v.z, size);
-    const l = (FACE_LINKS[this.chart] as readonly (typeof FACE_LINKS)[number][number][])[dir] as (typeof FACE_LINKS)[number][number];
-    v.x = p.x;
-    v.z = size - p.y;
-    // O plano gira do ângulo em que a vizinha estava aberta.
-    const turn = Math.atan2(l.uy, l.ux);
-    v.yaw += turn;
-    this.chartTurn += turn;
-    this.chart = l.to;
-    return true;
-  }
-
-  /** Pedaço na posição do plano atual. */
-  chunkAt(pcx: number, pcz: number): ChartChunk {
-    return chartChunk(this.chart, pcx, pcz, Math.round(Math.PI / 2 / this.cellAngle));
-  }
-
-  /** Ponto do chão no pixel, no plano. */
-  private rayToGround(sx: number, sy: number, groundY = 1): { x: number; z: number } | null {
-    const v = this.view, eye = eyeOf(v);
-    const fx = v.x - eye[0], fy = v.y - eye[1], fz = v.z - eye[2];
-    const fl = Math.hypot(fx, fy, fz);
-    const f: V3 = [fx / fl, fy / fl, fz / fl];
-    const rl = Math.hypot(f[2], f[0]) || 1;
-    const r: V3 = [-f[2] / rl, 0, f[0] / rl];
-    const u: V3 = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
-    const t = Math.tan((v.fov * Math.PI) / 360);
-    const nx = ((sx - this.width / 2) / (this.height / 2)) * t, ny = ((this.height / 2 - sy) / (this.height / 2)) * t;
-    const dx = f[0] + r[0] * nx + u[0] * ny, dy = f[1] + r[1] * nx + u[1] * ny, dz = f[2] + r[2] * nx + u[2] * ny;
-    if (dy >= -0.02) return null;
-    const k = (groundY - eye[1]) / dy;
-    return { x: eye[0] + dx * k, z: eye[2] + dz * k };
-  }
-
-  /** Cantos do que se vê no chão (no plano). Sempre pela inclinação média ou mais baixa: ao aproximar, o que a câmera vai mostrar já está carregado. */
-  footprint(): { x: number; z: number }[] {
-    const pts: { x: number; z: number }[] = [];
-    const keep = this.view.pitch;
-    this.view.pitch = Math.min(keep, PITCH_MID);
-    for (const [sx, sy] of [[0, 0], [this.width, 0], [this.width, this.height], [0, this.height]] as const) {
-      const p = this.rayToGround(sx, sy, 0);
-      if (p) pts.push(p);
+  /** Põe o zoom para `s` pixels de tela por pixel de arte aqui (a grade muda um pouco de tamanho pela face: acerta em poucas voltas). */
+  setArtScale(target: number): void {
+    target = Math.min(MAX_ART_SCALE, target);
+    for (let k = 0; k < 4; k++) {
+      const now = this.frame().s;
+      if (now <= 0) return;
+      this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, (this.zoom * target) / now));
+      this.cache = null;
     }
-    this.view.pitch = keep;
-    return pts;
+    this.alignRoll(1);
   }
 
-  private projectPlane(X: number, Y: number, Z: number): { x: number; y: number; visible: boolean } {
-    const m = this.vp;
-    const cw = (m[3] as number) * X + (m[7] as number) * Y + (m[11] as number) * Z + (m[15] as number);
-    const cx = (m[0] as number) * X + (m[4] as number) * Y + (m[8] as number) * Z + (m[12] as number);
-    const cy = (m[1] as number) * X + (m[5] as number) * Y + (m[9] as number) * Z + (m[13] as number);
-    return { x: ((cx / cw) * 0.5 + 0.5) * this.width + this.shakeX, y: (0.5 - (cy / cw) * 0.5) * this.height + this.shakeY, visible: cw > 0 };
+  /** De perto: os comandos andam no mapa plano. */
+  get near(): boolean { return this.frame().s >= NEAR_SCALE; }
+
+  /** Vida de perto à vista (bichos desenhados, ritmo de um mês por segundo). */
+  get lifeNear(): boolean { return this.frame().s >= LIFE_SCALE; }
+
+  /** Quanto o globo tem de ser endireitado para a grade ficar alinhada com a tela (radianos). */
+  private rollError(): number {
+    const size = this.fineSize(), p = super.centerPoint(), f = pointToFine(p, size), e = 0.25;
+    const a = chartPointToSphere(f.face, f.x, size - f.y, size), b = chartPointToSphere(f.face, f.x + e, size - f.y, size);
+    const va = this.worldToView(a as V3), vb = this.worldToView(b as V3);
+    const ang = Math.atan2(-(vb[1] - va[1]), vb[0] - va[0]);
+    const q = Math.round(ang / (Math.PI / 2)) * (Math.PI / 2);
+    return ang - q;
   }
 
-  // ---- Os mesmos comandos do globo, valendo na maquete ----
+  /** Gira em volta do centro da tela para a grade ficar alinhada (fração `amount` do que falta). */
+  private alignRoll(amount: number): void {
+    const err = this.rollError();
+    if (Math.abs(err) < 1e-7) return;
+    // Girar a vista no sentido anti-horário na tela gira o eixo da grade no sentido horário.
+    this.orientation = quatNormalize(quatMultiply(this.orientation, quatFromAxisAngle([0, 0, 1], -err * amount)));
+    this.cache = null;
+  }
+
+  /** Põe o centro da tela no ponto (X, Z) do mapa, com `s` pixels de tela por pixel de arte, mantendo o "para cima" da tela. */
+  private setNear(chart: number, X: number, Z: number, s: number): void {
+    const size = this.fineSize(), p = chartPointToSphere(chart, X, Z, size) as V3;
+    const l = Math.hypot(p[0], p[1], p[2]), z: V3 = [p[0] / l, p[1] / l, p[2] / l];
+    const up0 = this.viewToWorld([0, 1, 0]), k = up0[0] * z[0] + up0[1] * z[1] + up0[2] * z[2];
+    let u: V3 = [up0[0] - z[0] * k, up0[1] - z[1] * k, up0[2] - z[2] * k];
+    const ul = Math.hypot(u[0], u[1], u[2]);
+    u = ul < 1e-9 ? [0, 1, 0] : [u[0] / ul, u[1] / ul, u[2] / ul];
+    const r: V3 = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]];
+    this.orientation = quatFromBasis(r, u, z);
+    this.cache = null;
+    this.alignRoll(1);
+    // O zoom que dá esse `s` aqui (a grade não tem o mesmo tamanho em toda a face).
+    const now = this.frame().s;
+    if (now > 0) this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, (this.zoom * s) / now));
+    this.cache = null;
+  }
+
+  // ---- Mapa plano ↔ tela ----
+
+  /** Ponto do mapa (células finas) → tela, no mapa plano. */
+  flatToScreen(X: number, Z: number, out: { x: number; y: number } = { x: 0, y: 0 }): { x: number; y: number } {
+    const F = this.frame(), dx = X - F.X0, dz = Z - F.Z0;
+    out.x = this.centerX() + F.ax * dx + F.bx * dz;
+    out.y = this.centerY() + F.ay * dx + F.by * dz;
+    return out;
+  }
+
+  /** Tela → ponto do mapa, no mapa plano. */
+  screenToFlat(sx: number, sy: number): { X: number; Z: number } {
+    const F = this.frame(), dx = sx - this.centerX(), dy = sy - this.centerY();
+    const det = F.ax * F.by - F.bx * F.ay;
+    return { X: F.X0 + (F.by * dx - F.bx * dy) / det, Z: F.Z0 + (-F.ay * dx + F.ax * dy) / det };
+  }
+
+  /** Ponto do mapa → tela, com a curvatura da passagem (o mesmo que o desenho faz). */
+  chartToScreen(X: number, Z: number, out: { x: number; y: number } = { x: 0, y: 0 }): { x: number; y: number } {
+    const F = this.frame();
+    this.flatToScreen(X, Z, out);
+    if (F.t <= 0) return out;
+    const sp = super.worldToScreen(chartPointToSphere(F.chart, X, Z, this.fineSize()) as V3);
+    out.x += (sp.x - out.x) * F.t; out.y += (sp.y - out.y) * F.t;
+    return out;
+  }
+
+  /** Ponto do planeta → mapa da face do centro; null se a face dele não encosta na do centro. */
+  planeOf(p: readonly number[]): { x: number; z: number } | null {
+    const size = this.fineSize(), q = pointToFine(p, size), c = fineToChart(this.frame().chart, q.face, q.x, q.y, size);
+    return c ? { x: c.X, z: c.Z } : null;
+  }
+
+  /** O pedaço na posição do mapa. */
+  chunkAt(pcx: number, pcz: number): ChartChunk {
+    return chartChunk(this.frame().chart, pcx, pcz, this.coarseN);
+  }
+
+  chartPoint(X: number, Z: number): V3 {
+    return chartPointToSphere(this.frame().chart, X, Z, this.fineSize()) as V3;
+  }
+
+  /** Segue um ponto do mapa (acompanhar um animal): o centro anda uma fração até ele. */
+  follow(X: number, Z: number, k: number): void {
+    const F = this.frame();
+    this.setNear(F.chart, F.X0 + (X - F.X0) * k, F.Z0 + (Z - F.Z0) * k, F.s);
+  }
+
+  // ---- Os mesmos comandos do globo, valendo de perto ----
 
   override cellPixels(): number {
-    if (!this.inMaquete) return super.cellPixels();
-    return ((this.height / (2 * this.view.distance * Math.tan((this.view.fov * Math.PI) / 360))) * DETAIL);
+    return this.near ? this.frame().s * ART * DETAIL : super.cellPixels();
   }
 
   override drag(fromX: number, fromY: number, toX: number, toY: number): Quat {
-    if (!this.inMaquete) return super.drag(fromX, fromY, toX, toY);
-    const a = this.rayToGround(fromX, fromY), b = this.rayToGround(toX, toY);
-    if (a && b) {
-      this.userDrags++;
-      this.view.x += a.x - b.x;
-      this.view.z += a.z - b.z;
-      this.refresh();
-    }
+    if (!this.near) return super.drag(fromX, fromY, toX, toY);
+    const F = this.frame(), a = this.screenToFlat(fromX, fromY), b = this.screenToFlat(toX, toY);
+    this.userDrags++;
+    this.setNear(F.chart, F.X0 + a.X - b.X, F.Z0 + a.Z - b.Z, F.s);
     return quatIdentity();
   }
 
   override zoomAt(sx: number, sy: number, factor: number): void {
-    if (!this.inMaquete) { super.zoomAt(sx, sy, factor); return; }
-    const before = this.rayToGround(sx, sy);
-    const min = this.minDistance(), limit = this.entryDistance() * EXIT_FACTOR;
-    const next = this.view.distance / factor;
-    if (next > limit) { this.wantsExit = true; return; }
-    this.view.distance = Math.max(min, next);
-    this.applyPitch();
-    this.refresh();
-    const after = this.rayToGround(sx, sy);
-    if (before && after) {
-      this.view.x += before.x - after.x;
-      this.view.z += before.z - after.z;
-      this.refresh();
-    }
+    if (this.zoomLocked) return;
+    const F = this.frame();
+    const next = Math.min(MAX_ART_SCALE, F.s * factor);
+    if (!this.near || next < NEAR_SCALE) { super.zoomAt(sx, sy, factor); this.cache = null; return; }
+    // O ponto sob o dedo fica parado.
+    const P = this.screenToFlat(sx, sy), k = F.s / next;
+    const X = P.X + (F.X0 - P.X) * k, Z = P.Z + (F.Z0 - P.Z) * k;
+    this.setNear(F.chart, X, Z, next);
   }
-
-  /** Ponto do planeta no plano da maquete (null: fora das faces abertas). */
-  planeOf(p: readonly number[]): { x: number; z: number } | null {
-    const size = this.fineSize(), q = pointToFine(p, size), c = fineToChart(this.chart, q.face, q.x, q.y, size);
-    return c ? { x: c.X, z: c.Z } : null;
-  }
-
-  /** Plano → tela, para a camada de cima. */
-  project(x: number, y: number, z: number): { x: number; y: number; visible: boolean } { return this.projectPlane(x, y, z); }
 
   override turnView(amount: number): boolean {
-    if (!this.inMaquete) return false;
-    this.view.yaw -= amount * 1.3;
-    this.refresh();
+    if (!this.near) return false;
+    const cx = this.centerX(), cy = this.centerY();
+    this.drag(cx, cy, cx - amount * this.width * 0.55, cy);
     return true;
   }
 
-  override screenToView(sx: number, sy: number): V3 | null {
-    return this.inMaquete ? [0, 0, 1] : super.screenToView(sx, sy);
-  }
-
   override pick(sx: number, sy: number): V3 | null {
-    if (!this.inMaquete) return super.pick(sx, sy);
-    const p = this.rayToGround(sx, sy);
-    return p ? (chartPointToSphere(this.chart, p.x, p.z, this.fineSize()) as V3) : null;
+    const F = this.frame();
+    if (F.t >= 0.5) return super.pick(sx, sy);
+    const P = this.screenToFlat(sx, sy);
+    return this.chartPoint(P.X, P.Z);
   }
 
   override worldToScreen(p: V3): { x: number; y: number; visible: boolean } {
-    if (!this.inMaquete) return super.worldToScreen(p);
-    const size = this.fineSize(), q = pointToFine(p, size), c = fineToChart(this.chart, q.face, q.x, q.y, size);
-    if (!c) return { x: -1e4, y: -1e4, visible: false };
-    return this.projectPlane(c.X, 1, c.Z);
+    const F = this.frame();
+    const sphere = super.worldToScreen(p);
+    if (F.t >= 1 || !sphere.visible) return sphere;
+    const c = this.planeOf(p);
+    if (!c) return sphere;
+    const flat = this.flatToScreen(c.x, c.z);
+    return { x: flat.x + (sphere.x - flat.x) * F.t, y: flat.y + (sphere.y - flat.y) * F.t, visible: true };
   }
 
-  override centerPoint(): V3 {
-    if (!this.inMaquete) return super.centerPoint();
-    return chartPointToSphere(this.chart, this.view.x, this.view.z, this.fineSize()) as V3;
+  override setOrientation(q: Quat): void {
+    super.setOrientation(q);
+    this.cache = null;
   }
 
   override update(dt: number): boolean {
-    return this.inMaquete ? false : super.update(dt);
+    let moved = false;
+    if (!this.near) moved = super.update(dt);
+    else this.stopSpin();
+    // Chegando perto, o globo se endireita aos poucos: ao virar mapa plano, a grade já está alinhada com a tela.
+    const s = this.frame().s;
+    if (s > 0.06) {
+      const err = Math.abs(this.rollError());
+      if (err > 1e-5) { this.alignRoll(Math.min(1, dt * 6 * smooth(0.06, NEAR_SCALE, s) + (s >= NEAR_SCALE ? 1 : 0))); moved = true; }
+    }
+    return moved;
   }
 }
-
-export type { ChartChunk, Place };
-export const CHUNK_SIZE = CHUNK_CELLS;

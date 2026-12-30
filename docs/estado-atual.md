@@ -13,13 +13,40 @@ suspensa (uma proposta por item).
 Para voltar ao 3D: tag **`m3-maquete-3d`** (commit `0f3ce8b`).
 
 - [x] **T1** tag `m3-maquete-3d` e `docs/M3-estilo.md`
-- [ ] T2 cena completa no jogo: savana com rio, árvores, animais vivos e zoom contínuo até o globo
+- [x] **T2** cena completa no jogo: savana com rio, árvores, animais vivos e zoom contínuo até o globo
 - [ ] T3 folha de imagens do que os vídeos não mostram (para o usuário validar)
 - [ ] T4 todos os biomas, plantas, rios, lagos e costas
 - [ ] T5 todas as espécies de terra, com andar, comer, caçar, filhote, morte e sangue leve; ícones do cartão Vida
 - [ ] T6 fogo, fumaça, explosão, cratera e árvore queimada
 - [ ] T7 o que o usuário validar da folha
 - [ ] T8 apagar o 3D que sobrou, medir tudo, docs e descrição do PR
+
+### T2: como ficou (código em `src/pixel/`)
+- **Câmera única** (`src/render/view-camera.ts`): o estado é o do globo; dele sai o `s` (pixels de tela por pixel de arte, até 8). De perto (s ≥ 0,2) arrastar e
+  aproximar andam no mapa plano da face, sem giro nem inclinação; o globo se endireita sozinho ao chegar perto, para a grade ficar alinhada com a tela.
+- **Zoom contínuo:** de 0,5 a 0,2 o mapa plano se curva até a esfera (mesma malha, sem corte); de 0,26 a 0,2 os pedaços somem por cima do globo;
+  o globo mostra o **mapa fino** (uma cor por célula fina, com rios, lagos e a parte que é copa) e os **pontinhos das árvores** até 0,08; de 0,08 a 0,03
+  volta às cores do M2. A luz do globo some ao chegar perto (a vista de perto é chapada, como no vídeo).
+- **Pedaços** de 32 × 32 células finas = 512 × 512 pixels de arte, pintados em 3 ajudantes: nível 0 (1 pixel de arte por texel) de perto, nível 1 abaixo
+  de s = 0,5 e nível 2 abaixo de 0,35. **Plantas e sombras são desenhos soltos** (atlas com 3 tamanhos): ficam em pé e com a sombra para a direita e para
+  baixo mesmo quando o pedaço vem girado da face vizinha; todas as sombras numa máscara (sombra sobre sombra não escurece mais).
+- **Bichos:** a mesma regra da maquete (população do bloco da ecologia, nascer, pastar, caçar, fugir, morrer, sangue leve), agora como desenhos 2D de lado,
+  virados para onde andam. Os desenhos ainda são os provisórios (a T5 refaz todos).
+- Desastres de perto: por enquanto os mesmos do globo, por cima (a T6 faz os de pixel).
+- O 3D antigo ainda está no código, sem uso (sai na T8); a câmera antiga virou `src/render/maquete-camera.ts` só para ele compilar.
+
+**Medições da T2 (Firefox no notebook, janela 1920×1080, relógio da GPU, servidor de desenvolvimento, savana com rio da semente `terra`):**
+| Zoom (s) | GPU mediana / pior | CPU por quadro | Pedaços | Desenhos de pé |
+|---:|---:|---:|---:|---:|
+| 4 (perto) | 0,54 / 0,96 ms | 0,14 ms | 4 | 1.596 |
+| 1 | 0,87 / 1,04 ms | 1,1 ms | 15 | 5.442 |
+| 0,5 (árvores inteiras) | 1,07 / 1,38 ms | 1,6 ms | 77 | 23.747 |
+| 0,3 | 2,37 / 2,79 ms | ~1,3 ms | 180 | 98.732 |
+| 0,21 (passagem) | 3,16 / 3,56 ms | 1,1 ms | 315 | 150.976 |
+| 0,15 / 0,08 / 0,05 / 0,035 (globo) | 1,7 / 2,0 / 5,9 / 3,7 ms (pior 7,1) | — | — | — |
+
+Recomposição da vista de perto (refazer tudo à vista): 0,13 s (s = 4), 0,31 s (1), 0,71 a 0,88 s (0,5), 0,37 s (0,34), 0,48 s (0,3), 0,74 s (0,22);
+pior quadro durante ela 18 a 28 ms. Meta de 1 s fechada. O "Medir desempenho" completo (build de produção) roda na T8.
 
 **Push:** a chave SSH do notebook está recusando assinar nesta sessão; o push vai por HTTPS com o login do `gh`.
 

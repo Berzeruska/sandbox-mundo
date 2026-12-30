@@ -91,7 +91,7 @@ export class GlobeRenderer {
 
   /** Por que o desenho está simplificado (vazio = completo). Aparece no painel Dados. */
   fallbackReason = '';
-  private contextLosses = 0;
+  contextLosses = 0;
   /** Bloco reaproveitado para os envios parciais. */
   private packBuffer = new Uint8Array(0);
   private lost = false;
@@ -112,6 +112,12 @@ export class GlobeRenderer {
   /** Troca suave das cores do clima (B4): cópia da textura antiga na CPU e a textura na GPU. */
   private fade: ClimateFade;
   private oldTexture: WebGLTexture | null = null;
+  /** Mapa fino da vista de perto (6 faces de n × 4 células), e quanto dele aparece. */
+  private farTexture: WebGLTexture | null = null;
+  private farSize = 0;
+  pixelMix = 0;
+  pixelDots = 0;
+  pixelFlat = 0;
   /** Câmera e movimento do último quadro (a imagem da recomposição sai igual a ele). */
   private lastCamera: Camera | null = null;
   private lastMotion: PlateMotionUniforms | null = null;
@@ -132,6 +138,9 @@ export class GlobeRenderer {
     canvas.addEventListener('webglcontextrestored', () => {
       this.lost = false;
       this.snap = null;
+      this.farTexture = null;
+      this.farSize = 0;
+      this.farFaces = 0;
       this.snapValid = false;
       // A GPU reiniciou: se foi com o shader completo, volta com o simplificado (mais leve).
       if (this.motionSupported) {
@@ -177,7 +186,7 @@ export class GlobeRenderer {
     }
     // Se até o simplificado falhar, o erro sobe e aparece na tela (App).
     this.program ??= linkProgram(gl, VERTEX_SHADER, fragmentShader(false));
-    for (const name of ['uCells', 'uNoise', 'uN', 'uCenter', 'uRadius', 'uRot', 'uLight', 'uCellAngle', 'uPlates', 'uMoving', 'uPlateAxis', 'uPlateCenter', 'uPlateTotal', 'uPlateBase', 'uMaxDelta', 'uRidgeColor', 'uCellsPrev', 'uPlatesPrev', 'uPlateBasePrev', 'uFade', 'uMaxDeltaPrev', 'uDeposits', 'uDepositsPrev', 'uResLayer', 'uRiftColor', 'uClouds', 'uCloudTime', 'uStormCount', 'uStorms', 'uStormPower', 'uDustCount', 'uDust', 'uDustPower', 'uPass', 'uSnap', 'uSnapOn', 'uSnapRot', 'uSnapCenter', 'uSnapRadius', 'uSnapSize', 'uSnapDelta', 'uCellsOld', 'uClimateOn', 'uClimateNow']) {
+    for (const name of ['uCells', 'uNoise', 'uN', 'uCenter', 'uRadius', 'uRot', 'uLight', 'uCellAngle', 'uPlates', 'uMoving', 'uPlateAxis', 'uPlateCenter', 'uPlateTotal', 'uPlateBase', 'uMaxDelta', 'uRidgeColor', 'uCellsPrev', 'uPlatesPrev', 'uPlateBasePrev', 'uFade', 'uMaxDeltaPrev', 'uDeposits', 'uDepositsPrev', 'uResLayer', 'uRiftColor', 'uClouds', 'uCloudTime', 'uStormCount', 'uStorms', 'uStormPower', 'uDustCount', 'uDust', 'uDustPower', 'uPass', 'uSnap', 'uSnapOn', 'uSnapRot', 'uSnapCenter', 'uSnapRadius', 'uSnapSize', 'uSnapDelta', 'uCellsOld', 'uClimateOn', 'uClimateNow', 'uFar', 'uPixelMix', 'uDots', 'uFlat']) {
       this.uniforms[name] = gl.getUniformLocation(this.program, name);
     }
     this.vao = gl.createVertexArray();
@@ -476,6 +485,28 @@ export class GlobeRenderer {
     if (pass === 2) this.snapFresh = false;
   }
 
+  /** Linhas `y0` a `y1` de uma face do mapa fino (RGBA, `size` de largura). */
+  setFarRows(face: number, y0: number, y1: number, size: number, rgba: Uint8Array): void {
+    if (this.lost) return;
+    const gl = this.gl;
+    if (!this.farTexture || this.farSize !== size) {
+      if (this.farTexture) gl.deleteTexture(this.farTexture);
+      this.farTexture = gl.createTexture();
+      this.farSize = size;
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.farTexture);
+      gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, size, size, 6);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    }
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.farTexture);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, y0, face, size, y1 - y0, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
+  }
+
+  /** Mapa fino carregado (as 6 faces chegaram). */
+  farFaces = 0;
+
   /** Um desenho do globo. `pass`: 0 normal; 1 imagem guardada (no framebuffer dela); 2 só a imagem. */
   private render(camera: Camera, motion: PlateMotionUniforms | undefined, pass: 0 | 1 | 2): void {
     if (this.lost || !this.program) return;
@@ -507,6 +538,9 @@ export class GlobeRenderer {
     gl.bindTexture(gl.TEXTURE_2D, pass !== 1 && snap ? snap.tex : null);
     gl.activeTexture(gl.TEXTURE8);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.oldTexture);
+    const far = this.pixelMix > 0 && this.farTexture !== null;
+    gl.activeTexture(gl.TEXTURE9);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, far ? this.farTexture : null);
     gl.activeTexture(gl.TEXTURE0);
     const u = this.uniforms;
     gl.uniform1i(u.uCells ?? null, 0);
@@ -518,6 +552,10 @@ export class GlobeRenderer {
     gl.uniform1i(u.uDepositsPrev ?? null, 6);
     gl.uniform1i(u.uSnap ?? null, 7);
     gl.uniform1i(u.uCellsOld ?? null, 8);
+    gl.uniform1i(u.uFar ?? null, 9);
+    gl.uniform1f(u.uPixelMix ?? null, far ? this.pixelMix : 0);
+    gl.uniform1f(u.uDots ?? null, far ? this.pixelDots : 0);
+    gl.uniform1f(u.uFlat ?? null, this.pixelFlat);
     gl.uniform1i(u.uClimateOn ?? null, this.fade.active() ? 1 : 0);
     gl.uniform1f(u.uClimateNow ?? null, ClimateFade.stamp(performance.now()));
     gl.uniform1i(u.uPass ?? null, pass);

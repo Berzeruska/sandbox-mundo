@@ -1,0 +1,261 @@
+import { Biome } from '../world/biomes';
+import { CellState } from '../world/disasters/ground';
+import { coarseIndex, DETAIL } from '../maquete/chart';
+import { RIVER_FLOW, type Hydro } from '../maquete/rivers';
+import { h3 } from './raster';
+import type { PlantKind } from './plants';
+
+/**
+ * Da grade grande do mundo para o pixel de arte (`docs/M3-estilo.md`, escala: 1 célula fina = 16 × 16 pixels de arte).
+ * Uma janela de células grandes (com folga em volta, atravessando as arestas do cubo) dá: costa e limites ondulados, bioma, rios em curva,
+ * lagos e o sorteio das plantas. Mesma posição, mesmo resultado: o pedaço de perto, o de longe e o mapa do globo saem da mesma conta.
+ */
+export const ART = 16;
+
+/** O chão de todas as células grandes, copiado da simulação. */
+export interface CoarseWorld {
+  n: number;
+  height: Int16Array;
+  /** Cor do globo; o bioma está nos 4 bits baixos do alfa. */
+  rgba: Uint8Array;
+  cover: Uint8Array;
+  state: Uint8Array;
+  deposit: Uint8Array;
+  ice: Uint8Array;
+  temp: Int8Array;
+  volcano: Uint8Array;
+}
+
+/** Ruído de valor em 2D, suave, em [-1, 1]. */
+export function vnoise(x: number, z: number, seed: number): number {
+  const ix = Math.floor(x), iz = Math.floor(z), u = x - ix, v = z - iz;
+  const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+  const a = h3(ix, iz, seed), b = h3(ix + 1, iz, seed), c = h3(ix, iz + 1, seed), d = h3(ix + 1, iz + 1, seed);
+  return 2 * ((a + (b - a) * su) * (1 - sv) + (c + (d - c) * su) * sv) - 1;
+}
+
+export interface RiverSeg { ax: number; az: number; bx: number; bz: number; half: number }
+
+/**
+ * Janela de células grandes em volta de um pedaço (ou de uma face inteira, para o mapa do globo).
+ * Coordenadas: `X`, `Z` finos da face (Z = N − y). Célula grande (i, j) ocupa [4i, 4i + 4) × [4j, 4j + 4).
+ */
+export class CellWindow {
+  readonly size: number;
+  readonly cell: Int32Array;
+  readonly h: Float32Array;
+  readonly biome: Uint8Array;
+  readonly cover: Float32Array;
+  readonly state: Uint8Array;
+  readonly ice: Uint8Array;
+  readonly temp: Int8Array;
+  readonly lake: Float32Array;
+  readonly fine: number;
+  rivers: RiverSeg[] = [];
+
+  constructor(readonly w: CoarseWorld, readonly hydro: Hydro | null, readonly face: number, readonly x0: number, readonly z0: number, size: number, withRivers = true) {
+    this.size = size;
+    const n = w.n, k = size * size;
+    this.fine = n * DETAIL;
+    this.cell = new Int32Array(k); this.h = new Float32Array(k); this.biome = new Uint8Array(k); this.cover = new Float32Array(k);
+    this.state = new Uint8Array(k); this.ice = new Uint8Array(k); this.temp = new Int8Array(k); this.lake = new Float32Array(k);
+    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+      const c = coarseIndex(n, face, x0 + i, n - 1 - (z0 + j)), q = j * size + i;
+      this.cell[q] = c;
+      this.h[q] = w.height[c] as number;
+      this.biome[q] = (w.rgba[c * 4 + 3] as number) & 15;
+      this.cover[q] = (w.cover[c] as number) / 255;
+      this.state[q] = w.state[c] as number;
+      this.ice[q] = w.ice[c] as number;
+      this.temp[q] = w.temp[c] as number;
+      this.lake[q] = hydro && hydro.lake[c] && !w.ice[c] ? 1 : 0;
+    }
+    if (withRivers) this.rivers = riverSegments(this);
+  }
+
+  /** Índice na janela da célula grande sob (X, Z), presa à borda. */
+  at(X: number, Z: number): number {
+    const i = Math.max(0, Math.min(this.size - 1, Math.floor(X / DETAIL) - this.x0)), j = Math.max(0, Math.min(this.size - 1, Math.floor(Z / DETAIL) - this.z0));
+    return j * this.size + i;
+  }
+
+  /** Campo das células, bilinear entre os centros. */
+  bilinear(a: Float32Array, X: number, Z: number): number {
+    const u = X / DETAIL - 0.5 - this.x0, v = Z / DETAIL - 0.5 - this.z0, s = this.size;
+    const iu = Math.max(0, Math.min(s - 2, Math.floor(u))), iv = Math.max(0, Math.min(s - 2, Math.floor(v)));
+    const tu = Math.max(0, Math.min(1, u - iu)), tv = Math.max(0, Math.min(1, v - iv)), q = iv * s + iu;
+    return ((a[q] as number) * (1 - tu) + (a[q + 1] as number) * tu) * (1 - tv) + ((a[q + s] as number) * (1 - tu) + (a[q + s + 1] as number) * tu) * tv;
+  }
+
+  /**
+   * Quanto a costa e os limites ondulam no ponto, em células finas. Perto das arestas da face a ondulação some: dos dois lados da aresta o desenho é o mesmo.
+   */
+  warp(X: number, Z: number, out: Float32Array): void {
+    const edge = Math.min(X, Z, this.fine - X, this.fine - Z), fade = Math.max(0, Math.min(1, edge / 12));
+    const f = this.face * 7;
+    out[0] = (vnoise(X * 0.085, Z * 0.085, 11 + f) * 3.4 + vnoise(X * 0.29, Z * 0.29, 13 + f) * 0.9) * fade;
+    out[1] = (vnoise(X * 0.085, Z * 0.085, 17 + f) * 3.4 + vnoise(X * 0.29, Z * 0.29, 19 + f) * 0.9) * fade;
+  }
+
+  /** Distância (em células finas) até o rio mais perto menos a meia-largura: negativa dentro do rio. */
+  river(X: number, Z: number): number {
+    let best = 99;
+    for (const s of this.rivers) {
+      const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz || 1;
+      if (X < Math.min(s.ax, s.bx) - 3 || X > Math.max(s.ax, s.bx) + 3 || Z < Math.min(s.az, s.bz) - 3 || Z > Math.max(s.az, s.bz) + 3) continue;
+      const t = Math.max(0, Math.min(1, ((X - s.ax) * dx + (Z - s.az) * dz) / l2));
+      const d = Math.hypot(X - (s.ax + dx * t), Z - (s.az + dz * t)) - s.half;
+      if (d < best) best = d;
+    }
+    return best;
+  }
+}
+
+/** Largura do rio na tela de perto: fino como no vídeo, mais largo onde junta mais água. */
+export function riverHalf(flow: number): number {
+  return Math.max(0.28, Math.min(1.1, 0.12 + Math.sqrt(flow) * 0.03));
+}
+
+/** Trechos de rio da janela, em curva: cada nó anda para o meio do caminho entre o de cima e o de baixo (como na maquete, `src/maquete/world-fields.ts`). */
+function riverSegments(win: CellWindow): RiverSeg[] {
+  const out: RiverSeg[] = [], hydro = win.hydro;
+  if (!hydro) return out;
+  const n = win.w.n, S = win.size, K = S * S;
+  const nodeX = new Float32Array(K), nodeZ = new Float32Array(K);
+  for (let q = 0; q < K; q++) {
+    const c = win.cell[q] as number, rest = c % (n * n), x = rest % n, y = Math.floor(rest / n);
+    const edge = x === 0 || y === 0 || x === n - 1 || y === n - 1;
+    nodeX[q] = (win.x0 + (q % S) + 0.5) * DETAIL + (edge ? 0 : (h3(c, 5, 7) - 0.5) * 2.6);
+    nodeZ[q] = (win.z0 + Math.floor(q / S) + 0.5) * DETAIL + (edge ? 0 : (h3(c, 6, 9) - 0.5) * 2.6);
+  }
+  const flowOf = (q: number): number => hydro.flow[win.cell[q] as number] as number;
+  const down = new Int32Array(K).fill(-1), up = new Int32Array(K).fill(-1);
+  for (let q = 0; q < K; q++) {
+    const p = hydro.parent[win.cell[q] as number] as number, i = q % S;
+    if (p < 0) continue;
+    if (i + 1 < S && win.cell[q + 1] === p) down[q] = q + 1;
+    else if (i > 0 && win.cell[q - 1] === p) down[q] = q - 1;
+    else if (q + S < K && win.cell[q + S] === p) down[q] = q + S;
+    else if (q - S >= 0 && win.cell[q - S] === p) down[q] = q - S;
+  }
+  for (let q = 0; q < K; q++) {
+    const d = down[q] as number;
+    if (d >= 0 && flowOf(q) >= RIVER_FLOW && ((up[d] as number) < 0 || flowOf(q) > flowOf(up[d] as number))) up[d] = q;
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const ox = nodeX.slice(), oz = nodeZ.slice();
+    for (let q = 0; q < K; q++) {
+      const a = up[q] as number, b = down[q] as number;
+      if (a < 0 || b < 0 || flowOf(q) < RIVER_FLOW) continue;
+      const c = win.cell[q] as number, rest = c % (n * n), x = rest % n, y = Math.floor(rest / n);
+      if (x === 0 || y === 0 || x === n - 1 || y === n - 1) continue;
+      nodeX[q] = ((ox[a] as number) + 2 * (ox[q] as number) + (ox[b] as number)) / 4;
+      nodeZ[q] = ((oz[a] as number) + 2 * (oz[q] as number) + (oz[b] as number)) / 4;
+    }
+  }
+  for (let q = 0; q < K; q++) {
+    const c = win.cell[q] as number, flow = hydro.flow[c] as number;
+    if (flow < RIVER_FLOW || (win.w.height[c] as number) <= 0 || (win.w.ice[c] as number) || (hydro.lake[c] as number)) continue;
+    const p = down[q] as number;
+    if (p < 0) continue;
+    const half = riverHalf(flow);
+    const cx = nodeX[q] as number, cz = nodeZ[q] as number, px = nodeX[p] as number, pz = nodeZ[p] as number;
+    const m0x = (cx + px) / 2, m0z = (cz + pz) / 2;
+    out.push({ ax: cx, az: cz, bx: m0x, bz: m0z, half });
+    const pp = down[p] as number;
+    if (pp < 0) { out.push({ ax: m0x, az: m0z, bx: px, bz: pz, half }); continue; }
+    const m1x = (px + (nodeX[pp] as number)) / 2, m1z = (pz + (nodeZ[pp] as number)) / 2;
+    let qx = m0x, qz = m0z;
+    for (let t = 1; t <= 5; t++) {
+      const u = t / 5, v = 1 - u;
+      const rx = v * v * m0x + 2 * v * u * px + u * u * m1x, rz = v * v * m0z + 2 * v * u * pz + u * u * m1z;
+      out.push({ ax: qx, az: qz, bx: rx, bz: rz, half });
+      qx = rx; qz = rz;
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Plantas: um ponto candidato a cada 8 pixels de arte (meia célula fina); cada bioma sorteia o que nasce.
+
+export const PLANT_STEP = 0.5;
+
+interface Entry { kind: PlantKind; chance: number; cluster: number }
+const e = (kind: PlantKind, chance: number, cluster = 0): Entry => ({ kind, chance, cluster });
+
+/** Por bioma: chance por ponto candidato; `cluster` junta em matas (0 = espalhado). */
+export const FLORA: Partial<Record<number, readonly Entry[]>> = {
+  [Biome.Savanna]: [e('acacia', 0.016, 0.5), e('baobab', 0.0014), e('shrub', 0.012, 0.3), e('berryShrub', 0.004, 0.3), e('savannaGrass', 0.045), e('rock', 0.002)],
+  [Biome.Grassland]: [e('midTree', 0.008, 0.6), e('oak', 0.004, 0.6), e('shrub', 0.03, 0.3), e('berryShrub', 0.006, 0.3), e('tallGrass', 0.05), e('flowers', 0.025), e('rock', 0.006)],
+  [Biome.TemperateForest]: [e('oak', 0.09, 0.45), e('midTree', 0.11, 0.45), e('shrub', 0.04), e('berryShrub', 0.012), e('tallGrass', 0.02), e('flowers', 0.01), e('rock', 0.006)],
+  [Biome.TropicalForest]: [e('tropical', 0.2, 0.3), e('midTree', 0.06, 0.3), e('palm', 0.012), e('shrub', 0.08), e('berryShrub', 0.01)],
+  [Biome.Taiga]: [e('pine', 0.24, 0.45), e('shrub', 0.02), e('moss', 0.03), e('rock', 0.012), e('boulder', 0.003)],
+  [Biome.Tundra]: [e('tundraShrub', 0.04, 0.3), e('moss', 0.06), e('rock', 0.012), e('boulder', 0.003)],
+  [Biome.Steppe]: [e('desertShrub', 0.02, 0.3), e('savannaGrass', 0.05), e('rock', 0.008)],
+  [Biome.HotDesert]: [e('cactusTall', 0.003), e('cactusLow', 0.004), e('desertShrub', 0.006), e('sandRock', 0.008)],
+  [Biome.ColdDesert]: [e('sandRock', 0.008), e('desertShrub', 0.01), e('rock', 0.004)],
+  [Biome.Swamp]: [e('mangrove', 0.05, 0.4), e('reedClump', 0.08), e('shrub', 0.03)],
+  [Biome.Mountain]: [e('pine', 0.04, 0.5), e('rock', 0.03), e('boulder', 0.01), e('shrub', 0.02)],
+  [Biome.Beach]: [e('palm', 0.003)],
+  [Biome.SnowyPeak]: [e('rock', 0.004)],
+};
+
+const ROCKS = new Set<PlantKind>(['rock', 'sandRock', 'boulder']);
+export const TREES = new Set<PlantKind>(['acacia', 'baobab', 'pine', 'snowPine', 'oak', 'midTree', 'tropical', 'palm', 'mangrove', 'cactusTall']);
+
+export type PlantStateName = 'adult' | 'young' | 'dry' | 'burned';
+
+/** Estado da planta pelo estado da célula (o fogo deixa queimada) e um sorteio. Null: não há planta (lava, cratera, água). */
+export function plantStateOf(cell: number, cover: number, r: number): PlantStateName | null {
+  if (cell === CellState.Burning || cell === CellState.Burned || cell === CellState.Ash) return 'burned';
+  if (cell === CellState.Lava || cell === CellState.Basalt || cell === CellState.Impact || cell === CellState.Ejecta || cell === CellState.Surge || cell === CellState.Flooded || cell === CellState.Lake || cell === CellState.Wave || cell === CellState.Meltwater) return null;
+  if (cell === CellState.Heat) return r < 0.6 ? 'dry' : null;
+  if (cover < 0.55) return r < cover ? 'young' : null;
+  return r < 0.12 ? 'young' : r < 0.14 ? 'dry' : 'adult';
+}
+
+export interface PlantPick { kind: PlantKind; state: PlantStateName; variant: number; x: number; z: number }
+
+/**
+ * O que nasce no ponto candidato (gx, gz) da face (posição em células finas, com sorteio dentro da meia célula), ou null.
+ * `biomeAt`, `coverAt`, `stateAt`, `tempAt` e `clusterAt` vêm de quem chama (o pedaço ou o mapa do globo), com a mesma ondulação da costa.
+ */
+export function pickPlant(face: number, gx: number, gz: number, biome: number, cover: number, state: number, temp: number, cluster: number): PlantPick | null {
+  const list = FLORA[biome];
+  if (!list) return null;
+  const r = h3(gx, gz, 401 + face);
+  let edge = 0;
+  for (const it of list) {
+    const rock = ROCKS.has(it.kind);
+    const inside = it.cluster > 0 ? Math.max(0.15, Math.min(1.9, 1 + cluster * it.cluster * 2.4)) : 1;
+    edge += it.chance * inside * (rock ? 1 : Math.max(0.55, cover));
+    if (r >= edge) continue;
+    const rs = h3(gx, gz, 409 + face);
+    const st: PlantStateName | null = rock ? 'adult' : plantStateOf(state, cover, rs);
+    if (!st) return null;
+    const kind: PlantKind = it.kind === 'pine' && temp < -7 ? 'snowPine' : it.kind;
+    const x = (gx + 0.15 + h3(gx, gz, 413 + face) * 0.7) * PLANT_STEP, z = (gz + 0.15 + h3(gx, gz, 419 + face) * 0.7) * PLANT_STEP;
+    return { kind, state: rock && st !== 'adult' ? 'adult' : st, variant: Math.floor(h3(gx, gz, 421 + face) * 3), x, z };
+  }
+  return null;
+}
+
+/** Mancha que junta as árvores em matas: ruído largo, em [-1, 1]. */
+export function clusterNoise(face: number, X: number, Z: number): number {
+  return vnoise(X * 0.07, Z * 0.07, 431 + face) * 0.75 + vnoise(X * 0.21, Z * 0.21, 433 + face) * 0.25;
+}
+
+/** Estados de célula que trocam a cor do chão. */
+export function groundStateKind(state: number): 'burned' | 'ash' | 'lava' | 'basalt' | 'dirt' | 'flood' | 'mud' | null {
+  switch (state) {
+    case CellState.Burning: case CellState.Burned: return 'burned';
+    case CellState.Ash: return 'ash';
+    case CellState.Lava: return 'lava';
+    case CellState.Basalt: return 'basalt';
+    case CellState.Impact: case CellState.Ejecta: case CellState.Slide: case CellState.Crack: return 'dirt';
+    case CellState.Flooded: case CellState.Surge: case CellState.Wave: case CellState.Meltwater: case CellState.Lake: return 'flood';
+    case CellState.Mud: case CellState.Outwash: return 'mud';
+    default: return null;
+  }
+}

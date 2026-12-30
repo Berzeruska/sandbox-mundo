@@ -584,6 +584,29 @@ ivec3 texelOf(vec3 p) {
   return ivec3(texel, face);
 }
 
+// Vista em pixel 2D (\`docs/M3-estilo.md\`, item 9): ao chegar perto, o globo passa a mostrar o mapa fino (uma cor por célula fina,
+// com rios e o quanto dela é copa) e, mais perto, os pontinhos das árvores. Média dos pontinhos = cor da célula: some sem salto.
+uniform highp sampler2DArray uFar;
+uniform float uPixelMix; // 0 = cores do globo; 1 = mapa fino
+uniform float uDots;     // 0–1: pontinhos das árvores
+uniform float uFlat;     // 0–1: tira a luz do globo (a vista de perto é chapada, como no vídeo)
+vec3 pixelFar(vec3 p) {
+  int face; vec3 n; vec3 u; vec3 v;
+  faceFrame(p, face, n, u, v);
+  vec2 ab = atanQuarter(vec2(dot(p, u), dot(p, v)) / dot(p, n));
+  float N = float(uN * 4);
+  vec2 f = clamp((ab + 1.0) * 0.5 * N, vec2(0.0), vec2(N - 0.01));
+  vec4 c = texelFetch(uFar, ivec3(ivec2(floor(f)), face), 0);
+  if (uDots > 0.0 && c.a > 0.0) {
+    vec2 sp = floor(f * 2.0);
+    float h = fract(sin(dot(sp, vec2(12.9898, 78.233)) + float(face) * 37.719) * 43758.5453);
+    float d = c.a;
+    vec3 dotted = h < d ? c.rgb * 0.62 : c.rgb * min((1.0 - 0.62 * d) / max(1.0 - d, 0.05), 1.35);
+    c.rgb = mix(c.rgb, dotted, uDots);
+  }
+  return c.rgb;
+}
+
 // Troca suave das cores que o clima muda (B4, \`src/render/climate-fade.ts\`): a cor antiga (rgb) e a
 // hora da troca (alfa) numa textura à parte; só lida enquanto alguma troca está andando.
 uniform sampler2DArray uCellsOld;
@@ -654,6 +677,9 @@ ${motion ? `  int pl = -1;
   if (uPass == 2) {
     // Quadro da recomposição: mostra a imagem que acabou de ser guardada (a transição começa nela).
     base = texelFetch(uSnap, ivec2(gl_FragCoord.xy), 0).rgb;
+  } else if (uPixelMix >= 1.0 && uPass == 0) {
+    // Mapa fino cobrindo tudo: o relevo do globo nem é calculado (a cor final seria a mesma).
+    base = pixelFar(p);
   } else {
     base = surface(p, cellPx, pl);
   }
@@ -663,12 +689,13 @@ ${motion ? `  int pl = -1;
     return;
   }
   // Transição suave depois de uma recomposição: mistura com a composição anterior.
-  if (uFade < 1.0 && uPass == 0) {
+  if (uFade < 1.0 && uPass == 0 && uPixelMix < 1.0) {
     vec3 prev;
     int plPrev;
     if (uSnapOn == 0 || !snapAt(p, pl, prev)) prev = surfacePrev(p, cellPx, plPrev);
     base = mix(prev, base, uFade);
-  }` : `  vec3 base = surface(p, cellPx);`}
+  }` : `  vec3 base = uPixelMix >= 1.0 ? pixelFar(p) : surface(p, cellPx);`}
+  if (uPixelMix > 0.0 && uPixelMix < 1.0) base = mix(base, pixelFar(p), uPixelMix);
   // Nuvens (T10): somem ao aproximar a câmera (a partir de ~2 px por célula).
   float cloudShow = uClouds * (1.0 - smoothstep(1.5, 4.0, cellPx));
   if (cloudShow > 0.0 || uStormCount > 0) base = mix(base, vec3(0.96, 0.97, 1.0), clouds(p, cloudShow));
@@ -681,9 +708,9 @@ ${motion ? `  int pl = -1;
 
   // Luz suave: lado iluminado e sombra sem ficar preto; um toque de atmosfera na borda.
   float diffuse = max(dot(nView, uLight), 0.0);
-  vec3 col = base * (0.38 + 0.72 * diffuse);
+  vec3 col = base * mix(0.38 + 0.72 * diffuse, 1.0, uFlat);
   float rim = pow(1.0 - nView.z, 3.0);
-  col = mix(col, vec3(0.35, 0.6, 1.0), rim * 0.35);
+  col = mix(col, vec3(0.35, 0.6, 1.0), rim * 0.35 * (1.0 - uFlat));
   outColor = vec4(col, 1.0);
 }`
 }

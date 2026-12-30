@@ -13,7 +13,7 @@ import { droughtHeat } from './world/disasters/drought';
 import { MAX_DUST, MAX_STORMS } from './render/shaders';
 import { DEFAULT_FREQUENCY, DisasterKind, FREQUENCIES, type DisasterEvent } from './world/disasters/types';
 import { LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, STORM_FLOATS, type LifeEvent } from './sim/protocol';
-import type { AnimalHandle, MythicView } from './render/maquete-animals';
+import type { AnimalHandle, MythicView } from './pixel/herds';
 import { speciesIcon } from './ui/species-icon';
 import { SPECIES, type SpeciesInfo } from './world/species';
 import { feltRadius } from './world/disasters/quakes';
@@ -29,8 +29,8 @@ import { BIOME_INFO, Biome } from './world/biomes';
 import { BASE_TICKS_PER_SECOND, MAQUETE_PACE } from './core/time';
 import { CLOCK_POST_MS } from './sim/core';
 import { GlobeRenderer } from './render/globe-renderer';
-import { MaqueteWorld } from './render/maquete-world';
-import { CUT_PIXELS, PRELOAD_PIXELS, ViewCamera } from './render/view-camera';
+import { PixelWorld } from './pixel/world';
+import { ViewCamera } from './render/view-camera';
 import { Overlay } from './render/overlay';
 import { SimClient } from './sim/client';
 import { applyPatch, type Patch, type PlateMotionInfo, type WorldInfo } from './sim/protocol';
@@ -79,7 +79,7 @@ export const BENCHMARK_CONFIRM =
 export class App {
   readonly camera = new ViewCamera();
   /** A maquete: nasce na primeira vez que a câmera chega perto. */
-  private maquete: MaqueteWorld | null = null;
+  private maquete: PixelWorld | null = null;
   private maqueteAskedAt = -Infinity;
   private maqueteWaiting = false;
   private maqueteSeed = '';
@@ -523,17 +523,15 @@ export class App {
     this.lastGenerationSignal = performance.now();
     this.info = info;
     this.colors = colors;
-    if (this.camera.inMaquete) this.camera.exit();
     if (!this.renderer) {
       this.renderer = new GlobeRenderer(this.canvas, info.n, colors);
       this.renderer.clouds = this.cloudsOn ? 1 : 0;
     } else this.renderer.setWorld(info.n, colors);
     this.renderer.setPlates(plateCells);
     this.renderer.setDeposits(deposits);
-    // Os programas da maquete compilam aqui, atrás da tela de carregamento: o primeiro corte não engasga.
+    // Os programas e os desenhos da vista de perto ficam prontos aqui, atrás da tela de carregamento.
     if (!this.maquete) {
-      this.maquete = new MaqueteWorld(this.renderer.context);
-      this.maquete.warm(this.canvas.width, this.canvas.height);
+      this.maquete = new PixelWorld(this.renderer.context, this.renderer);
       this.restoreGlobeState(this.renderer.context);
     }
     this.renderer.resourcesLayer = this.layers.resources;
@@ -741,7 +739,7 @@ export class App {
     } else if (tool === 'lifeKill') {
       this.sim.life({ type: 'life', op: 'kill', species, point: p, radius: Math.max(1, this.brushSize) * (Math.PI / 2 / this.info.n) });
       this.maqueteAskedAt = -Infinity;
-    } else if (tool === 'lifeFollow' && this.camera.inMaquete && this.maquete) {
+    } else if (tool === 'lifeFollow' && this.camera.lifeNear && this.maquete) {
       const q = this.camera.planeOf(p), handle = q ? this.maquete.animals.pick(q.x, q.z, 3.5) : null;
       this.followed = handle ? { handle, drags: this.camera.userDrags } : null;
       if (handle) { const rect = this.canvas.getBoundingClientRect(), k = rect.width / this.canvas.width; this.tip.show(`Acompanhando: ${(SPECIES[handle.member.species] as SpeciesInfo).name}`, rect.left + sx * k, rect.top + sy * k); }
@@ -754,16 +752,14 @@ export class App {
   private updateFollow(): void {
     const f = this.followed;
     if (!f || !this.maquete) return;
-    const at = this.camera.inMaquete && this.camera.userDrags === f.drags && this.hud.state.active === 'lifeFollow' ? this.maquete.animals.where(f.handle) : null;
+    const at = this.camera.lifeNear && this.camera.userDrags === f.drags && this.hud.state.active === 'lifeFollow' ? this.maquete.animals.where(f.handle) : null;
     if (!at) { this.followed = null; return; }
-    const v = this.camera.view;
-    v.x += (at.x - v.x) * 0.12; v.z += (at.z - v.z) * 0.12;
-    this.camera.refresh();
+    this.camera.follow(at.x, at.z, 0.12);
   }
 
   /** Ícones da espécie escolhida no globo (onde ela vive) e dos míticos, sempre. Na maquete os próprios bichos estão à vista. */
   private drawLifeIcons(): void {
-    if (this.camera.inMaquete) return;
+    if (this.camera.lifeNear) return;
     const g = this.overlay.context, cam = this.camera;
     const put = (species: number, x: number, y: number, z: number, size: number): void => {
       const s = cam.worldToScreen([x, y, z]);
@@ -1064,40 +1060,33 @@ export class App {
   }
 
   /**
-   * A passagem entre as vistas (T2): perto do corte os pedaços já carregam; ao cravar, a maquete substitui o globo inteiro de uma vez, sem os dois juntos.
-   * Afastar além do limite, ou o tempo geológico travar o zoom, volta ao globo.
+   * A vista de perto em pixel 2D (`docs/M3-estilo.md`): uma cópia do mundo ao chegar perto e, depois, uma por segundo com o relógio andando
+   * (de perto em desastre, mais vezes). O globo passa a mostrar o mapa fino e os pontinhos das árvores; mais perto, os pedaços cobrem tudo.
    */
   private updateMaquete(now: number): void {
     const cam = this.camera, renderer = this.renderer, info = this.info;
     if (!renderer || !info) return;
     const blocked = cam.zoomLocked || (this.bench !== null && !this.bench.maquete);
-    if (cam.inMaquete && (blocked || cam.wantsExit)) {
-      cam.exit();
-      this.needsDraw = true;
-    }
-    const px = cam.globePixels();
-    if (!cam.inMaquete && (blocked || px < PRELOAD_PIXELS)) return;
-    this.maquete ??= new MaqueteWorld(renderer.context);
+    const s = cam.artScale();
+    if (blocked || s < 0.025) { renderer.pixelMix = 0; renderer.pixelDots = 0; renderer.pixelFlat = 0; return; }
+    this.maquete ??= new PixelWorld(renderer.context, renderer);
     const m = this.maquete;
-    // Uma cópia do mundo ao chegar perto e, depois, uma por segundo com o relógio andando.
-    // Com desastre acontecendo, a maquete acompanha de perto.
     const every = now < this.maqueteFastUntil ? 280 : this.clock.speed === 0 ? 4000 : 1000;
     if (!this.maqueteWaiting && now - this.maqueteAskedAt > every) {
       this.maqueteWaiting = true;
       this.maqueteAskedAt = now;
-      void this.sim.maqueteSnapshot().then((s) => {
+      void this.sim.maqueteSnapshot().then((snap) => {
         this.maqueteWaiting = false;
-        const fresh = s.seedText !== this.maqueteSeed;
-        this.maqueteSeed = s.seedText;
-        m.setWorld({ n: info.n, height: s.height, rgba: this.smoothColors(s.state), cover: s.cover, state: s.state, deposit: s.deposit, ice: s.ice, temp: s.temp, volcano: s.volcano }, fresh, s.life, s.lifeBlocks);
+        const fresh = snap.seedText !== this.maqueteSeed;
+        this.maqueteSeed = snap.seedText;
+        m.setWorld({ n: info.n, height: snap.height, rgba: this.smoothColors(snap.state), cover: snap.cover, state: snap.state, deposit: snap.deposit, ice: snap.ice, temp: snap.temp, volcano: snap.volcano }, fresh, snap.life, snap.lifeBlocks);
       });
     }
-    if (!cam.inMaquete) cam.aimAtGlobeCenter();
-    else cam.rechart();
-    cam.refresh();
-    // Quantos pedaços sobem por quadro quem decide é o tempo (3 ms), não a contagem: com 2 por quadro, refazer a vista levava dezenas de quadros (P6).
-    m.update(cam, 12);
-    if (!cam.inMaquete && px >= CUT_PIXELS && m.ready && m.missing(cam) === 0) cam.enter();
+    // Quantos pedaços sobem por quadro quem decide é o tempo (3 ms), não a contagem.
+    m.update(cam, 3);
+    const g = m.globeMix(cam);
+    if (g.mix !== renderer.pixelMix || g.dots !== renderer.pixelDots || g.flat !== renderer.pixelFlat) this.needsDraw = true;
+    renderer.pixelMix = g.mix; renderer.pixelDots = g.dots; renderer.pixelFlat = g.flat;
   }
 
   /** Um quadro: ajusta tamanho, avança animações e pincel, e desenha se algo mudou. */
@@ -1156,14 +1145,18 @@ export class App {
     }
     this.updateMaquete(performance.now());
     // Ritmo do tempo: de perto, em 1×, um mês por segundo (opção 5). Durante a medição vale o ritmo normal.
-    const slow = this.camera.inMaquete && this.bench === null;
+    const slow = this.camera.lifeNear && this.bench === null;
     if (slow !== this.slowPace) { this.slowPace = slow; this.sim.setPace(slow ? MAQUETE_PACE : 1); this.hud.setSlowPace(slow); }
-    const drew = this.needsDraw || this.camera.inMaquete;
-    if (this.camera.inMaquete && this.maquete) {
-      this.camera.refresh();
+    const near = !!this.maquete && this.maquete.ready && this.maquete.alpha(this.camera) > 0;
+    const drew = this.needsDraw || near;
+    if (near && this.maquete) {
       this.placeMythics();
       this.updateFollow();
-      this.maquete.fx.setStorms([...this.storms.values()].map((q) => ({ p: q.shown.p, radius: q.shown.radius, power: q.shown.power, kind: q.kind })));
+      // O globo por baixo só enquanto falta pedaço ou na passagem.
+      if (!this.maquete.covers(this.camera)) {
+        if (this.maqueteDrawn) this.restoreGlobeState(renderer.context);
+        renderer.draw(this.camera, this.motion.uniforms);
+      }
       this.maquete.draw(this.camera, renderer.canvas.width, renderer.canvas.height, performance.now() / 1000, this.clock.speed === 0);
       this.maqueteDrawn = true;
       this.drawOverlay();
@@ -1430,15 +1423,13 @@ export class App {
         setTimeout(() => { if (this.lifeMapWaiter === resolve) { this.lifeMapWaiter = null; resolve(new Float32Array(0)); } }, 3000);
       });
       const lively: Vec3 = crowded.length >= 3 ? [crowded[0] as number, crowded[1] as number, crowded[2] as number] : (this.info as WorldInfo).landCenter;
-      const enter = async (distance = 1): Promise<void> => {
-        if (!cam.inMaquete) {
-          cam.lookAt(lively);
-          cam.zoom = (CUT_PIXELS + 1) / (cam.baseRadius() * cam.cellAngle);
-          this.requestDraw();
-          for (let k = 0; k < 2000 && !cam.inMaquete; k++) await wait(10);
-        }
-        if (distance !== 1) cam.zoomAt(cam.width / 2, cam.height / 2, 1 / distance);
-        for (let k = 0; k < 2000 && (this.maquete?.pendingCount ?? 0) > 0; k++) await wait(10);
+      // Chega no ponto com `s` pixels de tela por pixel de arte e espera os pedaços à vista.
+      const enter = async (scale = 4): Promise<void> => {
+        cam.lookAt(lively);
+        cam.setArtScale(scale);
+        this.requestDraw();
+        for (let k = 0; k < 40; k++) await wait(10);
+        for (let k = 0; k < 2000 && (this.maquete?.pendingCount ?? 1) > 0; k++) await wait(10);
       };
       const moving = (f: (dt: number, t: number) => void) => (): (() => void) => {
         let on = true, last = performance.now();
@@ -1452,44 +1443,51 @@ export class App {
         requestAnimationFrame(step);
         return () => { on = false; };
       };
+      // Tempo de GPU de um quadro inteiro da vista de perto (o globo por baixo, se ele aparece).
       const measureMaquete = async (label: string): Promise<void> => {
         await wait(300);
+        const m = this.maquete as PixelWorld, r = this.renderer as GlobeRenderer;
         this.gpuMeasuring = true;
-        const m = await (this.maquete as MaqueteWorld).renderer.measureDraw(cam.view, this.canvas.width, this.canvas.height, performance.now() / 1000, 30);
+        const res = await m.renderer.measure(30, () => {
+          if (!m.covers(cam)) { this.restoreGlobeState(r.context); r.draw(cam, this.motion.uniforms); }
+          m.draw(cam, this.canvas.width, this.canvas.height, performance.now() / 1000, this.clock.speed === 0);
+        });
         this.gpuMeasuring = false;
-        gpu.push({ label, ms: m.ms, method: m.method });
+        gpu.push({ label, ms: res.ms, method: res.method });
         this.stalls.restart();
       };
+      // Andar: arrastar o mapa, `speed` pixels de tela por segundo, mudando de direção a cada 5 s.
       const walk = (speed: number) => moving((dt, t) => {
         const a = Math.floor(t / 5000) % 4, d = [[1, 0], [0, 1], [-1, 0], [0, -1]][a] as number[];
-        cam.view.x += (d[0] as number) * speed * dt;
-        cam.view.z += (d[1] as number) * speed * dt;
+        const cx = cam.width / 2, cy = cam.height / 2;
+        cam.drag(cx, cy, cx - (d[0] as number) * speed * dt, cy - (d[1] as number) * speed * dt);
       });
-      await scenario(15, 'maquete, parada', 6000, () => { this.setSpeed(0); void enter(); }, 'hidden');
+      await scenario(15, 'perto, parada', 6000, () => { this.setSpeed(0); void enter(4); }, 'hidden');
       const crowd = this.maquete?.animals.count ?? 0;
-      await measureMaquete('maquete, parada');
-      await scenario(16, 'maquete, girando', 6000, () => undefined, 'hidden', moving((dt) => { cam.turnView(dt * 0.5); }));
-      await measureMaquete('maquete, girando');
-      await enter(0.45);
-      await scenario(17, 'maquete de perto, girando', 6000, () => undefined, 'hidden', moving((dt) => { cam.turnView(dt * 0.5); }));
-      await measureMaquete('maquete de perto');
-      await enter(1 / 0.45);
-      await scenario(18, 'maquete, andando', 10_000, () => undefined, 'hidden', walk(26));
-      await measureMaquete('maquete, andando');
-      await scenario(19, 'maquete, correndo', 10_000, () => undefined, 'hidden', walk(70));
-      await measureMaquete('maquete, correndo');
-      await scenario(20, 'cruzando o corte, ida e volta', 8000, () => undefined, 'hidden', moving((_dt, t) => {
-        const phase = Math.floor(t / 2000) % 2;
-        if (phase === 0 && !cam.inMaquete) { cam.zoom = (CUT_PIXELS + 1) / (cam.baseRadius() * cam.cellAngle); this.requestDraw(); }
-        if (phase === 1 && cam.inMaquete) cam.wantsExit = true;
+      await measureMaquete('perto (1 px de arte = 4 px), parada');
+      await enter(8);
+      await scenario(16, 'bem perto, parada', 6000, () => undefined, 'hidden');
+      await measureMaquete('bem perto (8 px)');
+      await enter(4);
+      await scenario(17, 'perto, andando', 10_000, () => undefined, 'hidden', walk(400));
+      await measureMaquete('perto, andando');
+      await scenario(18, 'perto, correndo', 10_000, () => undefined, 'hidden', walk(1400));
+      await measureMaquete('perto, correndo');
+      await enter(0.5);
+      await scenario(19, 'árvores inteiras (0,5 px)', 6000, () => undefined, 'hidden', walk(400));
+      await measureMaquete('árvores inteiras (0,5 px)');
+      // Zoom contínuo do perto até o globo e de volta, sem corte (4 s para cada lado).
+      await scenario(20, 'zoom do perto ao globo e volta', 16_000, () => undefined, 'hidden', moving((dt, t) => {
+        const phase = Math.floor(t / 4000) % 2;
+        cam.zoomAt(cam.width / 2, cam.height / 2, Math.exp((phase === 0 ? -1 : 1) * 1.25 * dt * 4));
+        this.requestDraw();
       }));
-      await enter();
-      await scenario(21, 'maquete, 5×, placas 100%', 15_000, () => { this.setPlateRate(1); this.setSpeed(5); }, 'hidden');
+      await enter(4);
+      await scenario(21, 'perto, 5×, placas 100%', 15_000, () => { this.setPlateRate(1); this.setSpeed(5); }, 'hidden');
       this.setPlateRate(0);
       this.setSpeed(0);
-      // Recomposição: refazer tudo à vista no ajudante, com a maquete na tela.
-      const m = this.maquete as MaqueteWorld;
-      // Parte do repouso: o que as placas do cenário anterior deixaram na fila não entra na conta.
+      // Recomposição: refazer tudo à vista no ajudante, com a vista de perto na tela.
+      const m = this.maquete as PixelWorld;
       for (let k = 0; k < 800 && m.pendingCount > 0; k++) await wait(10);
       await wait(4500);
       const t0 = performance.now();
@@ -1497,12 +1495,11 @@ export class App {
       const recRecorder = new FrameRecorder();
       bench.recorder = recRecorder;
       for (let k = 0; k < 3000 && m.pendingRebuild > 0; k++) await wait(10);
-      maqueteLines.push(`recomposição da maquete (refazer tudo à vista): ${(performance.now() - t0).toFixed(0)} ms em segundo plano, pior quadro ${recRecorder.summary().worstFrameMs.toFixed(0)} ms`);
+      maqueteLines.push(`recomposição da vista de perto (refazer tudo à vista): ${(performance.now() - t0).toFixed(0)} ms em segundo plano, pior quadro ${recRecorder.summary().worstFrameMs.toFixed(0)} ms`);
       bench.recorder = null;
       const b = m.buildMs, u = m.uploadMs, mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
-      maqueteLines.push(`pedaços: ${b.length} montados no ajudante, média ${mean(b).toFixed(1)} ms, pior ${Math.max(0, ...b).toFixed(0)} ms · subir para a GPU, média ${mean(u).toFixed(2)} ms, pior ${Math.max(0, ...u).toFixed(1)} ms`);
-      maqueteLines.push(`na tela: ${Math.round(m.renderer.stats.triangles / 1000)} mil triângulos · ${m.renderer.stats.drawCalls} desenhos · ${(m.renderer.stats.gpuBytes / 1048576).toFixed(0)} MB de pedaços na GPU · ${m.animals.count} animais agora, ${crowd} na entrada (onde há mais vida)`);
-      if (cam.inMaquete) cam.exit();
+      maqueteLines.push(`pedaços: ${b.length} pintados nos ajudantes, média ${mean(b).toFixed(1)} ms, pior ${Math.max(0, ...b).toFixed(0)} ms · subir para a GPU, média ${mean(u).toFixed(2)} ms, pior ${Math.max(0, ...u).toFixed(1)} ms`);
+      maqueteLines.push(`na tela: ${m.renderer.stats.chunks} pedaços · ${m.renderer.stats.sprites} desenhos de pé · ${m.renderer.stats.drawCalls} desenhos · ${(m.gpuBytes / 1048576).toFixed(0)} MB na GPU (${m.chunkCount} pedaços guardados) · ${m.animals.count} animais agora, ${crowd} na entrada (onde há mais vida)`);
       bench.maquete = false;
       // De volta ao planeta inteiro, como os cenários dos meteoros sempre rodaram.
       cam.zoom = cam.minZoom;
@@ -1565,13 +1562,12 @@ export class App {
       gpu,
       { dataMb: this.stats.memoryMb, ...(await pageMemory) },
     );
-    this.debug.showReport(`${report}\n\nMaquete:\n${maqueteLines.join('\n')}`);
+    this.debug.showReport(`${report}\n\nVista de perto:\n${maqueteLines.join('\n')}`);
     this.updateDebug();
   }
 
   private drawOverlay(): void {
     this.overlay.clear();
-    if (this.camera.inMaquete) this.maquete?.fx.drawOverlay(this.overlay.context, this.camera, performance.now());
     this.drawLifeIcons();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.fxShown = this.fx.active;
@@ -1579,7 +1575,7 @@ export class App {
       const now = performance.now();
       const rate = this.clock.speed === 'max' ? this.stats.ticksPerSecond : BASE_TICKS_PER_SECOND * this.clock.speed * (this.slowPace && this.clock.speed === 1 ? MAQUETE_PACE : 1);
       // O passo só chega a cada ~100 ms: entre uma mensagem e outra, estimado pelo ritmo.
-      this.fx.draw(this.overlay.context, this.camera, now, this.clock.tick + (rate * Math.min(now - this.clockAt, 2 * CLOCK_POST_MS)) / 1000, rate, dpr, this.camera.inMaquete);
+      this.fx.draw(this.overlay.context, this.camera, now, this.clock.tick + (rate * Math.min(now - this.clockAt, 2 * CLOCK_POST_MS)) / 1000, rate, dpr, false);
     }
     if (this.mode !== 'paint' || !this.brushScreen || !this.info) return;
     const p = this.camera.pick(this.brushScreen.x, this.brushScreen.y);

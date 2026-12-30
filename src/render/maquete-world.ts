@@ -4,7 +4,7 @@ import type { CoarseWorld } from '../maquete/world-fields';
 import { AnimalHerds } from './maquete-animals';
 import { MaqueteFx } from './maquete-fx';
 import { eyeOf, MAQUETE_LIGHT, MaqueteRenderer } from './maquete-renderer';
-import type { ViewCamera } from './view-camera';
+import type { OldViewCamera as ViewCamera } from './maquete-camera';
 
 /** Pedaços da maquete: pede ao ajudante os que a câmera enxerga, sobe poucos por quadro e solta os que ficaram longe (T3). */
 type Arrived = Extract<FromMaqueteWorker, { type: 'chunk' }>;

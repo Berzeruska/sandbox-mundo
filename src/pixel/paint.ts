@@ -1,0 +1,423 @@
+import { Biome } from '../world/biomes';
+import { CellState } from '../world/disasters/ground';
+import { DETAIL } from '../maquete/chart';
+import type { Hydro } from '../maquete/rivers';
+import { ART, CellWindow, clusterNoise, groundStateKind, pickPlant, PLANT_STEP, TREES, type CoarseWorld, type PlantPick } from './fields';
+import { ASH, BASALT, BURNED, biomeTones, DIRT, FOAM, GROUND, hex, LAVA, mean, SEA_ICE, WATER_DEEP, WATER_SHALLOW, WATER_SHORE, type Rgb } from './palette';
+import { PLANT_KINDS, PLANT_STATES, PLANT_VARIANTS, plantArt, plantShadow, type PlantKind, type PlantState, type ShadowShape } from './plants';
+import { h3, Img } from './raster';
+
+/**
+ * Pinta um pedaço de 32 × 32 células finas (512 × 512 pixels de arte), nas coordenadas da própria face.
+ * Nível 0: pixel por pixel, com as plantas à parte (a página as desenha por cima, na ordem do pé). Níveis 1 e 2: 2 e 4 pixels de arte por texel,
+ * com as plantas já pintadas, para longe. Tudo determinístico: mesma posição, mesmos pixels.
+ */
+export const CHUNK = 32;
+export const LEVEL_TEXEL = [1, 2, 4] as const;
+const MARGIN = 3;
+const LSTEP = 0.25;
+const PAD = 2.5;
+
+/** Banco dos desenhos de planta, na ordem dos índices (o mesmo nos dois lados). */
+export function plantIndex(kind: PlantKind, state: PlantState, variant: number): number {
+  return (PLANT_KINDS.indexOf(kind) * PLANT_STATES.length + PLANT_STATES.indexOf(state)) * PLANT_VARIANTS + variant;
+}
+export const PLANT_COUNT = PLANT_KINDS.length * PLANT_STATES.length * PLANT_VARIANTS;
+
+export interface PlantBank { art: Img[]; shadow: (ShadowShape | null)[]; far: [number, number, number][]; cover: number[] }
+
+let bank: PlantBank | null = null;
+/** Desenho da sombra de uma planta: mancha de borda dura, um pouco irregular; âncora no pé da planta (como o desenho dela). */
+export function shadowArt(s: ShadowShape, seed: number): Img {
+  const rx = s.rx, ry = Math.max(0.6, s.ry);
+  const x0 = Math.floor(s.dx - rx) - 1, y0 = Math.floor(s.dy - ry) - 1, w = Math.ceil(2 * rx) + 3, h = Math.ceil(2 * ry) + 3;
+  const img = new Img(w, h);
+  img.ax = -x0; img.ay = -y0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (x0 + x + 0.5 - s.dx) / rx, dy = (y0 + y + 0.5 - s.dy) / ry;
+    if (dx * dx + dy * dy <= 1 + (h3(x + seed, y, 7) - 0.5) * 0.3) img.set(x, y, [255, 255, 255]);
+  }
+  return img;
+}
+
+export function plantBank(): PlantBank {
+  if (bank) return bank;
+  const art: Img[] = [], shadow: (ShadowShape | null)[] = [], far: [number, number, number][] = [], cover: number[] = [];
+  for (const k of PLANT_KINDS) for (const s of PLANT_STATES) for (let v = 0; v < PLANT_VARIANTS; v++) {
+    const img = plantArt(k, s, v);
+    art.push(img); shadow.push(plantShadow(k, img)); far.push(img.average()); cover.push(Math.min(0.95, img.count() / (ART * ART)));
+  }
+  bank = { art, shadow, far, cover };
+  return bank;
+}
+
+export interface ChunkPaint {
+  level: number;
+  size: number;
+  rgba: Uint8Array;
+  /** Plantas com o pé neste pedaço: [quantas grandes, depois x, y (pixels de arte a partir do canto) e índice do desenho de cada uma; as grandes primeiro]. */
+  plants: Float32Array;
+  /** Chão de 33 × 33 pontos para os bichos: 0 terra, 1 impedido, 2 água funda, 3 água de enchente. */
+  mask: Uint8Array;
+  /** Chamas: X, Z (células finas da face) das células em chamas. */
+  flames: Float32Array;
+}
+
+const TONE_CACHE = new Map<number, readonly Rgb[]>();
+function stateTones(kind: ReturnType<typeof groundStateKind>): readonly Rgb[] | null {
+  switch (kind) {
+    case 'burned': return BURNED;
+    case 'ash': return ASH;
+    case 'lava': return LAVA;
+    case 'basalt': return BASALT;
+    case 'dirt': return DIRT;
+    case 'mud': return MUD;
+    default: return null;
+  }
+}
+const MUD = [hex('#6a5a3e'), hex('#615237'), hex('#706043')];
+const BEACH = GROUND[Biome.Beach] as readonly Rgb[];
+const SNOW = GROUND[Biome.Ice] as readonly Rgb[];
+
+/** Decoração do chão (tufos, flores, pedrinhas) por bioma: chance por casa de 6 pixels de arte. */
+interface Deco { tuft: number; flower: number; pebble: number; light: Rgb; dark: Rgb; flowers: readonly Rgb[] }
+const d = (tuft: number, flower: number, pebble: number, light: string, dark: string, flowers: string[] = []): Deco => ({ tuft, flower, pebble, light: hex(light), dark: hex(dark), flowers: flowers.map(hex) });
+const DECO: Partial<Record<number, Deco>> = {
+  [Biome.Savanna]: d(0.42, 0.008, 0.004, '#d2d08c', '#93975c', ['#e8c23c', '#d8703a', '#f0eee0']),
+  [Biome.Grassland]: d(0.45, 0.05, 0.015, '#86a35d', '#4f673d', ['#e8d24a', '#f2f0e6', '#c95a8a', '#d8703a']),
+  [Biome.TemperateForest]: d(0.35, 0.02, 0.02, '#71905a', '#455d3b', ['#e8d24a', '#f2f0e6', '#b8322c']),
+  [Biome.TropicalForest]: d(0.35, 0.015, 0.008, '#5a7848', '#364b2e', ['#d4483a', '#e8c23c']),
+  [Biome.Taiga]: d(0.25, 0.006, 0.03, '#647c57', '#3c5238', ['#f2f0e6']),
+  [Biome.Tundra]: d(0.3, 0.012, 0.04, '#a1a888', '#71775f', ['#e8d24a', '#c9a0d8']),
+  [Biome.Steppe]: d(0.4, 0.008, 0.02, '#bdb97e', '#878355', ['#e8c23c']),
+  [Biome.HotDesert]: d(0.012, 0, 0.02, '#c8b27c', '#a69064'),
+  [Biome.ColdDesert]: d(0.02, 0, 0.03, '#c4b8a0', '#8f846f'),
+  [Biome.Swamp]: d(0.4, 0.01, 0.008, '#64774f', '#3b4934', ['#f2f0e6']),
+  [Biome.Mountain]: d(0.05, 0.002, 0.06, '#9d9586', '#6b6458'),
+  [Biome.Beach]: d(0.004, 0, 0.02, '#e9d49a', '#bea773'),
+  [Biome.SnowyPeak]: d(0, 0, 0.012, '#d4dee2', '#b8c4ca'),
+  [Biome.Ice]: d(0, 0, 0.006, '#d4dee2', '#b8c4ca'),
+};
+const PEBBLE: readonly Rgb[] = [hex('#a29f97'), hex('#86837c'), hex('#6d6a64')];
+
+/** Campos na grade auxiliar (de 4 em 4 pixels de arte) em volta do pedaço. */
+class Lattice {
+  readonly n: number;
+  readonly X0: number;
+  readonly Z0: number;
+  readonly wx: Float32Array;
+  readonly wz: Float32Array;
+  /** Distância até a água (pixels de arte): positiva em terra, negativa na água. */
+  readonly land: Float32Array;
+  /** Só o mar: distância até ele (para a praia, que só nasce perto do mar). */
+  readonly sea: Float32Array;
+  /** Qual água está mais perto: 0 mar, 1 lago, 2 rio. */
+  readonly kind: Uint8Array;
+  /** Variação larga do tom do chão. */
+  readonly low: Float32Array;
+
+  /** Passo da grade (células finas): 0,25 de perto; 0,5 para o nível de longe. */
+  constructor(readonly win: CellWindow, ox: number, oz: number, readonly step = LSTEP) {
+    const LSTEP = step;
+    const n = this.n = Math.round((CHUNK + 2 * PAD) / LSTEP) + 1;
+    this.X0 = ox - PAD; this.Z0 = oz - PAD;
+    const N = n * n;
+    this.wx = new Float32Array(N); this.wz = new Float32Array(N); this.land = new Float32Array(N); this.sea = new Float32Array(N); this.kind = new Uint8Array(N); this.low = new Float32Array(N);
+    const hs = new Float32Array(N), lk = new Float32Array(N), w = new Float32Array(2);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const q = j * n + i, X = this.X0 + i * LSTEP, Z = this.Z0 + j * LSTEP;
+      win.warp(X, Z, w);
+      const x = X + (w[0] as number), z = Z + (w[1] as number);
+      this.wx[q] = x; this.wz[q] = z;
+      hs[q] = win.bilinear(win.h, x, z);
+      this.low[q] = vlow(X, Z, win.face);
+      lk[q] = win.bilinear(win.lake, x, z);
+    }
+    // Distância com sinal: valor ÷ declive, em pixels de arte.
+    const grad = (a: Float32Array, i: number, j: number): number => {
+      const q = j * n + i, l = i > 0 ? q - 1 : q, r = i < n - 1 ? q + 1 : q, u = j > 0 ? q - n : q, dn = j < n - 1 ? q + n : q;
+      const gx = ((a[r] as number) - (a[l] as number)) / (((r - l) || 1) * LSTEP), gz = ((a[dn] as number) - (a[u] as number)) / ((((dn - u) / n) || 1) * LSTEP);
+      return Math.hypot(gx, gz);
+    };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const q = j * n + i;
+      const gs = grad(hs, i, j), sea = Math.max(-80, Math.min(80, ((hs[q] as number) / Math.max(1e-3, gs)) * ART));
+      const gl = grad(lk, i, j), lake = (lk[q] as number) > 0.001 ? Math.max(-80, Math.min(80, ((0.5 - (lk[q] as number)) / Math.max(1e-3, gl)) * ART)) : 80;
+      // A distância do rio tem bico (|d|): com a grade de longe, a média entre dois pontos afina o rio; o desconto devolve a largura média.
+      const river = Math.max(-80, Math.min(80, win.river(this.X0 + i * LSTEP, this.Z0 + j * LSTEP) * ART - (LSTEP > 0.25 ? 2 : 0)));
+      this.sea[q] = sea;
+      let best = sea, k = 0;
+      if (lake < best) { best = lake; k = 1; }
+      if (river < best) { best = river; k = 2; }
+      this.land[q] = best; this.kind[q] = k;
+    }
+  }
+
+  /** Bilinear de um campo num ponto (células finas da face). */
+  sample(a: Float32Array, X: number, Z: number): number {
+    const LSTEP = this.step;
+    const n = this.n, u = (X - this.X0) / LSTEP, v = (Z - this.Z0) / LSTEP;
+    const iu = Math.max(0, Math.min(n - 2, Math.floor(u))), iv = Math.max(0, Math.min(n - 2, Math.floor(v)));
+    const tu = Math.max(0, Math.min(1, u - iu)), tv = Math.max(0, Math.min(1, v - iv)), q = iv * n + iu;
+    return ((a[q] as number) * (1 - tu) + (a[q + 1] as number) * tu) * (1 - tv) + ((a[q + n] as number) * (1 - tu) + (a[q + n + 1] as number) * tu) * tv;
+  }
+
+  nearestKind(X: number, Z: number): number {
+    const LSTEP = this.step;
+    const n = this.n, i = Math.max(0, Math.min(n - 1, Math.round((X - this.X0) / LSTEP))), j = Math.max(0, Math.min(n - 1, Math.round((Z - this.Z0) / LSTEP)));
+    return this.kind[j * n + i] as number;
+  }
+}
+
+/** Cor do chão num pixel de arte (sem decoração nem sombra). Também usada pelo mapa do globo, com `fine` = média dos tons. */
+interface GroundPx { r: number; g: number; b: number; water: boolean; biome: number }
+
+
+/** Valores da grade já interpolados para um pixel (uma conta de índice por pixel, não uma por campo). */
+interface Here { land: number; sea: number; wx: number; wz: number; low: number; kind: number }
+
+/** Um número de 32 bits por pixel: cada byte é um sorteio (tom, deslocamento x e z, e um extra). */
+function hash32(x: number, y: number, z: number): number {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1274126177)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  h = Math.imul(h ^ (h >>> 16), 2654435761);
+  return (h ^ (h >>> 15)) >>> 0;
+}
+
+function pick(list: readonly Rgb[], r: number, low: number): Rgb {
+  const n = list.length;
+  return list[Math.max(0, Math.min(n - 1, Math.floor((r * 0.8 + low * 0.5 + 0.1) * n)))] as Rgb;
+}
+
+function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number, avg: boolean, out: GroundPx): void {
+  const hv = hash32(ax, az, 77 + face);
+  const r0 = (hv & 255) / 256, r1 = ((hv >>> 8) & 255) / 256 - 0.5, r2 = ((hv >>> 16) & 255) / 256 - 0.5, r3 = (hv >>> 24) / 256;
+  const land = H.land;
+  if (land < 0) {
+    const kind = H.kind, depth = -land;
+    out.water = true; out.biome = Biome.ShallowOcean;
+    const q = win.at(H.wx, H.wz);
+    let list: readonly Rgb[];
+    if (win.ice[q] && kind === 0) list = SEA_ICE;
+    else if (depth < 1.6) list = FOAM;
+    else if (kind === 0 && depth > 3.4 && depth < 4.4 && h3(ax >> 1, az >> 1, 91) < 0.55) list = FOAM;
+    else {
+      const jit = r3 * 5 - 2.5;
+      const shallow = kind === 0 ? 26 : 14;
+      list = depth + jit < 7 ? WATER_SHORE : depth + jit < shallow || kind !== 0 ? WATER_SHALLOW : WATER_DEEP;
+    }
+    put(out, avg ? meanOf(list) : pick(list, r0, H.low));
+    return;
+  }
+  out.water = false;
+  // Limite de bioma pontilhado: cada pixel sorteia um pouco a posição antes de ver de qual célula ele é.
+  const q = win.at(H.wx + r1 * 0.3, H.wz + r2 * 0.3);
+  let biome = win.biome[q] as number;
+  if (biome === Biome.ShallowOcean || biome === Biome.DeepOcean) biome = Biome.Beach;
+  if (win.ice[q]) biome = Biome.Ice;
+  out.biome = biome;
+  let list: readonly Rgb[] = biomeTones(biome);
+  const beachW = biome === Biome.Ice || biome === Biome.SnowyPeak ? 0 : biome === Biome.Swamp || biome === Biome.TropicalForest ? 4 : 8;
+  if (H.sea < beachW + r3 * 3 - 1.5) list = biome === Biome.Ice ? SNOW : BEACH;
+  else if (land < 2.2 && H.kind !== 0 && biome !== Biome.Ice) list = biome === Biome.Swamp ? MUD : BEACH;
+  const st = stateTones(groundStateKind(win.state[q] as number));
+  if (st) list = st;
+  put(out, avg ? meanOf(list) : pick(list, r0, H.low));
+}
+
+function meanOf(list: readonly Rgb[]): Rgb {
+  const key = list as unknown as number;
+  let m = TONE_CACHE.get(key);
+  if (!m) { m = [mean(list)]; TONE_CACHE.set(key, m); }
+  return m[0] as Rgb;
+}
+function put(o: GroundPx, c: Rgb): void { o.r = c[0]; o.g = c[1]; o.b = c[2]; }
+
+/** Variação larga do tom (manchas suaves no chão, como no vídeo). */
+function vlow(X: number, Z: number, face: number): number {
+  const ix = Math.floor(X * 0.5), iz = Math.floor(Z * 0.5), u = X * 0.5 - ix, v = Z * 0.5 - iz;
+  const a = h3(ix, iz, 61 + face), b = h3(ix + 1, iz, 61 + face), c = h3(ix, iz + 1, 61 + face), e = h3(ix + 1, iz + 1, 61 + face);
+  return (a + (b - a) * u) * (1 - v) + (c + (e - c) * u) * v - 0.5;
+}
+
+/** As plantas candidatas numa área (células finas da face), já com o estado do lugar. */
+function plantsIn(win: CellWindow, L: Lattice, face: number, X0: number, Z0: number, X1: number, Z1: number): PlantPick[] {
+  const out: PlantPick[] = [];
+  const g0x = Math.floor(X0 / PLANT_STEP), g1x = Math.ceil(X1 / PLANT_STEP), g0z = Math.floor(Z0 / PLANT_STEP), g1z = Math.ceil(Z1 / PLANT_STEP);
+  for (let gz = g0z; gz < g1z; gz++) for (let gx = g0x; gx < g1x; gx++) {
+    // A maior parte dos pontos não tem nada: sai cedo, antes de ler o lugar.
+    if (h3(gx, gz, 401 + face) > 0.42) continue;
+    const cx = (gx + 0.5) * PLANT_STEP, cz = (gz + 0.5) * PLANT_STEP;
+    const q = win.at(L.sample(L.wx, cx, cz), L.sample(L.wz, cx, cz));
+    const biome = win.biome[q] as number;
+    const p = pickPlant(face, gx, gz, biome, win.cover[q] as number, win.state[q] as number, win.temp[q] as number, clusterNoise(face, cx, cz));
+    if (!p) continue;
+    const land = L.sample(L.land, p.x, p.z), sea = L.sample(L.sea, p.x, p.z);
+    const tree = TREES.has(p.kind);
+    if (land < (tree ? 7 : 3)) continue;
+    if (sea < 10 && p.kind !== 'palm' && biome !== Biome.Swamp) continue;
+    if (win.ice[q] && p.kind !== 'rock' && p.kind !== 'boulder') continue;
+    out.push(p);
+  }
+  return out;
+}
+
+function decorate(rgba: Uint8Array, size: number, t: number, ox: number, oz: number, face: number, biomeOf: Uint8Array): void {
+  const cell = 6, n = Math.ceil((CHUNK * ART) / cell);
+  const ax0 = Math.round(ox * ART), az0 = Math.round(oz * ART);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const gx = Math.floor(ax0 / cell) + i, gz = Math.floor(az0 / cell) + j;
+    const r = h3(gx, gz, 501 + face);
+    if (r > 0.6) continue;
+    const px = gx * cell + Math.floor(h3(gx, gz, 503) * cell) - ax0, py = gz * cell + Math.floor(h3(gx, gz, 507) * cell) - az0;
+    const tx = Math.floor(px / t), ty = Math.floor(py / t);
+    if (tx < 1 || ty < 1 || tx >= size - 3 || ty >= size - 3) continue;
+    const biome = biomeOf[ty * size + tx] as number;
+    const dc = DECO[biome];
+    if (!dc || biome === 255) continue;
+    const set = (x: number, y: number, c: Rgb): void => {
+      const X = Math.floor((px + x) / t), Y = Math.floor((py + y) / t);
+      if (X < 0 || Y < 0 || X >= size || Y >= size || biomeOf[Y * size + X] !== biome) return;
+      const o = (Y * size + X) * 4;
+      rgba[o] = c[0]; rgba[o + 1] = c[1]; rgba[o + 2] = c[2];
+    };
+    const k = h3(gx, gz, 509);
+    if (r < dc.tuft) {
+      // Tufo em "V": pontas claras, base escura.
+      if (k < 0.4) { set(0, 0, dc.light); set(2, 0, dc.light); set(1, 1, dc.dark); }
+      else if (k < 0.7) { set(0, 0, dc.light); set(1, 1, dc.dark); set(2, 1, dc.dark); set(3, 0, dc.light); set(1, 0, dc.dark); }
+      else { set(1, 0, dc.light); set(0, 1, dc.dark); set(2, 1, dc.dark); set(1, 1, dc.dark); }
+    } else if (r < dc.tuft + dc.flower && dc.flowers.length) {
+      const c = dc.flowers[Math.floor(k * dc.flowers.length)] as Rgb;
+      set(0, 0, c); set(0, 1, dc.dark);
+      if (k > 0.5) { set(2, 1, c); set(2, 2, dc.dark); }
+    } else if (r < dc.tuft + dc.flower + dc.pebble) {
+      set(0, 0, PEBBLE[0] as Rgb); set(1, 0, PEBBLE[1] as Rgb);
+      if (k > 0.5) { set(0, 1, PEBBLE[1] as Rgb); set(1, 1, PEBBLE[2] as Rgb); }
+    }
+  }
+}
+
+/** Um pedaço no nível pedido. */
+export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx: number, cz: number, level: number): ChunkPaint {
+  const t = LEVEL_TEXEL[level] as number, size = (CHUNK * ART) / t;
+  const ox = cx * CHUNK, oz = cz * CHUNK;
+  const win = new CellWindow(w, hydro, face, Math.floor(ox / DETAIL) - MARGIN, Math.floor(oz / DETAIL) - MARGIN, CHUNK / DETAIL + 2 * MARGIN);
+  const L = new Lattice(win, ox, oz, level === 2 ? 0.5 : LSTEP);
+  const rgba = new Uint8Array(size * size * 4), biomeOf = new Uint8Array(size * size);
+  const g: GroundPx = { r: 0, g: 0, b: 0, water: false, biome: 0 };
+  // Todos os níveis sorteiam o tom por texel: de longe o pontilhado do chão continua lá, como no vídeo.
+  const avg = false;
+  const H: Here = { land: 0, sea: 0, wx: 0, wz: 0, low: 0, kind: 0 }, ln = L.n;
+  for (let j = 0; j < size; j++) {
+    const v = (oz + ((j + 0.5) * t) / ART - L.Z0) / L.step, iv = Math.min(ln - 2, Math.floor(v)), tv = v - iv;
+    for (let i = 0; i < size; i++) {
+    const u = (ox + ((i + 0.5) * t) / ART - L.X0) / L.step, iu = Math.min(ln - 2, Math.floor(u)), tu = u - iu;
+    const q = iv * ln + iu, w00 = (1 - tu) * (1 - tv), w10 = tu * (1 - tv), w01 = (1 - tu) * tv, w11 = tu * tv;
+    H.land = (L.land[q] as number) * w00 + (L.land[q + 1] as number) * w10 + (L.land[q + ln] as number) * w01 + (L.land[q + ln + 1] as number) * w11;
+    H.sea = (L.sea[q] as number) * w00 + (L.sea[q + 1] as number) * w10 + (L.sea[q + ln] as number) * w01 + (L.sea[q + ln + 1] as number) * w11;
+    H.wx = (L.wx[q] as number) * w00 + (L.wx[q + 1] as number) * w10 + (L.wx[q + ln] as number) * w01 + (L.wx[q + ln + 1] as number) * w11;
+    H.wz = (L.wz[q] as number) * w00 + (L.wz[q + 1] as number) * w10 + (L.wz[q + ln] as number) * w01 + (L.wz[q + ln + 1] as number) * w11;
+    H.low = (L.low[q] as number) * w00 + (L.low[q + 1] as number) * w10 + (L.low[q + ln] as number) * w01 + (L.low[q + ln + 1] as number) * w11;
+    H.kind = L.kind[q + (tv < 0.5 ? 0 : ln) + (tu < 0.5 ? 0 : 1)] as number;
+    const ax = Math.floor(ox * ART) + i * t, az = Math.floor(oz * ART) + j * t;
+    groundAt(H, win, ax, az, face, avg, g);
+    const o = (j * size + i) * 4;
+    rgba[o] = g.r; rgba[o + 1] = g.g; rgba[o + 2] = g.b; rgba[o + 3] = 255;
+    biomeOf[j * size + i] = g.water ? 255 : g.biome;
+    }
+  }
+  if (t <= 2) decorate(rgba, size, t, ox, oz, face, biomeOf);
+  // Plantas: desenhos de pé soltos, em todos os níveis (a página as põe em pé na tela e faz a sombra de todas juntas).
+  // Primeiro as grandes: de longe, a página desenha só elas (capim e flor somem antes, já do tamanho de menos de um pixel).
+  const B = plantBank();
+  const list = plantsIn(win, L, face, ox, oz, ox + CHUNK, oz + CHUNK);
+  const big: number[] = [], small: number[] = [];
+  for (const p of list) {
+    if (p.x < ox || p.x >= ox + CHUNK || p.z < oz || p.z >= oz + CHUNK) continue;
+    const id = plantIndex(p.kind, p.state, p.variant);
+    (B.shadow[id] ? big : small).push(Math.round((p.x - ox) * ART), Math.round((p.z - oz) * ART), id);
+  }
+  const plants = new Float32Array(big.length + small.length + 1);
+  plants[0] = big.length / 3;
+  plants.set(big, 1); plants.set(small, 1 + big.length);
+  // Chão dos bichos.
+  const G = CHUNK + 1, mask = new Uint8Array(G * G);
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const X = ox + i, Z = oz + j, land = L.sample(L.land, X, Z);
+    const st = win.state[win.at(X, Z)] as number;
+    if (st === CellState.Surge || st === CellState.Flooded || st === CellState.Wave) mask[j * G + i] = 3;
+    else if (land < -4 && L.nearestKind(X, Z) === 0) mask[j * G + i] = 2;
+    else if (land < 2) mask[j * G + i] = 1;
+  }
+  const flames: number[] = [];
+  for (let j = 0; j < win.size; j++) for (let i = 0; i < win.size; i++) {
+    if (win.state[j * win.size + i] !== CellState.Burning) continue;
+    const c = win.cell[j * win.size + i] as number, X = (win.x0 + i) * DETAIL, Z = (win.z0 + j) * DETAIL;
+    for (let k = 0; k < 3; k++) {
+      const x = X + 0.4 + h3(c, k, 1) * 3.2, z = Z + 0.4 + h3(c, k, 2) * 3.2;
+      if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z);
+    }
+  }
+  return { level, size, rgba, plants, mask, flames: new Float32Array(flames) };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Mapa fino do globo: uma cor por célula fina (1024 × 1024 por face), para a passagem de longe.
+
+/** Cor média de uma célula fina, como o pedaço a mostraria de muito longe: chão, água, rio e a copa das árvores. Devolve as linhas y0 a y1 da face. */
+export function paintFarFace(w: CoarseWorld, hydro: Hydro | null, face: number, y0: number, y1: number): Uint8Array {
+  const n = w.n, N = n * DETAIL, B = plantBank();
+  const win = new CellWindow(w, hydro, face, -2, -2, n + 4);
+  const out = new Uint8Array((y1 - y0) * N * 4);
+  const wv = new Float32Array(2);
+  for (let y = y0; y < y1; y++) {
+    const Z = N - (y + 0.5);
+    for (let x = 0; x < N; x++) {
+      const X = x + 0.5;
+      win.warp(X, Z, wv);
+      const wx = X + (wv[0] as number), wz = Z + (wv[1] as number);
+      const hs = win.bilinear(win.h, wx, wz), lake = win.bilinear(win.lake, wx, wz);
+      const q = win.at(wx, wz);
+      let c: Rgb;
+      const o = ((y - y0) * N + x) * 4;
+      if (hs < 0 || lake > 0.5) {
+        c = win.ice[q] && lake <= 0.5 ? meanOf(SEA_ICE) : hs > -60 || lake > 0.5 ? meanOf(WATER_SHALLOW) : meanOf(WATER_DEEP);
+        out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = 0;
+        continue;
+      }
+      let biome = win.biome[q] as number;
+      if (biome === Biome.ShallowOcean || biome === Biome.DeepOcean) biome = Biome.Beach;
+      if (win.ice[q]) biome = Biome.Ice;
+      const st = stateTones(groundStateKind(win.state[q] as number));
+      c = meanOf(st ?? (hs < 25 && biome !== Biome.Ice ? BEACH : biomeTones(biome)));
+      let r = c[0], g = c[1], b = c[2], tree = 0;
+      // Árvores: os 4 pontos candidatos da célula.
+      for (let k = 0; k < 4; k++) {
+        const gx = Math.floor(X / PLANT_STEP) - (k & 1) + 0, gz = Math.floor(Z / PLANT_STEP) - (k >> 1);
+        if (h3(gx, gz, 401 + face) > 0.42) continue;
+        const cx2 = (gx + 0.5) * PLANT_STEP, cz2 = (gz + 0.5) * PLANT_STEP;
+        const p = pickPlant(face, gx, gz, biome, win.cover[q] as number, win.state[q] as number, win.temp[q] as number, clusterNoise(face, cx2, cz2));
+        if (!p) continue;
+        const id = plantIndex(p.kind, p.state, p.variant), f = B.far[id] as [number, number, number], a = (B.cover[id] as number) * 0.9;
+        r += (f[0] - r) * a; g += (f[1] - g) * a; b += (f[2] - b) * a;
+        if (TREES.has(p.kind) && p.state !== 'burned') tree += a * 0.28;
+      }
+      // Alfa: quanto da célula é copa (o globo desenha os pontinhos das árvores com ele; a água fica em 0).
+      out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = Math.round(Math.min(0.85, tree) * 255);
+    }
+  }
+  // Rios por cima, como linhas: cor da água pela parte da célula que o rio cobre.
+  const water = meanOf(WATER_SHORE);
+  for (const s of win.rivers) {
+    const len = Math.hypot(s.bx - s.ax, s.bz - s.az), steps = Math.max(1, Math.ceil(len * 2));
+    for (let i = 0; i <= steps; i++) {
+      const X = s.ax + ((s.bx - s.ax) * i) / steps, Z = s.az + ((s.bz - s.az) * i) / steps;
+      const x = Math.floor(X), y = Math.floor(N - Z);
+      if (x < 0 || y < y0 || x >= N || y >= y1) continue;
+      const o = ((y - y0) * N + x) * 4, a = Math.min(1, s.half * 1.4 + 0.25);
+      out[o] = (out[o] as number) + (water[0] - (out[o] as number)) * a; out[o + 1] = (out[o + 1] as number) + (water[1] - (out[o + 1] as number)) * a; out[o + 2] = (out[o + 2] as number) + (water[2] - (out[o + 2] as number)) * a;
+    }
+  }
+  return out;
+}

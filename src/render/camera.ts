@@ -32,6 +32,8 @@ export class Camera {
   maxZoom = 64;
   /** Modo de tempo geológico: o jogador não muda o zoom (gesto, roda, teclado). */
   zoomLocked = false;
+  /** Zoom máximo, em pixels por célula do globo (a vista de perto, em pixel 2D, vai bem mais longe). */
+  maxCellPixels = MAX_CELL_PIXELS;
   /** Ângulo entre células vizinhas do planeta (define o zoom máximo). */
   cellAngle = Math.PI / 2 / 256;
   /** Giro por inércia: eixo (coordenadas de visão) e velocidade em rad/s. */
@@ -49,8 +51,8 @@ export class Camera {
     this.updateMaxZoom();
   }
 
-  private updateMaxZoom(): void {
-    this.maxZoom = Math.max(this.minZoom * 2, MAX_CELL_PIXELS / (this.baseRadius() * this.cellAngle));
+  protected updateMaxZoom(): void {
+    this.maxZoom = Math.max(this.minZoom * 2, this.maxCellPixels / (this.baseRadius() * this.cellAngle));
     this.zoom = Math.min(this.maxZoom, Math.max(this.minZoom, this.zoom));
   }
 
