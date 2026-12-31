@@ -1,11 +1,12 @@
 import { Biome } from '../world/biomes';
 import { RELIEF } from '../data/visual';
 import { paintDeposit } from './deposits';
+import { depositType, Resource } from '../world/resources';
 import { duneFields, duneToneFrom, ridge, ridgeWeight, shadeFromGrad } from './relief';
 import { CellState } from '../world/disasters/ground';
 import { DETAIL } from './chart';
 import type { Hydro } from './rivers';
-import { ART, CellWindow, clusterNoise, vnoise, groundStateKind, pickPlant, PLANT_STEP, TREES, type CoarseWorld, type PlantPick } from './fields';
+import { ART, CellWindow, clusterNoise, FORMATIONS, vnoise, groundStateKind, pickPlant, PLANT_STEP, TREES, type CoarseWorld, type PlantPick } from './fields';
 import { ASH, BASALT, BURNED, biomeTones, DIRT, FOAM, GROUND, hex, LAVA, mean, SEA_ICE, WATER_DEEP, WATER_SHALLOW, WATER_SHORE, type Rgb } from './palette';
 import { PLANT_KINDS, PLANT_STATES, PLANT_VARIANTS, plantArt, plantShadow, type PlantKind, type PlantState, type ShadowShape } from './plants';
 import { h3, Img } from './raster';
@@ -575,11 +576,12 @@ function plantsIn(win: CellWindow, L: Lattice, face: number, X0: number, Z0: num
     const own = win.state[win.at(cx, cz)] as number;
     if (own === CellState.Field || own === CellState.Village || own === CellState.Road || own === CellState.Trench) continue;
     const biome = win.biome[q] as number;
-    const p = pickPlant(face, gx, gz, biome, win.cover[q] as number, win.state[q] as number, win.temp[q] as number, clusterNoise(face, cx, cz));
+    const dep = win.w.deposit[win.cell[q] as number] as number;
+    const p = pickPlant(face, gx, gz, biome, win.cover[q] as number, win.state[q] as number, win.temp[q] as number, clusterNoise(face, cx, cz), dep !== 0 && depositType(dep) === Resource.Limestone);
     if (!p) continue;
     const land = L.sample(L.land, p.x, p.z), sea = L.sample(L.sea, p.x, p.z);
     const tree = TREES.has(p.kind);
-    if (land < (tree ? 7 : 3)) continue;
+    if (land < (FORMATIONS.has(p.kind) ? 12 : tree ? 7 : 3)) continue;
     if (sea < 10 && p.kind !== 'palm' && biome !== Biome.Swamp) continue;
     if (win.ice[q] && p.kind !== 'rock' && p.kind !== 'boulder') continue;
     out.push(p);

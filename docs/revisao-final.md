@@ -254,6 +254,12 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   velocidades sempre à mostra, arrastar no ano e o toque longo (os botões já estão no menu Tempo). **Motivo:** (d); a faixa de cima fica
   limpa como nos vídeos.
 
+- **Formas do relevo de perto:** pilares de arenito, morros testemunho e mesas em "campos" (ruído largo) nos desertos, estepes e
+  cerrados; dolinas onde há calcário. São desenhos de pé, como pedras grandes; o relevo da simulação não muda. Morros e mesas numa grade
+  com o ponto sorteado dentro de cada casa (não se sobrepõem). As formas altas (mais de 40 pixels de arte) vão depois do xadrez dos
+  bichos: tapam o bicho de trás, porque mesa não é copa. **Alternativa:** formas no relevo de verdade (altura da célula). **Motivo:** (d),
+  sem mexer na geologia; inspiradas na lista de lugares da Bahia do usuário, com desenho nosso.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
@@ -306,6 +312,9 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | M7 o que fica | 5 | **sem diferença grosseira** | menores para o M8: beira reta onde encosta na aldeia, tom um pouco saturado, chuvisco na beira |
 | M8 noite e estações | 1 | não ficou bom (inverno e noite) | inverno: copas verdes, chão menta, rio azul; noite: rio e trigo claros demais |
 | M8 noite e estações | 2 | **sem diferença grosseira** | menores: laranja um pouco vivo; madeira saturada no inverno; sem halo em volta do fogo à noite |
+| M8 formas do relevo | 1 | não ficou bom (dolinas passaram) | mesas e morros como bolos (topo em elipse, parede de cilindro); mesas grudadas; bicho por cima da mesa |
+| M8 formas do relevo | 2 | não ficou bom | grade à vista (fileiras de morros) |
+| M8 formas do relevo | 3 | **sem diferença grosseira** | menores: pilar colado na parede de mesa; duas mesas quase encostadas; pilares da mesma altura (corrigido) |
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).

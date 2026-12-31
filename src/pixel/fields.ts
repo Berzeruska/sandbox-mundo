@@ -302,7 +302,25 @@ export const FLORA: Partial<Record<number, readonly Entry[]>> = {
   [Biome.SnowyPeak]: [e('boulder', 0.012, 0.4), e('rock', 0.02, 0.4)],
 };
 
-const ROCKS = new Set<PlantKind>(['rock', 'sandRock', 'boulder']);
+const ROCKS = new Set<PlantKind>(['rock', 'sandRock', 'boulder', 'pillar', 'butte', 'mesa', 'doline']);
+/** Formas do relevo (M8): grandes, ficam longe da água e não deixam árvore em cima. */
+export const FORMATIONS = new Set<PlantKind>(['pillar', 'butte', 'mesa', 'doline']);
+
+/**
+ * Formas do relevo de perto (M8, item 6): nos desertos, cerrados e estepes, pilares de arenito, morros testemunho e mesas aparecem em
+ * campos (manchas de ruído largo: um lugar tem várias, a maior parte não tem nenhuma); no calcário, dolinas. Chance por ponto candidato.
+ */
+export const FORMATION = {
+  /** Biomas secos com pedra à mostra. */
+  biomes: [Biome.HotDesert, Biome.ColdDesert, Biome.Steppe, Biome.Savanna] as readonly number[],
+  /** Ruído largo (escala em células finas) e o limiar dele para ser campo de formas. */
+  scale: 0.018, threshold: 0.3,
+  pillar: 0.006, butte: 0.0025, mesa: 0.0009,
+  /** Grade dos morros e mesas (pontos de planta, x e z): a mesa mais larga tem ~16 × 7 pontos; o ponto anda dentro da casa. */
+  lattice: [26, 14] as readonly [number, number],
+  /** Dolinas no calcário (qualquer bioma de terra sem gelo). */
+  doline: 0.005,
+} as const;
 export const TREES = new Set<PlantKind>(['acacia', 'baobab', 'pine', 'snowPine', 'oak', 'midTree', 'tropical', 'palm', 'mangrove', 'cactusTall']);
 
 export type PlantStateName = 'adult' | 'young' | 'dry' | 'burned' | 'fallen' | 'stump';
@@ -324,12 +342,14 @@ export interface PlantPick { kind: PlantKind; state: PlantStateName; variant: nu
  * O que nasce no ponto candidato (gx, gz) da face (posição em células finas, com sorteio dentro da meia célula), ou null.
  * `biomeAt`, `coverAt`, `stateAt`, `tempAt` e `clusterAt` vêm de quem chama (o pedaço ou o mapa do globo), com a mesma ondulação da costa.
  */
-export function pickPlant(face: number, gx: number, gz: number, biome: number, cover: number, state: number, temp: number, cluster: number): PlantPick | null {
+export function pickPlant(face: number, gx: number, gz: number, biome: number, cover: number, state: number, temp: number, cluster: number, limestone = false): PlantPick | null {
   const list = FLORA[biome];
   if (!list) return null;
   // Campo, trilha e terreiro dos povos (M4): sem árvore, mato nem pedra.
   if (state === CellState.Field || state === CellState.Road || state === CellState.Village || state === CellState.Trench) return null;
   const r = h3(gx, gz, 401 + face);
+  const form = formationAt(face, gx, gz, biome, limestone, r);
+  if (form) return form;
   let edge = 0;
   for (const it of list) {
     const rock = ROCKS.has(it.kind);
@@ -345,6 +365,29 @@ export function pickPlant(face: number, gx: number, gz: number, biome: number, c
     return { kind, state: rock && st !== 'adult' ? 'adult' : st, variant: Math.floor(h3(gx, gz, 421 + face) * 3), x, z };
   }
   return null;
+}
+
+/** A forma do relevo no ponto candidato, se houver (o mesmo sorteio `r` das plantas: onde há forma não há planta). */
+function formationAt(face: number, gx: number, gz: number, biome: number, limestone: boolean, r: number): PlantPick | null {
+  let kind: PlantKind | null = null;
+  if (limestone && r < FORMATION.doline) kind = 'doline';
+  else if (FORMATION.biomes.includes(biome)) {
+    const zone = vnoise(gx * PLANT_STEP * FORMATION.scale, gz * PLANT_STEP * FORMATION.scale, 1601 + face);
+    if (zone > FORMATION.threshold) {
+      const k = Math.min(1, (zone - FORMATION.threshold) / 0.3);
+      // Morro e mesa só nos nós de uma grade larga (`FORMATION.lattice` pontos): não se sobrepõem nem grudam um no outro.
+      // O ponto de cada casa da grade é sorteado no miolo dela (15–85%): sem fila nem coluna à vista, e com folga entre vizinhas.
+      const [lx, lz] = FORMATION.lattice, area = lx * lz;
+      const ix = Math.floor(gx / lx), iz = Math.floor(gz / lz);
+      const node = gx - ix * lx === Math.floor(lx * (0.15 + 0.7 * h3(ix, iz, 1611 + face))) && gz - iz * lz === Math.floor(lz * (0.15 + 0.7 * h3(ix, iz, 1613 + face)));
+      if (node && r < FORMATION.mesa * area * k) kind = 'mesa';
+      else if (node && r < (FORMATION.mesa + FORMATION.butte) * area * k) kind = 'butte';
+      else if (!node && r < FORMATION.pillar * k) kind = 'pillar';
+    }
+  }
+  if (!kind) return null;
+  const x = (gx + 0.15 + h3(gx, gz, 413 + face) * 0.7) * PLANT_STEP, z = (gz + 0.15 + h3(gx, gz, 419 + face) * 0.7) * PLANT_STEP;
+  return { kind, state: 'adult', variant: Math.floor(h3(gx, gz, 421 + face) * 3), x, z };
 }
 
 /** Mancha que junta as árvores em matas: ruído largo, em [-1, 1]. */

@@ -5,7 +5,7 @@ import { Img, rng } from './raster';
  * Plantas em pixel de arte, desenhadas em código (`docs/M3-estilo.md`, item 6): copas em massas, 3 ou 4 tons, luz em cima e escuro embaixo,
  * sem contorno. Tamanhos do vídeo: acácia ~32×27, pinheiro ~18×34. Cada espécie tem 4 estados (muda, adulta, seca e queimada) e algumas variantes.
  */
-export const PLANT_KINDS = ['acacia', 'baobab', 'pine', 'snowPine', 'oak', 'midTree', 'tropical', 'palm', 'mangrove', 'cactusTall', 'cactusLow', 'shrub', 'berryShrub', 'desertShrub', 'tundraShrub', 'moss', 'tallGrass', 'flowers', 'savannaGrass', 'reedClump', 'rock', 'sandRock', 'boulder'] as const;
+export const PLANT_KINDS = ['acacia', 'baobab', 'pine', 'snowPine', 'oak', 'midTree', 'tropical', 'palm', 'mangrove', 'cactusTall', 'cactusLow', 'shrub', 'berryShrub', 'desertShrub', 'tundraShrub', 'moss', 'tallGrass', 'flowers', 'savannaGrass', 'reedClump', 'rock', 'sandRock', 'boulder', 'pillar', 'butte', 'mesa', 'doline'] as const;
 export type PlantKind = (typeof PLANT_KINDS)[number];
 /** `fallen`: árvore derrubada pelo impacto, deitada com a copa seca; `stump`: toco quebrado (ordem final, item 4). */
 export const PLANT_STATES = ['adult', 'young', 'dry', 'burned', 'fallen', 'stump'] as const;
@@ -290,6 +290,128 @@ function rock(v: number, s: number, tones: readonly Rgb[], W0: number, H0: numbe
   return img;
 }
 
+/**
+ * Formas do relevo de perto (M8, `docs/M8-especificacao.md` item 6; inspiradas nas paisagens da lista do usuário, desenho nosso):
+ * pilar de arenito, morro testemunho e mesa (camadas de rocha em faixas, luz da esquerda, topo plano visto de cima) e a dolina do
+ * carste (funil no chão). `SANDSTONE`: do escuro ao claro.
+ */
+const SANDSTONE = T('#5e3a2a', '#7a4a32', '#9a5e3c', '#b8764a', '#cf9460', '#e0b07a');
+const CAP = T('#8c7a4e', '#a38f5c', '#b9a56c');
+
+/**
+ * Contorno recortado: para cada ângulo, quanto o raio encolhe ou cresce (lóbulos e ombros, sem elipse perfeita). Mesmo valor para o
+ * topo e para a parede embaixo dele, para o paredão seguir o recorte do topo.
+ */
+function lobes(v: number, seed: number): (u: number) => number {
+  const r = rng(seed + v * 7), a = r() * 6.28, b = r() * 6.28, c = r() * 6.28, k = 0.1 + r() * 0.08;
+  return (u) => 1 + k * Math.sin(u * 6.28 * 1.5 + a) + 0.07 * Math.sin(u * 6.28 * 3 + b) + 0.04 * Math.sin(u * 6.28 * 7 + c);
+}
+
+/**
+ * Paredão em camadas entre y0 e y1. `half(y)` é a meia largura e `edge(u)` o recorte (u de 0 na esquerda a 1 na direita). Faixas de
+ * espessura variada, quebradas em trechos; reentrâncias (sulcos verticais escuros) e saliências claras; luz da esquerda.
+ */
+function cliff(img: Img, cx: number, y0: number, y1: number, half: (y: number) => number, edge: (u: number) => number, seed: number): void {
+  const r = rng(seed);
+  // Faixas: espessura de 2 a 5 linhas, cada uma com um tom de base.
+  const bandOf = new Int8Array(y1 - y0 + 2);
+  for (let y = y0, b = 0; y <= y1 + 1; b++) { const t = 2 + Math.floor(r() * 4), tone = r() < 0.35 ? -1 : r() < 0.3 ? 1 : 0; for (let k = 0; k < t && y <= y1 + 1; k++, y++) bandOf[y - y0] = k === t - 1 ? tone - 1 : tone; }
+  // Sulcos verticais: posições (0–1) e largura.
+  const grooves = Array.from({ length: 2 + Math.floor(r() * 6) }, () => ({ u: 0.06 + r() * 0.88, w: 0.008 + r() * 0.04, top: r() * 0.7 }));
+  for (let y = y0; y <= y1; y++) {
+    const t = (y - y0) / Math.max(1, y1 - y0), hw = half(y);
+    // O recorte do lado esquerdo e do direito acompanha o do topo.
+    // Ombros: a beira entra e sai um pouco de uma linha para outra.
+    const left = cx - hw * edge(0.25) - 1.6 * Math.sin(y * 0.41 + seed) - 0.8 * Math.sin(y * 1.3 + seed * 2), right = cx + hw * edge(0.75) + 1.6 * Math.sin(y * 0.37 + seed * 3) + 0.8 * Math.cos(y * 1.1 + seed);
+    for (let x = Math.floor(left); x <= Math.ceil(right); x++) {
+      if (x < 0 || x >= img.w) continue;
+      const u = (x + 0.5 - left) / Math.max(1, right - left);
+      let k = 4 - Math.floor(u * 3.4) + (bandOf[y - y0] as number);
+      // Faixa quebrada: um trecho dela puxa um tom.
+      if (((x * 7 + (y >> 1) * 13 + seed) % 23) < 3) k += 1;
+      for (const g of grooves) if (Math.abs(u - g.u) < g.w && t > g.top) k -= 2;
+      if (r() < 0.08) k -= 1;
+      if (x === Math.floor(left)) k = 5;
+      if (x >= Math.ceil(right) - 1) k = 0;
+      img.set(x, y, SANDSTONE[Math.max(0, Math.min(5, k))] as Rgb);
+    }
+  }
+}
+/** Topo plano visto de cima, com o contorno em lóbulos: capim seco, pontos de mato e a beira clara (luz) ou escura. */
+function cap(img: Img, cx: number, cy: number, rx: number, ry: number, edge: (u: number) => number, seed: number): void {
+  const r = rng(seed);
+  for (let y = Math.floor(cy - ry * 1.3); y <= Math.ceil(cy + ry * 1.3); y++) for (let x = Math.floor(cx - rx * 1.3); x <= Math.ceil(cx + rx * 1.3); x++) {
+    if (x < 0 || y < 0 || x >= img.w || y >= img.h) continue;
+    const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+    const u = (Math.atan2(dy, dx) / 6.283 + 1.25) % 1; // 0,25 na esquerda, 0,75 na direita
+    const d = Math.sqrt(dx * dx + dy * dy) / edge(u);
+    if (d > 1 + (r() - 0.5) * 0.08) continue;
+    if (d > 0.84) { img.set(x, y, SANDSTONE[dx < -0.2 ? 5 : dy > 0.3 ? 2 : 3] as Rgb); continue; }
+    img.set(x, y, (r() < 0.09 ? hex('#5f6a38') : CAP[Math.max(0, Math.min(2, Math.floor((1 - dy) * 1.2 - dx * 0.5 + r() * 0.7)))]) as Rgb);
+  }
+}
+/** Pé de entulho em leque embaixo do paredão, com blocos caídos espalhados. */
+function talus(img: Img, cx: number, y0: number, y1: number, hw0: number, hw1: number, seed: number, blocks = 0): void {
+  const r = rng(seed);
+  for (let y = y0; y <= y1; y++) {
+    const t = (y - y0) / Math.max(1, y1 - y0), hw = hw0 + (hw1 - hw0) * t;
+    for (let x = Math.floor(cx - hw); x <= Math.ceil(cx + hw); x++) {
+      if (x < 0 || x >= img.w || r() < t * 0.6) continue;
+      const u = (x - (cx - hw)) / Math.max(1, 2 * hw);
+      img.set(x, y, SANDSTONE[Math.max(1, Math.min(4, 3 - Math.floor(u * 2.5) + (r() < 0.3 ? -1 : 0)))] as Rgb);
+    }
+  }
+  for (let b = 0; b < blocks; b++) {
+    const bx = cx + (r() * 2 - 1) * hw1 * 0.95, by = y0 + 2 + r() * (y1 - y0 - 2), w = 2 + Math.floor(r() * 3), h = 2 + Math.floor(r() * 2);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = Math.round(bx) + x, py = Math.round(by) - y;
+      if (px < 0 || py < 0 || px >= img.w || py >= img.h) continue;
+      img.set(px, py, SANDSTONE[y === h - 1 ? (x === 0 ? 5 : 4) : x === w - 1 ? 1 : 2] as Rgb);
+    }
+  }
+}
+
+function pillar(v: number): Img {
+  const H = 34 + v * 12, W = 19, img = newPlant(W, H, 9), cx = 9, flat = () => 1;
+  // Afina para cima, com gomos de largura variada (camadas mais duras ficam mais largas).
+  const r = rng(1231 + v), knots = Array.from({ length: 8 }, () => r());
+  const half = (y: number): number => { const t = y / H, k = knots[Math.floor(t * 7.99)] as number; return 2.2 + 2.4 * t + (k - 0.5) * 1.6; };
+  cliff(img, cx, 5, H - 6, half, flat, 1201 + v);
+  cap(img, cx, 4, 3.4 + r(), 2.4, lobes(v, 1241), 1211 + v);
+  talus(img, cx, H - 6, H - 1, 5, 8.5, 1221 + v, 2);
+  return img;
+}
+function butte(v: number): Img {
+  const W = 70 + v * 8, H = 50, cx = W / 2, img = newPlant(W, H, Math.floor(cx)), edge = lobes(v, 1331);
+  cliff(img, cx, 12, H - 11, (y) => W * 0.29 + (y - 12) * 0.16, edge, 1301 + v);
+  cap(img, cx, 8.5, W * 0.3, 8, edge, 1311 + v);
+  talus(img, cx, H - 11, H - 1, W * 0.3, W * 0.47, 1321 + v, 5);
+  return img;
+}
+function mesa(v: number): Img {
+  const W = 124 + v * 12, H = 56, cx = W / 2, img = newPlant(W, H, Math.floor(cx)), edge = lobes(v, 1431);
+  cliff(img, cx, 18, H - 11, (y) => W * 0.4 + (y - 18) * 0.12, edge, 1401 + v);
+  cap(img, cx, 11, W * 0.41, 12, edge, 1411 + v);
+  talus(img, cx, H - 11, H - 1, W * 0.41, W * 0.49, 1421 + v, 9);
+  return img;
+}
+/** Dolina: funil no chão do calcário, borda de capim claro e o fundo escuro (às vezes com água). */
+function doline(v: number): Img {
+  const W = 34 + v * 6, H = 20 + v * 3, img = newPlant(W, H, Math.floor(W / 2)), r = rng(1501 + v);
+  const tones = T('#2e3326', '#3f4632', '#55603f', '#6f7b50', '#8a9561', '#a3ab76');
+  const water = v === 2;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = (x + 0.5 - W / 2) / (W / 2), dy = (y + 0.5 - H / 2) / (H / 2), d = Math.sqrt(dx * dx + dy * dy) + (r() - 0.5) * 0.12;
+    if (d > 1) continue;
+    // Funil: a encosta de cima fica na sombra, a de baixo pega luz; o fundo é o mais escuro.
+    let k = Math.floor(d * 5.2 + dy * 1.4);
+    if (d < 0.3 && water) { img.set(x, y, (d < 0.18 ? hex('#2c4a5e') : hex('#3a6177')) as Rgb); continue; }
+    if (r() < 0.1) k -= 1;
+    img.set(x, y, tones[Math.max(0, Math.min(5, k))] as Rgb);
+  }
+  return img;
+}
+
 /** O desenho de uma planta (ou pedra) num estado. A muda é a mesma espécie com cerca de metade do tamanho. */
 export function plantArt(kind: PlantKind, state: PlantState, v: number): Img {
   if (state === 'fallen') return fallen(plantArt(kind, 'dry', v));
@@ -319,6 +441,10 @@ export function plantArt(kind: PlantKind, state: PlantState, v: number): Img {
     case 'rock': return rock(v, state === 'young' ? 0.7 : 1, T('#5c5b58', '#767570', '#8f8d87', '#a8a59d'), 7, 5, 971);
     case 'sandRock': return rock(v, state === 'young' ? 0.7 : 1, T('#8a6a48', '#a3805a', '#bb986d', '#cfae80'), 8, 5, 981);
     case 'boulder': return rock(v, 1, T('#57564f', '#6f6d66', '#89877e', '#a29f95'), 13, 9, 991);
+    case 'pillar': return pillar(v);
+    case 'butte': return butte(v);
+    case 'mesa': return mesa(v);
+    case 'doline': return doline(v);
   }
 }
 
@@ -361,7 +487,9 @@ export function plantShadow(kind: PlantKind, img: Img): ShadowShape | null {
     case 'acacia': case 'baobab': case 'oak': case 'midTree': case 'tropical': case 'mangrove': return { rx: w * 0.46, ry: w * 0.26, dx: w * 0.3, dy: w * 0.08 };
     case 'palm': return { rx: w * 0.4, ry: w * 0.22, dx: w * 0.35, dy: w * 0.05 };
     case 'cactusTall': return { rx: w * 0.45, ry: 1.6, dx: w * 0.5, dy: 1 };
-    case 'moss': case 'flowers': case 'savannaGrass': case 'tallGrass': case 'reedClump': return null;
+    case 'moss': case 'flowers': case 'savannaGrass': case 'tallGrass': case 'reedClump': case 'doline': return null;
+    case 'pillar': return { rx: w * 0.6, ry: w * 0.3, dx: w * 0.9, dy: 0.5 };
+    case 'butte': case 'mesa': return { rx: w * 0.5, ry: w * 0.14, dx: w * 0.18, dy: 0.5 };
     default: return { rx: w * 0.5, ry: Math.max(1, w * 0.22), dx: w * 0.25, dy: 0.5 };
   }
 }

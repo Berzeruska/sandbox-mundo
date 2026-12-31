@@ -174,3 +174,14 @@ Em `src/data/war.ts`, a doutrina "batalha profunda" (só com tanques, planície 
 | `STEP_TABLE` | quanto um lado da falha sobe e o outro desce (m) a partir de M 8 · 8,5 · 9 · 9,5 | múltiplos de 150; sobe ≤ 900 |
 | `STEP_FULL` | fração do raio do estrago em que o degrau vale inteiro (daí para fora cai a zero) | 0,2–0,6 |
 | `STEP_RAMP` | largura (células) da rampa de cada lado da linha da falha | 1–3 |
+
+## Formas do relevo de perto (M8) — `FORMATION` em `src/pixel/fields.ts`
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `biomes` | onde aparecem pilares, morros testemunho e mesas | biomas secos |
+| `scale` / `threshold` | tamanho dos "campos de formas" e quanto do bioma é campo (maior limiar = menos campos) | 0,01–0,04 / 0–0,6 |
+| `pillar` / `butte` / `mesa` | chance por ponto candidato (morro e mesa: por ponto da grade, vezes a área da casa) | 0–0,02 / 0–0,005 / 0–0,002 |
+| `lattice` | casa da grade dos morros e mesas (pontos de planta); menor = mais perto umas das outras | ≥ [18, 10] (menos que isso, sobrepõem) |
+| `doline` | chance de dolina por ponto no calcário | 0–0,02 |
+| tamanhos em `pillar()`, `butte()`, `mesa()` (`src/pixel/plants.ts`) | altura e largura dos desenhos, em pixels de arte | à vista |

@@ -102,9 +102,13 @@ uniform vec2 uCorner[4];
 uniform float uScale;
 uniform float uFade;
 uniform vec2 uViewport;
+// Formas altas do relevo (M8): o desenho de planta com mais de TALL pixels de arte (as árvores vão até 34). 0 = todas; 1 = só elas;
+// 2 = todas menos elas. Elas vão depois do xadrez dos bichos, para tapar o bicho de verdade (mesa não é copa).
+uniform int uTall;
 out vec2 vUv;
 out float vFade;
 void main() {
+  if (uTall != 0 && uMode == 0 && ((aRect.w >= 40.0) != (uTall == 1))) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vUv = vec2(0.0); vFade = 0.0; return; }
   vec2 foot;
   if (uMode == 0) {
     vec2 f = aFoot / 16.0;
@@ -508,7 +512,9 @@ export class PixelRenderer {
     gl.depthFunc(gl.LEQUAL);
     gl.clearDepth(1);
     gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.uniform1i(su.uTall ?? null, animals.count ? 2 : 0);
     perChunk((c) => ({ i: c.plants, n: bigOnly ? c.big : c.plants?.count ?? 0 }));
+    gl.uniform1i(su.uTall ?? null, 0);
     if (animals.count) {
       gl.uniform1i(su.uMode ?? null, 1);
       this.drawDynamic(this.dyn, animals);
@@ -516,6 +522,10 @@ export class PixelRenderer {
       gl.depthFunc(gl.GREATER); gl.depthMask(false); gl.uniform1i(su.uGhost ?? null, 1);
       this.drawDynamic(this.dyn, animals);
       gl.uniform1i(su.uGhost ?? null, 0); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
+      // As formas altas por último, pela linha do pé: tapam o bicho de trás (e o xadrez dele) e ficam atrás do da frente.
+      gl.uniform1i(su.uTall ?? null, 1);
+      perChunk((c) => ({ i: c.plants, n: c.big }));
+      gl.uniform1i(su.uTall ?? null, 0);
     }
     // Efeitos (fogo, fumaça, explosão): os de chão ordenados pelo pé, os de cima na frente de tudo.
     if (effects?.count) { gl.uniform1i(su.uMode ?? null, 1); this.drawDynamic(this.fxDyn, effects); }
