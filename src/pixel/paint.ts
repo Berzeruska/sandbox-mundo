@@ -1,6 +1,6 @@
 import { Biome } from '../world/biomes';
 import { RELIEF } from '../data/visual';
-import { dune, ridge, ridgeWeight, shadeStep } from './relief';
+import { duneFields, duneToneFrom, ridge, ridgeWeight, shadeFromGrad } from './relief';
 import { CellState } from '../world/disasters/ground';
 import { DETAIL } from './chart';
 import type { Hydro } from './rivers';
@@ -81,6 +81,9 @@ function stateTones(kind: ReturnType<typeof groundStateKind>): readonly Rgb[] | 
   }
 }
 const MUD = [hex('#6a5a3e'), hex('#615237'), hex('#706043')];
+const MUD_WET = [hex('#4f4430'), hex('#554a35')];
+/** Fenda do terremoto: quase preta, com a beira um pouco mais clara. */
+const CRACK = [hex('#231c15'), hex('#2b231a'), hex('#1d1712')];
 // Margem de rio: capim verde vivo e uma beira de barro (ordem final, item 7).
 const RIVER_BANK = [hex('#5d7a3c'), hex('#567236'), hex('#648243')];
 const RIVER_MUD = [hex('#6b6a45'), hex('#625f3e')];
@@ -157,6 +160,15 @@ class Lattice {
   readonly kind: Uint8Array;
   /** Variação larga do tom do chão. */
   readonly low: Float32Array;
+  /** Relevo (item 8), na grade e só onde há serra ou deserto quente: altura da serra já pesada, crista para a neve, altura da célula (m) e as partes lisas da duna. */
+  readonly rel: Float32Array | null = null;
+  /** Distorção das divisas de bioma (`biomeWarp`), na grade: o pixel interpola (eram 6 ruídos por pixel). */
+  readonly bw: Float32Array;
+  readonly crest: Float32Array | null = null;
+  readonly hm: Float32Array | null = null;
+  /** Quanto o relevo vale (0 junto da aresta da face do cubo, 1 longe dela). */
+  readonly fadeR: Float32Array | null = null;
+  readonly dunes: Float32Array | null = null;
 
   /** Passo da grade (células finas): 0,25 de perto; 0,5 para o nível de longe. */
   constructor(readonly win: CellWindow, ox: number, oz: number, readonly step = LSTEP) {
@@ -174,6 +186,26 @@ class Lattice {
       hs[q] = win.bilinear(win.h, x, z);
       this.low[q] = vlow(X, Z, win.face);
       lk[q] = win.bilinear(win.lake, x, z);
+    }
+    const bw = this.bw = new Float32Array(N * 2);
+    for (let q = 0; q < N; q++) { win.biomeWarp(this.wx[q] as number, this.wz[q] as number, w); bw[q * 2] = w[0] as number; bw[q * 2 + 1] = w[1] as number; }
+    // Relevo: o ruído é calculado aqui, uma vez por ponto da grade (4 px), e o pixel só interpola (era 25 ruídos por pixel).
+    let hmax = -1e9, desert = false;
+    for (let q = 0; q < win.h.length; q++) { hmax = Math.max(hmax, win.h[q] as number); if (win.biome[q] === Biome.HotDesert) desert = true; }
+    if (hmax > RELIEF.ridgeFrom) {
+      const rel = this.rel = new Float32Array(N), crest = this.crest = new Float32Array(N), hm = this.hm = new Float32Array(N), fr = this.fadeR = new Float32Array(N);
+      for (let q = 0; q < N; q++) {
+        const x = this.wx[q] as number, z = this.wz[q] as number;
+        const edge = Math.min(x, z, win.fine - x, win.fine - z), fade = Math.max(0, Math.min(1, (edge - 1) / 16));
+        const h = win.bspline(win.h, x, z), m = ridgeWeight(h) * fade;
+        fr[q] = fade;
+        const r = m > 0.01 || h > RELIEF.snowLine - 1800 ? ridge(x, z, win.face) : 0;
+        rel[q] = r * m * 1.6; crest[q] = r * fade + (1 - fade); hm[q] = h;
+      }
+    }
+    if (desert) {
+      const D = this.dunes = new Float32Array(N * 3);
+      for (let q = 0; q < N; q++) duneFields(this.wx[q] as number, this.wz[q] as number, win.face, D, q * 3);
     }
     // Suaviza altura e lago antes de medir (caixa de ~1 célula fina, duas vezes, em linha e coluna): o bilinear das células grossas tem quinas, e a costa, a praia e o lago
     // saíam em serrote e losango (ordem final, item 7).
@@ -239,7 +271,7 @@ interface GroundPx { r: number; g: number; b: number; water: boolean; biome: num
 
 
 /** Valores da grade já interpolados para um pixel (uma conta de índice por pixel, não uma por campo). */
-interface Here { land: number; sea: number; wx: number; wz: number; low: number; kind: number; states: boolean }
+interface Here { land: number; sea: number; wx: number; wz: number; low: number; kind: number; states: boolean; L: Lattice | null; q: number; tu: number; tv: number }
 
 
 /**
@@ -304,7 +336,11 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   }
   out.water = false;
   // Limite de bioma pontilhado: cada pixel sorteia um pouco a posição antes de ver de qual célula ele é.
-  win.biomeWarp(H.wx, H.wz, BW);
+  if (H.L) {
+    const B = H.L.bw, k = H.q * 2, kn = (H.q + H.L.n) * 2, tu = H.tu, tv = H.tv;
+    BW[0] = ((B[k] as number) * (1 - tu) + (B[k + 2] as number) * tu) * (1 - tv) + ((B[kn] as number) * (1 - tu) + (B[kn + 2] as number) * tu) * tv;
+    BW[1] = ((B[k + 1] as number) * (1 - tu) + (B[k + 3] as number) * tu) * (1 - tv) + ((B[kn + 1] as number) * (1 - tu) + (B[kn + 3] as number) * tu) * tv;
+  } else win.biomeWarp(H.wx, H.wz, BW);
   const q = win.at(H.wx + (BW[0] as number) + r1 * 0.3, H.wz + (BW[1] as number) + r2 * 0.3);
   let biome = win.biome[q] as number;
   // O fundo da cratera do relevo afunda centenas de metros e o clima dá outro bioma; de perto ele segue o chão em volta.
@@ -334,7 +370,22 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
       if (state === CellState.Burning && h3(ax >> 1, az >> 1, 89) < 0.05) list = EMBER;
     }
   }
-  else if (biome === Biome.Swamp || biome === Biome.SnowyPeak) {
+  // Rachadura do terremoto: fenda estreita e serrilhada com terra jogada nas beiras; o resto da célula fica com o chão dela (era um bloco de terra).
+  if (state === CellState.Crack) {
+    const c = Math.abs(vnoise(ax * 0.004 + face * 31, az * 0.004, 501) + 0.3 * vnoise(ax * 0.02, az * 0.02, 503) + 0.08 * vnoise(ax * 0.09, az * 0.09, 505));
+    if (c < 0.03) list = CRACK; else if (c < 0.075 && r0 > 0.35) list = DIRT; else { list = biomeTones(biome); out.biome = biome; }
+  }
+  // Deslizamento: terra solta em línguas e manchas, com o chão aparecendo entre elas (era um bloco de terra chapado).
+  else if (state === CellState.Slide) {
+    const v = vnoise(ax * 0.012 + face * 29, az * 0.012, 509) + 0.35 * vnoise(ax * 0.05, az * 0.05, 511) + r1 * 0.08;
+    if (v < -0.15) { list = biomeTones(biome); out.biome = biome; } else if (v > 0.35) list = ROCKY;
+  }
+  // Lama que o tsunami ou a enchente deixou: barro molhado com manchas mais claras e poças, não uma mancha chapada.
+  else if (st === MUD) {
+    const v = vnoise(ax * 0.03, az * 0.03, 507 + face) + (r1 * 0.1);
+    if (v > 0.45) list = WATER_SHORE; else if (v > 0.3) list = MUD_WET; else if (v < -0.25) list = DIRT;
+  }
+  else if (!st && (biome === Biome.Swamp || biome === Biome.SnowyPeak)) {
     // Pântano: poças de água parada com borda de lama; pico nevado: pedra aparecendo no meio da neve. Manchas largas (ruído de baixa frequência).
     const v = vnoise(ax * 0.018 + face * 37, az * 0.018, 71 + biome) + vnoise(ax * 0.07, az * 0.07, 73) * 0.25 + r1 * 0.04;
     if (biome === Biome.Swamp && v > 0.36) list = v > 0.42 ? BOG : BOG_EDGE;
@@ -342,21 +393,41 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   }
   // Relevo (item 8): serra ligada nas terras altas e dunas no deserto quente, como sombra em 3 tons; a crista alta da serra leva neve.
   let step = 0, snow = false;
-  if (!st && list !== BEACH && list !== RIVER_BANK && list !== RIVER_MUD && list !== MUD) {
-    // O ruído é da face: perto da aresta do cubo o relevo some aos poucos, e as duas faces se encontram no mesmo chão liso, sem emenda.
-    const edge = Math.min(H.wx, H.wz, win.fine - H.wx, win.fine - H.wz), fade = Math.max(0, Math.min(1, (edge - 1) / 16));
-    const hm = win.bilinear(win.h, H.wx, H.wz), m = ridgeWeight(hm) * fade, dith = h3(ax >> 1, az >> 1, 97 + face);
-    if (m > 0.01) {
-      const e = (x: number, z: number): number => ridge(x, z, face) * m * 1.6;
-      step = shadeStep(e, H.wx, H.wz, 1, dith);
-      if (biome !== Biome.Ice && hm + (ridge(H.wx, H.wz, face) * fade - 0.9) * 900 + (dith - 0.5) * 60 > RELIEF.snowLine) { list = SNOW; snow = true; }
-    } else if (biome === Biome.HotDesert && fade > 0) step = shadeStep((x, z) => dune(x, z, face) * fade, H.wx, H.wz, 0.55, dith);
+  const Lr = H.L;
+  if (Lr && (!st || state === CellState.Crack) && list !== BEACH && list !== RIVER_BANK && list !== RIVER_MUD && list !== MUD) {
+    const q0 = H.q, n = Lr.n, tu = H.tu, tv = H.tv, dith = h3(ax >> 1, az >> 1, 97 + face);
+    const rel = Lr.rel, crest = Lr.crest, hmA = Lr.hm, frA = Lr.fadeR, D = Lr.dunes;
+    if (rel && crest && hmA && frA && bil(rel, q0, n, tu, tv) > 0.005) {
+      // Inclinação da serra: diferença na grade, misturada entre as duas linhas (a sombra muda de 4 em 4 px, com pontilhado na troca).
+      const st2 = Lr.step;
+      const gx = (((rel[q0 + 1] as number) - (rel[q0] as number)) * (1 - tv) + ((rel[q0 + n + 1] as number) - (rel[q0 + n] as number)) * tv) / st2;
+      const gz = (((rel[q0 + n] as number) - (rel[q0] as number)) * (1 - tu) + ((rel[q0 + n + 1] as number) - (rel[q0 + 1] as number)) * tu) / st2;
+      step = shadeFromGrad(gx, gz, RELIEF.ridgeGain, dith);
+      // Neve só na crista: o vale fica de pedra mesmo nas células de gelo da serra, e a neve desce em línguas pela crista.
+      const iced = biome === Biome.Ice || biome === Biome.SnowyPeak, hm = bil(hmA, q0, n, tu, tv);
+      // O bônus da célula de gelo some junto da aresta da face (lá a divisa de bioma é reta; a neve não segue essa reta).
+      const score = hm + (bil(crest, q0, n, tu, tv) - 1) * 1800 + (dith - 0.5) * 80 + (iced ? 700 * bil(frA, q0, n, tu, tv) : 0);
+      if (score > RELIEF.snowLine) { list = SNOW; snow = true; }
+      else if (iced && ridgeWeight(hm) > 0.3) { list = ROCKY; out.biome = Biome.Mountain; }
+    } else if (D && biome === Biome.HotDesert) {
+      const k = q0 * 3, kn = (q0 + n) * 3;
+      const w = ((D[k] as number) * (1 - tu) + (D[k + 3] as number) * tu) * (1 - tv) + ((D[kn] as number) * (1 - tu) + (D[kn + 3] as number) * tu) * tv;
+      const big = ((D[k + 1] as number) * (1 - tu) + (D[k + 4] as number) * tu) * (1 - tv) + ((D[kn + 1] as number) * (1 - tu) + (D[kn + 4] as number) * tu) * tv;
+      const al = ((D[k + 2] as number) * (1 - tu) + (D[k + 5] as number) * tu) * (1 - tv) + ((D[kn + 2] as number) * (1 - tu) + (D[kn + 5] as number) * tu) * tv;
+      const edge = Math.min(H.wx, H.wz, win.fine - H.wx, win.fine - H.wz);
+      if (edge > 9) step = duneToneFrom(H.wx, H.wz, w, big > 0.5, al, dith);
+    }
   }
   put(out, avg ? meanOf(list) : pick(list, r0, H.low));
   if (step !== 0) {
     const k = step > 0 ? 1 + RELIEF.shadeLight : step === -1 ? 1 - RELIEF.shadeDark * 0.55 : 1 - RELIEF.shadeDark;
     out.r = Math.min(255, out.r * k * (snow && step < 0 ? 0.9 : 1)); out.g = Math.min(255, out.g * k * (snow && step < 0 ? 0.94 : 1)); out.b = Math.min(255, out.b * k);
   }
+}
+
+/** Bilinear na grade da treliça (ponto q0 e os vizinhos de baixo e da direita). */
+function bil(a: Float32Array, q0: number, n: number, tu: number, tv: number): number {
+  return ((a[q0] as number) * (1 - tu) + (a[q0 + 1] as number) * tu) * (1 - tv) + ((a[q0 + n] as number) * (1 - tu) + (a[q0 + n + 1] as number) * tu) * tv;
 }
 
 function meanOf(list: readonly Rgb[]): Rgb {
@@ -455,12 +526,15 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
   const t = LEVEL_TEXEL[level] as number, size = (CHUNK * ART) / t;
   const ox = cx * CHUNK, oz = cz * CHUNK;
   const win = new CellWindow(w, hydro, face, Math.floor(ox / DETAIL) - MARGIN, Math.floor(oz / DETAIL) - MARGIN, CHUNK / DETAIL + 2 * MARGIN);
+  // A janela é larga (pela distorção das divisas), mas só os rios perto do pedaço importam: a busca do rio mais perto fica curta.
+  const near = PAD + 6;
+  win.rivers = win.rivers.filter((r) => Math.max(r.ax, r.bx) > ox - near && Math.min(r.ax, r.bx) < ox + CHUNK + near && Math.max(r.az, r.bz) > oz - near && Math.min(r.az, r.bz) < oz + CHUNK + near);
   const L = new Lattice(win, ox, oz, level === 2 ? 0.5 : LSTEP);
   const rgba = new Uint8Array(size * size * 4), biomeOf = new Uint8Array(size * size);
   const g: GroundPx = { r: 0, g: 0, b: 0, water: false, biome: 0 };
   // Todos os níveis sorteiam o tom por texel: de longe o pontilhado do chão continua lá, como no vídeo.
   const avg = false;
-  const H: Here = { land: 0, sea: 0, wx: 0, wz: 0, low: 0, kind: 0, states: win.state.some((v) => groundStateKind(v) !== null) }, ln = L.n;
+  const H: Here = { land: 0, sea: 0, wx: 0, wz: 0, low: 0, kind: 0, states: win.state.some((v) => groundStateKind(v) !== null), L, q: 0, tu: 0, tv: 0 }, ln = L.n;
   for (let j = 0; j < size; j++) {
     const v = (oz + ((j + 0.5) * t) / ART - L.Z0) / L.step, iv = Math.min(ln - 2, Math.floor(v)), tv = v - iv;
     for (let i = 0; i < size; i++) {
@@ -472,6 +546,7 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
     H.wz = (L.wz[q] as number) * w00 + (L.wz[q + 1] as number) * w10 + (L.wz[q + ln] as number) * w01 + (L.wz[q + ln + 1] as number) * w11;
     H.low = (L.low[q] as number) * w00 + (L.low[q + 1] as number) * w10 + (L.low[q + ln] as number) * w01 + (L.low[q + ln + 1] as number) * w11;
     H.kind = L.kind[q + (tv < 0.5 ? 0 : ln) + (tu < 0.5 ? 0 : 1)] as number;
+    H.q = q; H.tu = tu; H.tv = tv;
     const ax = Math.floor(ox * ART) + i * t, az = Math.floor(oz * ART) + j * t;
     groundAt(H, win, ax, az, face, avg, g);
     const o = (j * size + i) * 4;
@@ -529,8 +604,8 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
   for (let j = 0; j < win.size; j++) for (let i = 0; i < win.size; i++) {
     if (win.state[j * win.size + i] !== CellState.Wave) continue;
     const c = win.cell[j * win.size + i] as number, X = (win.x0 + i) * DETAIL, Z = (win.z0 + j) * DETAIL;
-    for (let k = 0; k < 14; k++) {
-      const x = X + (k + h3(c, k, 6)) * (DETAIL / 14), z = Z + 1.2 + h3(c, k, 7) * 1.6;
+    for (let k = 0; k < 3; k++) {
+      const x = X + (k + 0.5) * (DETAIL / 3) + (h3(c, k, 6) - 0.5) * 0.3, z = Z + 1.6 + h3(c, k, 7) * 0.8;
       if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z, 0, 3);
     }
   }

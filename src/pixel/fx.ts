@@ -1,4 +1,5 @@
 import type { Place } from './chart';
+import { vnoise } from './fields';
 import type { ViewCamera } from '../render/view-camera';
 import { DisasterKind, type DisasterEvent } from '../world/disasters/types';
 import { FX, type AtlasRect } from './atlas';
@@ -16,7 +17,7 @@ import { SPRITE_FLOATS, type SpriteList } from './renderer';
  * Só desenho: nada aqui muda a simulação. Cada partícula é uma conta do tempo desde o começo do efeito, com sorteio fixo por índice
  * (`h3`): não há estado por partícula, e pausar congela tudo no lugar.
  */
-const CLOUD_SECONDS = FX_TUNING.impact.smokeSeconds + 2, FLASH_SECONDS = 0.22, DEBRIS_SECONDS = 1.3, VENT_SECONDS = 9, QUAKE_SECONDS = 3.2, BOLT_SECONDS = 0.35, FIRE_TOUCH_SECONDS = 1.6;
+const CLOUD_SECONDS = FX_TUNING.impact.smokeSeconds + 2, FLASH_SECONDS = 0.22, DEBRIS_SECONDS = 1.3, VENT_SECONDS = 9, QUAKE_SECONDS = 6, BOLT_SECONDS = 0.35, FIRE_TOUCH_SECONDS = 1.6;
 const MAX_FLAMES = 600;
 
 interface Burst { kind: 'impact' | 'vent' | 'dust' | 'bolt' | 'spark'; point: readonly number[]; t0: number; until: number; seed: number; power: number }
@@ -70,64 +71,82 @@ export class PixelFx {
     return { x: g.x, y: g.y, r: Math.hypot(e.x - g.x, e.y - g.y) };
   }
 
-  /** Furacão visto de cima (item 8): espiral de nuvem com 4 braços que gira, olho limpo no meio, parede densa em volta do olho. */
+  /**
+   * Furacão visto de cima (item 8): espiral de nuvem com 4 braços que gira; o braço é largo perto do olho e afina e esfiapa na ponta;
+   * o olho fica limpo, com uma parede densa em volta; a nuvem faz sombra no chão, deslocada.
+   */
   private hurricane(cx: number, cy: number, R: number, s: number, t: number, power: number, seed: number, W: number, H: number): void {
     const big = HAZE_SIZES.length - 1, a0 = t * 0.12 + seed, b = (HAZE_SIZES[big] as number) * s, a = Math.min(1, 0.4 + power);
-    // Quantos flocos cabem: o braço tem ~2,6 R de comprimento e ~0,22 R de largura; um floco a cada meio floco.
-    const along = Math.min(360, Math.ceil((R * 2.6) / (b * 0.35))), across = Math.min(10, Math.ceil((R * 0.22) / (b * 0.4)));
+    const along = Math.min(360, Math.ceil((R * 2.6) / (b * 0.35))), across = Math.min(12, Math.ceil((R * 0.3) / (b * 0.4)));
     const vis = (x: number, y: number): boolean => x > -b && y > -b && x < W + b && y < H + b;
-    for (let arm = 0; arm < 4; arm++) for (let i = 0; i < along; i++) {
-      const u = 0.1 + 0.9 * Math.pow(i / along, 1.2), r = R * u, th = a0 + arm * Math.PI / 2 - 2.4 * Math.log(u);
-      const n = Math.max(1, Math.round(across * (0.4 + u)));
+    const shX = R * 0.035 + 8 * s, shY = R * 0.05 + 12 * s;
+    for (let pass = 0; pass < 2; pass++) for (let arm = 0; arm < 4; arm++) for (let i = 0; i < along; i++) {
+      const v = i / along, u = 0.1 + 0.9 * Math.pow(v, 1.2), r = R * u, th = a0 + arm * Math.PI / 2 - 2.4 * Math.log(u);
+      // Largura: cheia perto do olho, fina na ponta; a ponta esfiapa (flocos rareiam e somem).
+      const wid = R * 0.3 * (1 - 0.75 * v) * (0.6 + 0.4 * Math.sin(v * 9 + arm));
+      const n = Math.max(1, Math.round(across * (1 - 0.7 * v)));
       for (let w = 0; w < n; w++) {
         const k = arm * 99991 + i * 131 + w;
-        const off = ((w + h3(seed, k, 1)) / n - 0.5) * R * 0.22 * (0.5 + u);
-        const x = cx + Math.cos(th) * (r + off), y = cy + Math.sin(th) * (r + off) * 0.9;
-        if (!vis(x, y)) continue;
-        const size = Math.max(2, big - Math.floor(h3(seed, k, 3) * 2));
-        const alpha = (1 - 0.35 * u) * a * (1 - Math.abs(off) / (R * 0.2 * (0.5 + u) + 1) * 0.5);
-        if (w === n - 1 && i % 2 === 0) this.soft(this.rects[FX.hazeDark + size] as AtlasRect, x + 10 * s, y + 14 * s, alpha * 0.45);
-        this.soft(this.rects[FX.stormHaze + size] as AtlasRect, x, y, alpha);
+        if (v > 0.75 && h3(seed, k, 5) < (v - 0.75) * 3.2) continue;
+        const off = ((w + h3(seed, k, 1)) / n - 0.5) * wid;
+        let x = cx + Math.cos(th) * (r + off), y = cy + Math.sin(th) * (r + off) * 0.9;
+        const size = Math.max(2, big - Math.floor(h3(seed, k, 3) * 2 + v * 2));
+        const edge = 1 - (Math.abs(off) / (wid * 0.5 + 1)) * 0.6;
+        const alpha = (1 - 0.3 * v) * a * edge * Math.min(1, (1 - v) * 5);
+        if (pass === 0) {
+          // Sombra no chão, por baixo e deslocada (a luz vem do noroeste).
+          if (w % 2 === 0) { x += shX; y += shY; if (vis(x, y)) this.soft(this.rects[FX.hazeDark + size] as AtlasRect, x, y, alpha * 0.28); }
+        } else if (vis(x, y)) this.soft(this.rects[FX.stormHaze + size] as AtlasRect, x, y, alpha);
       }
     }
     // Parede do olho: anel denso, com o olho limpo no meio.
-    const ring = Math.min(120, Math.ceil((6.283 * R * 0.1) / (b * 0.35)));
+    const ring = Math.min(160, Math.ceil((6.283 * R * 0.1) / (b * 0.3)));
     for (let k = 0; k < ring; k++) {
-      const th = a0 * 1.6 + (k / ring) * 6.283, r = R * (0.08 + h3(seed, k, 9) * 0.04), x = cx + Math.cos(th) * r, y = cy + Math.sin(th) * r * 0.9;
-      if (vis(x, y)) this.soft(this.rects[FX.stormHaze + big] as AtlasRect, x, y, 0.9 * a);
+      const th = a0 * 1.6 + (k / ring) * 6.283, r = R * (0.08 + h3(seed, k, 9) * 0.05), x = cx + Math.cos(th) * r, y = cy + Math.sin(th) * r * 0.9;
+      if (vis(x, y)) this.soft(this.rects[FX.stormHaze + big] as AtlasRect, x, y, 0.95 * a);
     }
   }
 
-  /** Tempestade de areia (item 8): uma muralha alta de areia na frente, que o vento empurra, e o miolo cheio de poeira que passa rolando. */
+  /**
+   * Tempestade de areia (item 8): uma muralha grossa e opaca de areia na frente, com bolhas de vários tamanhos empilhadas, borda torta e
+   * sombra larga no chão à frente; atrás, névoa densa que esconde parte do chão e rala para o fim.
+   */
   private sandstorm(cx: number, cy: number, R: number, s: number, t: number, power: number, seed: number, wx: number, wy: number, W: number, H: number): void {
-    const big = HAZE_SIZES.length - 1, wl = Math.hypot(wx, wy) || 1, dx = wx / wl, dy = wy / wl, a = Math.min(1, 0.4 + power);
-    const b = (HAZE_SIZES[big] as number) * s, vis = (x: number, y: number): boolean => x > -b && y > -b - 120 * s && x < W + b && y < H + b;
-    // Miolo: poeira que anda com o vento e volta pelo outro lado (sem buraco); um floco a cada ~0,6 floco de lado.
-    const fill = Math.min(4000, Math.ceil((Math.PI * R * R * 0.8) / (b * b * 0.12)));
+    const big = HAZE_SIZES.length - 1, wl = Math.hypot(wx, wy) || 1, dx = wx / wl, dy = wy / wl, a = Math.min(1, 0.45 + power);
+    const b = (HAZE_SIZES[big] as number) * s, vis = (x: number, y: number): boolean => x > -b && y > -b - R * 0.3 && x < W + b && y < H + b;
+    const head = Math.atan2(dy, dx);
+    // Borda torta: o raio muda com o ângulo (e anda devagar).
+    const rim = (th: number): number => R * (0.85 + 0.15 * vnoise(Math.cos(th) * 2.2 + t * 0.05, Math.sin(th) * 2.2, seed));
+    // Miolo: névoa densa que anda com o vento.
+    const fill = Math.min(4500, Math.ceil((Math.PI * R * R * 0.8) / (b * b * 0.1)));
     for (let i = 0; i < fill; i++) {
-      const ang = h3(seed, i, 1) * 6.283, rr = Math.sqrt(h3(seed, i, 2)) * R;
-      let ox = Math.cos(ang) * rr, oy = Math.sin(ang) * rr * 0.8;
-      const run = ((t * 30 * s * (0.6 + h3(seed, i, 3))) % (2 * R)) - R;
-      ox += dx * run; oy += dy * run;
-      if (ox * ox + (oy / 0.8) * (oy / 0.8) > R * R) { ox -= dx * 2 * R; oy -= dy * 2 * R; }
-      const x = cx + ox, y = cy + oy - h3(seed, i, 5) * 30 * s;
+      const ang = h3(seed, i, 1) * 6.283, q = Math.sqrt(h3(seed, i, 2)), lim = rim(ang);
+      const run = ((t * 25 * s * (0.6 + h3(seed, i, 3))) % (0.3 * R));
+      const ox = Math.cos(ang) * q * lim + dx * run, oy = (Math.sin(ang) * q * lim + dy * run) * 0.8;
+      // Mais densa perto da frente, rala atrás.
+      const toward = (Math.cos(ang - head) * q + 1) / 2;
+      const x = cx + ox, y = cy + oy - h3(seed, i, 5) * R * 0.04;
       if (!vis(x, y)) continue;
-      // A borda de trás esmaece (o miolo é denso, a cauda rala).
-      const edge = Math.sqrt(ox * ox + (oy / 0.8) * (oy / 0.8)) / R;
-      this.soft(this.rects[FX.sandHaze + Math.max(3, big - Math.floor(h3(seed, i, 4) * 3))] as AtlasRect, x, y, 0.7 * a * Math.min(1, (1 - edge) * 3));
+      this.soft(this.rects[FX.sandHaze + Math.max(2, big - Math.floor(h3(seed, i, 4) * 4))] as AtlasRect, x, y, (0.35 + 0.55 * toward) * a * Math.min(1, (1 - q) * 4));
     }
-    // Frente: a borda virada para o vento, em 3 andares (a base escura, o meio, o topo claro que rola), alta como um muro.
-    const front = Math.min(600, Math.ceil((R * 2.6) / (b * 0.25)));
+    // Frente: faixa grossa na borda virada para o vento, em andares (base escura, meio, topo claro que rola); sombra no chão à frente.
+    const front = Math.min(500, Math.ceil((R * 2.8) / (b * 0.3))), depth = Math.max(2, Math.min(6, Math.ceil((R * 0.12) / (b * 0.45))));
+    const tall = Math.max(40 * s, R * 0.09);
     for (let k = 0; k < front; k++) {
-      const th = Math.atan2(dy, dx) + (k / (front - 1) - 0.5) * 2.6, ex = cx + Math.cos(th) * R, ey = cy + Math.sin(th) * R * 0.8;
+      const th = head + (k / (front - 1) - 0.5) * 2.8, lim = rim(th), ex = cx + Math.cos(th) * lim, ey = cy + Math.sin(th) * lim * 0.8;
       if (!vis(ex, ey)) continue;
-      const roll = Math.sin(t * 1.5 + k * 0.7) * 6 * s;
-      for (let tier = 0; tier < 3; tier++) {
-        const r = this.rects[(tier === 0 ? FX.hazeDark : FX.sandHaze) + big] as AtlasRect;
-        this.soft(r, ex - dx * tier * 10 * s, ey - (tier * Math.max(40 * s, R * 0.05) + roll * tier), (tier === 0 ? 0.6 : 0.8) * a);
+      const fall = Math.cos(th - head);
+      if (fall < 0.15) continue;
+      this.soft(this.rects[FX.hazeDark + big] as AtlasRect, ex + dx * R * 0.05, ey + dy * R * 0.05 + 10 * s, 0.3 * a * fall);
+      for (let d = 0; d < depth; d++) for (let tier = 0; tier < 3; tier++) {
+        const kk = k * 31 + d * 7 + tier, roll = Math.sin(t * 1.3 + k * 0.6 + tier) * tall * 0.08;
+        const size = Math.max(3, big - Math.floor(h3(seed, kk, 6) * 3));
+        const r = this.rects[(tier === 0 && d === 0 ? FX.hazeDark : FX.sandHaze) + size] as AtlasRect;
+        this.soft(r, ex - dx * d * b * 0.4 + (h3(seed, kk, 7) - 0.5) * b * 0.4, ey - dy * d * b * 0.4 - tier * tall * (0.4 + 0.2 * fall) - roll, (tier === 0 ? 0.75 : 0.9) * a * fall);
       }
     }
   }
+
 
   clear(): void { this.flames.clear(); this.bursts = []; this.rocks = []; }
 
@@ -257,12 +276,16 @@ export class PixelFx {
         }
       } else if (b.kind === 'dust') {
         // Poeira do terremoto (item 8): camadas de poeira marrom-clara, meio transparentes, que sobem rasteiras ao longo do chão e o vento leva.
-        for (let i = 0; i < 26 * Math.min(3, b.power); i++) {
-          const a = h3(b.seed, i, 1) * 6.283, d = 8 + Math.sqrt(h3(b.seed, i, 2)) * 70 * b.power, u = Math.min(1, age / QUAKE_SECONDS);
-          const born = h3(b.seed, i, 4) * 0.8;
+        // Duas linhas de poeira saindo ao longo da falha (uma reta torta que passa pelo epicentro), mais uma nuvem no meio.
+        const fa = b.seed * 2.39;
+        for (let i = 0; i < 60 * Math.min(3, b.power); i++) {
+          const along = (h3(b.seed, i, 1) - 0.5) * 2, d = along * 110 * b.power, u = Math.min(1, age / QUAKE_SECONDS);
+          const born = Math.abs(along) * 0.9 + h3(b.seed, i, 4) * 0.3;
           if (age < born) continue;
-          const size = Math.min(HAZE_SIZES.length - 1, 1 + Math.floor(h3(b.seed, i, 3) * 2 + u * 3));
-          this.soft(this.rects[FX.dustHaze + size] as AtlasRect, sx + (Math.cos(a) * d * (0.5 + u * 0.5) + wx * age) * s, sy + (Math.sin(a) * d * 0.45 * (0.5 + u * 0.5) - u * 10 + wy * age) * s, Math.min(1, (age - born) / 0.4) * (1 - u) * 0.75);
+          const k = Math.min(1, (age - born) / 0.5), side = (h3(b.seed, i, 2) - 0.5) * 18 * (0.4 + u);
+          const px = Math.cos(fa) * d - Math.sin(fa) * side + vnoise(d * 0.03, b.seed, 7) * 14, pz = (Math.sin(fa) * d + Math.cos(fa) * side) * 0.6;
+          const size = Math.min(HAZE_SIZES.length - 1, 2 + Math.floor(h3(b.seed, i, 3) * 2 + u * 2));
+          this.soft(this.rects[FX.dustHaze + size] as AtlasRect, sx + (px + wx * age * 0.6) * s, sy + (pz - k * (8 + u * 22) + wy * age * 0.6) * s, k * (1 - u * u) * 0.95);
         }
       } else if (b.kind === 'bolt') {
         this.put(this.rects[FX.bolt + (b.seed & 1)] as AtlasRect, sx, sy, s, 0, age < BOLT_SECONDS * 0.6 ? 1 : 0.5, true);

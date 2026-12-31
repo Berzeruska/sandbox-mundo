@@ -81,6 +81,22 @@ export class CellWindow {
     return j * this.size + i;
   }
 
+  /**
+   * Campo das células por spline cúbica (B-spline uniforma, 4 × 4 células): lisa até a curvatura, sem as quinas do bilinear nos centros
+   * das células (o sombreado do relevo desenhava a grade grossa com elas). Aproxima: os picos ficam um pouco mais baixos.
+   */
+  bspline(a: Float32Array, X: number, Z: number): number {
+    const u = X / DETAIL - 0.5 - this.x0, v = Z / DETAIL - 0.5 - this.z0, s = this.size;
+    const iu = Math.floor(u), iv = Math.floor(v), tu = u - iu, tv = v - iv;
+    const B = (t: number, k: number): number => k === 0 ? (1 - t) ** 3 / 6 : k === 1 ? (3 * t ** 3 - 6 * t * t + 4) / 6 : k === 2 ? (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6 : t ** 3 / 6;
+    let sum = 0;
+    for (let j = 0; j < 4; j++) {
+      const y = Math.max(0, Math.min(s - 1, iv - 1 + j)), bv = B(tv, j);
+      for (let i = 0; i < 4; i++) sum += (a[y * s + Math.max(0, Math.min(s - 1, iu - 1 + i))] as number) * B(tu, i) * bv;
+    }
+    return sum;
+  }
+
   /** Campo das células, bilinear entre os centros. */
   bilinear(a: Float32Array, X: number, Z: number): number {
     const u = X / DETAIL - 0.5 - this.x0, v = Z / DETAIL - 0.5 - this.z0, s = this.size;

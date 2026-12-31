@@ -24,24 +24,52 @@ export function ridge(X: number, Z: number, face: number): number {
 /** Quanto do lugar é serra (0 a 1), pela altura da célula em metros. */
 export function ridgeWeight(heightM: number): number { return smooth(RELIEF.ridgeFrom, RELIEF.ridgeFull, heightM); }
 
-/** Duna: altura 0 a 1 num ponto do deserto. Perfil de vento (sobe devagar, cai de repente), cristas tortas e ligadas, de tamanhos variados. */
+/**
+ * Tom da duna num pixel (−2 a 1): crista clara e fina, sombra funda logo atrás dela (sotavento) e mais rala em seguida; a encosta de
+ * vento fica no tom da areia. Duas famílias de onda fixa (1× e 1,8×), tortas e ligadas, que se quebram em lombas de tamanhos variados.
+ */
+export function duneTone(X: number, Z: number, face: number, dither: number): number {
+  const F = DF;
+  duneFields(X, Z, face, F, 0);
+  return duneToneFrom(X, Z, F[0] as number, F[1] === 1, F[2] as number, dither);
+}
+const DF = new Float32Array(3);
+
+/** Duna: altura 0 a 1 num ponto (perfil de vento: sobe devagar, cai de repente). Para quem precisar da forma, não do tom. */
 export function dune(X: number, Z: number, face: number): number {
   const f = face * 13, cover = vnoise(X * 0.012, Z * 0.012, 931 + f) * 0.5 + 0.5;
   const field = smooth(1 - RELIEF.duneCover - 0.1, 1 - RELIEF.duneCover + 0.15, cover);
   if (field <= 0) return 0;
-  // Duas famílias de dunas de onda fixa (1× e 1,8×) misturadas por uma mancha larga: tamanhos variados sem a fase explodir longe da origem.
-  const mixBig = smooth(-0.25, 0.25, vnoise(X * 0.02, Z * 0.02, 937 + f));
   const warp = vnoise(X * 0.02, Z * 0.02, 941 + f) * 8 + vnoise(X * 0.07, Z * 0.07, 943 + f) * 2;
-  const base = X * 0.85 + Z * 0.35 + warp;
-  // Ao longo da crista a altura varia: a duna se quebra em lombas ligadas, não em faixas iguais.
-  const along = clamp01(0.5 + 0.75 * vnoise(X * 0.05 - Z * 0.09, Z * 0.05 + X * 0.04, 947 + f));
-  return (profile(base / RELIEF.duneWave) * (1 - mixBig) * 0.8 + profile(base / (RELIEF.duneWave * 1.8) + 0.37) * mixBig * 1.3) * field * along;
+  const p = (X * 0.85 + Z * 0.35 + warp) / RELIEF.duneWave, s = p - Math.floor(p);
+  return (s < 0.72 ? s / 0.72 : (1 - s) / 0.28) * field;
 }
 
-/** Perfil de uma duna numa fase: sobe devagar (72% da onda) e cai de repente. */
-function profile(p: number): number {
-  const s = p - Math.floor(p);
-  return s < 0.72 ? s / 0.72 : (1 - s) / 0.28;
+/** As partes lisas da duna num ponto (para a grade da treliça): distorção da fase, família grande (1) ou pequena (0) e altura da lomba (0 a 1). */
+export function duneFields(X: number, Z: number, face: number, out: Float32Array, o: number): void {
+  const f = face * 13, cover = vnoise(X * 0.012, Z * 0.012, 931 + f) * 0.5 + 0.5;
+  const field = smooth(1 - RELIEF.duneCover - 0.1, 1 - RELIEF.duneCover + 0.15, cover);
+  const big = vnoise(X * 0.02, Z * 0.02, 937 + f) > 0;
+  out[o] = vnoise(X * 0.02, Z * 0.02, 941 + f) * 8 + vnoise(X * 0.07, Z * 0.07, 943 + f) * 2;
+  out[o + 1] = big ? 1 : 0;
+  out[o + 2] = field <= 0 ? 0 : field * clamp01(0.5 + 0.85 * vnoise(X * 0.05 - Z * 0.09, Z * 0.05 + X * 0.04, 947 + f + (big ? 3 : 0)));
+}
+
+/** Tom da duna a partir das partes lisas (interpoladas) e do ponto: a fase fina é por pixel, e a crista sai nítida. */
+export function duneToneFrom(X: number, Z: number, warp: number, big: boolean, along: number, dither: number): number {
+  if (along < 0.3 + dither * 0.1) return 0;
+  const p = (X * 0.85 + Z * 0.35 + warp) / (RELIEF.duneWave * (big ? 1.8 : 1)) + (big ? 0.37 : 0), s = p - Math.floor(p);
+  const lee = 0.08 + 0.16 * along;
+  if (s > 0.68 && s <= 0.72) return 1;
+  if (s > 0.72 && s < 0.72 + lee * 0.45) return -2;
+  if (s >= 0.72 + lee * 0.45 && s < 0.72 + lee + (dither - 0.5) * 0.03) return -1;
+  return 0;
+}
+
+/** Tom pela inclinação já medida (gx, gz: subida por célula fina em x e z). */
+export function shadeFromGrad(gx: number, gz: number, gain: number, dither: number): number {
+  const lit = ((gx + gz) / 2) * gain + (dither - 0.5) * 0.08;
+  return lit > 0.09 ? 1 : lit < -0.2 ? -2 : lit < -0.06 ? -1 : 0;
 }
 
 /**

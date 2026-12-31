@@ -140,28 +140,29 @@ function light(r: number): Img {
 }
 
 /**
- * Parede do tsunami (item 8): coluna de água alta (30 px, mais que uma árvore), azul-marinho embaixo clareando para cima, riscos de luz
- * que descem, crista de espuma branca que dobra para a frente e saia de espuma no pé; 4 quadros. Muitas lado a lado fazem a parede.
+ * Parede do tsunami (item 8): trecho largo (48 px) de onda alta (26 px), face azul-marinho que clareia para cima, crista de espuma
+ * contínua que dobra para a frente, borrifo por cima e saia de espuma no pé; 4 quadros. Trechos encostados fazem a parede inteira.
  */
 function waveWall(f: number): Img {
-  const W = 10, Hh = 30, img = new Img(W, Hh);
+  const W = 48, Hh = 26, img = new Img(W, Hh);
   const foam = hex('#f2f6f6'), foam2 = hex('#c9dde6'), light = hex('#7fb4d6'), mid = hex('#3f7fb2'), dark = hex('#235a8c'), deep = hex('#163e6a');
   for (let x = 0; x < W; x++) {
-    // Topo da crista: sobe e desce pela coluna e anda com o quadro.
-    const top = 2 + Math.round(1.5 + 1.5 * Math.sin((x + f * 2.5) * 0.9));
+    // As pontas do trecho baixam (encostam na vizinha sem degrau); a crista ondula devagar e anda com o quadro.
+    const end = Math.min(x, W - 1 - x), sag = end < 6 ? 6 - end : 0;
+    const top = 3 + sag + Math.round(1.2 * Math.sin((x + f * 3) * 0.32));
     for (let y = top; y < Hh; y++) {
       const u = (y - top) / (Hh - top);
-      let c = u < 0.12 ? light : u < 0.4 ? mid : u < 0.75 ? dark : deep;
-      if ((x * 3 + y + f * 4) % 11 === 0 && u > 0.1 && u < 0.7) c = light;
-      if (y < top + 2 + ((x + f) & 1)) c = y === top ? foam : foam2;
-      if (y >= Hh - 3 + ((x * 7 + f) % 3 === 0 ? -1 : 0)) c = (x + y + f) % 3 === 0 ? foam2 : foam;
+      let c = u < 0.14 ? light : u < 0.42 ? mid : u < 0.75 ? dark : deep;
+      if ((x * 5 + y * 2 + f * 6) % 17 === 0 && u > 0.12 && u < 0.7) c = light;
+      if (y < top + 2) c = y === top ? foam : foam2;
+      if (y === top + 2 && (x + f) % 4 === 0) c = foam2;
+      if (y >= Hh - 2 - ((x * 7 + f) % 4 === 0 ? 1 : 0)) c = (x + y + f) % 3 === 0 ? foam2 : foam;
       img.set(x, y, c);
     }
-    // A espuma da crista dobra para a frente (para baixo na tela) em gotas soltas.
-    if ((x + f) % 3 === 0) img.set(x, top - 1, foam);
-    if ((x * 5 + f * 3) % 7 === 0) img.set(x, top - 2, foam2);
+    if ((x + f * 2) % 3 !== 0) img.set(x, top - 1, foam);
+    if ((x * 5 + f * 3) % 7 === 0) img.set(x, top - 2 - ((x + f) % 2), foam2);
   }
-  img.ax = 5; img.ay = Hh - 1;
+  img.ax = 24; img.ay = Hh - 1;
   return img;
 }
 

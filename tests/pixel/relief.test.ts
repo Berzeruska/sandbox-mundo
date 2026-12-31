@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dune, ridge, ridgeWeight, shadeStep } from '../../src/pixel/relief';
+import { dune, duneTone, ridge, ridgeWeight, shadeStep } from '../../src/pixel/relief';
 import { RELIEF } from '../../src/data/visual';
 
 describe('relevo de perto (ordem final, item 8)', () => {
@@ -30,6 +30,18 @@ describe('relevo de perto (ordem final, item 8)', () => {
     const p90 = (a: number[]): number => a.sort((u, v) => u - v)[Math.floor(a.length * 0.9)] as number;
     expect(up.length).toBeGreaterThan(100);
     expect(p90(down)).toBeGreaterThan(p90(up) * 1.5);
+  });
+
+  it('a duna tem crista clara e, logo depois dela no sentido do vento, a sombra funda', () => {
+    // Andando no sentido do vento (+x), toda crista (1) é seguida, em até 4 células finas, por sombra (−2), e não o contrário.
+    let crests = 0, shadowAfter = 0;
+    for (let z = 0; z < 600; z += 9) for (let x = 0; x < 600; x += 0.25) {
+      if (duneTone(x, z, 0, 0.5) !== 1 || duneTone(x - 0.25, z, 0, 0.5) === 1) continue;
+      crests++;
+      for (let d = 0.25; d < 4; d += 0.25) if (duneTone(x + d, z, 0, 0.5) === -2) { shadowAfter++; break; }
+    }
+    expect(crests).toBeGreaterThan(30);
+    expect(shadowAfter / crests).toBeGreaterThan(0.8);
   });
 
   it('a encosta virada para o noroeste fica clara e a do sudeste escura', () => {

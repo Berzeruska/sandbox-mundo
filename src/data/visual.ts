@@ -60,6 +60,8 @@ export const RELIEF = {
   snowLine: 2700,
   /** Força da sombra: quanto a encosta escura escurece e a clara clareia (fração da cor). [0,1–0,35] */
   shadeDark: 0.22, shadeLight: 0.12,
+  /** Quanto a inclinação da serra vira sombra (maior: mais encosta escura e clara). [1–5] */
+  ridgeGain: 3,
   /** Dunas no deserto quente: onda em células finas e quanto do deserto tem campo de dunas (0 a 1). [7–20], [0,3–0,9] */
-  duneWave: 19, duneCover: 0.6,
+  duneWave: 12, duneCover: 0.6,
 } as const;
