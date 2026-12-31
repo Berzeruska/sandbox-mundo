@@ -53,7 +53,7 @@ export function duneFields(X: number, Z: number, face: number, out: Float32Array
   const f = face * 13, cover = vnoise(X * 0.012, Z * 0.012, 931 + f) * 0.5 + 0.5;
   const field = smooth(1 - RELIEF.duneCover - 0.1, 1 - RELIEF.duneCover + 0.15, cover);
   out[o] = vnoise(X * 0.018, Z * 0.018, 941 + f) * 12 + vnoise(X * 0.06, Z * 0.06, 943 + f) * 2.5;
-  out[o + 1] = field <= 0 ? 0 : field * smooth(-0.1, 0.35, vnoise(X * 0.02, Z * 0.02, 937 + f)) * clamp01(0.55 + 0.7 * vnoise(X * 0.025 - Z * 0.04, Z * 0.025 + X * 0.02, 950 + f));
+  out[o + 1] = field <= 0 ? 0 : field * smooth(-0.1, 0.35, vnoise(X * 0.02, Z * 0.02, 937 + f)) * clamp01(0.4 + 0.9 * vnoise(X * 0.05 - Z * 0.07, Z * 0.05 + X * 0.04, 950 + f));
   out[o + 2] = field <= 0 ? 0 : field * clamp01(0.75 + 0.6 * vnoise(X * 0.035 - Z * 0.06, Z * 0.035 + X * 0.03, 947 + f));
 }
 
@@ -73,9 +73,15 @@ export function duneToneFrom(X: number, Z: number, warp: number, bigAlong: numbe
     const p = (X * 0.45 - Z * 0.8 + warp * 1.3) / (RELIEF.duneWave * 1.9) + 0.37, s = p - Math.floor(p), t = tone(s, bigAlong, dither);
     if (t !== 0 || s > 0.45) return t;
   }
-  if (smallAlong < 0.06 + dither * 0.06) return 0;
-  const p = base / RELIEF.duneWave, s = p - Math.floor(p);
-  return tone(s, smallAlong * 0.8, dither);
+  if (smallAlong >= 0.06 + dither * 0.06) {
+    const p = base / RELIEF.duneWave, s = p - Math.floor(p), t = tone(s, smallAlong * 0.8, dither);
+    if (t !== 0) return t;
+    // Luz na parte alta da face de vento das dunas pequenas (volume).
+    if (s > 0.5 && s <= 0.68 && smallAlong > 0.5 && dither > 0.35) return 1;
+  }
+  // Ondulação miúda entre as dunas (marcas de vento): só uma linha de sombra rala, para o chão não ficar liso.
+  const pr = (X * 0.8 + Z * 0.5 + warp * 0.6) / (RELIEF.duneWave * 0.32), sr = pr - Math.floor(pr);
+  return sr > 0.82 && sr < 0.9 && dither > 0.3 ? -1 : 0;
 }
 
 /** Tom pela inclinação já medida (gx, gz: subida por célula fina em x e z). */

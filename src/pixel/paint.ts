@@ -388,13 +388,15 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
     const jx = H.wx + vnoise(ax * 0.03, az * 0.03, 521) * 0.6 + vnoise(ax * 0.12, az * 0.12, 523) * 0.2, jz = H.wz + vnoise(ax * 0.03, az * 0.03, 525) * 0.6 + vnoise(ax * 0.12, az * 0.12, 527) * 0.2;
     const ind = win.bspline(win.crack, jx, jz), e = 0.35;
     const g = Math.hypot(win.bspline(win.crack, jx + e, jz) - win.bspline(win.crack, jx - e, jz), win.bspline(win.crack, jx, jz + e) - win.bspline(win.crack, jx, jz - e)) / (2 * e);
-    if (ind > 0.32 && g < 0.05) list = CRACK; else if (ind > 0.32 && g < 0.09 && r0 > 0.4) list = DIRT; else { list = biomeTones(biome); out.biome = biome; }
+    // Só a crista estreita (uma fileira de células dá pico de ~0,67): o miolo de uma área larga de células rachadas não vira mancha preta.
+    if (ind > 0.42 && ind < 0.82 && g < 0.045) list = CRACK; else if (ind > 0.42 && ind < 0.82 && g < 0.08 && r0 > 0.45) list = DIRT; else { list = biomeTones(biome); out.biome = biome; }
   }
   // Deslizamento: terra solta em línguas e manchas, com o chão aparecendo entre elas (era um bloco de terra chapado).
   else if (state === CellState.Slide) {
     // A borda sai da curva lisa do "é deslizamento" com ruído: nada de canto de célula.
     const sl = win.bspline(win.slide, H.wx, H.wz) + vnoise(ax * 0.02, az * 0.02, 509) * 0.25 + vnoise(ax * 0.08, az * 0.08, 511) * 0.1;
-    if (sl < 0.55) { list = biomeTones(biome); out.biome = biome; } else if (vnoise(ax * 0.05, az * 0.05, 513) > 0.3) list = ROCKY;
+    // Pedras e terra soltas espalhadas, não uma mancha: o chão de antes aparece entre elas.
+    if (sl > 0.6 && r0 < 0.3) list = ROCKY; else if (sl > 0.75 && r0 < 0.55) list = DIRT; else { list = biomeTones(biome); out.biome = biome; }
   }
   // Lama que o tsunami ou a enchente deixou: barro molhado com manchas mais claras e poças, não uma mancha chapada.
   else if (st === MUD) {
@@ -429,7 +431,8 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
       const score = hm + (bil(crest, q0, n, tu, tv) - 1) * 1800 + (dith - 0.5) * 80 + (iced ? 300 * bil(frA, q0, n, tu, tv) : 0);
       // Neve de crista só onde a serra está inteira: antes dela vem a faixa de pedra, e a mata não encosta na neve.
       if (score > RELIEF.snowLine && ridgeWeight(hm) > 0.55) { list = SNOW; snow = true; }
-      else if (iced && ridgeWeight(hm) > 0.3) { list = ROCKY; out.biome = Biome.Mountain; }
+      // Gelo da simulação dentro da serra: abaixo da linha da neve vira pedra (a neve não desce ao lago nem encosta na mata).
+      else if (iced) { list = ROCKY; out.biome = Biome.Mountain; }
     } else if (D && biome === Biome.HotDesert) {
       const k = q0 * 3, kn = (q0 + n) * 3;
       const w = ((D[k] as number) * (1 - tu) + (D[k + 3] as number) * tu) * (1 - tv) + ((D[kn] as number) * (1 - tu) + (D[kn + 3] as number) * tu) * tv;
@@ -646,6 +649,8 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
   // Tsunami (item 8): a faixa da onda que a simulação passa pelo mar vira uma parede d'água alta, de muitas colunas lado a lado (tipo 3).
   for (let j = 0; j < win.size; j++) for (let i = 0; i < win.size; i++) {
     if (win.state[j * win.size + i] !== CellState.Wave) continue;
+    // Uma frente só: a célula de onda com outra logo abaixo fica atrás dela e não ganha parede (nada de fileiras empilhadas).
+    if (j + 1 < win.size && win.state[(j + 1) * win.size + i] === CellState.Wave) continue;
     const X = (win.x0 + i) * DETAIL, Z = (win.z0 + j) * DETAIL;
     for (let k = 0; k < 8; k++) {
       // Uma fileira só e cerrada, que passa meia célula de cada lado: as células vizinhas da faixa viram uma parede só.

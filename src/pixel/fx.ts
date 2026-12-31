@@ -125,19 +125,31 @@ export class PixelFx {
     const vis = (x: number, y: number, b: number): boolean => x > -b && y > -b && x < W + b && y < H + b;
     // Borda torta: o raio muda com o ângulo, em duas escalas, e anda devagar.
     const rim = (th: number): number => R * (0.8 + 0.14 * vnoise(Math.cos(th) * 2 + t * 0.05, Math.sin(th) * 2, seed) + 0.08 * vnoise(Math.cos(th) * 6, Math.sin(th) * 6 + t * 0.1, seed + 1));
-    const fill = Math.min(2600, Math.ceil((Math.PI * R * R * 0.75) / (bCore * bCore * 0.12)));
+    const fill = Math.min(3600, Math.ceil((Math.PI * R * R * 0.75) / (bCore * bCore * 0.08)));
     for (let pass = 0; pass < 2; pass++) for (let i = 0; i < fill; i++) {
       if (pass === 0 && i % 3 !== 0) continue;
       const ang = h3(seed, i, 1) * 6.283, q = Math.sqrt(h3(seed, i, 2)), lim = rim(ang);
       const run = (t * 25 * s * (0.6 + h3(seed, i, 3))) % (0.25 * R);
       // Alongada no vento: a cauda (contra o vento) estica em rastros; a frente fica curta e densa.
-      const ox = Math.cos(ang) * q * lim, oy = Math.sin(ang) * q * lim, al = ox * dx + oy * dy, tail = al < 0 ? 1.6 : 1;
+      const ox = Math.cos(ang) * q * lim, oy = Math.sin(ang) * q * lim, al = ox * dx + oy * dy, tail = al < 0 ? 2.4 : 0.75;
       let x = cx + ox + dx * (al * (tail - 1)) + dx * run, y = cy + (oy + dy * (al * (tail - 1)) + dy * run) * 0.8 - h3(seed, i, 5) * R * 0.05;
       // Densa junto da frente, rala na cauda.
-      const toward = (Math.cos(ang - head) * q + 1) / 2, alpha = (0.55 + 0.45 * toward) * a * Math.min(1, (1 - q) * 5);
+      const toward = (Math.cos(ang - head) * q + 1) / 2, alpha = (0.65 + 0.35 * toward) * a;
       const k = Math.max(2, kCore - Math.floor(h3(seed, i, 4) * 2));
       if (pass === 0) { x += R * 0.05; y += R * 0.07; if (vis(x, y, bCore)) this.soft(this.rects[FX.sandDark + k] as AtlasRect, x, y, alpha * 0.35); }
       else if (vis(x, y, bCore)) this.soft(this.rects[FX.sandHaze + k] as AtlasRect, x, y, alpha);
+    }
+    // Rastros: faixas que saem da traseira (contra o vento) e se desfiam, mostrando para onde a tempestade anda.
+    const kTail = Math.max(2, kCore - 2), bTail = (STORM_SIZES[kTail] as number) * s, nx = -dy, ny = dx;
+    for (let r = 0; r < 9; r++) {
+      const off = (r / 8 - 0.5) * 1.5 * R, along = R * (1.1 + 0.9 * h3(seed, r, 11)), back = rim(head + Math.PI + (r / 8 - 0.5) * 1.6) * 0.85;
+      const steps = Math.ceil(along / (bTail * 0.35));
+      for (let k = 0; k < steps; k++) {
+        const u = k / steps, wob = Math.sin(u * 5 + r + t * 0.4) * bTail * 0.4;
+        const x = cx + nx * (off * (1 + u * 0.3) + wob) - dx * (back + u * along) + dx * ((t * 25 * s) % (bTail * 0.35));
+        const y = cy + (ny * (off * (1 + u * 0.3) + wob) - dy * (back + u * along)) * 0.8;
+        if (vis(x, y, bTail)) this.soft(this.rects[FX.sandHaze + kTail - (u > 0.6 ? 1 : 0)] as AtlasRect, x, y, a * 0.75 * (1 - u) ** 1.5);
+      }
     }
     // Frente: faixa grossa na borda virada para o vento, em 3 andares de bolhas (base escura, meio, topo claro que rola), com sombra à frente.
     const front = Math.min(260, Math.ceil((R * 2.6) / (bFront * 0.3))), tall = R * 0.16;
@@ -244,7 +256,7 @@ export class PixelFx {
           // Parede do tsunami: coluna alta que sobe e desce um pouco, e borrifo branco por cima.
           this.put(this.rects[FX.wave + f] as AtlasRect, sx, sy, s, 2 + Math.sin(t * 5 + h * 30) * 2, 1, false, h > 0.5);
           // Água escura na frente da parede (a sombra dela no mar).
-          if (k % 8 === 0) this.soft(this.rects[FX.hazeDark + 3] as AtlasRect, sx, sy + 16 * s, 0.35);
+          if (k % 4 === 0) this.soft(this.rects[FX.hazeDark + 3] as AtlasRect, sx, sy + 6 * s, 0.45);
           if (h < 0.18) this.soft(this.rects[FX.stormHaze + 1 + Math.floor(h * 10) % 2] as AtlasRect, sx + wx * 0.3 * s, sy - (30 + h * 40) * s, 0.55);
           continue;
         }

@@ -151,7 +151,7 @@ function waveWall(f: number): Img {
   const foam = hex('#f2f6f6'), foam2 = hex('#c9dde6'), light = hex('#7fb4d6'), mid = hex('#3f7fb2'), dark = hex('#235a8c'), deep = hex('#163e6a');
   for (let x = 0; x < W; x++) {
     // As pontas do trecho baixam (encostam na vizinha sem degrau); a crista ondula devagar e anda com o quadro.
-    const end = Math.min(x, W - 1 - x), sag = end < 6 ? 6 - end : 0;
+    const end = Math.min(x, W - 1 - x), sag = end < 12 ? Math.round((12 - end) * 1.4) : 0;
     const top = 3 + sag + Math.round(1.2 * Math.sin((x + f * 3) * 0.32));
     for (let y = top; y < Hh; y++) {
       const u = (y - top) / (Hh - top);
