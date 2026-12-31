@@ -943,6 +943,10 @@ export class SimulationCore {
         if (this.people) {
           this.people.noteFires(year.fires);
           this.postPeople(this.people.step(this.ecology.year));
+          // As marcas dos povos no chão (terreiro, lavoura, trilha) entram na repintura deste mesmo passo, não no próximo.
+          if (this.disasters) for (const c of this.disasters.ground.takeChanged()) this.pendingPaint.add(c);
+          for (const c of this.people.repaint) this.pendingPaint.add(c);
+          this.people.repaint.length = 0;
         }
       }
     }

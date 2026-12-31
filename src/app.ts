@@ -801,7 +801,7 @@ export class App {
     for (const e of m.events) {
       // Só o que muda a história vira aviso (o resto vai para a crônica no M5): o fogo, as primeiras aldeias e lavouras, os países.
       const seen = this.peopleNews.get(e.kind) ?? 0;
-      const show = e.kind === 'fogo' || e.kind === 'pais' || ((e.kind === 'aldeia' || e.kind === 'lavoura') && seen < 3) || (e.kind === 'jazida' && e.note.includes('petróleo'));
+      const show = e.kind === 'pais' || ((e.kind === 'fogo' || e.kind === 'aldeia' || e.kind === 'lavoura') && seen < 3) || (e.kind === 'jazida' && e.note.includes('petróleo'));
       this.peopleNews.set(e.kind, seen + 1);
       if (show) this.toasts.show(peopleEntry(e.kind, e.note, e.year, e.point, this.lifeToastId++));
     }
@@ -826,13 +826,13 @@ export class App {
       const s = cam.worldToScreen([d[o + 1] as number, d[o + 2] as number, d[o + 3] as number]);
       if (!s.visible) continue;
       g.fillStyle = `hsl(${h} 70% 50%)`;
-      g.beginPath(); g.arc(s.x, s.y, cell * 9, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(s.x, s.y, cell * 7, 0, Math.PI * 2); g.fill();
     }
     g.globalAlpha = 1;
     for (let o = 0; o + PEOPLE_FLOATS <= d.length; o += PEOPLE_FLOATS) {
       const s = cam.worldToScreen([d[o + 1] as number, d[o + 2] as number, d[o + 3] as number]);
       if (!s.visible) continue;
-      const stage = d[o + 5] as number, h = hue.get(d[o + 7] as number), r = Math.max(2, Math.min(7, cell * (1 + stage * 0.6)));
+      const stage = d[o + 5] as number, h = hue.get(d[o + 7] as number), r = Math.max(1.5, Math.min(4, cell * (0.6 + stage * 0.35)));
       g.fillStyle = stage === 0 ? '#e8d8b0' : h === undefined ? '#d0a060' : `hsl(${h} 75% 62%)`;
       g.strokeStyle = '#2a1e14'; g.lineWidth = stage >= 2 ? 1.5 : 1;
       g.fillRect(Math.round(s.x - r), Math.round(s.y - r), Math.round(r * 2), Math.round(r * 2));

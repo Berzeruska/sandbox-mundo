@@ -149,5 +149,5 @@ describe('terremoto (R5)', () => {
     expect(found).toBeGreaterThan(lowered.size * 0.8);
     expect(ratios.filter((r) => r >= 0.5).length).toBeGreaterThanOrEqual(found * 0.9);
     expect(moved).toBeGreaterThan(0);
-  });
+  }, 20_000); // dois mundos com placas e povos: ~3 s sozinho, passa de 5 s com a suíte inteira rodando junto
 });

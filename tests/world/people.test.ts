@@ -188,11 +188,11 @@ describe('povos (M4)', () => {
     expect(x.p.settlements.includes(gone)).toBe(false);
   });
 
-  it('o terreiro é o quadrado de 3 × 3 células em volta do meio da aldeia (a lavoura fica fora)', () => {
+  it('o terreiro é o quadrado de 5 × 5 células em volta do meio da aldeia (a lavoura fica fora)', () => {
     const x = fresh(false), v = x.p.found(x.e.centerCell(goodBlock(x)), 60, 40, Stage.Village, true)!;
     run(x, 40, P.farmAfter + 40);
-    const yard = x.p.square(v.cell, 1);
-    expect(yard.length).toBe(9);
+    const yard = x.p.square(v.cell, 2);
+    expect(yard.length).toBe(25);
     for (const c of yard) if (!x.w.isWater(c)) expect(x.g.state[c]).toBe(CellState.Village);
     for (const c of v.fields) expect(yard.includes(c)).toBe(false);
   });

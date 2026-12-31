@@ -6,7 +6,7 @@ import { peopleArt } from '../../src/pixel/people-art';
 
 const out = process.argv[2] ?? 'povos.png', K = Number(process.argv[3] ?? 4);
 const a = peopleArt();
-const sel = [...Array(20).keys()].map((i) => a.person + i * 8 * 4 % (a.hut - a.person)).concat([1, 2, 3].map((f) => a.person + f), [0, 1, 2, 3].map((i) => a.hut + i), [a.tent, a.tent + 1, a.fire, a.fire + 1, a.fire + 2, a.banner, a.banner + 4, a.banner + 8, a.fence, a.logs]);
+const sel = [...Array(20).keys()].map((i) => a.person + i * 8 * 4 % (a.hut - a.person)).concat([1, 2, 3].map((f) => a.person + f), [0, 1, 2, 3].map((i) => a.hut + i), [a.tent, a.tent + 1, a.fire, a.fire + 1, a.fire + 2, a.banner, a.banner + 4, a.banner + 8, a.fence, a.fenceSide, a.gate, a.logs]);
 const W0 = 230, items: { i: number; x: number; y: number }[] = [];
 let x = 2, y = 2, row = 0;
 for (const i of sel) { const m = a.list[i] as Img; if (x + m.w > W0) { x = 2; y += row + 3; row = 0; } items.push({ i, x, y }); x += m.w + 3; row = Math.max(row, m.h); }

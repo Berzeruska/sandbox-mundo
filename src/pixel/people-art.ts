@@ -81,20 +81,25 @@ function tent(v: number): Img {
   return img;
 }
 
-/** Fogueira com pedras em volta (3 quadros de chama). */
+/** Fogueira com anel de pedras e brilho no chão (3 quadros de chama): o ponto de luz no meio da aldeia. */
 function campfire(f: number): Img {
-  const img = new Img(16, 18), stone = hex('#9a968e');
-  // Anel de pedras (duas fileiras) em volta da fogueira.
-  for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; for (const r of [6, 6.8]) img.set(8 + Math.cos(a) * r, 13 + Math.sin(a) * r * 0.45, Math.sin(a) < 0 ? stone : mix(stone, hex('#000000'), 0.35)); }
-  for (let k = -3; k <= 3; k++) img.set(8 + k, 13 + (k % 2), hex('#5a3a1e'));
-  const fl = ['#ffe07a', '#ffa83a', '#e8582a'].map(hex);
-  for (let y = 4; y < 13; y++) {
-    const t = (y - 4) / 9, half = 0.5 + t * 2.6 + Math.sin(y * 1.7 + f * 2.1) * 0.6;
-    for (let x = Math.round(8 - half); x <= Math.round(8 + half); x++) img.set(x + ((f + y) % 3 === 0 ? 1 : 0), y, fl[Math.abs(x - 8) < half * 0.4 && t > 0.3 ? 0 : t < 0.35 ? 2 : 1] as Rgb);
+  const img = new Img(26, 28), stone = hex('#9a968e'), cx = 13, cy = 21;
+  // Brilho no chão (pontilhado claro alaranjado em volta).
+  for (let y = cy - 5; y <= cy + 5; y++) for (let x = cx - 12; x <= cx + 12; x++) { const d = ((x - cx) / 12) ** 2 + ((y - cy) / 5) ** 2; if (d < 1 && d > 0.45 && (x + y + f) % 3 === 0) img.set(x, y, hex('#e8a050'), 150); }
+  // Anel de pedras (duas fileiras).
+  for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; for (const r of [8, 9]) img.set(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.45, Math.sin(a) < 0 ? stone : mix(stone, hex('#000000'), 0.35)); }
+  for (let k = -5; k <= 5; k++) img.set(cx + k, cy + (k % 2), hex('#5a3a1e'));
+  for (let k = -4; k <= 4; k++) img.set(cx + k, cy - 1 - (k % 2), hex('#7a4a26'));
+  const fl = ['#fff0a0', '#ffc04a', '#f07a2a', '#c8402a'].map(hex);
+  for (let y = 4; y < cy; y++) {
+    const t = (y - 4) / (cy - 4), half = 0.6 + t * 4.2 + Math.sin(y * 1.3 + f * 2.1) * 0.9;
+    for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) {
+      const e = Math.abs(x - cx) / Math.max(0.5, half);
+      img.set(x + ((f + y) % 4 === 0 ? 1 : 0), y, fl[t < 0.25 ? 3 : e < 0.35 && t > 0.35 ? 0 : e < 0.7 ? 1 : 2] as Rgb);
+    }
   }
-  if (f === 1) img.set(6, 2, fl[1] as Rgb);
-  if (f === 2) img.set(10, 1, fl[2] as Rgb);
-  img.ax = 8; img.ay = 14;
+  for (const [x, y, k] of [[10, 2, 1], [16, 1, 0], [12, 0, 2]] as const) if ((f + k) % 3 === 0) img.set(x, y, fl[1] as Rgb);
+  img.ax = cx; img.ay = cy + 1;
   return img;
 }
 
@@ -131,13 +136,14 @@ function fence(): Img {
 
 /** Paliçada vista do lado (os trechos que descem pela tela): estacas pontudas claras uma atrás da outra, sombra à direita. */
 function fenceSide(): Img {
-  const img = new Img(10, 36);
-  for (let y = 2; y < 34; y += 4) {
-    for (let x = 2; x <= 6; x++) for (let k = 0; k < 3; k++) img.set(x, y + k, x <= 3 ? hex('#d0a26a') : x === 6 ? hex('#5a3a1e') : hex('#a8784a'));
-    img.set(4, y - 1, hex('#e0b880'));
+  const img = new Img(16, 38);
+  for (let y = 3; y < 36; y += 3) {
+    for (let x = 2; x <= 12; x++) for (let k = 0; k < 3; k++) img.set(x, y + k, k === 2 ? hex('#5a3a1e') : x <= 4 ? hex('#d0a26a') : x >= 11 ? hex('#5a3a1e') : hex('#a8784a'));
+    for (let x = 3; x <= 11; x += 4) img.set(x, y - 1, hex('#e0b880'));
   }
+  for (let y = 2; y < 37; y++) { img.set(5, y, hex('#5a3a1e')); img.set(10, y, hex('#5a3a1e')); }
   outline(img);
-  img.ax = 4; img.ay = 34;
+  img.ax = 7; img.ay = 36;
   return img;
 }
 

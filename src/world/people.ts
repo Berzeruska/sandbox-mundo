@@ -31,6 +31,8 @@ export interface Settlement {
   settled: number;
   /** Campos lavrados (células). */
   fields: number[];
+  /** Lado do terreiro onde a lavoura começa (0 oeste, 1 leste, 2 norte, 3 sul), escolhido na primeira roça. */
+  side?: number;
   /** Espécie domesticada (-1 nenhuma) e anos de contato com a caça. */
   herd: number;
   contact: number;
@@ -113,6 +115,9 @@ export class People {
     }
     for (const b of chosen) this.found(this.eco.centerCell(b), P.bandSize, 0);
   }
+
+  /** Células cuja jazida mudou (revelada ou gasta): a cor do globo muda; o núcleo tira daqui e repinta. */
+  repaint: number[] = [];
 
   /** Células que os povos usam (para acompanhar as placas): o meio de cada povo, os campos e as trilhas. */
   cells(): number[] {
@@ -326,10 +331,11 @@ export class People {
     // Mineração: jazida revelada no território dá metal e se gasta; cavar pode revelar uma escondida (até petróleo). A cada PERIOD anos.
     if ((year + s.id) % PERIOD === 0) for (const c of this.ring(s.cell, 4)) {
       const d = w.deposit[c] as number;
-      if (!d) continue;
+      // Cava-se em terra (no mar não há como antes da técnica do M7).
+      if (!d || w.isWater(c)) continue;
       const t = depositType(d);
       if (!isRevealed(d)) {
-        if (this.rng.next() < (P.dig * PERIOD) / 8) { w.deposit[c] = d | REVEALED_BIT; out.push({ kind: 'jazida', cell: c, year, note: `cavando, acharam ${t === Resource.Oil ? 'petróleo' : 'uma jazida'}` }); }
+        if (this.rng.next() < (P.dig * PERIOD) / 8) { w.deposit[c] = d | REVEALED_BIT; this.repaint.push(c); out.push({ kind: 'jazida', cell: c, year, note: `cavando, acharam ${t === Resource.Oil ? 'petróleo' : 'uma jazida'}` }); }
         continue;
       }
       if (t === Resource.Oil || t === Resource.Uranium) continue;
@@ -338,26 +344,39 @@ export class People {
       if (this.rng.next() < 0.004 * PERIOD) {
         const size = depositSize(d);
         w.deposit[c] = size > 1 ? packDeposit(t, (size - 1) as 1 | 2, true) : 0;
+        this.repaint.push(c);
       }
       break;
     }
   }
 
-  /** Uma célula boa para lavrar, perto, que ainda não é campo. */
+  /**
+   * A próxima célula a lavrar (como o trigal do vídeo: um retângulo cheio encostado no terreiro). Cada lado do terreiro tem um
+   * lote de 3 × 5 células; a aldeia começa pelo lado de terra melhor e enche coluna por coluna, de dentro para fora; cheio, passa
+   * ao lado oposto e depois aos outros. Água, gelo e terra ruim ficam de fora.
+   */
   private fieldCell(s: Settlement): number {
-    const w = this.world, taken = new Set(s.fields);
-    let best = -1, score = 0;
-    const yard = new Set(this.square(s.cell, 1));
-    for (const c of this.ring(s.cell, 3)) {
-      // Os campos ficam fora do terreiro (as casas são no meio).
-      if (yard.has(c) || taken.has(c) || w.isWater(c) || w.ice[c]) continue;
-      // Campos juntos, num bloco só ao lado dos outros (como a lavoura do vídeo), não espalhados.
-      let touch = 0;
-      for (let d = 0; d < 4; d++) if (taken.has(w.grid.neighbors[c * 4 + d] as number)) touch++;
-      const v = (FARM[w.biome[c] as number] as number) * (w.waterDistance[c] as number <= 3 ? 1.2 : 1) * (s.fields.length ? (touch ? 1 + 0.5 * touch : 0.3) : 1) + 0.05 * this.rng.next();
-      if (v > score) { score = v; best = c; }
+    const w = this.world, n = w.params.n, taken = new Set(s.fields);
+    const face = Math.floor(s.cell / (n * n)), rest = s.cell - face * n * n, x0 = rest % n, y0 = Math.floor(rest / n);
+    const at = (side: number, d: number, t: number): number => {
+      const x = side === 0 ? x0 - d : side === 1 ? x0 + d : x0 + t, y = side === 2 ? y0 - d : side === 3 ? y0 + d : y0 + t;
+      return x < 0 || y < 0 || x >= n || y >= n ? -1 : face * n * n + y * n + x;
+    };
+    const good = (c: number): boolean => c >= 0 && !w.isWater(c) && !w.ice[c] && (FARM[w.biome[c] as number] as number) > 0.15;
+    if (s.side === undefined) {
+      let best = 0, score = -1;
+      for (let side = 0; side < 4; side++) {
+        let v = 0;
+        for (let d = 3; d <= 5; d++) for (let t = -2; t <= 2; t++) { const c = at(side, d, t); if (good(c)) v += (FARM[w.biome[c] as number] as number) * (w.waterDistance[c] as number <= 3 ? 1.2 : 1); }
+        if (v > score) { score = v; best = side; }
+      }
+      s.side = best;
     }
-    return score > 0.15 ? best : -1;
+    const first = s.side;
+    for (const side of [first, first ^ 1, (first + 2) % 4, (first + 2) % 4 ^ 1]) {
+      for (let d = 3; d <= 5; d++) for (let t = -2; t <= 2; t++) { const c = at(side, d, t); if (good(c) && !taken.has(c)) return c; }
+    }
+    return -1;
   }
 
   /** Células a até `r` passos (losango na grade da face). Guardadas: a aldeia não sai do lugar. */
@@ -522,7 +541,7 @@ export class People {
       // Cada povo renova as marcas dele a cada PERIOD anos (as marcas duram MARK_YEARS): o chão não é reescrito todo ano.
       if (s.stage === Stage.Band || (year + s.id) % PERIOD !== 0) continue;
       // O terreiro e os campos não têm mato (as árvores saem para as casas e a lavoura).
-      for (const c of this.square(s.cell, 1)) if (!this.world.isWater(c)) { g.setState(c, CellState.Village, tick, MARK_YEARS, TICKS_PER_YEAR); g.damage(c, 1); }
+      for (const c of this.square(s.cell, 2)) if (!this.world.isWater(c)) { g.setState(c, CellState.Village, tick, MARK_YEARS, TICKS_PER_YEAR); g.damage(c, 1); }
       for (const c of s.fields) { g.setState(c, CellState.Field, tick, MARK_YEARS, TICKS_PER_YEAR); g.damage(c, 1); }
     }
     if (year % (PERIOD * 2) !== 0) return;

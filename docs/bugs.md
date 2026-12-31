@@ -435,9 +435,18 @@ Formato: data — como reproduzir — causa — correção — commit.
 - **Causa:** a ondulação (`CellWindow.warp`) tem que ser zero na aresta da face, porque a janela de células de um pedaço não tem as células da face vizinha.
 - **Correção:** pendente (janela que atravesse a aresta). Contorno: ondulação some só no último ~1 célula.
 
-## Marcas no chão deslocadas perto da aresta da face do cubo (achado no M4, 2026-12-31; aberto)
+## Terreiro e campos deslocados das casas (achado no M4, 2026-12-31; corrigido)
 - **Como reproduzir:** pôr um povo em `?seed=terra` na célula 62490 (face 0, y = 244 de 256), conceder até a chefia, andar 80 anos e
   olhar de perto: o terreiro e os campos (estados do chão) aparecem ~3 células ao norte das casas. No meio da face (célula 91272) fica certo.
 - **Causa provável:** a janela de células do pintor (`CellWindow`) perto da aresta da face; o estado da célula vem da janela, as casas vêm do
   ponto da célula (`planeOf`, conferido certo no jogo). Também pode afetar cratera, ruína e outras marcas perto da aresta.
-- **Correção:** pendente (contornado: nada; o efeito é só visual e só perto da aresta).
+- **Causa achada:** não era a aresta: o pintor lia o estado pela célula **distorcida** (o mesmo desvio de ruído das bordas de bioma),
+  que chega a ~3 células; no meio da face também acontecia, só menos visível.
+- **Correção:** lavoura, terreiro, trilhas e as plantas em cima deles usam a célula sem distorção (`src/pixel/paint.ts`).
+
+## Tela com cor velha depois que os povos mexem no chão (achado no M4, 2026-12-31; corrigido)
+- **Como reproduzir:** `tests/world/meteor.test.ts` (B1, B2) comparava a tela com as cores refeitas do zero e falhava numa célula.
+- **Causa:** (1) os povos marcam o chão depois de o núcleo recolher o que repintar no passo (a tela ficava um passo atrás);
+  (2) cavar revelava jazida (inclusive no mar) e a cor da célula muda com a jazida, sem pedido de repintura.
+- **Correção:** o núcleo recolhe as marcas logo depois do passo dos povos e repinta as células de jazida mudada
+  (`People.repaint`); só se cava em terra.

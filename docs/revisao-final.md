@@ -138,6 +138,10 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   **Motivo:** sem isso o teste longo chegava a 900 povos em blocos repetidos e ficava 4× mais lento.
 - **Países:** a chefia funda; aldeias até 9 blocos da capital entram, no máximo 10 por país (o resto funda outro). Nomes de sílabas
   sorteadas (o sistema de nomes de verdade é do M5). **Motivo:** "países bem distribuídos" da ordem.
+- **Chão dos povos sem distorção:** a lavoura, o terreiro e as trilhas são pintados pela célula de verdade (sem o desvio de ruído que
+  deixa as bordas de bioma tortas), e o relevo não sombreia por cima. **Motivo:** com a distorção o terreiro e os campos saíam a até
+  3 células do lugar das casas (revisor, rodadas 3–4). **Lavoura em retângulo:** lotes de 3 × 5 células encostados num lado do
+  terreiro (5 × 5 células, com a paliçada dentro), começando pelo lado de terra melhor. **Motivo:** (a), o trigal do vídeo.
 - **Desenho da aldeia:** pelo vídeo — cabana de palha vista de cima com parede de toras e janela acesa, terreiro de terra batida
   (3 × 3 células), paliçada retangular com porteira, estandarte junto da fogueira, lotes de trigo retos fora da cerca, gente andando
   e em volta do fogo. Bicho selvagem não entra na aldeia nem na lavoura. **Alternativa:** cidade em blocos. **Motivo:** (a).
@@ -145,6 +149,8 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   **Alternativa:** cortar um pouco de tudo todo ano. **Motivo:** desempenho (repintura) e fica mais parecido com clareiras de verdade (c).
 - **Jazidas:** todas começam escondidas; cavar revela (até petróleo, que ninguém usa antes do M7). Petróleo e urânio não dão metal.
 - **Ritmo:** troca, política, mineração, corte e marcas no chão a cada 5 anos (cada povo no seu ano). **Motivo:** desempenho.
+- **Prazo do teste F2 do terremoto 5 s → 20 s** (o que ele verifica não mudou): roda dois mundos com povos, ~3 s sozinho, e passava de
+  5 s com a suíte inteira. **Alternativa:** desligar os povos nesse teste. **Motivo:** (d), e o teste continua cobrindo o jogo de verdade.
 - **Povos andam com as placas:** a recomposição leva a aldeia, os campos e as trilhas junto com a crosta.
 - **Ganchos dos míticos que dependem de gente** (cultos, loucura, pactos) ficam para o M5 (ideologia/crônica).
 
@@ -182,6 +188,10 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Míticos | 3 | **+ kraken, Mi-Go** | baleia fora d'água com gargalo; Abissais 80% fora d'água, sem mãos; Coisas Antigas ainda cacto, ruína em grade |
 | Míticos | 4 | **todos os 12 sem diferença grosseira** | (menores: cabeça da baleia reta; fundo submerso dos Abissais em bulbos; corpo das Coisas Antigas em fuso, cristas horizontais) |
 | Aldeia | 1 | diferenças grosseiras | trigo em manchas dentro da aldeia; sem chão batido; paliçada fina; bichos dentro; centro sem marca |
+| Aldeia | 2 | diferenças grosseiras | cercado aberto e lados finos; casas sobre a paliçada; trigo dentro; lotes em manchas; fogueira sem praça |
+| Aldeia | 3 | diferenças grosseiras | relevo do morro mordendo trigo e terreiro (era o chão pintado pela célula distorcida); lote solto; campo em escada |
+| Aldeia | 4 | diferenças grosseiras | campo em escada; pedras e mato sobre o trigo; pontilhado verde no lote |
+| Aldeia | 5 | **sem diferença grosseira** | menores (ficam para o M8): divisórias dos lotes fortes demais, listras do trigo regulares, lavoura grande perto da aldeia |
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).

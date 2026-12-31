@@ -337,11 +337,11 @@ function coastTop(win: CellWindow, q: number): number {
   return m;
 }
 const BW = new Float32Array(2), CL = new Float32Array(2);
-/** A janela tem campo lavrado? (só então cada pixel olha o lote dele.) */
+/** A janela tem campo lavrado ou terreiro? (só então cada pixel olha o lote dele.) */
 const FIELD_WINDOWS = new WeakMap<CellWindow, boolean>();
 function hasFields(win: CellWindow): boolean {
   let v = FIELD_WINDOWS.get(win);
-  if (v === undefined) { v = win.state.includes(CellState.Field); FIELD_WINDOWS.set(win, v); }
+  if (v === undefined) { v = win.state.includes(CellState.Field) || win.state.includes(CellState.Village); FIELD_WINDOWS.set(win, v); }
   return v;
 }
 function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number, avg: boolean, out: GroundPx): void {
@@ -429,24 +429,31 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   }
   // Campo lavrado (como o vídeo): lotes retangulares alinhados à tela, de trigo em fileiras retas, separados por uma trilha de terra.
   // O lote é do campo se o meio dele cai numa célula lavrada (a borda não segue a forma torta da célula).
-  if (hasFields(win)) {
-    const PX = 60, PZ = 46, gx = Math.floor(ax / PX), gz = Math.floor(az / PZ), u = ax - gx * PX, v = az - gz * PZ;
-    const cx = gx * PX + PX / 2, cz = gz * PZ + PZ / 2, qc = win.at(H.wx + (cx - ax) / 64, H.wz + (cz - az) / 64);
-    if (win.state[qc] === CellState.Field) {
-      out.biome = NO_DECO;
-      if (u < 3 || v < 3) list = u < 2 || v < 2 ? PATH : TILLED;
-      else list = (u + (h3(gx, gz, 731) < 0.5 ? 0 : 2)) % 4 === 0 ? WHEAT_DARK : r0 < 0.1 ? WHEAT_LIT : h3(gx, gz, 733) < 0.25 ? TILLED : WHEAT;
-    } else if (state === CellState.Field) { list = biomeTones(biome); out.biome = biome; }
+  // Os lotes seguem a grade das células (dois por célula, 64 × 32 px), sem a distorção do relevo: a lavoura tem a forma do
+  // bloco de células lavradas, de bordas retas.
+  let tended = false;
+  const own = hasFields(win) ? win.state[win.at(ax / ART, az / ART)] as number : 0;
+  if (own === CellState.Field || state === CellState.Field) {
+    if (own === CellState.Field) {
+      const gx = Math.floor(ax / 64), gz = Math.floor(az / 32), u = ax - gx * 64, v = az - gz * 32;
+      out.biome = NO_DECO; tended = true;
+      if (u < 3 || v < 2) list = u < 2 || v < 1 ? PATH : TILLED;
+      else list = (u + (h3(gx, gz, 731) < 0.5 ? 0 : 2)) % 4 === 0 ? WHEAT_DARK : r0 < 0.1 ? WHEAT_LIT : WHEAT;
+    } else { list = biomeTones(biome); out.biome = biome; }
   }
+  if (state === CellState.Village && own !== CellState.Village && own !== CellState.Field) { list = biomeTones(biome); out.biome = biome; }
   // Trilha entre aldeias: terra batida seguindo a curva lisa das células marcadas, com a beira de capim pisado.
-  if (state === CellState.Road) {
+  if (state === CellState.Road && own !== CellState.Field && own !== CellState.Village) {
     const rd = win.bspline(win.road, H.wx, H.wz) + vnoise(ax * 0.05, az * 0.05, 541) * 0.12;
     if (rd > 0.8) { list = PATH; out.biome = NO_DECO; } else if (rd > 0.74 && r0 < 0.6) { list = PATH_EDGE; out.biome = NO_DECO; }
   }
   // Terreiro da aldeia (como no vídeo): clareira de terra batida com tufos de capim pisado, sem mato.
-  if (state === CellState.Village) {
-    const v = vnoise(ax * 0.035, az * 0.035, 547) + (r0 - 0.5) * 0.25;
-    list = v > 0.4 ? biomeTones(biome) : v > 0.3 ? PATH_EDGE : PATH; out.biome = NO_DECO;
+  if (own === CellState.Village) {
+    // Terra batida de uma cor só (o chão do bioma não aparece por baixo), com pedrinhas e um tufo de capim de vez em quando.
+    // A borda segue a curva lisa das células do terreiro (cantos redondos, beira de capim pisado), sem quina de célula.
+    const rd = win.bspline(win.road, ax / ART, az / ART) + vnoise(ax * 0.04, az * 0.04, 549) * 0.1;
+    if (rd < 0.62) { list = biomeTones(biome); out.biome = biome; }
+    else { list = rd < 0.7 || r0 < 0.1 ? PATH_EDGE : r0 > 0.97 ? biomeTones(biome) : PATH; out.biome = NO_DECO; tended = true; }
   }
   // Rachadura do terremoto: fenda estreita e serrilhada com terra jogada nas beiras; o resto da célula fica com o chão dela (era um bloco de terra).
   if (state === CellState.Crack) {
@@ -483,7 +490,7 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   // Relevo (item 8): serra ligada nas terras altas e dunas no deserto quente, como sombra em 3 tons; a crista alta da serra leva neve.
   let step = 0, snow = false;
   const Lr = H.L;
-  if (Lr && (!st || state === CellState.Crack) && list !== BEACH && list !== RIVER_BANK && list !== RIVER_MUD && list !== MUD) {
+  if (Lr && !tended && (!st || state === CellState.Crack) && list !== BEACH && list !== RIVER_BANK && list !== RIVER_MUD && list !== MUD) {
     const q0 = H.q, n = Lr.n, tu = H.tu, tv = H.tv, dith = h3(ax >> 1, az >> 1, 97 + face);
     const rel = Lr.rel, crest = Lr.crest, hmA = Lr.hm, frA = Lr.fadeR, D = Lr.dunes;
     if (rel && crest && hmA && frA && bil(rel, q0, n, tu, tv) > 0.005) {
@@ -545,6 +552,9 @@ function plantsIn(win: CellWindow, L: Lattice, face: number, X0: number, Z0: num
     const wx = L.sample(L.wx, cx, cz), wz = L.sample(L.wz, cx, cz);
     win.biomeWarp(wx, wz, BW);
     const q = win.at(wx + (BW[0] as number), wz + (BW[1] as number));
+    // Lavoura, terreiro e trilha dos povos vão pela célula sem distorção (como o chão deles): nada de pedra ou mato no trigo.
+    const own = win.state[win.at(cx, cz)] as number;
+    if (own === CellState.Field || own === CellState.Village || own === CellState.Road) continue;
     const biome = win.biome[q] as number;
     const p = pickPlant(face, gx, gz, biome, win.cover[q] as number, win.state[q] as number, win.temp[q] as number, clusterNoise(face, cx, cz));
     if (!p) continue;

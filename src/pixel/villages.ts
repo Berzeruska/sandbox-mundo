@@ -11,10 +11,12 @@ import type { ViewCamera } from '../render/view-camera';
 
 export interface VillageView { id: number; x: number; z: number; pop: number; stage: number; fire: boolean; hue: number }
 
-/** Células finas (16 px de arte cada) entre a fogueira e as casas. */
-const RING = 3.4;
 /** Uma casa para cada tantos moradores, até o máximo. */
 const PER_HUT = 30, MAX_HUTS = 7, MAX_WALKERS = 16;
+/** Lugar de cada casa (células finas a partir da fogueira; z cresce para baixo na tela), na ordem em que a aldeia cresce. */
+const HUT_SLOTS: readonly (readonly [number, number])[] = [[0, -4.6], [-6, 1], [6, 1], [-5.6, -4.6], [5.6, -4.6], [-5, 6.6], [5, 6.6]];
+/** Paliçada da chefia: meia largura e meia altura (células finas), dentro do terreiro de 5 × 5 células (±10). */
+const RX = 8.5, RZ = 8.2;
 
 interface Piece { sx: number; sy: number; r: AtlasRect; flip: boolean }
 
@@ -29,9 +31,10 @@ export class PixelVillages {
 
   /** Onde fica a casa `k` da aldeia (células finas a partir da fogueira). */
   static hutAt(id: number, k: number): [number, number] {
-    // Em volta do terreiro, numa elipse dentro da paliçada (as casas olham para o meio).
-    const a = (k / MAX_HUTS) * Math.PI * 2 + h3(id, 1, 301) * 6.28, j = h3(id, k, 303) * 0.6;
-    return [Math.cos(a) * (RING * 1.25 + j), Math.sin(a) * (RING + j) - 0.6];
+    // Lugares fixos em volta da praça da fogueira (a casa ocupa ~3,6 × 3 células finas, da porta para cima): nenhuma
+    // encosta na outra, na paliçada nem no caminho da porteira; um pequeno desvio por aldeia tira a cara de grade.
+    const s = HUT_SLOTS[k % HUT_SLOTS.length] as readonly [number, number];
+    return [s[0] + (h3(id, k, 301) - 0.5) * 0.6, s[1] + (h3(id, k, 303) - 0.5) * 0.4];
   }
 
   update(clock: number, cam: ViewCamera, sprites: SpriteList): void {
@@ -53,18 +56,18 @@ export class PixelVillages {
       }
       if (v.fire) add(0, 0, PEOPLE.fire + (Math.floor(clock * 7 + v.id) % FIRE_FRAMES));
       if (!band) {
-        add(3.6, 1.4, PEOPLE.logs);
+        add(2.8, 3.4, PEOPLE.logs);
         // O estandarte fica junto da fogueira, no meio do terreiro (o centro da aldeia).
         if (v.hue >= 0) add(-1.3, -0.5, PEOPLE.banner + (Math.round(v.hue / (360 / BANNER_HUES)) % BANNER_HUES));
       }
-      // Chefia: paliçada de estacas fechando a aldeia (com uma abertura).
-      // Chefia: paliçada retangular (como o vídeo) fechando o terreiro, com a porteira embaixo; trechos de 1,5 célula fina (24 px).
+      // Chefia: paliçada retangular fechada (como o vídeo) em volta das casas, com a porteira embaixo; os lados descem com a
+      // estaca vista de lado, emendados nos cantos.
       if (v.stage >= 2) {
-        // O terreiro tem ~1,5 célula (6 células finas) para cada lado: a paliçada fecha ali e a lavoura fica do lado de fora.
-        const RX = 5.8, RZ = 5.0, step = 1.5;
-        for (let x = -RX; x <= RX + 0.01; x += step) { add(x, -RZ, PEOPLE.fence); if (Math.abs(x) > 1.6) add(x, RZ, PEOPLE.fence); }
+        const step = 1.5;
+        for (let x = -RX; x <= RX + 0.01; x += RX / Math.round(RX / step)) { add(x, -RZ, PEOPLE.fence); if (Math.abs(x) > 1.6) add(x, RZ, PEOPLE.fence); }
         add(0, RZ, PEOPLE.gate);
-        for (let z = -RZ + 1.2; z < RZ; z += 2) { add(-RX - 0.4, z, PEOPLE.fenceSide); add(RX + 0.4, z, PEOPLE.fenceSide); }
+        const side = 2.2, rows = Math.ceil((2 * RZ) / side);
+        for (let k = 1; k <= rows; k++) { const z = Math.min(RZ - 0.2, -RZ + k * side); add(-RX, z, PEOPLE.fenceSide); add(RX, z, PEOPLE.fenceSide); }
       }
       // Gente andando: da porta de uma casa para a fogueira ou para os campos e de volta; uns param e trabalham.
       const walkers = Math.min(MAX_WALKERS, Math.max(2, Math.round(v.pop / 12)));

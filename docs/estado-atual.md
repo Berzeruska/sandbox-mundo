@@ -15,9 +15,8 @@ Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shot
   com as placas. 16 testes, inclusive 1000 anos sem extinção nem parada.
 - [x] Deus: tile "Humanos" no cartão Vida (pôr bando, tirar gente no pincel, conceder o próximo estágio com "Mudar").
 - [x] Visual de perto: cabanas, tendas, fogueira, estandarte, paliçada com porteira, terreiro, lotes de trigo, trilhas, gente andando.
-  No globo: pontos dos povos e a mancha do país. Revisor visual: rodada 1 grosseira (consertada), rodada 2 pendente.
-- [ ] Revisor visual da aldeia até passar; prévia, tag `marco-4-pronto`; depois `marco-5`.
-- Aberto: marcas do chão deslocadas perto da aresta da face do cubo (`docs/bugs.md`).
+  No globo: pontos dos povos e a mancha do país. Revisor visual: **passou na rodada 5** (`docs/revisao-final.md`).
+- [ ] Medição de desempenho do M4; prévia, tag `marco-4-pronto`; depois `marco-5`.
 
 ### Fase 1, conserto do visual (fecha o M3) — feita (2026-12-31)
 Tudo com revisor separado (captura do jogo × quadro do vídeo), até 6 rodadas; tabela em `docs/revisao-final.md`.
