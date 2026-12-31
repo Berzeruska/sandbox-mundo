@@ -424,3 +424,8 @@ Formato: data — como reproduzir — causa — correção — commit.
 
 ## Globo achatado em tela cheia, no protótipo (usuário, 2026-11-06)
 **Como reproduzir:** abrir o protótipo numa janela e pôr em tela cheia. **Causa:** ele media a tela só ao abrir; a imagem interna ficava 1854×961, esticada para 1920×1080. **Correção:** protótipo apagado. O jogo mede a cada quadro; conferido em 4 proporções de janela (`docs/M3-maquete.md`).
+
+## 2026-12-30 — `world-kinds` estoura o tempo com o conjunto inteiro rodando (registro do modo contínuo)
+- **Como reproduzir:** `npm run check` com a máquina carregada (compositor de captura e vite abertos): "todos os tipos cabem nas placas" falha uma vez; sozinho passa (9/9).
+- **Causa:** tempo de teste, não o resultado (gera todos os tipos de mundo).
+- **Correção:** nenhuma ainda; o commit seguinte passou. Se repetir, dar prazo próprio ao teste (não afrouxa o critério).
