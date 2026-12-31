@@ -2,6 +2,18 @@
 
 ## [Não lançado]
 
+## [6.0] — aguardando a aprovação do usuário — Marco 6: guerra (branch `marco-6`, tag `marco-6-pronto`)
+- **Guerra entre países:** tensão pela fronteira, pelo temperamento do líder e pela fome; declaração, exército mobilizado com general e
+  doutrina (emboscada, massa, montanha, terra arrasada, a todo custo), marcha, batalha pela força (soldados × moral × suprimento × terreno
+  × doutrina × trincheira × chefe), cerco e conquista de aldeias, moral nacional, paz com legitimidade e trégua.
+- **Trincheira:** frente parada por 2 anos (da época moderna) cava a vala longe das aldeias, fora da água e com terra de ninguém;
+  defende mais; depois da guerra o mato volta em 3 estágios e ela some em ~260 anos.
+- **Crateras de artilharia** ficam no chão como as do meteoro (fora da trincheira).
+- **De perto:** a vala com o oval de terra, soldados na cor do país marchando em fileiras, atirando com clarão, caídos, e na vala só o
+  capacete e os ombros. **No globo:** o número de cada exército, a seta da ofensiva e o traço da frente.
+- **Crônica e avisos:** guerra, batalha, conquista, trincheira e paz.
+- Medição: `docs/medicao-m6.txt`.
+
 ## [5.0] — aguardando a aprovação do usuário — Marco 5: política e mente, Crônica, nomes, genética (branch `marco-5`, tag `marco-5-pronto`)
 - **Política por país:** chefia → senhorios → reino → monarquia → república, monarquia constitucional, partido único ou ditadura; economia,
   6 eixos de ideologia, 4 classes com satisfação, legitimidade e polarização; líder e chefe do exército com traços, filosofia e idade.

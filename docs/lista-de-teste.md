@@ -3,6 +3,22 @@
 Prévia mais recente: https://berzeruska.github.io/sandbox-mundo/previa/atual/ — cada marco também em `/previa/marco-N/`.
 Cada item: o que fazer · o que deve aparecer · o que é defeito.
 
+## M6 — guerra (`/previa/marco-6/`)
+1. **A guerra vem.** Mundo novo, tempo Máx, até uns 2–3 países vizinhos (uns 500–800 anos). · Aviso "⚔️ … declarou guerra" e a linha na
+   Crônica. · Defeito: países vizinhos por 1500 anos sem nenhuma guerra, ou guerra o tempo todo.
+2. **No globo.** Durante a guerra, olhe o país de longe. · O número de soldados de cada exército na cor do país, a seta para onde vai e um
+   traço na frente quando os dois lutam. · Defeito: número sem exército, ou seta para o mar.
+3. **De perto, marchando e lutando.** Toque no número e chegue perto. · Soldados em fileiras na cor do país, andando; na batalha, atirando
+   com clarão e alguns caídos na frente. · Defeito: soldado na água, todos iguais em grade, ou parados sem o inimigo perto.
+4. **Trincheira.** Espere a frente parar (época moderna: monarquia em diante). · A vala comprida com o oval de terra, só o capacete e os
+   ombros dos soldados aparecendo, do lado virado ao inimigo. · Defeito: vala dentro da aldeia, no rio, ou os dois exércitos na mesma vala.
+5. **Crateras.** Durante a luta. · Buracos de artilharia que ficam no chão, fora da vala. · Defeito: cratera em cima da vala.
+6. **O mato volta.** Depois da paz, siga o lugar da trincheira por 50–260 anos. · O mato verde-claro cresce na terra e depois fica escuro,
+   até a vala sumir. · Defeito: árvore em cima da vala ou a vala para sempre.
+7. **Conquista e paz.** Leia a Crônica. · "conquistou" uma aldeia, depois "fez a paz"; o país perdedor perde legitimidade (aba Países).
+   · Defeito: guerra que nunca acaba (mais de 25 anos).
+8. **Medir desempenho** (menu Config). · As metas de sempre. · Defeito: alguma acima da meta.
+
 ## M5 — política e mente, Crônica, nomes, genética (`/previa/marco-5/`)
 1. **Crônica.** Menu Mundo → "Crônica" (📜). · Painel com as abas Eventos e Países, busca, tipo e "do ano / até o ano". Logo no começo, "Piromania"
    quando o primeiro bando domina o fogo. · Defeito: painel vazio depois de 100 anos, ou texto cortado.
