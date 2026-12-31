@@ -95,6 +95,7 @@ uniform highp sampler2D uAtlas;
 uniform int uLod;
 uniform int uShadow;
 uniform int uSoft;
+uniform int uGhost;
 out vec4 outColor;
 void main() {
   ivec2 g = ivec2(floor(vUv)) >> uLod;
@@ -107,6 +108,8 @@ void main() {
     return;
   }
   if (c.a < 0.5) discard;
+  // Bicho atrás de copa: aparece em xadrez de pixel de arte por cima dela, para não sumir no meio do mato.
+  if (uGhost == 1 && ((g.x + g.y) & 1) == 0) discard;
   // Some aos poucos sem ficar transparente: pixels somem em padrão (pixel de arte não tem meio-tom).
   if (vFade < 0.999) {
     // Sorteio inteiro por pixel de arte (a conta antiga, com x·y, fazia anéis quando várias bolas de fumaça somem juntas).
@@ -463,7 +466,14 @@ export class PixelRenderer {
     gl.clearDepth(1);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     perChunk((c) => ({ i: c.plants, n: bigOnly ? c.big : c.plants?.count ?? 0 }));
-    if (animals.count) { gl.uniform1i(su.uMode ?? null, 1); this.drawDynamic(this.dyn, animals); }
+    if (animals.count) {
+      gl.uniform1i(su.uMode ?? null, 1);
+      this.drawDynamic(this.dyn, animals);
+      // De novo, só onde algo da frente (copa) cobriu o bicho: em xadrez, sem gravar profundidade.
+      gl.depthFunc(gl.GREATER); gl.depthMask(false); gl.uniform1i(su.uGhost ?? null, 1);
+      this.drawDynamic(this.dyn, animals);
+      gl.uniform1i(su.uGhost ?? null, 0); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
+    }
     // Efeitos (fogo, fumaça, explosão): os de chão ordenados pelo pé, os de cima na frente de tudo.
     if (effects?.count) { gl.uniform1i(su.uMode ?? null, 1); this.drawDynamic(this.fxDyn, effects); }
     gl.disable(gl.DEPTH_TEST);

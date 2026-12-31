@@ -47,8 +47,12 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   (40/30/30%); planta pequena some; dentro da marca não sobra planta. Os bichos já morriam e fugiam pela regra da ecologia (E4). **Alternativa:**
   árvore some (antes). **Motivo:** ordem, item 4.
 
+- **Ficou (rodada 3):** bicho atrás de copa aparece em xadrez de pixel de arte por cima dela (segunda passada só onde algo da frente o cobriu).
+  **Alternativa:** afastar bichos das árvores (muda a ecologia) ou copa transparente (some a floresta). **Motivo:** (d) só desenho, nada muda no mundo.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
 | Bichos | 1 | diferenças grosseiras | casco atarracado, rena marrom com galhada escura, elefante com orelha e tromba, antílope menos saturado |
 | Bichos | 2 | diferenças grosseiras | cervo/antílope/rena mais largos que altos; separar cervo de antílope; galhada do alce escura; bicho some sob a copa na taiga |
+| Bichos | 3 | diferenças grosseiras | só a taiga: bicho cortado pela copa → xadrez por cima (feito) |
