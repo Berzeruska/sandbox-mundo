@@ -2,6 +2,17 @@
 
 ## [Não lançado]
 
+## [4.0] — aguardando a aprovação do usuário — Marco 4: humanos e economia (branch `marco-4`, tag `marco-4-pronto`)
+- **Povos:** o mundo começa com 6 bandos nômades sem fogo. Um incêndio por perto (raio, lava, meteoro, dragão) ensina o fogo; quem tem
+  fogo assenta em aldeia, lavra, doma rebanho, vira chefia e funda país. Caça tira bicho da ecologia, pesca, coleta, fome, doença e
+  epidemia, aldeias novas quando a gente não cabe, derrubada de mata, mineração (cavar revela jazida), troca com trilhas entre aldeias.
+- **Países bem distribuídos:** no máximo 10 aldeias por país, a capital passa adiante; em 1000 anos o mundo fica ocupado sem extinção.
+- **Deus:** "Humanos" no cartão Vida: pôr bando, tirar gente, conceder o próximo estágio (fogo → aldeia → chefia).
+- **De perto, como o vídeo:** cabanas de palha com parede de toras e janela acesa, terreiro de terra, paliçada com porteira, estandarte
+  do país e fogueira na praça, trigal em lotes retos fora da cerca, trilhas, gente andando e em volta do fogo. No globo, os povos e a
+  mancha de cada país.
+- Medição: `docs/medicao-m4.txt` (60 fps em todos os cenários e num mundo com 244 povos; GPU ≤ 7,6 ms; recomposição ≤ 776 ms; ~114 MB).
+
 ## [3.0] — aguardando a aprovação do usuário — Marco 3: ecologia
 - **De perto, a maquete:** ao aproximar, o globo dá lugar a uma maquete em 3D do mesmo lugar, que carrega em pedaços: relevo em terraços limpos, montanhas em degraus com neve, rios em curva, lagos, cachoeiras,
   pântano, gelo, deserto com dunas e mesetas, vulcões, 19 plantas em 4 estados e as 19 jazidas com a cor de cada minério. Os desastres do M2 acontecem nela em 3D.

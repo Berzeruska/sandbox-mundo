@@ -8,7 +8,7 @@ Passar por tudo (Fase 1 visual → Lovecraft → M4 → M5 → M6 → M7 → M8)
 Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shots.mjs` (capturas; aceita `cell` fixo e `pre`),
 `scripts/firefox/burst.mjs` (explosão em sequência). Compositor sem tela e `vite --port 5199` precisam estar de pé (LEIAME de `scripts/firefox`).
 
-### Fase 3, M4 humanos e economia — em andamento — `docs/M4-especificacao.md`
+### Fase 3, M4 humanos e economia — **pronto** (tag `marco-4-pronto`, prévia `/previa/marco-4/`) — `docs/M4-especificacao.md`
 - [x] Povos (`src/world/people.ts`, números em `src/data/people.ts`, faixas em `docs/calibrar.md`): bandos nômades → fogo (Piromania) →
   aldeia → lavoura → chefia e país; caça (tira da ecologia), pesca, coleta, rebanho, fome, doença e epidemia, aldeias novas, derrubada
   de mata, mineração (cavar revela jazida, até petróleo), troca e trilhas, países bem distribuídos (no máximo 10 aldeias), povos andando
@@ -16,7 +16,7 @@ Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shot
 - [x] Deus: tile "Humanos" no cartão Vida (pôr bando, tirar gente no pincel, conceder o próximo estágio com "Mudar").
 - [x] Visual de perto: cabanas, tendas, fogueira, estandarte, paliçada com porteira, terreiro, lotes de trigo, trilhas, gente andando.
   No globo: pontos dos povos e a mancha do país. Revisor visual: **passou na rodada 5** (`docs/revisao-final.md`).
-- [ ] Medição de desempenho do M4; prévia, tag `marco-4-pronto`; depois `marco-5`.
+- [x] Medição (`docs/medicao-m4.txt`): todas as metas; prévia publicada; tag `marco-4-pronto`. Próximo: `marco-5` (Fase 4).
 
 ### Fase 1, conserto do visual (fecha o M3) — feita (2026-12-31)
 Tudo com revisor separado (captura do jogo × quadro do vídeo), até 6 rodadas; tabela em `docs/revisao-final.md`.
