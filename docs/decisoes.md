@@ -1638,3 +1638,50 @@ Onde discordar do pedido da mudança de rumo, vale esta.
 - O usuário vai gerar a casa medieval e o Dagon; só valem quando ele disser que aprovou.
 - **Ordem:** itens de cor, casas/árvores e folha depois do teste das 200 mil e antes da especificação da fatia. Um agente por vez.
 - **O limite de 30 s por teste foi aceito pelo usuário.**
+
+## 2026-12-31 — Casa medieval e Dagon aprovados; interiores (usuário)
+[proposta] = sugestão do orientador; o resto é decisão do usuário.
+- **Casa medieval APROVADA** (GIF 64×64, 8 vistas, PixelLab): `~/Downloads/Idle_rotations_8dir(2).gif` (sha256 `145ebeab…`), cópia em
+  `assets/sprites/originais/casa-medieval/`, vistas separadas sem mudar cor nem tamanho em `assets/sprites/construcoes/casa-medieval/vistas/vista-1..8.png`.
+  [proposta] usar as vistas retas: frente (2ª), costas (5ª) e lado (7ª); tirar os pixels soltos ao redor.
+- **Dagon APROVADO** como peixe musculoso, mesmo diferente do conto (GIF 64×64, 8 vistas): `~/Downloads/Idle_rotations_8dir(3).gif` (sha256 `00d3e425…`),
+  cópia em `assets/sprites/originais/dagon/`, vistas em `assets/sprites/miticos/dagon/vistas/vista-1..8.png`. [proposta] limpar só o risco branco da
+  coluna na vista de costas (5ª), com antes e depois.
+  Conferidos pelo conteúdo (os nomes dos GIFs são quase iguais).
+- **Interior:** `~/Downloads/Interior_of_a_small_rotations_8dir.gif` não foi usado até o usuário aprovar (ver a entrada seguinte).
+- **Tamanho:** o PixelLab grátis só faz construção e criatura até 64×64. [proposta] desenhar os dois exatamente no dobro: cada pixel deles vira um pixel
+  do chão (casa ~58 px de chão de largura, Dagon ~61 de altura), só escala inteira, sem suavizar. **Regra nova em `docs/M3-estilo.md`:** base de 64×64
+  de construção e de ser colossal usa o pixel do chão; o resto usa o pixel fino.
+- **Interiores:** as pessoas interagem um pouco com o lugar por dentro; controlando alguém, o usuário também. O interior aparece no mesmo lugar:
+  o telhado some ao tocar na casa ou quando a pessoa controlada entra, e volta ao sair; sem tela separada. [proposta] na fatia só o interior da casa
+  medieval, com cama (dormir, curar), fogueira (cozinhar, aquecer), mesa (comer, conversar) e baú (guardar e pegar comida); [proposta] controlando,
+  andar até o ponto e tocar; dormir adianta até de manhã; [proposta] o que acontece dentro vale no mundo (comida do estoque da aldeia, doença passa na
+  casa, quem se esconde na guerra pode ser achado). De longe ou com o telhado fechado, nada é desenhado, só calculado de forma simples.
+  Templo, quartel, taverna e loja ficam para as próximas camadas. Mecânica em `docs/mecanicas/interiores.md` na etapa (c).
+
+## 2026-12-31 — Interior da casa aprovado; "New state" do PixelLab (usuário)
+[proposta] = sugestão do orientador.
+- **Interior da casa medieval APROVADO** (GIF 64×64, 8 vistas, PixelLab "New state" da casa): `~/Downloads/Interior_of_a_small_rotations_8dir.gif`
+  (sha256 `f8f9fbff…`), cópia em `assets/sprites/originais/casa-medieval-interior/`, vistas em `assets/sprites/construcoes/casa-medieval/interior/vista-1..8.png`.
+- [proposta] mesma escala da casa (o dobro: cada pixel vira um pixel do chão).
+- [proposta] vistas: casa de frente abre a 1ª do interior; casa de lado abre a 7ª; casa de costas abre a 1ª. Não usar a 5ª nem a 6ª (a parede tapa o cômodo).
+- **Alinhar a base de pedra do interior com a da casa:** ao sumir o telhado, a construção não pode pular de lugar. (Hoje o conteúdo da casa de frente
+  termina na linha 60 e o do interior na 58: o artista alinha, com antes e depois.)
+- [proposta] marcar na imagem os pontos de uso (cama, fogo, mesa, baú, porta) e por onde se anda; ninguém atravessa móvel nem parede; no máximo 4 pessoas.
+- **"New state" do PixelLab** é mais um jeito de o usuário gerar variação de um desenho aprovado no mesmo traço (ruína, incêndio, soldado).
+  O que vier de lá também precisa da aprovação do usuário.
+
+## 2026-12-31 — Lanceiro medieval aprovado; variações com o artista (usuário)
+[proposta] = sugestão do orientador.
+- **Lanceiro medieval APROVADO** (GIF, quadro 36×36, 8 direções, "New state" sobre o homem base): `~/Downloads/The_same_man_as_a_me_rotations_8dir.gif`
+  (sha256 `562e3f91…`), cópia em `assets/sprites/originais/lanceiro-medieval/`, direções em `assets/sprites/pessoas/lanceiro-medieval/rotations/`.
+- A cota grátis do PixelLab acabou (cada "New state" custa 10 gerações; voltam 5 por dia): **as variações ficam com o artista**, como combinado.
+- **Artista, depois do teste das 200 mil, junto com as outras limpezas:**
+  1. consertar o lanceiro: na 4ª e na 8ª direção a lança e o escudo trocam de mão — lança sempre na mão direita, escudo na esquerda;
+  2. a partir do lanceiro e do homem base: **espadachim** (espada reta e escudo redondo), **arqueiro** (sem escudo, gorro de couro, arco longo, aljava
+     nas costas), **comandante** (espada, capacete com pluma curta, capa curta);
+  3. mesma altura, corpo, traço e contorno; quem é quem só pela silhueta;
+  4. [proposta] duas cores de tropa, uma por povo, mudando só o tecido e o escudo;
+  5. começar pelo espadachim e mostrar as 8 direções antes dos outros; se ficar feio, o usuário gera no PixelLab quando a cota voltar.
+- **Teste das 200 mil:** o usuário está com o Firefox aberto (abas e vídeo). O que se medir assim é só preliminar; a rodada oficial precisa da máquina
+  livre, e o usuário é avisado antes de ela começar; o medido nessas condições é descartado.
