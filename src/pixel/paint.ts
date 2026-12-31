@@ -61,7 +61,7 @@ export interface ChunkPaint {
   plants: Float32Array;
   /** Chão de 33 × 33 pontos para os bichos: 0 terra, 1 impedido, 2 água funda, 3 água de enchente. */
   mask: Uint8Array;
-  /** Chamas: X, Z (células finas da face) das células em chamas. */
+  /** Chamas: X, Z (células finas da face), altura acima do chão (pixels de arte) e tamanho (0 chão, 1 planta grande), de 4 em 4. */
   flames: Float32Array;
 }
 
@@ -390,11 +390,16 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
   // Primeiro as grandes: de longe, a página desenha só elas (capim e flor somem antes, já do tamanho de menos de um pixel).
   const B = plantBank();
   const list = plantsIn(win, L, face, ox, oz, ox + CHUNK, oz + CHUNK);
-  const big: number[] = [], small: number[] = [];
+  const big: number[] = [], small: number[] = [], fire: number[] = [];
   for (const p of list) {
     if (p.x < ox || p.x >= ox + CHUNK || p.z < oz || p.z >= oz + CHUNK) continue;
     if (marks.length && inCrater(marks, ART, p.x, p.z)) continue;
     const id = plantIndex(p.kind, p.state, p.variant);
+    // Planta em chamas: o fogo sobe pela copa (2 chamas na altura da planta) e o desenho é o da planta seca e escura.
+    if (win.state[win.at(Math.floor(p.x), Math.floor(p.z))] === CellState.Burning) {
+      const art = B.art[id] as Img, b = art.bounds(), tall = art.ay - b.y0, wide = TREES.has(p.kind);
+      for (let k = 0; k < (wide ? 3 : 1); k++) fire.push(p.x + (h3(id, k, 3) - 0.5) * (b.x1 - b.x0) / ART * 0.6, p.z + 0.01, tall * (0.25 + 0.3 * k + h3(id, k, 4) * 0.15), wide ? 1 : 0);
+    }
     (B.shadow[id] ? big : small).push(Math.round((p.x - ox) * ART), Math.round((p.z - oz) * ART), id);
   }
   const plants = new Float32Array(big.length + small.length + 1);
@@ -409,13 +414,14 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
     else if (land < -4 && L.nearestKind(X, Z) === 0) mask[j * G + i] = 2;
     else if (land < 2) mask[j * G + i] = 1;
   }
-  const flames: number[] = [];
+  // Fogo rasteiro no capim da célula que queima (as chamas das plantas grandes já vieram acima).
+  const flames = fire;
   for (let j = 0; j < win.size; j++) for (let i = 0; i < win.size; i++) {
     if (win.state[j * win.size + i] !== CellState.Burning) continue;
     const c = win.cell[j * win.size + i] as number, X = (win.x0 + i) * DETAIL, Z = (win.z0 + j) * DETAIL;
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 4; k++) {
       const x = X + 0.4 + h3(c, k, 1) * 3.2, z = Z + 0.4 + h3(c, k, 2) * 3.2;
-      if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z);
+      if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z, 0, 0);
     }
   }
   return { level, size, rgba, plants, mask, flames: new Float32Array(flames) };

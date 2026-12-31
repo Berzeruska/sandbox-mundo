@@ -1,6 +1,7 @@
 import { CRATER_ART } from '../data/visual';
 import { hex, type Rgb } from './palette';
 import { h3, Img } from './raster';
+import { vnoise } from './fields';
 
 /**
  * Cratera de impacto da vista de perto (ordem final, item 2): cada impacto é um objeto com centro, tamanho e forma próprios, pintado por
@@ -69,11 +70,18 @@ export function craterArt(size: number, shape: number, part: number): Img {
     let c: Rgb | null = null;
     if (part === 0) {
       if (r < 0.96) continue;
-      // Terra revirada em manchas de 4 × 4 pixels (os blocos do vídeo), mais rala longe da borda; respingos soltos de 1 pixel.
-      const fall = (r - 1) / (reach - 1);
-      if (h3(x >> 2, y >> 2, seed + 11) > 0.22 + fall * 0.9) c = TURNED[h3(x >> 2, y >> 2, seed + 13) < 0.5 ? 0 : 1] as Rgb;
-      const sp = h3(x, y, seed + 17);
-      if (sp < 0.08 * (1 - Math.min(1, fall)) + 0.008) c = sp < 0.02 ? RIM : SPLAT;
+      // Faixa contínua de terra revirada logo fora da borda, de largura que varia com o ângulo (manchas dos dois tons em blocos de 2 px);
+      // depois, respingos soltos de tamanhos variados, cada vez mais raros.
+      const out = (r - 1) * Math.min(a, b * 1.4), ang = Math.atan2(dz / b, dx / a) / (2 * Math.PI) + 0.5;
+      const band = CRATER_ART.turnedBand[0] + CRATER_ART.turnedBand[1] * vnoise(ang * 9, 0.5, seed + 5);
+      if (out < band) c = TURNED[vnoise((x >> 1) * 0.6, (y >> 1) * 0.6, seed + 13) < 0.5 ? 0 : 1] as Rgb;
+      else {
+        const far = (out - band) / Math.max(1, (reach - 1) * a - band);
+        for (const g of [3, 2, 1]) {
+          if (h3(Math.floor(x / g), Math.floor(y / g), seed + 17 + g) < (0.1 / g) * (1 - far) ** 2) { c = TURNED[g === 1 ? 1 : 0] as Rgb; break; }
+        }
+        if (!c && h3(x, y, seed + 19) < 0.012 * (1 - far)) c = SPLAT;
+      }
     } else {
       if (r >= 1) continue;
       // Borda de ~3 pixels medida em pixels (não em fração), para não engrossar nas crateras grandes.
@@ -82,7 +90,7 @@ export function craterArt(size: number, shape: number, part: number): Img {
       else {
         const k = rho(poly, a, b, dx, dz, CRATER_ART.centerLift) + (h3(x, y, seed + 23) - 0.5) * 0.06;
         if (wet && k < CRATER_ART.waterReach) c = WATER[h3(x >> 1, y, seed + 29) < 0.12 ? 1 : 0] as Rgb;
-        else c = RINGS[k < 0.4 ? 2 : k < 0.68 ? 1 : 0] as Rgb;
+        else c = RINGS[k < 0.28 ? 2 : k < 0.62 ? 1 : 0] as Rgb;
       }
     }
     if (c) img.set(x, y, c);

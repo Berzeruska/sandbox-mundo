@@ -14,7 +14,11 @@ export const CRATER_ART = {
   /** Quanto o fundo mais escuro sobe em relação ao centro (fração da altura). Faixa segura: 0 a 0,3. */
   centerLift: 0.14,
   /** Até onde a água da chuva enche o fundo (fração do raio). Faixa segura: 0,3 a 0,8. */
-  waterReach: 0.62,
+  waterReach: 0.3,
+  /** Anos depois do impacto para o fundo juntar água (onde chove ≥ 400 mm). Faixa segura: 1 a 20. */
+  wetYears: 3,
+  /** Largura da faixa contínua de terra revirada fora da borda (pixels de arte, mínima e a mais que varia). */
+  turnedBand: [4, 4],
   /** Anéis de dentro, da borda para o centro. */
   rings: ['#6b5b3d', '#453d28', '#333020'],
   /** Terra revirada em volta. */
@@ -28,14 +32,14 @@ export const CRATER_ART = {
 /** Explosão e fumaça da vista de perto (`src/pixel/fx.ts`, ordem final, item 3). */
 export const FX_TUNING = {
   impact: {
-    /** Camadas de fumaça por impacto (o tamanho do meteoro multiplica até 2,6×). Faixa segura: 15 a 60 (mais pesa na GPU). */
-    smokeLayers: 34,
+    /** Camadas de fumaça por impacto (o tamanho do meteoro multiplica até 2,6×). Faixa segura: 20 a 90 (mais pesa na GPU). */
+    smokeLayers: 60,
     /** Quanto a fumaça demora a sumir (s). Faixa segura: 10 a 60. */
-    smokeSeconds: 30,
-    /** Até onde a fumaça se abre (pixels de arte, multiplicado pelo tamanho). Faixa segura: 30 a 120. */
-    smokeSpread: 70,
-    /** Colunas de terra por impacto. Faixa segura: 3 a 12. */
-    jets: 7,
+    smokeSeconds: 45,
+    /** Até onde a fumaça se abre (pixels de arte, multiplicado pelo tamanho). Faixa segura: 60 a 220. */
+    smokeSpread: 150,
+    /** Colunas de terra por impacto. Faixa segura: 6 a 20. */
+    jets: 14,
     /** Quanto as colunas de terra duram (s). Faixa segura: 1 a 3. */
     jetSeconds: 1.8,
   },

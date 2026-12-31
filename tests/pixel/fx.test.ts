@@ -78,7 +78,8 @@ describe('efeitos da vista de perto (T6)', () => {
 
   it('chama nas células que queimam, e some quando o pedaço sai', () => {
     const fx = new PixelFx(rects);
-    fx.setFlames(5, new Float32Array([1, 1, 2, 3]), [0, 0, 1, 0]);
+    // Duas chamas de chão (x, z, altura, tamanho).
+    fx.setFlames(5, new Float32Array([1, 1, 0, 0, 2, 3, 0, 0]), [0, 0, 1, 0]);
     fx.update(0, false, cam, calm);
     expect(fx.sprites.count).toBeGreaterThanOrEqual(2);
     fx.removeChunk(5);

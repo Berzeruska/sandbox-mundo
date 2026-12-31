@@ -42,6 +42,10 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   primeiros 1,4 s, clarão branco-amarelo de borda laranja, jatos de terra em colunas de torrões quadrados, estilhaços escuros e pontos brancos.
   Números em `src/data/visual.ts` (`FX_TUNING`). **Alternativa:** as bolas opacas que somem em pontilhado (reprovadas). **Motivo:** (a).
 
+- **Ficou (revisão 1):** clarão branco-amarelo em blocos, de 0,35 s; fumaça 2× maior (60 camadas, alcance 150 px × tamanho, 45 s), mais clara;
+  14 colunas de terra com pontos brancos; 160 estilhaços. Cratera: anéis largos de terra, água só num núcleo e 3 anos depois, terra revirada em
+  faixa contínua de 4 a 8 px e respingos soltos (o xadrez de blocos saiu).
+
 ### 4. O impacto age no mundo
 - **Ficou:** onde o impacto passou (`Impact`/`Ejecta`), a árvore fica **caída** (o desenho dela deitado, copa seca), **toco** ou **queimada**
   (40/30/30%); planta pequena some; dentro da marca não sobra planta. Os bichos já morriam e fugiam pela regra da ecologia (E4). **Alternativa:**
@@ -50,9 +54,16 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 - **Ficou (rodada 3):** bicho atrás de copa aparece em xadrez de pixel de arte por cima dela (segunda passada só onde algo da frente o cobriu).
   **Alternativa:** afastar bichos das árvores (muda a ecologia) ou copa transparente (some a floresta). **Motivo:** (d) só desenho, nada muda no mundo.
 
+### 5. Fogo
+- **Ficou:** chama no capim (4 por célula) e chama grande subindo pela copa das plantas em chamas (2 a 3 por árvore, na altura do desenho),
+  4 quadros desenhados em grade; luz laranja meio transparente em volta, que pulsa; fumaça em camadas. A árvore queimada fica seca e escura
+  (desenho "queimada", já existia). **Alternativa:** chama solta no chão, sem luz (antes). **Motivo:** ordem, item 5.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
 | Bichos | 1 | diferenças grosseiras | casco atarracado, rena marrom com galhada escura, elefante com orelha e tromba, antílope menos saturado |
 | Bichos | 2 | diferenças grosseiras | cervo/antílope/rena mais largos que altos; separar cervo de antílope; galhada do alce escura; bicho some sob a copa na taiga |
 | Bichos | 3 | diferenças grosseiras | só a taiga: bicho cortado pela copa → xadrez por cima (feito) |
+| Bichos | 4 | **sem diferença grosseira** | — |
+| Cratera / explosão | 1 | diferenças grosseiras | miolo azul, terra em xadrez, clarão laranja opaco, escala pequena, jatos ralos, fumaça inicial escura |

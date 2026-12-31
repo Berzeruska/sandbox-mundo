@@ -9,12 +9,11 @@ Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shot
 `scripts/firefox/burst.mjs` (explosão em sequência). Compositor sem tela e `vite --port 5199` precisam estar de pé (LEIAME de `scripts/firefox`).
 
 ### Fase 1, conserto do visual (fecha o M3) — em andamento
-- [~] 1. Bichos redesenhados em grade (`src/pixel/beasts-art.ts`), 10 quadros + filhote, teste de peça única. Revisor: rodada 2 com
-  diferenças (alargar cervo/antílope/rena, separar cervo de antílope, galhada do alce, bicho sob a copa na taiga). **Próximo: rodada 3.**
+- [x] 1. Bichos redesenhados em grade (`src/pixel/beasts-art.ts`), 10 quadros + filhote, teste de peça única. Revisor: rodada 4 sem diferença grosseira.
 - [~] 2. Cratera como objeto (`marks` na simulação → `src/pixel/crater.ts`, desenho de chão no atlas). Falta revisor.
 - [~] 3. Explosão e fumaça difusa (camada transparente; `FX_TUNING` em `src/data/visual.ts`). Falta revisor.
 - [~] 4. Árvore caída/toco/queimada no impacto. Falta captura de conferência.
-- [ ] 5. Fogo · [ ] 6. Globo liso · [ ] 7. Divisas e rios · [ ] 8. Folha das 14 cenas no jogo · [ ] 9. Interface medieval em pixel
+- [~] 5. Fogo: chama na copa, luz e fumaça (captura feita; falta revisor). · [ ] 6. Globo liso · [ ] 7. Divisas e rios · [ ] 8. Folha das 14 cenas no jogo · [ ] 9. Interface medieval em pixel
 
 ## Bloco "pixel 2D" (decisão do usuário, 2026-12-30): **T1 a T6 e T8 feitas; a T7 espera o usuário validar a folha da T3**
 O 3D de perto acabou: do chão até o globo o jogo passa a ser pixel 2D, com a aparência dos vídeos de referência do usuário

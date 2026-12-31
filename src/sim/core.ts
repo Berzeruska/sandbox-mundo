@@ -1,4 +1,5 @@
 import { seedFrom } from '../core/rng';
+import { CRATER_ART } from '../data/visual';
 import { maxSpeedQuota } from '../core/geologic-time';
 import { CellState } from '../world/disasters/ground';
 import { Ecology, type EcologyYear } from '../world/ecology';
@@ -237,7 +238,7 @@ export class SimulationCore {
     // Marcas de impacto (célula, tamanho, semente, água, neve): a chuva enche o fundo depois de um ano onde chove o bastante.
     const list = this.disasters?.marks ?? [], marks = new Int32Array(list.length * 5);
     list.forEach((k, i) => {
-      const wet = this.clock.tick - k.tick > TICKS_PER_YEAR && (world.precipitation[k.cell] as number) >= 400 && !world.ice[k.cell];
+      const wet = this.clock.tick - k.tick > TICKS_PER_YEAR * CRATER_ART.wetYears && (world.precipitation[k.cell] as number) >= 400 && !world.ice[k.cell];
       const snow = !!world.ice[k.cell] || (world.temperature[k.cell] as number) < -2;
       marks.set([k.cell, k.size, k.seed | 0, wet ? 1 : 0, snow ? 1 : 0], i * 5);
     });

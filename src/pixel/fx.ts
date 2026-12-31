@@ -16,7 +16,7 @@ import { SPRITE_FLOATS, type SpriteList } from './renderer';
  * Só desenho: nada aqui muda a simulação. Cada partícula é uma conta do tempo desde o começo do efeito, com sorteio fixo por índice
  * (`h3`): não há estado por partícula, e pausar congela tudo no lugar.
  */
-const CLOUD_SECONDS = FX_TUNING.impact.smokeSeconds + 2, FLASH_SECONDS = 0.6, DEBRIS_SECONDS = 1.3, VENT_SECONDS = 9, QUAKE_SECONDS = 3.2, BOLT_SECONDS = 0.35, FIRE_TOUCH_SECONDS = 1.6;
+const CLOUD_SECONDS = FX_TUNING.impact.smokeSeconds + 2, FLASH_SECONDS = 0.35, DEBRIS_SECONDS = 1.3, VENT_SECONDS = 9, QUAKE_SECONDS = 3.2, BOLT_SECONDS = 0.35, FIRE_TOUCH_SECONDS = 1.6;
 const MAX_FLAMES = 600;
 
 interface Burst { kind: 'impact' | 'vent' | 'dust' | 'bolt' | 'spark'; point: readonly number[]; t0: number; until: number; seed: number; power: number }
@@ -105,18 +105,20 @@ export class PixelFx {
     const wy = (F.ay * wind[0] + F.by * wind[1]) / Math.max(1e-6, Math.hypot(F.ay, F.by)) * (4 + wind[2] * 10) * 0.5;
     const on = (x: number, y: number, m: number): boolean => x > -m && y > -m && x < W + m && y < H + m;
 
-    // Fogo: uma chama por ponto que queima; um em cada três solta fumaça.
+    // Fogo (ordem final, item 5): chama no capim e subindo pela copa das plantas que queimam; luz laranja em volta; fumaça em camadas.
     let n = 0;
     for (const { cells, place: p } of this.flames.values()) {
-      for (let k = 0; k + 1 < cells.length && n < MAX_FLAMES; k += 2) {
-        const lx = cells[k] as number, lz = cells[k + 1] as number;
+      for (let k = 0; k + 3 < cells.length && n < MAX_FLAMES; k += 4) {
+        const lx = cells[k] as number, lz = cells[k + 1] as number, lift = cells[k + 2] as number, big = cells[k + 3] === 1;
         cam.chartToScreen(p[0] + p[2] * lx + p[3] * lz, p[1] - p[3] * lx + p[2] * lz, this.p);
         const sx = this.p.x, sy = this.p.y;
         if (!on(sx, sy, 200 * s)) continue;
         n++;
-        const h = h3(Math.round(lx * 7), Math.round(lz * 7), 9);
-        this.put(this.rects[FX.flame + (Math.floor(t * 9 + h * 3) % 3)] as AtlasRect, sx, sy, s, 0, 1, false, h > 0.5);
-        if (k % 6 === 0) this.smokeColumn(sx, sy, s, t, h * 97, 3, 1, wx, wy, 0.5);
+        const h = h3(Math.round(lx * 7), Math.round(lz * 7 + lift), 9), f = Math.floor(t * 8 + h * 4) % 4;
+        // Luz: mancha laranja meio transparente em volta, que pulsa um pouco.
+        if (k % 8 === 0 || big) this.soft(this.rects[FX.glow + (big ? 3 : 2)] as AtlasRect, sx, sy - (lift + 3) * s, 0.22 + 0.06 * Math.sin(t * 7 + h * 6));
+        this.put(this.rects[(big ? FX.blaze : FX.flame) + f] as AtlasRect, sx, sy, s, lift, 1, false, h > 0.5);
+        if (k % 12 === 0 || (big && k % 8 === 0)) this.smokeColumn(sx, sy - lift * s, s, t, h * 97, 4, big ? 1.3 : 1, wx, wy, 0.55);
       }
     }
 
@@ -194,56 +196,58 @@ export class PixelFx {
    */
   private impact(sx: number, sy: number, s: number, age: number, b: Burst, wx: number, wy: number): void {
     const P = Math.max(1, b.power), I = FX_TUNING.impact;
-    // Fumaça: começa escura e densa no meio e clareia ao se abrir; o vento a leva aos poucos.
+    // Fumaça: muitas camadas finas que se somam; as primeiras um pouco mais escuras; o vento a leva aos poucos.
     const n = Math.round(I.smokeLayers * Math.min(2.6, P));
     for (let i = 0; i < n; i++) {
-      const born = 0.1 + h3(b.seed, i, 6) * 1.6;
+      const born = 0.05 + h3(b.seed, i, 6) * 2.2;
       if (age < born) continue;
-      const k = age - born, u = Math.min(1, k / I.smokeSeconds), e = 1 - Math.exp(-k / 3.2);
-      const a = h3(b.seed, i, 7) * 6.283, d = (2 + Math.sqrt(h3(b.seed, i, 8)) * I.smokeSpread * P) * e;
-      const size = Math.min(HAZE_SIZES.length - 1, Math.floor(1 + h3(b.seed, i, 9) * 2 + e * 3.2));
-      const alpha = Math.min(1, k / 0.4) * (1 - u) ** 1.4 * (0.55 + h3(b.seed, i, 10) * 0.3);
+      const k = age - born, u = Math.min(1, k / I.smokeSeconds), e = 1 - Math.exp(-k / 3.5);
+      const a = h3(b.seed, i, 7) * 6.283, d = (4 + Math.sqrt(h3(b.seed, i, 8)) * I.smokeSpread * P) * e;
+      const size = Math.min(HAZE_SIZES.length - 1, Math.floor(1 + h3(b.seed, i, 9) * 2 + e * 3.4));
+      const alpha = Math.min(1, k / 0.5) * (1 - u) * (0.42 + h3(b.seed, i, 10) * 0.3);
       const drift = k * (1 + h3(b.seed, i, 11));
-      this.soft(this.rects[(k < 3 && i % 3 !== 0 ? FX.hazeDark : FX.haze) + size] as AtlasRect,
-        sx + (Math.cos(a) * d + wx * drift) * s, sy + (Math.sin(a) * d * 0.6 + wy * drift - e * 14 - 4) * s, alpha);
+      this.soft(this.rects[(k < 1.5 && i % 3 === 0 ? FX.hazeDark : FX.haze) + size] as AtlasRect,
+        sx + (Math.cos(a) * d + wx * drift) * s, sy + (Math.sin(a) * d * 0.6 + wy * drift - e * 22 - 4) * s, alpha);
     }
-    // Bola de fogo laranja nos primeiros instantes, por baixo do clarão.
-    if (age < 1.4) for (let i = 0; i < 9; i++) {
-      const a = h3(b.seed, i, 31) * 6.283, d = (4 + h3(b.seed, i, 32) * 14) * P * Math.min(1, age / 0.3);
-      const size = Math.min(HAZE_SIZES.length - 1, 1 + Math.floor(h3(b.seed, i, 33) * 2 + age * 2));
-      this.soft(this.rects[FX.glow + size] as AtlasRect, sx + Math.cos(a) * d * s, sy + (Math.sin(a) * d * 0.6 - 8) * s, (1 - age / 1.4) * 0.9);
+    // Brasa laranja só nos primeiros instantes, já misturada com a fumaça.
+    if (age < 0.6) for (let i = 0; i < 8; i++) {
+      const a = h3(b.seed, i, 31) * 6.283, d = (6 + h3(b.seed, i, 32) * 20) * P * Math.min(1, age / 0.2);
+      this.soft(this.rects[FX.glow + 1 + (i % 3)] as AtlasRect, sx + Math.cos(a) * d * s, sy + (Math.sin(a) * d * 0.6 - 10) * s, (1 - age / 0.6) * 0.3);
     }
-    // Jatos de terra: colunas de torrões que sobem do buraco e caem de volta.
+    // Jatos de terra: muitas colunas largas de torrões que sobem alto e caem em leque.
     if (age < I.jetSeconds) {
       const jets = Math.round(I.jets * Math.min(2, P));
       for (let j = 0; j < jets; j++) {
-        const ang = h3(b.seed, j, 41) * 6.283, base = (4 + h3(b.seed, j, 42) * 10) * P, lean = (h3(b.seed, j, 43) - 0.5) * 0.6;
+        const ang = h3(b.seed, j, 41) * 6.283, base = (3 + h3(b.seed, j, 42) * 14) * P, lean = (h3(b.seed, j, 43) - 0.5) * 0.9;
         const bx = sx + Math.cos(ang) * base * s, by = sy + Math.sin(ang) * base * 0.55 * s;
-        for (let c = 0; c < 12; c++) {
-          const v = (30 + c * 7 + h3(b.seed, j * 16 + c, 44) * 10) * Math.sqrt(P), lift = v * age - 70 * age * age;
+        for (let c = 0; c < 20; c++) {
+          const q = j * 32 + c, v = (40 + c * 8 + h3(b.seed, q, 44) * 14) * Math.sqrt(P), lift = v * age - 60 * age * age;
           if (lift < 0) continue;
-          const size = Math.min(CHIP_SIZES.length - 1, Math.floor(h3(b.seed, j * 16 + c, 45) * 4));
-          this.put(this.rects[FX.chip + size] as AtlasRect, bx + lift * lean * s, by, s, lift, 1, true);
+          const side = (h3(b.seed, q, 46) - 0.5) * 6;
+          const white = c % 5 === 4;
+          const rect = this.rects[white ? FX.spark : FX.chip + Math.min(CHIP_SIZES.length - 1, Math.floor(h3(b.seed, q, 45) * 4))] as AtlasRect;
+          this.put(rect, bx + (lift * lean + side) * s, by, s, lift, 1, true);
         }
       }
     }
-    // Estilhaços escuros e pontos brancos voando para fora.
-    if (age < DEBRIS_SECONDS * 1.6) {
-      for (let i = 0; i < 70; i++) {
-        const a = h3(b.seed, i, 1) * 6.283, v = (16 + h3(b.seed, i, 2) * 50) * P, up = 20 + h3(b.seed, i, 3) * 50;
-        const lift = up * age - 55 * age * age;
+    // Estilhaços escuros e muitos pontos brancos voando para fora, em leque largo.
+    if (age < DEBRIS_SECONDS * 2.4) {
+      for (let i = 0; i < 160; i++) {
+        const a = h3(b.seed, i, 1) * 6.283, v = (20 + h3(b.seed, i, 2) * 80) * P, up = 30 + h3(b.seed, i, 3) * 70;
+        const lift = up * age - 45 * age * age;
         if (lift < -2) continue;
-        const white = i % 4 === 0;
-        const rect = this.rects[white ? FX.spark : i % 4 === 1 ? FX.ember : FX.chip + (i % 3)] as AtlasRect;
+        const white = i % 5 < 2;
+        const rect = this.rects[white ? FX.spark : i % 5 === 2 ? FX.ember : FX.chip + (i % 3)] as AtlasRect;
         this.put(rect, sx + Math.cos(a) * v * age * s, sy + Math.sin(a) * v * 0.55 * age * s, s, Math.max(0, lift), 1, true);
       }
     }
-    // O clarão por cima de tudo: cresce rápido e encolhe.
+    // O clarão por cima de tudo: branco-amarelo, cresce rápido e some em ~0,35 s.
     if (age < FLASH_SECONDS) {
-      const u = age / FLASH_SECONDS, grow = u < 0.3 ? u / 0.3 : 1 - (u - 0.3) / 0.7;
+      const u = age / FLASH_SECONDS, grow = u < 0.25 ? u / 0.25 : 1 - (u - 0.25) / 0.75;
       const k = Math.max(0, Math.min(FLASH_SIZES.length - 1, Math.round(grow * (FLASH_SIZES.length - 1) * Math.min(1.4, P))));
-      this.put(this.rects[FX.flash + k] as AtlasRect, sx, sy, s, 0, u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3, true);
+      this.put(this.rects[FX.flash + k] as AtlasRect, sx, sy, s, 0, u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4, true);
     }
   }
+
 
 }

@@ -1,6 +1,7 @@
 import { vnoise } from './fields';
 import { hex, type Rgb } from './palette';
 import { Img, rng } from './raster';
+import { gridImg } from './sprite-grid';
 
 /**
  * Desenhos dos efeitos da vista de perto (T6), no estilo dos vídeos de guerra: fumaça em bolas de 3 tons cinza-esverdeados (claro em cima à
@@ -9,10 +10,10 @@ import { Img, rng } from './raster';
  */
 const SMOKE = ['#56564a', '#696e61', '#869287'].map(hex);
 const DUST = ['#8a7c5c', '#a29372', '#bcae8a'].map(hex);
-const FIRE = ['#fff1a0', '#ffd23c', '#ffa22a', '#f06a1c', '#b83a16'].map(hex);
 /** Fumaça dos vídeos de guerra: cinza-esverdeada, mais escura logo depois do estouro. */
-const HAZE = ['#6a6e64', '#80857a', '#999d90'].map(hex);
-const HAZE_DARK = ['#3c3d37', '#4d4f47', '#5f6158'].map(hex);
+const FLASH_TONES = ['#fffdf2', '#fff1a0', '#ffc94a', '#f0782a'].map(hex);
+const HAZE = ['#7a7e74', '#90958a', '#a9ada0'].map(hex);
+const HAZE_DARK = ['#55574f', '#666960', '#7a7d72'].map(hex);
 const GLOW = ['#e0602a', '#f39a3c', '#ffd27a'].map(hex);
 
 export const PUFF_SIZES = [5, 8, 12, 17, 24, 32] as const;
@@ -38,31 +39,34 @@ function puff(d: number, tones: readonly Rgb[], seed: number): Img {
 /** Clarão da explosão: miolo branco, amarelo, anel laranja pontilhado na borda. */
 function flash(d: number, seed: number): Img {
   const img = new Img(d, d), r = d / 2, rand = rng(seed);
+  // Clarão do vídeo: miolo branco-amarelo grande, só a franja laranja; contorno quebrado em blocos de 2 px.
+  void rand;
   for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
-    const q = Math.hypot(x + 0.5 - r, y + 0.5 - r) / r + vnoise(x * 0.5, y * 0.5, seed) * 0.18;
+    const bx = x >> 1, by = y >> 1;
+    const q = Math.hypot(bx * 2 + 1 - r, by * 2 + 1 - r) / r + vnoise(bx * 0.7, by * 0.7, seed) * 0.34 - 0.08;
     if (q > 1) continue;
-    if (q > 0.82 && rand() < 0.45) continue;
-    img.set(x, y, FIRE[q < 0.35 ? 0 : q < 0.6 ? 1 : q < 0.8 ? 2 : 3] as Rgb);
+    img.set(x, y, FLASH_TONES[q < 0.5 ? 0 : q < 0.72 ? 1 : q < 0.88 ? 2 : 3] as Rgb);
   }
   img.ax = Math.floor(r); img.ay = Math.floor(r);
   return img;
 }
 
-/** Chama de pé, 5 × 9, em 3 quadros que tremulam. */
-function flame(frame: number): Img {
-  const img = new Img(5, 9);
-  const shape = [[0, 1, 1, 1, 0], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [0, 1, 1, 1, 1], [0, 1, 1, 1, 0], [0, 0, 1, 1, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0]].reverse();
-  const tips = [[2, 7], [1, 6], [3, 8]][frame] as number[];
-  for (let y = 0; y < 9; y++) for (let x = 0; x < 5; x++) {
-    let on = (shape[y] as number[])[x] === 1;
-    if (y >= 6) on = x === (tips[0] as number) + (y === 8 ? frame - 1 : 0) || (y < (tips[1] as number) && x === 2);
-    if (!on) continue;
-    const core = Math.abs(x - 2) <= (y < 3 ? 1 : 0) && y < 5;
-    img.set(x, 8 - y, FIRE[core ? (y < 2 ? 1 : 0) : y > 5 ? 3 : y > 3 ? 2 : 3] as Rgb);
-  }
-  img.ax = 2; img.ay = 8;
-  return img;
-}
+/** Chama pequena (capim), 4 quadros desenhados à mão: a = miolo claro, b = amarelo, c = laranja, d = vermelho escuro. */
+const FLAME_GRIDS = [
+  ['..d..', '..c..', '.cc..', '.cbc.', 'cbbcd', 'cbabc', '.bab.', '.cbc.'],
+  ['.d...', '.c...', '.cc..', '.cbc.', 'dcbbc', 'cbabc', '.bab.', '.cbc.'],
+  ['...d.', '...c.', '..cc.', '.cbc.', 'cbbcd', 'cbabc', '.bab.', '.cbc.'],
+  ['..c..', '.cc..', '.cbc.', 'dcbc.', 'cbbbc', 'cbabc', '.bab.', '.cbc.'],
+];
+/** Chama grande, na copa da árvore que queima. */
+const BLAZE_GRIDS = [
+  ['...d...', '...c..d', '..cc..c', '.cbc.cc', '.cbbcbc', 'cbbabbc', 'cbaabbd', 'cbaaabc', '.cbaab.', '.cbbbc.', '..ccc..'],
+  ['.d.....', '.c..d..', '.cc.c..', '.cbccc.', 'dcbbbc.', 'cbbabbc', 'cbaabbc', 'cbaaabc', '.cbaab.', '.cbbbc.', '..ccc..'],
+  ['....d..', 'd...c..', 'c..cc..', 'cc.cbc.', 'cbcbbc.', 'cbbabbc', 'dbbaabc', 'cbaaabc', '.baaab.', '.cbbbc.', '..ccc..'],
+  ['..d....', '..c..d.', '..cc.c.', '.cbc.c.', '.cbbcbc', 'cbbabbc', 'cbaabbc', 'cbaaabd', '.cbaab.', '.cbbbc.', '..ccc..'],
+];
+const FLAME_PAL = { a: '#fff1a0', b: '#ffd23c', c: '#f58a24', d: '#b83a16' };
+function flame(rows: string[]): Img { return gridImg(rows, FLAME_PAL, [Math.floor((rows[0] as string).length / 2), rows.length - 1]); }
 
 function dot(w: number, h: number, c: Rgb, c2?: Rgb): Img {
   const img = new Img(w, h);
@@ -128,7 +132,7 @@ function chip(w: number): Img {
   return img;
 }
 
-export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number; haze: number; hazeDark: number; glow: number; chip: number; spark: number }
+export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number; haze: number; hazeDark: number; blaze: number; glow: number; chip: number; spark: number }
 
 /** Todos os desenhos de efeito, na ordem dos índices (a partir de 0; o atlas soma a base). */
 export function fxArt(): FxArt {
@@ -138,7 +142,8 @@ export function fxArt(): FxArt {
     puff: at(PUFF_SIZES.map((d, i) => puff(d, SMOKE, 300 + i))),
     dust: at(DUST_SIZES.map((d, i) => puff(d, DUST, 320 + i))),
     flash: at(FLASH_SIZES.map((d, i) => flash(d, 340 + i))),
-    flame: at([0, 1, 2].map(flame)),
+    flame: at(FLAME_GRIDS.map(flame)),
+    blaze: at(BLAZE_GRIDS.map(flame)),
     debris: at([dot(2, 2, hex('#4c4229'), hex('#6b5c3a'))]),
     ember: at([dot(1, 1, hex('#ffb02e'))]),
     rock: at([rock()]),
