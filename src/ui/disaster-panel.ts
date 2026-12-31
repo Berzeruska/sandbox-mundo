@@ -1,4 +1,5 @@
 import type { Vec3 } from '../world/cubesphere';
+import { pixelIcon } from './pixel-icons';
 import { DISASTER_ICONS, entryText, MAX_TOASTS, TOAST_MS, type LogEntry } from './disaster-log';
 
 /**
@@ -40,10 +41,7 @@ export class DisasterToasts {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'dis-toast';
-    const s = document.createElement('span');
-    s.className = 'dis-icon';
-    s.textContent = icon;
-    b.append(s, document.createTextNode(text));
+    b.append(pixelIcon(icon, 'dis-icon'), document.createTextNode(text));
     b.addEventListener('click', () => b.remove());
     this.root.prepend(b);
     setTimeout(() => b.remove(), NOTICE_MS);
@@ -54,9 +52,6 @@ export class DisasterToasts {
   }
 }
 
-function icon(e: LogEntry): HTMLSpanElement {
-  const s = document.createElement('span');
-  s.className = 'dis-icon';
-  s.textContent = e.icon ?? DISASTER_ICONS[e.kind] ?? '⚠️';
-  return s;
+function icon(e: LogEntry): HTMLElement {
+  return pixelIcon(e.icon ?? DISASTER_ICONS[e.kind] ?? '⚠️', 'dis-icon');
 }

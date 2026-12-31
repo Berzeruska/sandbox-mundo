@@ -177,9 +177,12 @@ function riverSegments(win: CellWindow): RiverSeg[] {
     const half = riverHalf(flow);
     const cx = nodeX[q] as number, cz = nodeZ[q] as number, px = nodeX[p] as number, pz = nodeZ[p] as number;
     const m0x = (cx + px) / 2, m0z = (cz + pz) / 2;
-    out.push({ ax: cx, az: cz, bx: m0x, bz: m0z, half });
-    const pp = down[p] as number;
-    if (pp < 0) { out.push({ ax: m0x, az: m0z, bx: px, bz: pz, half }); continue; }
+    // Nascente (sem rio acima): afina até um fio em 3 trechos; foz (o de baixo é mar): abre em boca larga, sem espinho na costa (item 7).
+    if ((up[q] as number) < 0) {
+      for (let k = 0; k < 3; k++) out.push({ ax: cx + (m0x - cx) * k / 3, az: cz + (m0z - cz) * k / 3, bx: cx + (m0x - cx) * (k + 1) / 3, bz: cz + (m0z - cz) * (k + 1) / 3, half: half * (0.25 + 0.25 * k) });
+    } else out.push({ ax: cx, az: cz, bx: m0x, bz: m0z, half });
+    const pp = down[p] as number, mouth = (win.w.height[win.cell[p] as number] as number) <= 0;
+    if (pp < 0 || mouth) { out.push({ ax: m0x, az: m0z, bx: px, bz: pz, half: mouth ? half * 1.8 : half }); continue; }
     const m1x = (px + (nodeX[pp] as number)) / 2, m1z = (pz + (nodeZ[pp] as number)) / 2;
     let qx = m0x, qz = m0z;
     for (let t = 1; t <= 5; t++) {

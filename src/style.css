@@ -1,10 +1,18 @@
+/* Fonte em pixel com acentos do português: Pixelify Sans (SIL OFL 1.1, public/fonts/OFL-PixelifySans.txt). */
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('/fonts/PixelifySans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
   background: #02030a;
-  color: #e8e8e8;
-  font-family: system-ui, sans-serif;
+  color: #f4e6c4;
+  font-family: 'Pixelify Sans', system-ui, sans-serif;
   overscroll-behavior: none;
   touch-action: none;
   user-select: none;
@@ -51,8 +59,8 @@ body {
   inset: 0;
   pointer-events: none;
   font-size: 14px;
-  --hud-bg: rgba(10, 14, 28, 0.82);
-  --hud-accent: #2f6fd6;
+  --hud-bg: rgba(40, 25, 14, 0.93);
+  --hud-accent: #c8701e;
   --hud-pick: #ffd34d;
   --gap: 10px;
 }
@@ -229,7 +237,7 @@ body {
   width: min(100%, 580px);
   box-sizing: border-box;
   padding: 4px 8px calc(70px + env(safe-area-inset-bottom));
-  background: rgba(12, 16, 32, 0.96);
+  background: rgba(40, 25, 14, 0.97);
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.5);
   display: none;
@@ -359,7 +367,7 @@ body {
   pointer-events: auto;
   /* Sem desfoque por trás (backdrop-filter): na Mali-G52 ele é refeito a cada quadro em que o globo
      muda e derrubava o fps com o painel aberto. Fundo quase opaco no lugar. */
-  background: rgba(10, 14, 28, 0.95);
+  background: rgba(40, 25, 14, 0.96);
   border-radius: 14px;
   padding: 12px;
   box-sizing: border-box;
@@ -468,12 +476,12 @@ body {
 }
 
 .panel-btn.primary {
-  background: #2f6fd6;
+  background: #c8701e;
   font-weight: 600;
 }
 
 .loading {
-  background: rgba(2, 3, 10, 0.75);
+  background: rgba(24, 14, 7, 0.75);
   z-index: 10;
 }
 
@@ -493,7 +501,7 @@ body {
 .loading-bar > div {
   height: 100%;
   width: 0;
-  background: #2f6fd6;
+  background: #c8701e;
   transition: width 0.15s linear;
 }
 
@@ -525,7 +533,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: rgba(2, 3, 10, 0.94);
+  background: rgba(24, 14, 7, 0.94);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -785,8 +793,8 @@ body {
   image-rendering: pixelated;
 }
 .world-kind.selected {
-  box-shadow: 0 0 0 2px #4d8ef0;
-  background: rgba(77, 142, 240, 0.18);
+  box-shadow: 0 0 0 2px #f2c14e;
+  background: rgba(232, 150, 40, 0.18);
 }
 .world-kind-about {
   min-height: 2.6em;
@@ -804,9 +812,35 @@ body {
 .hud-species-tile { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
 .hud-species-tile canvas { width: 46px; height: 46px; }
 .hud-species-tile small { opacity: 0.75; font-size: 11px; }
-.hud-species-tile.on { background: #2f6fed; border-color: #8fb4ff; }
+.hud-species-tile.on { background: #c8701e; border-color: #f2c14e; }
 .hud-species-tile.mythic { border-style: dashed; }
 /* As cinco características não cabem na altura do cartão: sobem num quadro logo acima dele. */
 .hud-card { position: relative; }
 .hud-traits { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); display: grid; gap: 6px; padding: 10px 12px; background: var(--hud-bg); border-radius: 14px; cursor: default; }
 .hud-trait { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 6px; font-size: 12px; }
+
+
+/* ---- Tema medieval em pixel (ordem final, item 9): madeira escura, borda laranja e amarela em degrau de pixel, cantos retos. ----
+   Só a aparência muda: layout, funções e tamanhos de toque ficam os mesmos. */
+.hud, .hud button, .hud input, .hud select, .dis-toast, .panel, .modal { font-family: 'Pixelify Sans', system-ui, sans-serif; }
+.hud *, .dis-toast, .hud { border-radius: 0 !important; }
+.hud button, .dis-toast {
+  border: 2px solid #8a4b16;
+  box-shadow: inset 2px 2px 0 rgba(255, 214, 120, 0.22), inset -2px -2px 0 rgba(0, 0, 0, 0.35), 0 0 0 2px #1a0f07;
+  text-shadow: 1px 1px 0 #1a0f07;
+}
+.hud button:active { box-shadow: inset -2px -2px 0 rgba(255, 214, 120, 0.22), inset 2px 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 2px #1a0f07; }
+.hud-card, .hud-sheet, .hud-traits, .hud-tile, .hud-tab { border-color: #8a4b16; }
+.hud-tab.on, .hud-tile.on, .hud-species-tile.on { border-color: #f2c14e !important; background: #6a3a12 !important; color: #ffe7a0; }
+.px-icon {
+  display: inline-block;
+  width: 1.5em; height: 1.5em;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+.px-inline { width: 1.1em; height: 1.1em; }
+.hud-big-icon.px-icon { width: 28px; height: 28px; }
+/* A fonte pixel é mais larga: rótulo comprido quebra em duas linhas em vez de sair do botão. */
+.hud-tile > span:last-child { white-space: normal; line-height: 1.05; text-align: left; overflow-wrap: anywhere; }

@@ -80,8 +80,15 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   é um chanfro de verdade (altura ÷ declive fazia triângulos); célula de Praia e célula de oceano do lado de terra usam o chão de terra vizinho
   (a areia vem só da faixa medida do mar: acabaram os blocos e dentes de areia); bioma lido com ondulação própria de ±1,5 célula; rio com
   meandro e margem verde de ~9 a 20 px. **Alternativa:** manter a praia como bioma de célula (blocos). **Motivo:** ordem, item 7; (a) praia fina no vídeo.
+- **Ficou (revisão 2):** rio afina até um fio na nascente e abre em boca larga na foz (o espinho de água na costa e o canal reto curto).
 - **Não ficou bom:** divisa de bioma que cai exatamente na aresta entre duas faces do cubo continua reta (a janela de células não enxerga a outra
   face; consertar pede janela que atravesse a aresta). Registrado em `docs/bugs.md`.
+
+### 9. Interface medieval em pixel
+- **Ficou:** fonte Pixelify Sans (OFL, `docs/decisoes.md`); 47 ícones desenhados em grade de 12 × 12 (`src/ui/pixel-icons.ts`) no lugar de
+  todos os emojis (um emoji sem desenho continua como texto, para nada sumir); painéis de madeira escura, borda laranja em degrau de pixel,
+  destaque amarelo, cantos retos. Layout, funções e tamanhos de toque iguais. **Alternativa:** reaproveitar o painel verde-escuro do vídeo
+  (a ordem pede laranja e amarelo medieval). **Motivo:** ordem, item 9.
 
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
@@ -100,3 +107,4 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Globo | 1 | diferenças grosseiras | terra escura, florestas quase pretas, lado escuro; granulado e curvas de nível |
 | Globo | 2 | **sem diferença grosseira** | (menores: areia ~10% mais escura; textura miúda) |
 | Divisas e rios | 1 | diferenças grosseiras | praia em serrote, blocos de areia, lagoas em losango, rio reto |
+| Divisas e rios | 2 | diferenças grosseiras | espinho de água na foz; rio curto reto como canal |

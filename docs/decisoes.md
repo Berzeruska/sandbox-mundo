@@ -1460,3 +1460,8 @@ determinismo. A simulação não mudou.
   da data (427 ms, aplicando recomposição) na primeira rodada, nenhuma na segunda: fica para conferir no notebook,
   junto do risco registrado na T2 (3 ajudantes da vista de perto).
 
+
+## 2026-12-30 — Fonte em pixel: Pixelify Sans (ordem final, item 9)
+- **Decisão:** a interface usa a fonte **Pixelify Sans** (SIL Open Font License 1.1), arquivo `public/fonts/PixelifySans.ttf` (~79 KB) com a licença ao lado (`OFL-PixelifySans.txt`). Não é pacote npm: é um arquivo servido junto do jogo.
+- **Motivo:** a ordem pede fonte em pixel de licença livre com os acentos do português; a Pixelify Sans tem latim completo (á, ã, ç, õ...) e fica legível nos tamanhos da interface.
+- **Alternativas descartadas:** Press Start 2P (larga demais para os rótulos), Silkscreen (só caixa alta, pior de ler), desenhar uma fonte própria (muito trabalho para o mesmo resultado).

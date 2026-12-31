@@ -1,4 +1,5 @@
 import { WORLD_KINDS } from './menu-state';
+import { pixelIcon } from './pixel-icons';
 import type { WorldKind } from '../world/state';
 /** Painéis da interface: depuração e "novo mundo". HTML simples, sem framework. */
 
@@ -118,7 +119,7 @@ export class DebugPanel {
       this.report.select();
       document.execCommand('copy');
     }
-    this.copyBtn.textContent = 'Copiado ✓';
+    this.copyBtn.replaceChildren(document.createTextNode('Copiado '), pixelIcon('✓', 'px-inline'));
   }
 
   get visible(): boolean {
@@ -185,7 +186,7 @@ export class NewWorldDialog {
     const randomBtn = document.createElement('button');
     randomBtn.type = 'button';
     randomBtn.className = 'panel-btn';
-    randomBtn.textContent = '🎲 Aleatória';
+    randomBtn.append(pixelIcon('🎲', 'px-inline'), document.createTextNode(' Aleatória'));
     randomBtn.addEventListener('click', () => {
       this.input.value = randomSeedText();
     });

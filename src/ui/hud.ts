@@ -1,4 +1,5 @@
 import { SPEEDS, speedLabel, type Speed } from '../core/time';
+import { pixelIcon } from './pixel-icons';
 import { MAX_BRUSH, MIN_BRUSH } from '../input/tools';
 import { DEFAULT_FREQUENCY, FREQUENCIES, type DisasterKind } from '../world/disasters/types';
 import {
@@ -121,7 +122,7 @@ export class Hud {
 
     const north = btn('hud-north', 'Norte para cima', () => cb.onNorthUp());
     north.title = 'Norte para cima';
-    north.textContent = '🧭';
+    north.append(pixelIcon('🧭'));
 
     this.dim = el('div', 'hud-dim');
     this.dim.addEventListener('pointerdown', () => this.apply(closeMenu(this.state)));
@@ -360,7 +361,7 @@ export class Hud {
     const open = this.state.open;
     this.root.classList.toggle('menu-open', open);
     this.menuBtn.innerHTML = '';
-    this.menuBtn.append(el('span', 'hud-big-icon', open ? '✕' : '☰'), el('small', '', open ? 'fechar' : 'menu'));
+    this.menuBtn.append(pixelIcon(open ? '✕' : '☰', 'hud-big-icon'), el('small', '', open ? 'fechar' : 'menu'));
     this.menuBtn.setAttribute('aria-label', open ? 'Fechar ferramentas' : 'Ferramentas');
 
     this.renderCard();
@@ -383,7 +384,7 @@ export class Hud {
     card.classList.remove('speeds');
     const item = itemById(this.state.active);
     if (!item) return;
-    card.append(el('span', 'hud-card-icon', item.icon));
+    card.append(pixelIcon(item.icon, 'hud-card-icon'));
     const name = el('span', 'hud-card-name', item.label);
     if (item.brush !== undefined) {
       name.append(el('small', '', 'pincel'));
@@ -430,7 +431,7 @@ export class Hud {
     for (const c of CATEGORIES) {
       const t = btn('hud-tab', c.label, () => this.apply(selectCategory(this.state, c.id)));
       t.classList.toggle('on', c.id === this.state.category);
-      t.append(el('span', 'hud-tab-icon', c.icon), el('span', '', c.label));
+      t.append(pixelIcon(c.icon, 'hud-tab-icon'), el('span', '', c.label));
       this.tabs.append(t);
     }
 
@@ -446,7 +447,7 @@ export class Hud {
       tile.classList.toggle('on', selected);
       tile.classList.toggle('soon', !item.available);
       tile.disabled = !item.available;
-      tile.append(el('span', 'hud-tile-icon', item.icon), el('span', '', item.label));
+      tile.append(pixelIcon(item.icon, 'hud-tile-icon'), el('span', '', item.label));
       if (!item.available) tile.append(el('span', 'hud-soon', 'em breve'));
       this.grid.append(tile);
     }
