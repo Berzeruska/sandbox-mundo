@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm run test"
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "t200k:tela": "vite build && vite preview --port 5299 --open '/?seed=terra&people=200000&screen=2000&t200kScreen=1'",
+    "t200k:oficial": "sh scripts/firefox/t200k-oficial.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

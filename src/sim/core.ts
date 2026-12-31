@@ -1,3 +1,4 @@
+import { t200kTick } from './t200k/hook';
 import { seedFrom } from '../core/rng';
 import { CRATER_ART } from '../data/visual';
 import { maxSpeedQuota } from '../core/geologic-time';
@@ -898,7 +899,7 @@ export class SimulationCore {
     const firstTick = this.clock.tick;
     const ran = this.clock.advance(
       dt,
-      (tick) => this.stepTick(tick),
+      (tick) => t200kTick(tick, () => this.stepTick(tick)),
       this.now,
       // Nunca mais que APPLY_DELAY_TICKS passos à frente do motor: assim toda recomposição que
       // deve aparecer já chegou. Se o motor atrasar, o relógio espera (o resultado não muda).

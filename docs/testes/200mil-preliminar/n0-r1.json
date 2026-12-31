@@ -1,0 +1,41 @@
+{
+ "N": 0,
+ "SCREEN": 0,
+ "extra": [],
+ "at": "2026-12-31T21:25:37.907Z",
+ "isolated": true,
+ "x20p100": {
+  "ticksPerS": 239.95189034178736,
+  "yearsPerS": 19.995990861815613,
+  "peopleMsPerYear": 0,
+  "worstPeopleTick": 0,
+  "worstTick": 92.05999999999767,
+  "worstLoop": 109.36000000000058,
+  "count": 0,
+  "year": 0
+ },
+ "mem": {
+  "mb": 1085.6357421875,
+  "procs": 13
+ },
+ "maxp0": {
+  "ticksPerS": 235.87325743633755,
+  "yearsPerS": 19.656104786361464,
+  "peopleMsPerYear": 0,
+  "worstPeopleTick": 0,
+  "worstTick": 185.3199999999997,
+  "worstLoop": 189.41999999999825,
+  "count": 0,
+  "year": 0
+ },
+ "maxp100": {
+  "ticksPerS": 180.19637809275517,
+  "yearsPerS": 15.01636484106293,
+  "peopleMsPerYear": 0,
+  "worstPeopleTick": 0,
+  "worstTick": 212.52000000000407,
+  "worstLoop": 255.81999999999243,
+  "count": 0,
+  "year": 0
+ }
+}

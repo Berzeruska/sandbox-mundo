@@ -1,0 +1,55 @@
+{
+ "N": 200000,
+ "SCREEN": 0,
+ "extra": [],
+ "at": "2026-12-31T21:36:18.491Z",
+ "ack": {
+  "type": "ack",
+  "people": 200000,
+  "screen": 0
+ },
+ "isolated": true,
+ "x20p100": {
+  "ticksPerS": 239.92250503087504,
+  "yearsPerS": 19.993542085906252,
+  "peopleMsPerYear": 13.533511037067802,
+  "worstPeopleTick": 6.680000000000291,
+  "worstBatch": 33.93999999999869,
+  "maxLag": 25,
+  "lagEnd": 5,
+  "worstTick": 75.19999999999891,
+  "worstLoop": 89.73999999999978,
+  "count": 199998,
+  "year": 433
+ },
+ "mem": {
+  "mb": 1219.904296875,
+  "procs": 13
+ },
+ "maxp0": {
+  "ticksPerS": 212.6319997335021,
+  "yearsPerS": 17.719333311125176,
+  "peopleMsPerYear": 17.573341681014668,
+  "worstPeopleTick": 8.87999999999738,
+  "worstBatch": 34.720000000001164,
+  "maxLag": 12,
+  "lagEnd": 7,
+  "worstTick": 97.09999999999854,
+  "worstLoop": 100.22000000000116,
+  "count": 200000,
+  "year": 985
+ },
+ "maxp100": {
+  "ticksPerS": 163.4198024311859,
+  "yearsPerS": 13.618316869265492,
+  "peopleMsPerYear": 15.657843137255352,
+  "worstPeopleTick": 4.560000000012224,
+  "worstBatch": 22.81999999999971,
+  "maxLag": 12,
+  "lagEnd": 1,
+  "worstTick": 198.61999999999534,
+  "worstLoop": 228.61999999999534,
+  "count": 199999,
+  "year": 1414
+ }
+}

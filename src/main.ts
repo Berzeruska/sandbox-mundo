@@ -1,4 +1,5 @@
 import { parseWorldKind } from './world/state';
+import { startT200kPage } from './t200k-page';
 import { countIsolationReload } from './ui/isolation';
 import { opensOnWorldChoice } from './ui/menu-state';
 import { App } from './app';
@@ -24,7 +25,8 @@ const search = new URLSearchParams(window.location.search);
 const seed = search.get('seed')?.trim() || 'pangeia';
 const app = new App(root, seed, parseWorldKind(search.get('tipo')), opensOnWorldChoice(search));
 app.start();
-if (import.meta.env.DEV) (window as unknown as { game: App }).game = app;
+(window as unknown as { game: App }).game = app;
+startT200kPage();
 
 // PWA: guarda o jogo para abrir offline (só no build publicado, não no servidor de desenvolvimento).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

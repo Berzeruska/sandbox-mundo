@@ -6,6 +6,7 @@ import { SharedCellPool } from '../world/cell-pool';
 import type { CubeSphere } from '../world/cubesphere';
 import { LocalGeology, SimulationCore, type GeologyPort } from './core';
 import type { GeologyCommand, GeologyInit, HelperReply, HelperRequest } from './geology';
+import { t200kInit, t200kLoop } from './t200k/hook';
 import { SHARED_PROBE_VALUE, type ToWorker } from './protocol';
 
 /**
@@ -16,6 +17,7 @@ const scope = self as unknown as DedicatedWorkerGlobalScope;
 // Com a página isolada, a grade, as tabelas e o mundo nascem em memória compartilhada e a geologia
 // pesada vai para o ajudante 2 (correção 2). Sem isolamento, roda aqui mesmo, como antes.
 enableSharedMemory(true);
+t200kInit();
 
 /** Ajudante 2 "Terra": recomposição das placas, clima e cores do mundo todo, em outro worker. */
 class RemoteGeology implements GeologyPort {
@@ -149,6 +151,7 @@ const loop = (): void => {
   if (!failed) {
     try {
       core.advance((now - last) / 1000);
+      t200kLoop(performance.now() - now);
     } catch (err) {
       failed = true; // avisa uma vez e para o relógio, em vez de repetir o erro todo quadro
       report(err);
