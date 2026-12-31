@@ -233,6 +233,8 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Crônica (painel) | 1 | **sem diferença grosseira** | menores feitos: ordem por ano, grupos "Estado" e "Satisfação das classes", campo de ano sem setinhas; fonte pequena (11 px) fica para o M8 |
 | Guerra (trincheira, soldados, crateras) | 1 | há diferenças grosseiras | terra por cima do rio; árvores no monte; crateras pequenas; mato voltando errado; corrigidos |
 | Guerra | 2 | há diferenças grosseiras | cratera cortando a vala; clarão em bloco; soldados de corpo inteiro em cima da vala; corrigidos |
+| Guerra | 3 | há diferenças grosseiras | fileira de soldados igual (parecia enfeite); corrigido (espaço desigual, poses, cor apagada na vala) |
+| Guerra | 4 | **sem diferença grosseira** | menores para o M8: mais poses na vala, cano ligando ao clarão, rosto um pouco maior |
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).

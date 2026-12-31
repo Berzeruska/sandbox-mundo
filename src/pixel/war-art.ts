@@ -99,24 +99,31 @@ export function trenchArt(k: number, stage: number): Img {
 /** Quadros do soldado: 0 parado, 1 e 2 andando, 3 atirando (fuzil para a frente), 4 caído, 5 e 6 dentro da vala (só capacete e ombros; 6 atirando). */
 export const SOLDIER_FRAMES = 7, SOLDIER_HUES = 12;
 
+/** Soldado dentro da vala (11 × 7): só capacete e ombros; 6 com o fuzil apontado. */
+function inTrench(f: number, helmet: Rgb, skin: Rgb, C_: Rgb, L_: Rgb, D_: Rgb, gun: Rgb): Img {
+  // Na vala: o resto do corpo está abaixo da borda. A âncora é a linha dos ombros (fica no meio da vala).
+  const img = new Img(11, 7);
+  for (let x = 3; x <= 5; x++) img.set(x, 1, helmet);
+  for (let x = 2; x <= 6; x++) img.set(x, 2, x === 2 ? mix(helmet, hex('#ffffff'), 0.15) : helmet);
+  for (let x = 3; x <= 5; x++) img.set(x, 3, x === 5 ? mix(skin, hex('#000000'), 0.15) : skin);
+  for (let x = 2; x <= 6; x++) img.set(x, 4, x === 2 ? L_ : x === 6 ? D_ : C_);
+  for (let x = 1; x <= 7; x++) img.set(x, 5, x <= 2 ? L_ : x >= 6 ? D_ : C_);
+  if (f === 6) for (let x = 6; x <= 10; x++) img.set(x, 3, gun);
+  else { img.set(7, 2, gun); img.set(7, 1, gun); }
+  outline(img);
+  img.ax = 4; img.ay = 6;
+  return img;
+}
+
 /** Soldado (8 × 13, caído 13 × 6): capacete, farda oliva puxada para a cor do país, fuzil escuro. */
 function soldier(hue: number, f: number): Img {
   const olive = hex('#66714a'), tint = hsl(hue, 0.6, 0.52), cloth = mix(olive, tint, 0.55);
   const dark = mix(cloth, hex('#000000'), 0.35), lit = mix(cloth, hex('#ffffff'), 0.2), helmet = mix(olive, hex('#2a2a20'), 0.4);
   const skin = hex('#c99a72'), gun = hex('#2a2018'), boots = hex('#2e261c');
   if (f === 5 || f === 6) {
-    // Na vala: o resto do corpo está abaixo da borda. A âncora é a linha dos ombros (fica no meio da vala).
-    const img = new Img(11, 7);
-    for (let x = 3; x <= 5; x++) img.set(x, 1, helmet);
-    for (let x = 2; x <= 6; x++) img.set(x, 2, x === 2 ? mix(helmet, hex('#ffffff'), 0.15) : helmet);
-    for (let x = 3; x <= 5; x++) img.set(x, 3, x === 5 ? mix(skin, hex('#000000'), 0.15) : skin);
-    for (let x = 2; x <= 6; x++) img.set(x, 4, x === 2 ? lit : x === 6 ? dark : cloth);
-    for (let x = 1; x <= 7; x++) img.set(x, 5, x <= 2 ? lit : x >= 6 ? dark : cloth);
-    if (f === 6) for (let x = 6; x <= 10; x++) img.set(x, 3, gun);
-    else { img.set(7, 2, gun); img.set(7, 1, gun); }
-    outline(img);
-    img.ax = 4; img.ay = 6;
-    return img;
+    // Na sombra da vala a farda fica apagada (um passo mais escura e menos viva), como no vídeo.
+    const shade = mix(mix(cloth, hex('#6a6a60'), 0.4), hex('#000000'), 0.25), shadeLit = mix(shade, hex('#ffffff'), 0.12), shadeDark = mix(shade, hex('#000000'), 0.3);
+    return inTrench(f, mix(helmet, hex('#000000'), 0.2), skin, shade, shadeLit, shadeDark, gun);
   }
   if (f === 4) {
     const img = new Img(14, 7);

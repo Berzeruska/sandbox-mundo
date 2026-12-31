@@ -13,7 +13,8 @@ Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shot
   marcha, batalha, cerco e conquista, trincheira na frente parada, crateras de artilharia, moral e paz; Crônica e avisos.
 - [x] Desenho: trincheira com o oval de terra e o mato voltando em 3 estágios, soldados por exército (marchando, na vala, atirando, caídos);
   no globo, o número de cada exército, a seta da ofensiva e o traço da frente.
-- [ ] Revisor visual (rodada 1: diferenças grosseiras, corrigidas; rodada 2 em andamento); medição; prévia e tag `marco-6-pronto`.
+- [x] Revisor visual: 4 rodadas, a 4ª sem diferença grosseira (`docs/revisao-final.md`).
+- [ ] Medição; prévia e tag `marco-6-pronto`.
 
 ### Fase 4, M5 política e mente — pronto (tag `marco-5-pronto`) — `docs/M5-especificacao.md`
 - [x] Política por país (`src/world/polity.ts`, tabela `src/data/politics.ts`): regimes da chefia ao estado moderno, economia, 6 eixos,

@@ -95,13 +95,20 @@ export class PixelArmies {
         const k = this.axis(cam, tr.x, tr.z, tr.fx, tr.fz), th = (k * Math.PI) / TRENCH_ANGLES, s = cam.frame().s;
         cam.chartToScreen(tr.x, tr.z, this.p);
         const ox = this.p.x, oy = this.p.y, c = Math.cos(th), sn = Math.sin(th), front = c >= 0 ? 1 : -1;
+        // A parede de tiro é o lado da vala virado para o inimigo (na tela).
+        cam.chartToScreen(tr.fx, tr.fz, this.q);
+        const toward = ((this.q.x - ox) * -sn + (this.q.y - oy) * c) * front >= 0 ? 1 : -1;
         for (let i = 0; i < n; i++) {
-          const u = ((i + 0.5) / n - 0.5) * TRENCH_ART * 1.7 + (h3(a.id, i, 521) - 0.5) * 4, v = (-2 + (h3(a.id, i, 523) - 0.5) * 3) * front;
+          // Espaço desigual: uns juntos, outros com vão; um em cada cinco lugares fica vazio.
+          if (h3(a.id, i, 525) < 0.2) continue;
+          const u = ((i + 0.5 + (h3(a.id, i, 521) - 0.5) * 1.1) / n - 0.5) * TRENCH_ART * 1.7;
+          const v = (toward * 3 + (h3(a.id, i, 523) - 0.5) * 2) * front;
           // Os ombros na linha do meio da vala (o resto do corpo fica abaixo da borda).
           const sx = Math.round(ox + (u * c - v * sn) * s), sy = Math.round(oy + (u * sn + v * c) * s) + Math.round(2 * s);
-          let frame = 5;
+          // Parado, uns de fuzil apontado e outros não; atirando, cada um no seu tempo.
+          let frame = h3(a.id, i, 527) < 0.35 ? 6 : 5;
           if (a.fighting) {
-            const t = (clock * 0.8 + h3(a.id, i, 507)) % 1;
+            const t = (clock * (0.5 + h3(a.id, i, 529) * 0.7) + h3(a.id, i, 507)) % 1;
             frame = t < 0.35 ? 6 : 5;
             if (t < 0.06) out.push({ sx: sx + Math.round((faceLeft ? -11 : 11) * s), sy: sy - Math.round(3 * s), r: this.rects[WAR.muzzle] as AtlasRect, flip: faceLeft });
           }
