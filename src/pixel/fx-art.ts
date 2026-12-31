@@ -15,6 +15,7 @@ const FLASH_TONES = ['#fffdf2', '#fff1a0', '#ffc94a', '#f0782a'].map(hex);
 const HAZE = ['#5f5b4e', '#736e60', '#8a8576'].map(hex);
 const HAZE_DARK = ['#3e3b32', '#4b473c', '#5a5648'].map(hex);
 const DUST_HAZE = ['#7d6c52', '#988664', '#b3a17c'].map(hex);
+const SAND_DARK = ['#6e5a3a', '#7f6943', '#8f784e'].map(hex);
 const SAND_HAZE = ['#a88a58', '#c2a46c', '#d8bf88'].map(hex);
 const STORM_HAZE = ['#7d8790', '#9aa4ac', '#c4ccd2'].map(hex);
 const GLOW = ['#e0602a', '#f39a3c', '#ffd27a'].map(hex);
@@ -105,6 +106,8 @@ function bolt(seed: number): Img {
 }
 
 export const HAZE_SIZES = [10, 16, 24, 34, 46, 60] as const;
+/** Flocos das tempestades: os mesmos e mais três grandes, para a nuvem cobrir com a câmera afastada (o desenho não muda de escala sozinho). */
+export const STORM_SIZES = [...HAZE_SIZES, 90, 140, 220] as const;
 export const CHIP_SIZES = [2, 3, 4, 5] as const;
 
 /**
@@ -144,7 +147,7 @@ function light(r: number): Img {
  * contínua que dobra para a frente, borrifo por cima e saia de espuma no pé; 4 quadros. Trechos encostados fazem a parede inteira.
  */
 function waveWall(f: number): Img {
-  const W = 48, Hh = 26, img = new Img(W, Hh);
+  const W = 48, Hh = 40, img = new Img(W, Hh);
   const foam = hex('#f2f6f6'), foam2 = hex('#c9dde6'), light = hex('#7fb4d6'), mid = hex('#3f7fb2'), dark = hex('#235a8c'), deep = hex('#163e6a');
   for (let x = 0; x < W; x++) {
     // As pontas do trecho baixam (encostam na vizinha sem degrau); a crista ondula devagar e anda com o quadro.
@@ -174,7 +177,7 @@ function chip(w: number): Img {
   return img;
 }
 
-export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number; haze: number; hazeDark: number; blaze: number; light: number; dustHaze: number; sandHaze: number; stormHaze: number; wave: number; glow: number; chip: number; spark: number }
+export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number; haze: number; hazeDark: number; blaze: number; light: number; dustHaze: number; sandHaze: number; sandDark: number; stormHaze: number; wave: number; glow: number; chip: number; spark: number }
 
 /** Todos os desenhos de efeito, na ordem dos índices (a partir de 0; o atlas soma a base). */
 export function fxArt(): FxArt {
@@ -196,8 +199,9 @@ export function fxArt(): FxArt {
     chip: at(CHIP_SIZES.map(chip)),
     light: at([light(9), light(16)]),
     dustHaze: at(HAZE_SIZES.map((d, i) => haze(d, DUST_HAZE, 410 + i, 1.1))),
-    sandHaze: at(HAZE_SIZES.map((d, i) => haze(d, SAND_HAZE, 420 + i, 1.6))),
-    stormHaze: at(HAZE_SIZES.map((d, i) => haze(d, STORM_HAZE, 430 + i, 1.7))),
+    sandHaze: at(STORM_SIZES.map((d, i) => haze(d, SAND_HAZE, 420 + i, 1.9))),
+    stormHaze: at(STORM_SIZES.map((d, i) => haze(d, STORM_HAZE, 430 + i, 1.7))),
+    sandDark: at(STORM_SIZES.map((d, i) => haze(d, SAND_DARK, 440 + i, 1.3))),
     wave: at([0, 1, 2, 3].map(waveWall)),
     spark: at([dot(1, 1, hex('#f4f1e8'))]),
     list,

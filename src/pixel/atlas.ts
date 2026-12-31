@@ -20,7 +20,7 @@ export const BAR = STAIN + 1;
 /** Efeitos (T6): fumaça, poeira, clarão, chama, cascalho, brasa, rocha e raio. Índices de `FX` já somam a base. */
 export const FX_BASE = BAR + 1;
 const FX_ART = fxArt();
-export const FX = { puff: FX_BASE + FX_ART.puff, dust: FX_BASE + FX_ART.dust, flash: FX_BASE + FX_ART.flash, flame: FX_BASE + FX_ART.flame, blaze: FX_BASE + FX_ART.blaze, debris: FX_BASE + FX_ART.debris, ember: FX_BASE + FX_ART.ember, rock: FX_BASE + FX_ART.rock, bolt: FX_BASE + FX_ART.bolt, haze: FX_BASE + FX_ART.haze, hazeDark: FX_BASE + FX_ART.hazeDark, glow: FX_BASE + FX_ART.glow, chip: FX_BASE + FX_ART.chip, light: FX_BASE + FX_ART.light, dustHaze: FX_BASE + FX_ART.dustHaze, sandHaze: FX_BASE + FX_ART.sandHaze, stormHaze: FX_BASE + FX_ART.stormHaze, wave: FX_BASE + FX_ART.wave, spark: FX_BASE + FX_ART.spark } as const;
+export const FX = { puff: FX_BASE + FX_ART.puff, dust: FX_BASE + FX_ART.dust, flash: FX_BASE + FX_ART.flash, flame: FX_BASE + FX_ART.flame, blaze: FX_BASE + FX_ART.blaze, debris: FX_BASE + FX_ART.debris, ember: FX_BASE + FX_ART.ember, rock: FX_BASE + FX_ART.rock, bolt: FX_BASE + FX_ART.bolt, haze: FX_BASE + FX_ART.haze, hazeDark: FX_BASE + FX_ART.hazeDark, glow: FX_BASE + FX_ART.glow, chip: FX_BASE + FX_ART.chip, light: FX_BASE + FX_ART.light, dustHaze: FX_BASE + FX_ART.dustHaze, sandHaze: FX_BASE + FX_ART.sandHaze, sandDark: FX_BASE + FX_ART.sandDark, stormHaze: FX_BASE + FX_ART.stormHaze, wave: FX_BASE + FX_ART.wave, spark: FX_BASE + FX_ART.spark } as const;
 export const ATLAS_LEVELS = 3;
 /** Crateras (ordem final, item 2): por tamanho 1 a 4, forma e parte (`craterArt`). */
 export const CRATER_BASE = FX_BASE + FX_ART.list.length;

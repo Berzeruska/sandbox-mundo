@@ -3,7 +3,7 @@ import { vnoise } from './fields';
 import type { ViewCamera } from '../render/view-camera';
 import { DisasterKind, type DisasterEvent } from '../world/disasters/types';
 import { FX, type AtlasRect } from './atlas';
-import { CHIP_SIZES, FLASH_SIZES, HAZE_SIZES, PUFF_SIZES } from './fx-art';
+import { CHIP_SIZES, FLASH_SIZES, HAZE_SIZES, PUFF_SIZES, STORM_SIZES } from './fx-art';
 import { FX_TUNING } from '../data/visual';
 import { h3 } from './raster';
 import { SPRITE_FLOATS, type SpriteList } from './renderer';
@@ -107,45 +107,54 @@ export class PixelFx {
     }
   }
 
+  /** Índice do maior floco de tempestade que cabe em `target` pixels de tela. */
+  private stormSize(target: number, s: number): number {
+    let k = 2;
+    for (let i = 0; i < STORM_SIZES.length; i++) if ((STORM_SIZES[i] as number) * s <= target) k = i;
+    return k;
+  }
+
   /**
-   * Tempestade de areia (item 8): uma muralha grossa e opaca de areia na frente, com bolhas de vários tamanhos empilhadas, borda torta e
-   * sombra larga no chão à frente; atrás, névoa densa que esconde parte do chão e rala para o fim.
+   * Tempestade de areia (item 8): muralha alta e grossa de areia na frente, de bolhas grandes empilhadas, borda torta e sombra larga no
+   * chão à frente; atrás, uma massa densa, quase opaca, que esconde o chão e rala só na cauda. Os flocos crescem com o raio na tela.
    */
   private sandstorm(cx: number, cy: number, R: number, s: number, t: number, power: number, seed: number, wx: number, wy: number, W: number, H: number): void {
-    const big = HAZE_SIZES.length - 1, wl = Math.hypot(wx, wy) || 1, dx = wx / wl, dy = wy / wl, a = Math.min(1, 0.45 + power);
-    const b = (HAZE_SIZES[big] as number) * s, vis = (x: number, y: number): boolean => x > -b && y > -b - R * 0.3 && x < W + b && y < H + b;
-    const head = Math.atan2(dy, dx);
-    // Borda torta: o raio muda com o ângulo (e anda devagar).
-    const rim = (th: number): number => R * (0.85 + 0.15 * vnoise(Math.cos(th) * 2.2 + t * 0.05, Math.sin(th) * 2.2, seed));
-    // Miolo: névoa densa que anda com o vento.
-    const fill = Math.min(4500, Math.ceil((Math.PI * R * R * 0.8) / (b * b * 0.1)));
-    for (let i = 0; i < fill; i++) {
+    const wl = Math.hypot(wx, wy) || 1, dx = wx / wl, dy = wy / wl, a = Math.min(1, 0.5 + power), head = Math.atan2(dy, dx);
+    const kCore = this.stormSize(R * 0.22, s), bCore = (STORM_SIZES[kCore] as number) * s;
+    const kFront = this.stormSize(R * 0.18, s), bFront = (STORM_SIZES[kFront] as number) * s;
+    const vis = (x: number, y: number, b: number): boolean => x > -b && y > -b && x < W + b && y < H + b;
+    // Borda torta: o raio muda com o ângulo, em duas escalas, e anda devagar.
+    const rim = (th: number): number => R * (0.8 + 0.14 * vnoise(Math.cos(th) * 2 + t * 0.05, Math.sin(th) * 2, seed) + 0.08 * vnoise(Math.cos(th) * 6, Math.sin(th) * 6 + t * 0.1, seed + 1));
+    const fill = Math.min(2600, Math.ceil((Math.PI * R * R * 0.75) / (bCore * bCore * 0.12)));
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < fill; i++) {
+      if (pass === 0 && i % 3 !== 0) continue;
       const ang = h3(seed, i, 1) * 6.283, q = Math.sqrt(h3(seed, i, 2)), lim = rim(ang);
-      const run = ((t * 25 * s * (0.6 + h3(seed, i, 3))) % (0.3 * R));
-      const ox = Math.cos(ang) * q * lim + dx * run, oy = (Math.sin(ang) * q * lim + dy * run) * 0.8;
-      // Mais densa perto da frente, rala atrás.
-      const toward = (Math.cos(ang - head) * q + 1) / 2;
-      const x = cx + ox, y = cy + oy - h3(seed, i, 5) * R * 0.04;
-      if (!vis(x, y)) continue;
-      this.soft(this.rects[FX.sandHaze + Math.max(2, big - Math.floor(h3(seed, i, 4) * 4))] as AtlasRect, x, y, (0.35 + 0.55 * toward) * a * Math.min(1, (1 - q) * 4));
+      const run = (t * 25 * s * (0.6 + h3(seed, i, 3))) % (0.25 * R);
+      let x = cx + Math.cos(ang) * q * lim + dx * run, y = cy + (Math.sin(ang) * q * lim + dy * run) * 0.8 - h3(seed, i, 5) * R * 0.05;
+      // Densa junto da frente, rala na cauda.
+      const toward = (Math.cos(ang - head) * q + 1) / 2, alpha = (0.55 + 0.45 * toward) * a * Math.min(1, (1 - q) * 5);
+      const k = Math.max(2, kCore - Math.floor(h3(seed, i, 4) * 2));
+      if (pass === 0) { x += R * 0.05; y += R * 0.07; if (vis(x, y, bCore)) this.soft(this.rects[FX.sandDark + k] as AtlasRect, x, y, alpha * 0.35); }
+      else if (vis(x, y, bCore)) this.soft(this.rects[FX.sandHaze + k] as AtlasRect, x, y, alpha);
     }
-    // Frente: faixa grossa na borda virada para o vento, em andares (base escura, meio, topo claro que rola); sombra no chão à frente.
-    const front = Math.min(500, Math.ceil((R * 2.8) / (b * 0.3))), depth = Math.max(2, Math.min(6, Math.ceil((R * 0.12) / (b * 0.45))));
-    const tall = Math.max(40 * s, R * 0.09);
+    // Frente: faixa grossa na borda virada para o vento, em 3 andares de bolhas (base escura, meio, topo claro que rola), com sombra à frente.
+    const front = Math.min(260, Math.ceil((R * 2.6) / (bFront * 0.3))), tall = R * 0.16;
     for (let k = 0; k < front; k++) {
-      const th = head + (k / (front - 1) - 0.5) * 2.8, lim = rim(th), ex = cx + Math.cos(th) * lim, ey = cy + Math.sin(th) * lim * 0.8;
-      if (!vis(ex, ey)) continue;
-      const fall = Math.cos(th - head);
-      if (fall < 0.15) continue;
-      this.soft(this.rects[FX.hazeDark + big] as AtlasRect, ex + dx * R * 0.05, ey + dy * R * 0.05 + 10 * s, 0.3 * a * fall);
-      for (let d = 0; d < depth; d++) for (let tier = 0; tier < 3; tier++) {
-        const kk = k * 31 + d * 7 + tier, roll = Math.sin(t * 1.3 + k * 0.6 + tier) * tall * 0.08;
-        const size = Math.max(3, big - Math.floor(h3(seed, kk, 6) * 3));
-        const r = this.rects[(tier === 0 && d === 0 ? FX.hazeDark : FX.sandHaze) + size] as AtlasRect;
-        this.soft(r, ex - dx * d * b * 0.4 + (h3(seed, kk, 7) - 0.5) * b * 0.4, ey - dy * d * b * 0.4 - tier * tall * (0.4 + 0.2 * fall) - roll, (tier === 0 ? 0.75 : 0.9) * a * fall);
+      const th = head + (k / (front - 1) - 0.5) * 2.6, lim = rim(th), fall = Math.cos(th - head);
+      if (fall < 0.12) continue;
+      const ex = cx + Math.cos(th) * lim, ey = cy + Math.sin(th) * lim * 0.8;
+      if (!vis(ex, ey, bFront + tall)) continue;
+      this.soft(this.rects[FX.sandDark + kFront] as AtlasRect, ex + dx * R * 0.07, ey + dy * R * 0.07 + R * 0.03, 0.4 * a * fall);
+      for (let d = 0; d < 3; d++) for (let tier = 0; tier < 3; tier++) {
+        const kk = k * 31 + d * 7 + tier, roll = Math.sin(t * 1.3 + k * 0.6 + tier) * tall * 0.1;
+        const size = Math.max(2, kFront - Math.floor(h3(seed, kk, 6) * 2) - (tier === 2 ? 1 : 0));
+        const lift = tier * tall * (0.35 + 0.25 * fall) * (0.7 + 0.6 * h3(seed, kk, 8));
+        const r = this.rects[(tier === 0 ? FX.sandDark : FX.sandHaze) + size] as AtlasRect;
+        this.soft(r, ex - dx * d * bFront * 0.35 + (h3(seed, kk, 7) - 0.5) * bFront * 0.5, ey - dy * d * bFront * 0.35 - lift - roll, (tier === 0 ? 0.8 : 0.95) * a * fall);
       }
     }
   }
+
 
 
   clear(): void { this.flames.clear(); this.bursts = []; this.rocks = []; }
@@ -207,6 +216,9 @@ export class PixelFx {
     const wy = (F.ay * wind[0] + F.by * wind[1]) / Math.max(1e-6, Math.hypot(F.ay, F.by)) * (4 + wind[2] * 10) * 0.5;
     const on = (x: number, y: number, m: number): boolean => x > -m && y > -m && x < W + m && y < H + m;
 
+    // Tremor em curso (para a poeira das fendas): força de 0 a 1 e a idade do tremor mais forte.
+    let quake = 0, age0 = 0;
+    for (const b of this.bursts) if (b.kind === 'dust') { const u = (t - b.t0) / QUAKE_SECONDS; if (u >= 0 && u < 1 && 1 - u > quake) { quake = Math.min(1, (1 - u) * 1.5) * Math.min(1, (t - b.t0) * 3); age0 = t - b.t0; } }
     // Fogo (ordem final, item 5): chama no capim e subindo pela copa das plantas que queimam; luz laranja em volta; fumaça em camadas.
     let n = 0;
     for (const { cells, place: p } of this.flames.values()) {
@@ -217,9 +229,20 @@ export class PixelFx {
         if (!on(sx, sy, 200 * s)) continue;
         n++;
         const h = h3(Math.round(lx * 7), Math.round(lz * 7 + lift), 9), f = Math.floor(t * 8 + h * 4) % 4;
+        if (cells[k + 3] === 4) {
+          // Poeira saindo da fenda enquanto o chão treme: plumas irregulares que sobem e o vento leva.
+          if (quake <= 0) continue;
+          for (let pl = 0; pl < 3; pl++) {
+            const ph = (age0 * (0.5 + h * 0.4) + pl / 3 + h) % 1, size = Math.min(HAZE_SIZES.length - 1, 2 + pl + Math.floor(h * 1.5));
+            this.soft(this.rects[FX.dustHaze + size] as AtlasRect, sx + (wx * ph * 2 + (h3(k, pl, 2) - 0.5) * 16) * s, sy - (4 + ph * 34) * s + wy * ph * s, quake * (1 - ph) * 0.9);
+          }
+          continue;
+        }
         if (cells[k + 3] === 3) {
           // Parede do tsunami: coluna alta que sobe e desce um pouco, e borrifo branco por cima.
           this.put(this.rects[FX.wave + f] as AtlasRect, sx, sy, s, 2 + Math.sin(t * 5 + h * 30) * 2, 1, false, h > 0.5);
+          // Água escura na frente da parede (a sombra dela no mar).
+          if (k % 8 === 0) this.soft(this.rects[FX.hazeDark + 3] as AtlasRect, sx, sy + 16 * s, 0.35);
           if (h < 0.18) this.soft(this.rects[FX.stormHaze + 1 + Math.floor(h * 10) % 2] as AtlasRect, sx + wx * 0.3 * s, sy - (30 + h * 40) * s, 0.55);
           continue;
         }
@@ -278,8 +301,8 @@ export class PixelFx {
         // Poeira do terremoto (item 8): camadas de poeira marrom-clara, meio transparentes, que sobem rasteiras ao longo do chão e o vento leva.
         // Duas linhas de poeira saindo ao longo da falha (uma reta torta que passa pelo epicentro), mais uma nuvem no meio.
         const fa = b.seed * 2.39;
-        for (let i = 0; i < 60 * Math.min(3, b.power); i++) {
-          const along = (h3(b.seed, i, 1) - 0.5) * 2, d = along * 110 * b.power, u = Math.min(1, age / QUAKE_SECONDS);
+        for (let i = 0; i < 14 * Math.min(3, b.power); i++) {
+          const along = (h3(b.seed, i, 1) - 0.5) * 2, d = along * 26 * b.power, u = Math.min(1, age / QUAKE_SECONDS);
           const born = Math.abs(along) * 0.9 + h3(b.seed, i, 4) * 0.3;
           if (age < born) continue;
           const k = Math.min(1, (age - born) / 0.5), side = (h3(b.seed, i, 2) - 0.5) * 18 * (0.4 + u);

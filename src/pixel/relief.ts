@@ -31,7 +31,7 @@ export function ridgeWeight(heightM: number): number { return smooth(RELIEF.ridg
 export function duneTone(X: number, Z: number, face: number, dither: number): number {
   const F = DF;
   duneFields(X, Z, face, F, 0);
-  return duneToneFrom(X, Z, F[0] as number, F[1] === 1, F[2] as number, dither);
+  return duneToneFrom(X, Z, F[0] as number, F[1] as number, F[2] as number, dither);
 }
 const DF = new Float32Array(3);
 
@@ -45,25 +45,36 @@ export function dune(X: number, Z: number, face: number): number {
   return (s < 0.72 ? s / 0.72 : (1 - s) / 0.28) * field;
 }
 
-/** As partes lisas da duna num ponto (para a grade da treliça): distorção da fase, família grande (1) ou pequena (0) e altura da lomba (0 a 1). */
+/**
+ * As partes lisas da duna num ponto (para a grade da treliça): distorção da fase e altura da lomba das duas famílias (grande e pequena).
+ * As pequenas enchem o campo; as grandes passam por cima delas em faixas, e as duas se ligam (as cristas compartilham a distorção).
+ */
 export function duneFields(X: number, Z: number, face: number, out: Float32Array, o: number): void {
   const f = face * 13, cover = vnoise(X * 0.012, Z * 0.012, 931 + f) * 0.5 + 0.5;
   const field = smooth(1 - RELIEF.duneCover - 0.1, 1 - RELIEF.duneCover + 0.15, cover);
-  const big = vnoise(X * 0.02, Z * 0.02, 937 + f) > 0;
-  out[o] = vnoise(X * 0.02, Z * 0.02, 941 + f) * 8 + vnoise(X * 0.07, Z * 0.07, 943 + f) * 2;
-  out[o + 1] = big ? 1 : 0;
-  out[o + 2] = field <= 0 ? 0 : field * clamp01(0.5 + 0.85 * vnoise(X * 0.05 - Z * 0.09, Z * 0.05 + X * 0.04, 947 + f + (big ? 3 : 0)));
+  out[o] = vnoise(X * 0.018, Z * 0.018, 941 + f) * 12 + vnoise(X * 0.06, Z * 0.06, 943 + f) * 2.5;
+  out[o + 1] = field <= 0 ? 0 : field * smooth(-0.1, 0.35, vnoise(X * 0.02, Z * 0.02, 937 + f)) * clamp01(0.55 + 0.7 * vnoise(X * 0.025 - Z * 0.04, Z * 0.025 + X * 0.02, 950 + f));
+  out[o + 2] = field <= 0 ? 0 : field * clamp01(0.6 + 0.7 * vnoise(X * 0.035 - Z * 0.06, Z * 0.035 + X * 0.03, 947 + f));
 }
 
-/** Tom da duna a partir das partes lisas (interpoladas) e do ponto: a fase fina é por pixel, e a crista sai nítida. */
-export function duneToneFrom(X: number, Z: number, warp: number, big: boolean, along: number, dither: number): number {
-  if (along < 0.3 + dither * 0.1) return 0;
-  const p = (X * 0.85 + Z * 0.35 + warp) / (RELIEF.duneWave * (big ? 1.8 : 1)) + (big ? 0.37 : 0), s = p - Math.floor(p);
+function tone(s: number, along: number, dither: number): number {
   const lee = 0.08 + 0.16 * along;
   if (s > 0.68 && s <= 0.72) return 1;
   if (s > 0.72 && s < 0.72 + lee * 0.45) return -2;
   if (s >= 0.72 + lee * 0.45 && s < 0.72 + lee + (dither - 0.5) * 0.03) return -1;
   return 0;
+}
+
+/** Tom da duna a partir das partes lisas (interpoladas) e do ponto: a fase fina é por pixel, e a crista sai nítida. A grande cobre a pequena. */
+export function duneToneFrom(X: number, Z: number, warp: number, bigAlong: number, smallAlong: number, dither: number): number {
+  const base = X * 0.85 + Z * 0.35 + warp;
+  if (bigAlong > 0.2 + dither * 0.08) {
+    const p = base / (RELIEF.duneWave * 1.9) + 0.37, s = p - Math.floor(p), t = tone(s, bigAlong, dither);
+    if (t !== 0 || s > 0.4) return t;
+  }
+  if (smallAlong < 0.18 + dither * 0.08) return 0;
+  const p = base / RELIEF.duneWave, s = p - Math.floor(p);
+  return tone(s, smallAlong * 0.8, dither);
 }
 
 /** Tom pela inclinação já medida (gx, gz: subida por célula fina em x e z). */
