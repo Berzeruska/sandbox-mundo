@@ -78,6 +78,9 @@ function stateTones(kind: ReturnType<typeof groundStateKind>): readonly Rgb[] | 
   }
 }
 const MUD = [hex('#6a5a3e'), hex('#615237'), hex('#706043')];
+// Margem de rio: capim verde vivo e uma beira de barro (ordem final, item 7).
+const RIVER_BANK = [hex('#5d7a3c'), hex('#567236'), hex('#648243')];
+const RIVER_MUD = [hex('#6b6a45'), hex('#625f3e')];
 const CHAR = [hex('#2f2a24'), hex('#29251f'), hex('#35302a')];
 const EMBER = [hex('#c2401c'), hex('#e0662a'), hex('#a8341a')];
 /** Água parada do pântano: verde-escura, mais funda no meio. */
@@ -254,6 +257,7 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   let list: readonly Rgb[] = biomeTones(biome);
   const beachW = biome === Biome.Ice || biome === Biome.SnowyPeak ? 0 : biome === Biome.Swamp || biome === Biome.TropicalForest ? 4 : 8;
   if (H.sea < beachW + r3 * 3 - 1.5) list = biome === Biome.Ice ? SNOW : BEACH;
+  else if (H.kind === 2 && biome !== Biome.Ice && land < 6 + r3 * 3 + vnoise(ax * 0.05, az * 0.05, 613) * 6) list = land < 1.5 ? RIVER_MUD : RIVER_BANK;
   else if (land < 2.2 && H.kind !== 0 && biome !== Biome.Ice) list = biome === Biome.Swamp ? MUD : BEACH;
   const state = H.states ? stateAt(win, H.wx, H.wz, ax, az, face) : (win.state[q] as number);
   const st = stateTones(groundStateKind(state));

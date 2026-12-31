@@ -429,3 +429,8 @@ Formato: data — como reproduzir — causa — correção — commit.
 - **Como reproduzir:** `npm run check` com a máquina carregada (compositor de captura e vite abertos): "todos os tipos cabem nas placas" falha uma vez; sozinho passa (9/9).
 - **Causa:** tempo de teste, não o resultado (gera todos os tipos de mundo).
 - **Correção:** nenhuma ainda; o commit seguinte passou. Se repetir, dar prazo próprio ao teste (não afrouxa o critério).
+
+## 2026-12-30 — divisa de bioma reta na aresta entre faces (vista de perto)
+- **Como reproduzir:** captura `div2` (bioma 13, pântano) em escala 1,5: a divisa floresta/pântano é uma reta longa.
+- **Causa:** a ondulação (`CellWindow.warp`) tem que ser zero na aresta da face, porque a janela de células de um pedaço não tem as células da face vizinha.
+- **Correção:** pendente (janela que atravesse a aresta). Contorno: ondulação some só no último ~1 célula.

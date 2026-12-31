@@ -590,13 +590,27 @@ uniform highp sampler2DArray uFar;
 uniform float uPixelMix; // 0 = cores do globo; 1 = mapa fino
 uniform float uDots;     // 0–1: pontinhos das árvores
 uniform float uFlat;     // 0–1: tira a luz do globo (a vista de perto é chapada, como no vídeo)
+float farHash(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+float farNoise(vec2 x) {
+  vec2 i = floor(x), t = fract(x);
+  t = t * t * (3.0 - 2.0 * t);
+  return mix(mix(farHash(i), farHash(i + vec2(1.0, 0.0)), t.x), mix(farHash(i + vec2(0.0, 1.0)), farHash(i + vec2(1.0)), t.x), t.y);
+}
 vec3 pixelFar(vec3 p) {
   int face; vec3 n; vec3 u; vec3 v;
   faceFrame(p, face, n, u, v);
   vec2 ab = atanQuarter(vec2(dot(p, u), dot(p, v)) / dot(p, n));
   float N = float(uN * 4);
   vec2 f = clamp((ab + 1.0) * 0.5 * N, vec2(0.0), vec2(N - 0.01));
-  vec4 c = texelFetch(uFar, ivec3(ivec2(floor(f)), face), 0);
+  // Divisas e costa sem degrau reto (ordem final, item 7): a leitura anda por um ruído largo e um sorteio miúdo, em passos de pixel de arte
+  // (1/16 da célula fina), como o chão de perto; some a menos de 2 células da aresta da face (dos dois lados a leitura é a mesma).
+  vec2 fq = (floor(f * 16.0) + 0.5) / 16.0;
+  float fo = float(face) * 7.31;
+  vec2 w = vec2(farNoise(fq * 0.45 + fo), farNoise(fq * 0.45 + fo + 31.7)) - 0.5;
+  vec2 jit = vec2(farHash(floor(f * 8.0) + fo), farHash(floor(f * 8.0) + fo + 9.1)) - 0.5;
+  float edgeK = clamp(min(min(f.x, f.y), min(N - f.x, N - f.y)) / 2.0, 0.0, 1.0);
+  vec2 g = clamp(fq + (w * 1.5 + jit * 0.4) * edgeK, vec2(0.0), vec2(N - 0.01));
+  vec4 c = texelFetch(uFar, ivec3(ivec2(floor(g)), face), 0);
   if (uDots > 0.0 && c.a > 0.0) {
     vec2 sp = floor(f * 2.0);
     float h = fract(sin(dot(sp, vec2(12.9898, 78.233)) + float(face) * 37.719) * 43758.5453);

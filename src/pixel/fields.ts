@@ -93,7 +93,8 @@ export class CellWindow {
    * Quanto a costa e os limites ondulam no ponto, em células finas. Perto das arestas da face a ondulação some: dos dois lados da aresta o desenho é o mesmo.
    */
   warp(X: number, Z: number, out: Float32Array): void {
-    const edge = Math.min(X, Z, this.fine - X, this.fine - Z), fade = Math.max(0, Math.min(1, edge / 12));
+    // A ondulação só some no último ~1 célula antes da aresta (antes eram 3 células: as divisas ali saíam retas).
+    const edge = Math.min(X, Z, this.fine - X, this.fine - Z), fade = Math.max(0, Math.min(1, edge / 3));
     const f = this.face * 7;
     out[0] = (vnoise(X * 0.085, Z * 0.085, 11 + f) * 3.4 + vnoise(X * 0.29, Z * 0.29, 13 + f) * 0.9) * fade;
     out[1] = (vnoise(X * 0.085, Z * 0.085, 17 + f) * 3.4 + vnoise(X * 0.29, Z * 0.29, 19 + f) * 0.9) * fade;
@@ -106,7 +107,8 @@ export class CellWindow {
       const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz || 1;
       if (X < Math.min(s.ax, s.bx) - 3 || X > Math.max(s.ax, s.bx) + 3 || Z < Math.min(s.az, s.bz) - 3 || Z > Math.max(s.az, s.bz) + 3) continue;
       const t = Math.max(0, Math.min(1, ((X - s.ax) * dx + (Z - s.az) * dz) / l2));
-      const d = Math.hypot(X - (s.ax + dx * t), Z - (s.az + dz * t)) - s.half;
+      // Largura que varia ao longo do rio (ordem final, item 7): ±55% em ondas de ~8 células finas.
+      const d = Math.hypot(X - (s.ax + dx * t), Z - (s.az + dz * t)) - s.half * (1 + 0.55 * vnoise(X * 0.13, Z * 0.13, 611));
       if (d < best) best = d;
     }
     return best;

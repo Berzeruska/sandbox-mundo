@@ -73,6 +73,12 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   vídeo. **Ficou também:** os degraus do relevo (RL) e o contorno das divisas de perto. **Alternativa:** tirar (o revisor pediu). **Motivo:** (b)
   os degraus são pedido do usuário registrado em `docs/decisoes.md`; o contorno some de longe.
 
+### 7. Divisas, lagos e rios
+- **Ficou:** a ondulação das divisas só some a ~1 célula da aresta da face (antes 3); o mapa de longe lê as cores por um ruído em passos de pixel
+  de arte (costa e divisas sem degrau reto); rio com largura que varia ±55% e margem de capim verde com beira de barro.
+- **Não ficou bom:** divisa de bioma que cai exatamente na aresta entre duas faces do cubo continua reta (a janela de células não enxerga a outra
+  face; consertar pede janela que atravesse a aresta). Registrado em `docs/bugs.md`.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
@@ -88,3 +94,4 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Explosão | 4 | **sem diferença grosseira** | (menor: torrões chapados — feito) |
 | Fogo | 2 | **sem diferença grosseira** | (menores: pontilhado regular, brasa dura pouco) |
 | Globo | 1 | diferenças grosseiras | terra escura, florestas quase pretas, lado escuro; granulado e curvas de nível |
+| Globo | 2 | **sem diferença grosseira** | (menores: areia ~10% mais escura; textura miúda) |
