@@ -220,6 +220,14 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 - **Desenho:** tanque de lado com camuflagem bege e marrom, torre e cano comprido e lagarta clara (vídeo 4137eecb); avião visto de cima
   passando sobre a batalha com sombra; a explosão da bomba reaproveita a do impacto (clarão, cascalho, nuvem), que já passou no revisor.
 
+## Fase 7 (M8, acabamento) — especificação em `docs/M8-especificacao.md`
+- **Modo econômico:** pausado e sem nada mexendo por 3 s, a vista de perto desenha 12 quadros por segundo (o globo parado já não
+  redesenhava); a lua de longe anda até 60 s depois do último movimento e depois para. **Alternativa:** parar tudo. **Motivo:** (d); o
+  fogo e a fumaça continuam visíveis, só mais lentos na tela, e qualquer toque volta ao normal.
+- **Lua e sol:** lua cinza em pixel numa órbita inclinada de 90 s (tempo real), escondida atrás do globo quando passa por trás; sol em
+  pixel no canto de onde vem a luz do globo, com coroa e raios. **Alternativa:** o sol iluminando o globo pelo lado de verdade (girar a
+  luz). **Motivo:** o pedido ("simples, só para dizer que tem") e (d): a luz fixa foi aprovada no M2.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|

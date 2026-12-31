@@ -1,4 +1,8 @@
 import { isolationReloads } from './ui/isolation';
+import { ecoSkip } from './render/eco';
+import { drawSky } from './render/sky';
+/** Lua andando de longe: a camada de cima a cada tantos ms, por até tantos ms depois do último movimento. */
+const SKY_MS = 100, SKY_IDLE_MS = 60_000;
 import { quatFromAxisAngle, quatMultiply, quatNormalize } from './core/quat';
 import { formatJumpYear, geologicJump, jumpYear, RollingYear } from './core/geologic-time';
 import { Clock, formatDate, type Speed } from './core/time';
@@ -193,6 +197,11 @@ export class App {
   private worldRequestedAt = 0;
   private worldTotalMs = 0;
   private needsDraw = true;
+  /** Modo econômico (M8): a última vez que algo mexeu, e o último quadro da vista de perto. */
+  private activeAt = 0;
+  private ecoDrawnAt = 0;
+  /** A última vez que o céu (lua e sol) foi desenhado. */
+  private skyAt = 0;
   private lastTime = 0;
   /** `sim.receiveMs` no quadro anterior (o que chegou do worker entre dois quadros). */
   private lastReceiveMs = 0;
@@ -1346,8 +1355,14 @@ export class App {
     const slow = this.camera.lifeNear && this.bench === null;
     if (slow !== this.slowPace) { this.slowPace = slow; this.sim.setPace(slow ? MAQUETE_PACE : 1); this.hud.setSlowPace(slow); }
     const near = !!this.maquete && this.maquete.ready && this.maquete.alpha(this.camera) > 0;
-    const drew = this.needsDraw || near;
-    if (near && this.maquete) {
+    // Modo econômico (M8, ajuste fino, `src/render/eco.ts`): pausado e sem nada mexendo por uns segundos, a vista de perto vai a poucos quadros por
+    // segundo (o capim, o fogo e a fumaça continuam, mais devagar na tela); qualquer toque, câmera ou tempo andando volta ao normal.
+    const nowMs = performance.now();
+    if (this.needsDraw || this.clock.speed !== 0 || this.bench !== null) this.activeAt = nowMs;
+    const eco = near && ecoSkip(nowMs, this.activeAt, this.ecoDrawnAt);
+    const drew = (this.needsDraw || near) && !eco;
+    if (near && this.maquete && !eco) {
+      this.ecoDrawnAt = nowMs;
       this.placeMythics();
       this.placeVillages();
       this.updateFollow();
@@ -1360,13 +1375,16 @@ export class App {
       this.maqueteDrawn = true;
       this.drawOverlay();
       this.needsDraw = false;
-    } else if (this.needsDraw) {
+    } else if (this.needsDraw && !eco) {
       if (this.maqueteDrawn) { this.restoreGlobeState(renderer.context); this.maqueteDrawn = false; }
       renderer.draw(this.camera, this.motion.uniforms);
       this.drawOverlay();
       this.needsDraw = false;
-    } else if (this.fx.active || this.fxShown) {
+    } else if ((this.fx.active || this.fxShown) && !eco) {
       // Animação de desastre correndo com o globo parado: só a camada de cima é redesenhada.
+      this.drawOverlay();
+    } else if (!near && this.bench === null && nowMs - this.skyAt > SKY_MS && nowMs - this.activeAt < SKY_IDLE_MS) {
+      // A lua andando com o globo parado: só a camada de cima, devagar; parado há muito tempo, nem isso (modo econômico).
       this.drawOverlay();
     }
     const workMs = performance.now() - workStart;
@@ -1767,8 +1785,11 @@ export class App {
 
   private drawOverlay(): void {
     this.overlay.clear();
-    this.drawLifeIcons();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Lua e sol (M8), só de longe, por baixo dos ícones e dos efeitos.
+    this.skyAt = performance.now();
+    if ((this.maquete?.alpha(this.camera) ?? 0) <= 0 && this.bench === null) drawSky(this.overlay.context, this.camera, this.skyAt / 1000, dpr);
+    this.drawLifeIcons();
     this.fxShown = this.fx.active;
     if (this.fx.active) {
       const now = performance.now();
