@@ -1724,3 +1724,17 @@ Onde discordar do pedido da mudança de rumo, vale esta.
 - **Rotina das imagens, daqui em diante:** quando o usuário aprovar uma imagem, o coordenador copia, faz commit e push só dela e diz "pode apagar de
   Downloads:" com os nomes. O usuário apaga; o Claude nunca apaga nada lá.
 - Não usados (não citados): `lanceiro-andando.gif` e `lanceiro-atacando.gif` (prévias animadas). `lanceiro-medieval-passo-A-8-direcoes.gif` ainda não está em `~/Downloads`.
+
+## 2026-12-31 — Passo A, golpeado e morto do lanceiro aprovados; regras de morte e sangue (usuário)
+[proposta] = sugestão do orientador.
+- **Aprovados** (36×36, 8 direções): `lanceiro-medieval-passo-A-8-direcoes.gif`, `-golpeado-` e `-morto-`, copiados para `assets/sprites/originais/lanceiro-medieval/`
+  e separados em `assets/sprites/pessoas/lanceiro-medieval/{passo-A,golpeado,morto}/`. `lanceiro-andando`, `lanceiro-atacando` e `lanceiro-morrendo` são só prévia (ignorados).
+  `lanceiro-medieval-ataque-8-direcoes(1).gif` tem os mesmos pixels do ataque já copiado (só a assinatura interna muda): não copiado.
+- [proposta] morte: golpeado ~220 ms, depois morto, que fica no chão um tempo; a direção do corpo caído pode ser sorteada.
+- O sprite "morto" tem partes soltas de propósito (capacete, escudo, lança quebrada): **a regra do corpo numa peça só vale para o corpo, não para esses objetos.**
+- [proposta] sangue: mancha pequena e escura no chão, feita pelo jogo, que some com o tempo e pode ser desligada; nunca dentro do sprite.
+
+## 2026-12-31 — Critério 3.3 do teste das 200 mil: como decidir (usuário)
+- O arquivo de critérios **não muda**. O resultado registra que o passo inteiro do relógio passa de 16 ms também sem pessoas, como **defeito anterior ao teste** (`docs/bugs.md`).
+- **Para decidir PARAR ou seguir:** vale o pior passo da **parte das pessoas** e a comparação com e sem pessoas. O mesmo para a recomposição das placas e as travadas da data.
+- Rodada oficial autorizada: o coordenador roda `npm run t200k:oficial` com o Firefox do usuário fechado, o notebook impedido de suspender e nenhum agente rodando junto.

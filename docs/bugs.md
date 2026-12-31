@@ -455,3 +455,11 @@ Formato: data — como reproduzir — causa — correção — commit.
 - **Como reproduzir:** mundo com país da época aérea em guerra, de perto, até um país com cor (matiz) fracionária mandar avião.
 - **Causa:** o desenho do avião era escolhido por `hue % 12`, com o matiz em graus (0–360, com fração): índice errado, desenho inexistente.
 - **Correção:** `planeIndex` (o mesmo passo de cor dos soldados) e teste `tests/pixel/war-art.test.ts` com matizes fracionários.
+
+## 2026-12-31 — Passos do relógio da simulação de 92 a 732 ms, sem pessoas
+- **Como reproduzir:** jogo do `rumo-novo`/`marco-8`, velocidade Máx, placas a 100%; medir a duração de cada passo do worker (protótipo do teste das 200 mil,
+  `teste-200mil`, `docs/testes/200mil-preliminar/`). Achado na medição preliminar do teste das 200 mil (Firefox do usuário aberto; números a confirmar na rodada oficial).
+- **O que acontece:** alguns passos do relógio duram de 92 a 732 ms, mesmo com zero pessoas; o critério 3.3 ("nenhum passo do worker > 16 ms") reprova o passo inteiro.
+- **Causa provável (a confirmar):** os passos em que o relógio aplica de uma vez a recomposição das placas, a ecologia por blocos e os desastres; trabalho
+  que não é repartido entre os passos. Relaciona-se à recomposição perto de 1 s (pior 1.073 ms preliminar) e às travadas da data no Máx.
+- **Correção:** a fazer antes ou durante a fatia (repartir o trabalho em fatias, como já se faz com a batalha de longe, ou mover para um ajudante).
