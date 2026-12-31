@@ -112,6 +112,20 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   para longe por 4 a 7 s (`shockOutcome` em `src/pixel/herds.ts`). A conta da população (E4) já existia na simulação. **Alternativa:**
   esperar a sincronização do bloco (os bichos sumiam alguns segundos depois, sem fuga). **Motivo:** ordem, item 4.
 
+## Fase 2 (míticos, último bloco do M3) — especificação em `docs/M3-miticos.md`
+- **Onde vai a fase 2:** no `marco-3`, como último bloco; o `marco-4` sai do M3 completo. **Alternativa:** um branch só dela.
+  **Motivo:** (d) o mais fácil de desfazer (o M3 fica inteiro num branch, a tag `marco-3-pronto` vem depois dela).
+- **Desenho:** em código, pixel a pixel (`src/pixel/mythic-art.ts`), com contorno escuro e luz do noroeste como os bichos; 10 quadros
+  (o "comer" é o poder, o "morto" é sumir). **Alternativa:** grades de paleta escritas à mão. **Motivo:** (d) — 12 criaturas × 10 quadros;
+  código pixel a pixel permite variar a pose sem redesenhar.
+- **Poderes:** no ano da ecologia (`stepMythics`), números em `src/data/mythics.ts`. Os desastres saem por `EcologyYear.strikes` e o
+  núcleo aplica como os do jogador. Marcas novas no chão: ruína ciclópica (para sempre), descampado cinza (60–120 anos), rastros (20 anos).
+  **Alternativa:** tudo virar desastre existente. **Motivo:** (a/c) o conto pede a ruína e o descampado cinza, que não existiam.
+- **Míticos de terra não entram no mar** (antes o dragão podia andar sobre a água). **Motivo:** (c).
+- **Azathoth sem vulcão:** a lava cobria a região toda em poucos anos. **Alternativa:** manter. **Motivo:** (d), o caos tem que passar.
+- **A Cor vai embora sozinha** (30 anos) e **Azathoth fecha** (12): os contos acabam assim. Os outros só saem pelo poder de deus.
+- **O que depende de gente** (loucura, cultos, pactos, cidades) ficou como gancho na tabela da especificação (M4/M5).
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|

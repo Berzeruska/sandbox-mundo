@@ -1,6 +1,6 @@
 # Estado atual do projeto
 
-Atualizado em: **2026-12-30**, branch `marco-3`. **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
+Atualizado em: **2026-12-31**, branch `marco-3`. **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
 Jogo: **https://berzeruska.github.io/sandbox-mundo/** · Prévia: **https://berzeruska.github.io/sandbox-mundo/previa/atual/**
 
 ## MODO CONTÍNUO (ordem final do usuário, 2026-12-30): `docs/ORDEM-FINAL.md`
@@ -8,12 +8,19 @@ Passar por tudo (Fase 1 visual → Lovecraft → M4 → M5 → M6 → M7 → M8)
 Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shots.mjs` (capturas; aceita `cell` fixo e `pre`),
 `scripts/firefox/burst.mjs` (explosão em sequência). Compositor sem tela e `vite --port 5199` precisam estar de pé (LEIAME de `scripts/firefox`).
 
-### Fase 1, conserto do visual (fecha o M3) — em andamento
-- [x] 1. Bichos redesenhados em grade (`src/pixel/beasts-art.ts`), 10 quadros + filhote, teste de peça única. Revisor: rodada 4 sem diferença grosseira.
-- [~] 2. Cratera como objeto (`marks` na simulação → `src/pixel/crater.ts`, desenho de chão no atlas). Falta revisor.
-- [~] 3. Explosão e fumaça difusa (camada transparente; `FX_TUNING` em `src/data/visual.ts`). Falta revisor.
-- [~] 4. Árvore caída/toco/queimada no impacto. Falta captura de conferência.
-- [~] 5. Fogo: chama na copa, luz e fumaça (captura feita; falta revisor). · [ ] 6. Globo liso · [ ] 7. Divisas e rios · [ ] 8. Folha das 14 cenas no jogo · [ ] 9. Interface medieval em pixel
+### Fase 1, conserto do visual (fecha o M3) — feita (2026-12-31)
+Tudo com revisor separado (captura do jogo × quadro do vídeo), até 6 rodadas; tabela em `docs/revisao-final.md`.
+- [x] 1 bichos · [x] 2 cratera · [x] 3 explosão/fumaça · [x] 4 impacto mexe no mundo (árvore cai/quebra/queima; bicho perto morre, os outros fogem)
+- [x] 5 fogo · [x] 6 globo liso · [x] 7 divisas, lagos e rios (margem verde, largura que varia) · [x] 9 interface medieval em pixel (fonte Jersey 10, ícones em pixel)
+- [x] 8 cenas no jogo: serra ligada, dunas em rede, geleira, jazidas e petróleo no chão, penhasco na costa alta, bichos do mar em pixel,
+  furacão em espiral, tsunami como parede, poeira do terremoto, fenda fina. **Não ficou bom (6 rodadas):** tempestade de areia (corpo ainda
+  lê como nuvem parada) e a fenda (melhorou depois da 6ª rodada, sem nova revisão).
+
+### Fase 2, míticos (último bloco do M3) — em andamento — `docs/M3-miticos.md`
+- [x] 12 míticos com 10 quadros em pixel (`src/pixel/mythic-art.ts`), no cartão Vida, desenhados de perto com andar, atacar, poder e sumir.
+- [x] Poderes na ecologia (`stepMythics`; números em `src/data/mythics.ts`), marcas no chão (ruína, descampado cinza, rastros), 11 testes.
+- [ ] Revisor visual dos míticos (rodada 1 em andamento).
+- [ ] Prévia, tag `marco-3-pronto`; depois `marco-4` a partir dela.
 
 ## Bloco "pixel 2D" (decisão do usuário, 2026-12-30): **T1 a T6 e T8 feitas; a T7 espera o usuário validar a folha da T3**
 O 3D de perto acabou: do chão até o globo o jogo passa a ser pixel 2D, com a aparência dos vídeos de referência do usuário

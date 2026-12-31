@@ -23,6 +23,22 @@ valor, então quase sempre continuam passando.
 | `RELIEF.shadeDark` / `shadeLight` | força da sombra e da luz do relevo | 0,1–0,35 |
 | `RELIEF.duneWave` | tamanho das dunas (células finas por onda; a família grande é 1,8×) | 7–20 |
 | `RELIEF.duneCover` | quanto do deserto quente tem campo de dunas | 0,3–0,9 |
+| `RELIEF.cliffFrom` | altura (m) da terra junto do mar a partir da qual a costa vira penhasco | 100–500 |
+
+## Míticos (`src/data/mythics.ts`, fase 2)
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `cthulhuRise` / `cthulhuFlee` | chance por ano de Cthulhu se erguer (tsunami) e quanto do mar do bloco foge | 0,03–0,3 / 0,2–0,8 |
+| `dagonFish` / `dagonShore` | quanto o cardume cresce por ano com Dagon e quanto da costa vizinha foge | 1,05–1,6 / 0,05–0,5 |
+| `shoggothAppetite` / `shoggothGrow` / `shoggothMax` | quanto o Shoggoth come, quanto cresce por carne e o teto | 10–40 / 0,001–0,01 / 2–8 |
+| `elderBuild` | chance por ano de as Coisas Antigas erguerem ruína (só no frio) | 0,1–1 |
+| `migoReveal` / `migoDeplete` / `migoTake` | jazidas reveladas por ano, chance de gastar, bichos pequenos levados | 1–8 / 0,05–0,4 / 0,02–0,3 |
+| `colourDrain` / `colourBlight` / `colourYears` | quanto a Cor suga por ano, células cinzas por ano e anos até ir embora | 0,1–0,5 / 2–12 / 10–80 |
+| `nyarlathotepFollow` | parte dos bichos que segue Nyarlathotep | 0,1–0,7 |
+| `yogCrush` | parte dos bichos grandes esmagados por bloco | 0,2–0,9 |
+| `azathothStrikes` / `azathothRadius` / `azathothYears` | desastres por ano, raio (blocos) e anos até o caos fechar | 1–3 / 1–4 / 5–30 |
+| `MYTHIC_ATTACK`, `MYTHIC_POWER`, `MYTHIC_VANISH` (`src/pixel/herds.ts`) | de quanto em quanto tempo (s) o mítico ataca e usa o poder na tela, e quanto dura sumir | 5–20 / 8–30 / 1–6 |
 
 ## Simulação que já existe (marcos 1 a 3)
 
