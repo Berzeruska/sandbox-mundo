@@ -100,8 +100,20 @@ export class CellWindow {
     out[1] = (vnoise(X * 0.085, Z * 0.085, 17 + f) * 3.4 + vnoise(X * 0.29, Z * 0.29, 19 + f) * 0.9) * fade;
   }
 
+  /**
+   * Ondulação extra só para ler o bioma (ordem final, item 7): ±1,5 célula grande em ondas largas, para a divisa não seguir a grade das células.
+   * Some perto da aresta da face como a outra.
+   */
+  biomeWarp(X: number, Z: number, out: Float32Array): void {
+    const edge = Math.min(X, Z, this.fine - X, this.fine - Z), fade = Math.max(0, Math.min(1, edge / 3)), f = this.face * 7;
+    out[0] = (vnoise(X * 0.045, Z * 0.045, 23 + f) * 6 + vnoise(X * 0.16, Z * 0.16, 29 + f) * 1.6) * fade;
+    out[1] = (vnoise(X * 0.045, Z * 0.045, 31 + f) * 6 + vnoise(X * 0.16, Z * 0.16, 37 + f) * 1.6) * fade;
+  }
+
   /** Distância (em células finas) até o rio mais perto menos a meia-largura: negativa dentro do rio. */
-  river(X: number, Z: number): number {
+  river(X0: number, Z0: number): number {
+    // Meandro: o ponto anda um pouco por um ruído antes de medir, e o trecho reto vira curva (ordem final, item 7).
+    const X = X0 + vnoise(X0 * 0.16, Z0 * 0.16, 617) * 0.9, Z = Z0 + vnoise(X0 * 0.16, Z0 * 0.16, 619) * 0.9;
     let best = 99;
     for (const s of this.rivers) {
       const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz || 1;

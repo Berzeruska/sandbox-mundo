@@ -76,6 +76,10 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 ### 7. Divisas, lagos e rios
 - **Ficou:** a ondulação das divisas só some a ~1 célula da aresta da face (antes 3); o mapa de longe lê as cores por um ruído em passos de pixel
   de arte (costa e divisas sem degrau reto); rio com largura que varia ±55% e margem de capim verde com beira de barro.
+- **Ficou (revisão 1):** a altura e o lago são suavizados na grade antes de medir a costa (lagoas redondas, sem losango); a distância ao mar
+  é um chanfro de verdade (altura ÷ declive fazia triângulos); célula de Praia e célula de oceano do lado de terra usam o chão de terra vizinho
+  (a areia vem só da faixa medida do mar: acabaram os blocos e dentes de areia); bioma lido com ondulação própria de ±1,5 célula; rio com
+  meandro e margem verde de ~9 a 20 px. **Alternativa:** manter a praia como bioma de célula (blocos). **Motivo:** ordem, item 7; (a) praia fina no vídeo.
 - **Não ficou bom:** divisa de bioma que cai exatamente na aresta entre duas faces do cubo continua reta (a janela de células não enxerga a outra
   face; consertar pede janela que atravesse a aresta). Registrado em `docs/bugs.md`.
 
@@ -95,3 +99,4 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Fogo | 2 | **sem diferença grosseira** | (menores: pontilhado regular, brasa dura pouco) |
 | Globo | 1 | diferenças grosseiras | terra escura, florestas quase pretas, lado escuro; granulado e curvas de nível |
 | Globo | 2 | **sem diferença grosseira** | (menores: areia ~10% mais escura; textura miúda) |
+| Divisas e rios | 1 | diferenças grosseiras | praia em serrote, blocos de areia, lagoas em losango, rio reto |

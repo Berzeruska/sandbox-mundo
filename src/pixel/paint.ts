@@ -110,6 +110,35 @@ const DECO: Partial<Record<number, Deco>> = {
 };
 const PEBBLE: readonly Rgb[] = [hex('#a29f97'), hex('#86837c'), hex('#6d6a64')];
 
+/**
+ * Distância com sinal até a troca de sinal de `h` (positiva onde h > 0), em unidades de `unit` por passo da grade: chanfro 3-4 em duas
+ * passadas (ida e volta), meio passo descontado (a costa fica entre dois pontos).
+ */
+function chamfer(h: Float32Array, n: number, unit: number): Float32Array {
+  const N = n * n, INF = 1e9, dIn = new Float32Array(N), dOut = new Float32Array(N);
+  for (let q = 0; q < N; q++) { const land = (h[q] as number) > 0; dIn[q] = land ? INF : 0; dOut[q] = land ? 0 : INF; }
+  for (const d of [dIn, dOut]) {
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const q = j * n + i; let v = d[q] as number;
+      if (i > 0) v = Math.min(v, (d[q - 1] as number) + 3);
+      if (j > 0) { v = Math.min(v, (d[q - n] as number) + 3); if (i > 0) v = Math.min(v, (d[q - n - 1] as number) + 4); if (i < n - 1) v = Math.min(v, (d[q - n + 1] as number) + 4); }
+      d[q] = v;
+    }
+    for (let j = n - 1; j >= 0; j--) for (let i = n - 1; i >= 0; i--) {
+      const q = j * n + i; let v = d[q] as number;
+      if (i < n - 1) v = Math.min(v, (d[q + 1] as number) + 3);
+      if (j < n - 1) { v = Math.min(v, (d[q + n] as number) + 3); if (i < n - 1) v = Math.min(v, (d[q + n + 1] as number) + 4); if (i > 0) v = Math.min(v, (d[q + n - 1] as number) + 4); }
+      d[q] = v;
+    }
+  }
+  const out = new Float32Array(N);
+  for (let q = 0; q < N; q++) {
+    const land = (h[q] as number) > 0, steps = (land ? (dIn[q] as number) : (dOut[q] as number)) / 3;
+    out[q] = (land ? 1 : -1) * Math.max(0, Math.min(1e4, steps) - 0.5) * unit;
+  }
+  return out;
+}
+
 /** Campos na grade auxiliar (de 4 em 4 pixels de arte) em volta do pedaço. */
 class Lattice {
   readonly n: number;
@@ -143,15 +172,38 @@ class Lattice {
       this.low[q] = vlow(X, Z, win.face);
       lk[q] = win.bilinear(win.lake, x, z);
     }
+    // Suaviza altura e lago antes de medir (caixa de ~1 célula fina, duas vezes, em linha e coluna): o bilinear das células grossas tem quinas, e a costa, a praia e o lago
+    // saíam em serrote e losango (ordem final, item 7).
+    const R = Math.max(1, Math.round(1 / LSTEP));
+    const blur = (a: Float32Array): void => {
+      const t = new Float32Array(N);
+      for (let pass = 0; pass < 2; pass++) for (const horiz of [true, false]) {
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+          let sum = 0, c = 0;
+          for (let k = -R; k <= R; k++) {
+            const x = horiz ? i + k : i, y = horiz ? j : j + k;
+            if (x < 0 || y < 0 || x >= n || y >= n) continue;
+            sum += a[y * n + x] as number; c++;
+          }
+          t[j * n + i] = sum / c;
+        }
+        a.set(t);
+      }
+    };
+    blur(hs); blur(lk);
     // Distância com sinal: valor ÷ declive, em pixels de arte.
     const grad = (a: Float32Array, i: number, j: number): number => {
       const q = j * n + i, l = i > 0 ? q - 1 : q, r = i < n - 1 ? q + 1 : q, u = j > 0 ? q - n : q, dn = j < n - 1 ? q + n : q;
       const gx = ((a[r] as number) - (a[l] as number)) / (((r - l) || 1) * LSTEP), gz = ((a[dn] as number) - (a[u] as number)) / ((((dn - u) / n) || 1) * LSTEP);
       return Math.hypot(gx, gz);
     };
+    // Distância ao mar de verdade (chanfro em 2 passadas na grade), em pixels de arte: altura ÷ declive formava triângulos na planície
+    // costeira (declive quase zero); ela só vale no primeiro passo junto da costa, onde é precisa (ordem final, item 7).
+    const cd = chamfer(hs, n, LSTEP * ART);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const q = j * n + i;
-      const gs = grad(hs, i, j), sea = Math.max(-80, Math.min(80, ((hs[q] as number) / Math.max(1e-3, gs)) * ART));
+      const gs = grad(hs, i, j), near = ((hs[q] as number) / Math.max(1e-3, gs)) * ART, far = cd[q] as number;
+      const sea = Math.max(-80, Math.min(80, Math.abs(near) < LSTEP * ART * 1.5 && Math.abs(far) <= LSTEP * ART * 2 ? near : far));
       const gl = grad(lk, i, j), lake = (lk[q] as number) > 0.001 ? Math.max(-80, Math.min(80, ((0.5 - (lk[q] as number)) / Math.max(1e-3, gl)) * ART)) : 80;
       // A distância do rio tem bico (|d|): com a grade de longe, a média entre dois pontos afina o rio; o desconto devolve a largura média.
       const river = Math.max(-80, Math.min(80, win.river(this.X0 + i * LSTEP, this.Z0 + j * LSTEP) * ART - (LSTEP > 0.25 ? 2 : 0)));
@@ -213,17 +265,20 @@ function pick(list: readonly Rgb[], r: number, low: number): Rgb {
   return list[Math.max(0, Math.min(n - 1, Math.floor((r * 0.8 + low * 0.5 + 0.1) * n)))] as Rgb;
 }
 
-/** Bioma de um vizinho que não é fundo de cratera (até 2 células de distância). */
-function aroundBiome(win: CellWindow, q: number, fallback: number): number {
+/** Bioma de um vizinho de terra que não é fundo de cratera nem `skip` (até 5 células, nas 8 direções). */
+function aroundBiome(win: CellWindow, q: number, fallback: number, skip = -1): number {
   const S = win.size;
-  for (const k of [1, 2]) for (const d of [k, -k, k * S, -k * S]) {
+  for (const k of [1, 2, 3, 4, 5]) for (const d of [k, -k, k * S, -k * S, k * (S + 1), -k * (S + 1), k * (S - 1), -k * (S - 1)]) {
     const p = q + d;
     if (p < 0 || p >= win.state.length || win.state[p] === CellState.Impact) continue;
-    return win.biome[p] as number;
+    const b = win.biome[p] as number;
+    if (b === skip || b === Biome.ShallowOcean || b === Biome.DeepOcean) continue;
+    return b;
   }
   return fallback;
 }
 
+const BW = new Float32Array(2);
 function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number, avg: boolean, out: GroundPx): void {
   const hv = hash32(ax, az, 77 + face);
   const r0 = (hv & 255) / 256, r1 = ((hv >>> 8) & 255) / 256 - 0.5, r2 = ((hv >>> 16) & 255) / 256 - 0.5, r3 = (hv >>> 24) / 256;
@@ -246,18 +301,23 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   }
   out.water = false;
   // Limite de bioma pontilhado: cada pixel sorteia um pouco a posição antes de ver de qual célula ele é.
-  const q = win.at(H.wx + r1 * 0.3, H.wz + r2 * 0.3);
+  win.biomeWarp(H.wx, H.wz, BW);
+  const q = win.at(H.wx + (BW[0] as number) + r1 * 0.3, H.wz + (BW[1] as number) + r2 * 0.3);
   let biome = win.biome[q] as number;
   // O fundo da cratera do relevo afunda centenas de metros e o clima dá outro bioma; de perto ele segue o chão em volta.
   if (win.state[q] === CellState.Impact) biome = aroundBiome(win, q, biome);
-  if (biome === Biome.ShallowOcean || biome === Biome.DeepOcean) biome = Biome.Beach;
+  // A célula de praia é grande demais (a areia saía em degraus da grade): de perto ela usa o chão de terra vizinho, e a areia vem só da faixa
+  // medida a partir do mar, logo abaixo (ordem final, item 7).
+  else if (biome === Biome.Beach) biome = aroundBiome(win, q, biome, Biome.Beach);
+  // Célula de oceano do lado de terra da costa (a costa ondula e passa da grade): também o chão de terra vizinho, não um bloco de areia.
+  if (biome === Biome.ShallowOcean || biome === Biome.DeepOcean) biome = aroundBiome(win, q, Biome.Beach, Biome.Beach);
   // A célula fria que o meteoro descongelou continua branca de perto (no vídeo a cratera fica na neve, com a neve em volta).
   if (win.ice[q] || ((win.state[q] === CellState.Impact || win.state[q] === CellState.Ejecta) && (win.temp[q] as number) < 0)) biome = Biome.Ice;
   out.biome = biome;
   let list: readonly Rgb[] = biomeTones(biome);
-  const beachW = biome === Biome.Ice || biome === Biome.SnowyPeak ? 0 : biome === Biome.Swamp || biome === Biome.TropicalForest ? 4 : 8;
-  if (H.sea < beachW + r3 * 3 - 1.5) list = biome === Biome.Ice ? SNOW : BEACH;
-  else if (H.kind === 2 && biome !== Biome.Ice && land < 6 + r3 * 3 + vnoise(ax * 0.05, az * 0.05, 613) * 6) list = land < 1.5 ? RIVER_MUD : RIVER_BANK;
+  const beachW = biome === Biome.Ice || biome === Biome.SnowyPeak ? 0 : biome === Biome.Swamp || biome === Biome.TropicalForest ? 6 : 14;
+  if (H.sea < beachW * (1 + 0.5 * vnoise(ax * 0.02, az * 0.02, 621 + face)) + r3 * 3 - 1.5) list = biome === Biome.Ice ? SNOW : BEACH;
+  else if (H.kind === 2 && biome !== Biome.Ice && land < 9 + r3 * 3 + vnoise(ax * 0.04, az * 0.04, 613) * 8) list = land < 1.5 ? RIVER_MUD : RIVER_BANK;
   else if (land < 2.2 && H.kind !== 0 && biome !== Biome.Ice) list = biome === Biome.Swamp ? MUD : BEACH;
   const state = H.states ? stateAt(win, H.wx, H.wz, ax, az, face) : (win.state[q] as number);
   const st = stateTones(groundStateKind(state));
@@ -303,7 +363,9 @@ function plantsIn(win: CellWindow, L: Lattice, face: number, X0: number, Z0: num
     // A maior parte dos pontos não tem nada: sai cedo, antes de ler o lugar.
     if (h3(gx, gz, 401 + face) > 0.42) continue;
     const cx = (gx + 0.5) * PLANT_STEP, cz = (gz + 0.5) * PLANT_STEP;
-    const q = win.at(L.sample(L.wx, cx, cz), L.sample(L.wz, cx, cz));
+    const wx = L.sample(L.wx, cx, cz), wz = L.sample(L.wz, cx, cz);
+    win.biomeWarp(wx, wz, BW);
+    const q = win.at(wx + (BW[0] as number), wz + (BW[1] as number));
     const biome = win.biome[q] as number;
     const p = pickPlant(face, gx, gz, biome, win.cover[q] as number, win.state[q] as number, win.temp[q] as number, clusterNoise(face, cx, cz));
     if (!p) continue;
@@ -472,7 +534,8 @@ export function paintFarFace(w: CoarseWorld, hydro: Hydro | null, face: number, 
         continue;
       }
       let biome = win.biome[q] as number;
-      if (biome === Biome.ShallowOcean || biome === Biome.DeepOcean) biome = Biome.Beach;
+      // Célula de oceano do lado de terra da costa (a costa ondula e passa da grade): também o chão de terra vizinho, não um bloco de areia.
+  if (biome === Biome.ShallowOcean || biome === Biome.DeepOcean) biome = aroundBiome(win, q, Biome.Beach, Biome.Beach);
       if (win.ice[q]) biome = Biome.Ice;
       const st = stateTones(groundStateKind(win.state[q] as number));
       c = meanOf(st ?? (hs < 25 && biome !== Biome.Ice ? BEACH : biomeTones(biome)));
