@@ -1715,3 +1715,12 @@ Onde discordar do pedido da mudança de rumo, vale esta.
   no lanceiro, pernas da linha 25 para baixo. [proposta] o espadachim usa a mesma calça e bota: aproveitar as pernas do lanceiro, mostrando antes.
 - **Conferência:** corpo numa peça só em todo quadro, pés na mesma linha do chão, nada acima das pernas mudando entre quadros. As trocas de mão da 4ª e
   da 8ª direção valem também para estes quadros. Nada entra no jogo ainda.
+
+## 2026-12-31 — Ataque do lanceiro aprovado; rotina das imagens (usuário)
+[proposta] = sugestão do orientador.
+- **Aprovado:** `lanceiro-medieval-ataque-8-direcoes.gif` (36×36, 8 direções), copiado para `assets/sprites/originais/lanceiro-medieval/` e separado em
+  `assets/sprites/pessoas/lanceiro-medieval/ataque/`. [proposta] ciclo: parado ~450 ms, golpe ~250 ms, volta ao parado; o dano sai no quadro do golpe.
+  Mesmos critérios: corpo numa peça só, pés na linha do chão, arma sempre na mesma mão.
+- **Rotina das imagens, daqui em diante:** quando o usuário aprovar uma imagem, o coordenador copia, faz commit e push só dela e diz "pode apagar de
+  Downloads:" com os nomes. O usuário apaga; o Claude nunca apaga nada lá.
+- Não usados (não citados): `lanceiro-andando.gif` e `lanceiro-atacando.gif` (prévias animadas). `lanceiro-medieval-passo-A-8-direcoes.gif` ainda não está em `~/Downloads`.

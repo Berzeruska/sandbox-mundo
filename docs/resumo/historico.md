@@ -162,6 +162,7 @@ Como este arquivo funciona:
 | 151 | 2026-12-31 | Lanceiro medieval APROVADO (GIF 36×36, 8 direções, "New state" sobre o homem base) em `assets/sprites/pessoas/lanceiro-medieval/`; espadachim, arqueiro e comandante encomendados ao artista | Mensagem do usuário; cota do PixelLab acabou | Soldados da fatia | usuário; coordenador (cópia) | rumo-novo (este commit) | sim | — |
 | 152 | 2026-12-31 | Espadachim, arqueiro e comandante medievais APROVADOS em `assets/sprites/pessoas/`; método novo (bases no PixelLab, variações no Gemini com referência anexada, artista só limpa, pinta e monta); folha 3×3 do Gemini na ferramenta | Mensagem do usuário | Tropa da fatia | usuário; coordenador (cópia) | rumo-novo (este commit) | sim | 151 (encomenda ao artista cancelada); "cada família numa IA só" (136) |
 | 153 | 2026-12-31 | Andar do lanceiro APROVADO (passos A e B; ciclo A, parado, B, parado); receita do passo oposto por código registrada; passo B copiado; passo A ausente em Downloads | Mensagem do usuário | Primeira animação da fatia | usuário; coordenador (cópia) | rumo-novo (este commit) | sim | poses suspensas (152), para o andar |
+| 154 | 2026-12-31 | Ataque do lanceiro APROVADO (36×36, 8 direções) em `assets/sprites/pessoas/lanceiro-medieval/ataque/`; rotina: commit e push só da imagem aprovada e aviso "pode apagar de Downloads" | Mensagem do usuário | Combate da fatia | usuário; coordenador (cópia) | rumo-novo (este commit) | sim | — |
 
 ## Já tentado, revertido ou reprovado
 
