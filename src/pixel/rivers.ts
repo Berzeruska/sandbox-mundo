@@ -1,3 +1,4 @@
+import { CellState } from '../world/disasters/ground';
 import { Biome } from '../world/biomes';
 import { coarseIndex } from './chart';
 
@@ -38,7 +39,11 @@ export function neighborTable(n: number): Int32Array {
   return out;
 }
 
-export function computeHydro(n: number, height: Int16Array, rgba: Uint8Array, ice: Uint8Array, neighbors: Int32Array): Hydro {
+/**
+ * `state`: estado do chão por célula. Uma bacia cavada por meteoro não vira lago na vista de perto (ordem final, item 2): a cratera do
+ * relevo tem a escala do mundo (dezenas de km) e, de perto, o impacto é a marca da cratera, um buraco seco que só junta água escura no fundo.
+ */
+export function computeHydro(n: number, height: Int16Array, rgba: Uint8Array, ice: Uint8Array, neighbors: Int32Array, state?: Uint8Array): Hydro {
   const count = 6 * n * n;
   const parent = new Int32Array(count).fill(-1), filled = new Float32Array(count), flow = new Float32Array(count), lake = new Uint8Array(count);
   const seen = new Uint8Array(count);
@@ -90,7 +95,8 @@ export function computeHydro(n: number, height: Int16Array, rgba: Uint8Array, ic
         if (mark[nb] === -1 && (height[nb] as number) > 0 && (filled[nb] as number) - (height[nb] as number) >= LAKE_DEPTH) { mark[nb] = c; stack.push(nb); }
       }
     }
-    if (cells.length >= LAKE_MIN_CELLS && !ice[c]) for (const q of cells) lake[q] = 1;
+    const crater = state !== undefined && cells.some((q) => state[q] === CellState.Impact || state[q] === CellState.Ejecta);
+    if (cells.length >= LAKE_MIN_CELLS && !ice[c] && !crater) for (const q of cells) lake[q] = 1;
   }
   return { parent, filled, flow, lake };
 }

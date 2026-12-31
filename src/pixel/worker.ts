@@ -36,6 +36,14 @@ function changedCells(a: CoarseWorld, b: CoarseWorld): number[] {
   return out;
 }
 
+/** Células das marcas de impacto novas ou mudadas (água da chuva) entre duas cópias. */
+function changedMarks(a: Int32Array | undefined, b: Int32Array | undefined): number[] {
+  const seen = new Set<string>(), out: number[] = [];
+  for (let i = 0; a && i + 5 <= a.length; i += 5) seen.add(Array.from(a.subarray(i, i + 5)).join(','));
+  for (let i = 0; b && i + 5 <= b.length; i += 5) if (!seen.has(Array.from(b.subarray(i, i + 5)).join(','))) out.push(b[i] as number);
+  return out;
+}
+
 /** Pedaços que enxergam uma célula (a borda de um pedaço enxerga 3 células grandes de fora). */
 function chunksOf(n: number, cells: readonly number[]): number[] {
   const keys = new Set<number>(), per = (n * DETAIL) / CHUNK, cc = CHUNK / DETAIL;
@@ -80,12 +88,12 @@ scope.onmessage = (e) => {
     if (!hydro || (!sameHeight && now - hydroAt > 3000)) {
       hydroAt = now;
       neighbors ??= neighborTable(n);
-      hydro = computeHydro(n, m.world.height, m.world.rgba, m.world.ice, neighbors);
+      hydro = computeHydro(n, m.world.height, m.world.rgba, m.world.ice, neighbors, m.world.state);
     }
     const old = world && world.n === n ? world : null;
     world = m.world;
     if (role === 'chunks') {
-      if (old) { const keys = chunksOf(n, changedCells(old, m.world)); if (keys.length) scope.postMessage({ type: 'changed', keys, id: m.id }); }
+      if (old) { const keys = chunksOf(n, [...changedCells(old, m.world), ...changedMarks(old.marks, m.world.marks)]); if (keys.length) scope.postMessage({ type: 'changed', keys, id: m.id }); }
       return;
     }
     // Mapa do globo: inteiro na primeira vez; depois, só as linhas das células mudadas (no máximo a cada 2 s).

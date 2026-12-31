@@ -74,10 +74,13 @@ describe('atlas dos desenhos', () => {
       expect(r.x % 4).toBe(0); expect(r.y % 4).toBe(0);
       expect(r.x + r.w).toBeLessThanOrEqual(a.width); expect(r.y + r.h).toBeLessThanOrEqual(a.height);
     }
-    for (let i = 0; i < used.length; i++) for (let j = i + 1; j < used.length; j++) {
-      const p = used[i]!, q = used[j]!;
-      const overlap = p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
-      expect(overlap).toBe(false);
+    // Mesma conta de antes (cada par), só que varrendo da esquerda para a direita: o par que não encosta em x nem é olhado.
+    const byX = [...used].sort((p, q) => p.x - q.x);
+    let overlaps = 0;
+    for (let i = 0; i < byX.length; i++) for (let j = i + 1; j < byX.length && byX[j]!.x < byX[i]!.x + byX[i]!.w; j++) {
+      const p = byX[i]!, q = byX[j]!;
+      if (p.y < q.y + q.h && q.y < p.y + p.h) overlaps++;
     }
+    expect(overlaps).toBe(0);
   });
 });

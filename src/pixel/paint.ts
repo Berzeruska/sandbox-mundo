@@ -6,6 +6,7 @@ import { ART, CellWindow, clusterNoise, vnoise, groundStateKind, pickPlant, PLAN
 import { ASH, BASALT, BURNED, biomeTones, DIRT, FOAM, GROUND, hex, LAVA, mean, SEA_ICE, WATER_DEEP, WATER_SHALLOW, WATER_SHORE, type Rgb } from './palette';
 import { PLANT_KINDS, PLANT_STATES, PLANT_VARIANTS, plantArt, plantShadow, type PlantKind, type PlantState, type ShadowShape } from './plants';
 import { h3, Img } from './raster';
+import { craterHalf, inCrater, MARK_FIELDS, type CraterMark } from './crater';
 
 /**
  * Pinta um pedaço de 32 × 32 células finas (512 × 512 pixels de arte), nas coordenadas da própria face.
@@ -45,7 +46,8 @@ export function plantBank(): PlantBank {
   const art: Img[] = [], shadow: (ShadowShape | null)[] = [], far: [number, number, number][] = [], cover: number[] = [];
   for (const k of PLANT_KINDS) for (const s of PLANT_STATES) for (let v = 0; v < PLANT_VARIANTS; v++) {
     const img = plantArt(k, s, v);
-    art.push(img); shadow.push(plantShadow(k, img)); far.push(img.average()); cover.push(Math.min(0.95, img.count() / (ART * ART)));
+    const lying = s === 'fallen' || s === 'stump', w = img.bounds().x1 - img.bounds().x0 + 1;
+    art.push(img); shadow.push(lying ? (TREES.has(k) ? { rx: w * 0.5, ry: 1.5, dx: w * 0.5, dy: 1 } : null) : plantShadow(k, img)); far.push(img.average()); cover.push(Math.min(0.95, img.count() / (ART * ART)));
   }
   bank = { art, shadow, far, cover };
   return bank;
@@ -179,8 +181,6 @@ interface GroundPx { r: number; g: number; b: number; water: boolean; biome: num
 /** Valores da grade já interpolados para um pixel (uma conta de índice por pixel, não uma por campo). */
 interface Here { land: number; sea: number; wx: number; wz: number; low: number; kind: number; states: boolean }
 
-/** Cratera (no estilo dos vídeos de guerra): fundo escuro, parede de dentro clara embaixo à direita (pega a luz) e escura em cima à esquerda. */
-const PIT = [hex('#2b241a'), hex('#31291e'), hex('#3a3122')], PIT_LIT = [hex('#7d6c4c'), hex('#8a7a58')], PIT_DARK = [hex('#221c14'), hex('#1b1610')];
 
 /**
  * Onde o estado da célula (queimado, cinza, lava, terra revirada) acaba, a borda é dobrada por um ruído lento de ~2 células finas: sem isso a
@@ -208,6 +208,17 @@ function pick(list: readonly Rgb[], r: number, low: number): Rgb {
   return list[Math.max(0, Math.min(n - 1, Math.floor((r * 0.8 + low * 0.5 + 0.1) * n)))] as Rgb;
 }
 
+/** Bioma de um vizinho que não é fundo de cratera (até 2 células de distância). */
+function aroundBiome(win: CellWindow, q: number, fallback: number): number {
+  const S = win.size;
+  for (const k of [1, 2]) for (const d of [k, -k, k * S, -k * S]) {
+    const p = q + d;
+    if (p < 0 || p >= win.state.length || win.state[p] === CellState.Impact) continue;
+    return win.biome[p] as number;
+  }
+  return fallback;
+}
+
 function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number, avg: boolean, out: GroundPx): void {
   const hv = hash32(ax, az, 77 + face);
   const r0 = (hv & 255) / 256, r1 = ((hv >>> 8) & 255) / 256 - 0.5, r2 = ((hv >>> 16) & 255) / 256 - 0.5, r3 = (hv >>> 24) / 256;
@@ -232,8 +243,11 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   // Limite de bioma pontilhado: cada pixel sorteia um pouco a posição antes de ver de qual célula ele é.
   const q = win.at(H.wx + r1 * 0.3, H.wz + r2 * 0.3);
   let biome = win.biome[q] as number;
+  // O fundo da cratera do relevo afunda centenas de metros e o clima dá outro bioma; de perto ele segue o chão em volta.
+  if (win.state[q] === CellState.Impact) biome = aroundBiome(win, q, biome);
   if (biome === Biome.ShallowOcean || biome === Biome.DeepOcean) biome = Biome.Beach;
-  if (win.ice[q]) biome = Biome.Ice;
+  // A célula fria que o meteoro descongelou continua branca de perto (no vídeo a cratera fica na neve, com a neve em volta).
+  if (win.ice[q] || ((win.state[q] === CellState.Impact || win.state[q] === CellState.Ejecta) && (win.temp[q] as number) < 0)) biome = Biome.Ice;
   out.biome = biome;
   let list: readonly Rgb[] = biomeTones(biome);
   const beachW = biome === Biome.Ice || biome === Biome.SnowyPeak ? 0 : biome === Biome.Swamp || biome === Biome.TropicalForest ? 4 : 8;
@@ -241,14 +255,8 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   else if (land < 2.2 && H.kind !== 0 && biome !== Biome.Ice) list = biome === Biome.Swamp ? MUD : BEACH;
   const state = H.states ? stateAt(win, H.wx, H.wz, ax, az, face) : (win.state[q] as number);
   const st = stateTones(groundStateKind(state));
-  if (state === CellState.Impact) {
-    // A parede de dentro: vê se o vizinho para a luz (cima à esquerda) ou para o lado contrário já é fora da cratera.
-    const o = 0.55;
-    const outUL = stateAt(win, H.wx - o, H.wz - o, ax - 9, az - 9, face) !== CellState.Impact;
-    const outDR = stateAt(win, H.wx + o, H.wz + o, ax + 9, az + 9, face) !== CellState.Impact;
-    list = outUL ? PIT_DARK : outDR ? PIT_LIT : PIT;
-    out.biome = NO_DECO;
-  } else if (st) { list = st; out.biome = NO_DECO; }
+  // A cratera de perto é a marca do impacto (`crater.ts`), pintada por cima: o estado da célula do relevo não vira mancha.
+  if (st) { list = st; out.biome = NO_DECO; }
   else if (biome === Biome.Swamp || biome === Biome.SnowyPeak) {
     // Pântano: poças de água parada com borda de lama; pico nevado: pedra aparecendo no meio da neve. Manchas largas (ruído de baixa frequência).
     const v = vnoise(ax * 0.018 + face * 37, az * 0.018, 71 + biome) + vnoise(ax * 0.07, az * 0.07, 73) * 0.25 + r1 * 0.04;
@@ -332,6 +340,22 @@ function decorate(rgba: Uint8Array, size: number, t: number, ox: number, oz: num
 }
 
 /** Um pedaço no nível pedido. */
+/** As marcas de impacto que encostam no pedaço (mesma face), em células finas. */
+export function marksNear(w: CoarseWorld, face: number, ox: number, oz: number): CraterMark[] {
+  const m = w.marks, out: CraterMark[] = [];
+  if (!m) return out;
+  const n = w.n;
+  for (let i = 0; i + MARK_FIELDS <= m.length; i += MARK_FIELDS) {
+    const c = m[i] as number, f = Math.floor(c / (n * n));
+    if (f !== face) continue;
+    const rest = c - f * n * n, X = ((rest % n) + 0.5) * DETAIL, Z = (n - 1 - Math.floor(rest / n) + 0.5) * DETAIL;
+    const [a] = craterHalf(m[i + 1] as number), reach = (a * 2.4) / ART;
+    if (X + reach < ox || X - reach > ox + CHUNK || Z + reach < oz || Z - reach > oz + CHUNK) continue;
+    out.push({ face, X, Z, size: m[i + 1] as number, seed: m[i + 2] as number, wet: m[i + 3] === 1, snow: m[i + 4] === 1 });
+  }
+  return out;
+}
+
 export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx: number, cz: number, level: number): ChunkPaint {
   const t = LEVEL_TEXEL[level] as number, size = (CHUNK * ART) / t;
   const ox = cx * CHUNK, oz = cz * CHUNK;
@@ -361,6 +385,7 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
     }
   }
   if (t <= 2) decorate(rgba, size, t, ox, oz, face, biomeOf);
+  const marks = marksNear(w, face, ox, oz);
   // Plantas: desenhos de pé soltos, em todos os níveis (a página as põe em pé na tela e faz a sombra de todas juntas).
   // Primeiro as grandes: de longe, a página desenha só elas (capim e flor somem antes, já do tamanho de menos de um pixel).
   const B = plantBank();
@@ -368,6 +393,7 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
   const big: number[] = [], small: number[] = [];
   for (const p of list) {
     if (p.x < ox || p.x >= ox + CHUNK || p.z < oz || p.z >= oz + CHUNK) continue;
+    if (marks.length && inCrater(marks, ART, p.x, p.z)) continue;
     const id = plantIndex(p.kind, p.state, p.variant);
     (B.shadow[id] ? big : small).push(Math.round((p.x - ox) * ART), Math.round((p.z - oz) * ART), id);
   }

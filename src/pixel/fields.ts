@@ -24,6 +24,8 @@ export interface CoarseWorld {
   ice: Uint8Array;
   temp: Int8Array;
   volcano: Uint8Array;
+  /** Marcas de impacto, `MARK_FIELDS` números cada (`src/pixel/crater.ts`). */
+  marks?: Int32Array;
 }
 
 /** Ruído de valor em 2D, suave, em [-1, 1]. */
@@ -204,12 +206,14 @@ export const FLORA: Partial<Record<number, readonly Entry[]>> = {
 const ROCKS = new Set<PlantKind>(['rock', 'sandRock', 'boulder']);
 export const TREES = new Set<PlantKind>(['acacia', 'baobab', 'pine', 'snowPine', 'oak', 'midTree', 'tropical', 'palm', 'mangrove', 'cactusTall']);
 
-export type PlantStateName = 'adult' | 'young' | 'dry' | 'burned';
+export type PlantStateName = 'adult' | 'young' | 'dry' | 'burned' | 'fallen' | 'stump';
 
 /** Estado da planta pelo estado da célula (o fogo deixa queimada) e um sorteio. Null: não há planta (lava, cratera, água). */
 export function plantStateOf(cell: number, cover: number, r: number): PlantStateName | null {
   if (cell === CellState.Burning || cell === CellState.Burned || cell === CellState.Ash) return 'burned';
-  if (cell === CellState.Lava || cell === CellState.Basalt || cell === CellState.Impact || cell === CellState.Ejecta || cell === CellState.Surge || cell === CellState.Flooded || cell === CellState.Lake || cell === CellState.Wave || cell === CellState.Meltwater) return null;
+  // Onde o impacto passou, a árvore caiu, quebrou ou queimou (a planta pequena some: `pickPlant`).
+  if (cell === CellState.Impact || cell === CellState.Ejecta) return r < 0.4 ? 'fallen' : r < 0.7 ? 'stump' : 'burned';
+  if (cell === CellState.Lava || cell === CellState.Basalt || cell === CellState.Surge || cell === CellState.Flooded || cell === CellState.Lake || cell === CellState.Wave || cell === CellState.Meltwater) return null;
   if (cell === CellState.Heat) return r < 0.6 ? 'dry' : null;
   if (cover < 0.55) return r < cover ? 'young' : null;
   return r < 0.12 ? 'young' : r < 0.14 ? 'dry' : 'adult';
@@ -235,6 +239,7 @@ export function pickPlant(face: number, gx: number, gz: number, biome: number, c
     const st: PlantStateName | null = rock ? 'adult' : plantStateOf(state, cover, rs);
     if (!st) return null;
     const kind: PlantKind = it.kind === 'pine' && temp < -7 ? 'snowPine' : it.kind;
+    if ((st === 'fallen' || st === 'stump') && !TREES.has(kind)) return null;
     const x = (gx + 0.15 + h3(gx, gz, 413 + face) * 0.7) * PLANT_STEP, z = (gz + 0.15 + h3(gx, gz, 419 + face) * 0.7) * PLANT_STEP;
     return { kind, state: rock && st !== 'adult' ? 'adult' : st, variant: Math.floor(h3(gx, gz, 421 + face) * 3), x, z };
   }
@@ -253,7 +258,8 @@ export function groundStateKind(state: number): 'burned' | 'ash' | 'lava' | 'bas
     case CellState.Ash: return 'ash';
     case CellState.Lava: return 'lava';
     case CellState.Basalt: return 'basalt';
-    case CellState.Impact: case CellState.Ejecta: case CellState.Slide: case CellState.Crack: return 'dirt';
+    // Impacto e entulho: a marca da cratera (`crater.ts`) traz a terra revirada; a célula não vira mancha.
+    case CellState.Slide: case CellState.Crack: return 'dirt';
     case CellState.Flooded: case CellState.Surge: case CellState.Wave: case CellState.Meltwater: case CellState.Lake: return 'flood';
     case CellState.Mud: case CellState.Outwash: return 'mud';
     default: return null;

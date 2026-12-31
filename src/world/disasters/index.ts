@@ -125,6 +125,9 @@ const SPATTER_CELLS: readonly [number, number] = [4, 8];
  * dos passos (mesma semente + mesmos comandos = mesmos desastres). Os naturais são sorteados uma vez
  * por ano de jogo; os do jogador acontecem no passo em que chegam.
  */
+/** Marcas de impacto guardadas para o desenho, no máximo (as mais velhas saem). */
+export const MAX_MARKS = 512;
+
 export class Disasters {
   /** Vegetação e estado de cada célula. */
   readonly ground: Ground;
@@ -146,6 +149,11 @@ export class Disasters {
   volcanoes: Volcano[] = [];
   /** Crateras de meteoro guardadas (P8 b: o estrago soma quando outro cai dentro). */
   craters: Crater[] = [];
+  /**
+   * Marcas de impacto para o desenho de perto (ordem final, item 2): uma por meteoro que caiu, cada uma com a sua forma. Não somam como as
+   * crateras do relevo: se sobrepõem. A semente sai da posição e do passo (não gasta o sorteio do mundo).
+   */
+  marks: { cell: number; size: number; seed: number; tick: number }[] = [];
   private nextVolcanoId = 1;
   /** Relevo dos vulcões do começo, para o relógio aplicar antes de o mundo aparecer. */
   private initialTerrain: TerrainChange[] = [];
@@ -239,7 +247,7 @@ export class Disasters {
    * identidade (placa, ponto de referência) de cada célula antes e depois.
    */
   remap(oldKey: (c: number) => number, newKey: (c: number) => number): void {
-    const moved = this.ground.remap(oldKey, newKey, this.world.cellCount, this.craters.map((k) => k.cell));
+    const moved = this.ground.remap(oldKey, newKey, this.world.cellCount, [...this.craters.map((k) => k.cell), ...this.marks.map((k) => k.cell)]);
     this.volcanoes = this.volcanoes.filter((v) => {
       const to = moved.get(v.cell);
       if (to === undefined) return false;
@@ -248,6 +256,12 @@ export class Disasters {
     });
     // A crosta da cratera sumiu (subducção): a cratera sai junto.
     this.craters = this.craters.filter((k) => {
+      const to = moved.get(k.cell);
+      if (to === undefined) return false;
+      k.cell = to;
+      return true;
+    });
+    this.marks = this.marks.filter((k) => {
       const to = moved.get(k.cell);
       if (to === undefined) return false;
       k.cell = to;
@@ -771,6 +785,10 @@ export class Disasters {
         const shape = mergeCrater(old, oldD, s);
         const at = old ? old.cell : cell;
         const hit = impact(world, this.ground, at, s, t, this.rng, shape, this.craters);
+        if (!atSea) {
+          this.marks.push({ cell, size: s, seed: (Math.imul(cell, 2654435761) ^ Math.imul(t + 1, 40503) ^ s) >>> 0, tick: t });
+          if (this.marks.length > MAX_MARKS) this.marks.shift();
+        }
         if (old) {
           old.radius = shape.radius;
           old.depth = shape.depth;

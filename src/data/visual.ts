@@ -1,0 +1,42 @@
+/**
+ * Números do desenho que o usuário pode calibrar (ordem final, "Calibragem"; guia em `docs/calibrar.md`).
+ * Só aparência: nada aqui muda a simulação.
+ */
+
+/** Cratera de impacto na vista de perto (`src/pixel/crater.ts`). Cores tiradas do vídeo de guerra da trincheira. */
+export const CRATER_ART = {
+  /** Meia largura (pixels de arte) por tamanho do meteoro: 0, pequeno, médio, grande, gigante. O médio dá ~54 × 32. Faixa segura: 8 a 80. */
+  halfWidth: [0, 16, 27, 38, 52],
+  /** Altura ÷ largura (o oval visto de cima e de lado). Faixa segura: 0,45 a 0,8. */
+  aspect: 0.6,
+  /** Largura da borda clara (pixels de arte). Faixa segura: 2 a 4. */
+  rimWidth: 3,
+  /** Quanto o fundo mais escuro sobe em relação ao centro (fração da altura). Faixa segura: 0 a 0,3. */
+  centerLift: 0.14,
+  /** Até onde a água da chuva enche o fundo (fração do raio). Faixa segura: 0,3 a 0,8. */
+  waterReach: 0.62,
+  /** Anéis de dentro, da borda para o centro. */
+  rings: ['#6b5b3d', '#453d28', '#333020'],
+  /** Terra revirada em volta. */
+  turned: ['#76694d', '#605338'],
+  rimSnow: '#dfd5b9',
+  rim: '#93876c',
+  splatter: '#3a3324',
+  water: ['#25302e', '#3c4a46'],
+} as const;
+
+/** Explosão e fumaça da vista de perto (`src/pixel/fx.ts`, ordem final, item 3). */
+export const FX_TUNING = {
+  impact: {
+    /** Camadas de fumaça por impacto (o tamanho do meteoro multiplica até 2,6×). Faixa segura: 15 a 60 (mais pesa na GPU). */
+    smokeLayers: 34,
+    /** Quanto a fumaça demora a sumir (s). Faixa segura: 10 a 60. */
+    smokeSeconds: 30,
+    /** Até onde a fumaça se abre (pixels de arte, multiplicado pelo tamanho). Faixa segura: 30 a 120. */
+    smokeSpread: 70,
+    /** Colunas de terra por impacto. Faixa segura: 3 a 12. */
+    jets: 7,
+    /** Quanto as colunas de terra duram (s). Faixa segura: 1 a 3. */
+    jetSeconds: 1.8,
+  },
+} as const;

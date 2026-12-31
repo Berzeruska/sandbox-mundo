@@ -1,0 +1,54 @@
+# Revisão final: decisões tomadas pelo Claude Code no modo contínuo
+
+Ordem do usuário de 2026-12-30 (`docs/ORDEM-FINAL.md`): o Claude Code decide o que estava aberto, pela ordem
+(a) vídeos do usuário, (b) `docs/`, (c) mundo real, (d) o mais simples de desfazer. Cada entrada: **o que ficou**,
+**alternativa** e **motivo**. As que mais mudam o jogo estão marcadas com ★.
+
+## Vídeos (mapa por conteúdo; os nomes mudaram)
+Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe):
+| Nome da ordem | Arquivo hoje | Conteúdo |
+|---|---|---|
+| 1000091133.mp4 | `1f74d01e13378666871a2bd21621a8ce.mp4` (50,8 s) | globo, aldeia, bichos, ovelhas, neve com renas |
+| 1000091134.mp4 | `4137eecb0cdb8a8fdf8874a9904cb7fe.mp4` (31,4 s) | tanque, ponte, noite na neve, explosão e fumaça |
+| 1000091135.mp4 | `c9ee9f7684db81c127d7f5f0be6c9f2a.mp4` (30,3 s) | trincheira, crateras na neve e na grama, mato voltando |
+
+## Fase 1 (conserto do visual, fecha o M3)
+
+### 1. Bichos
+- **Ficou:** cada espécie desenhada em grade de letras com paleta (`src/pixel/beasts-art.ts`), 10 quadros (parado, andar 1 a 4, comer, correr 1 e 2,
+  atacar, morto) e filhote com desenho próprio (parado, 2 passos, morto). Pernas da mesma família (casco, pata) são a mesma grade reaproveitada.
+  Teste: todo quadro é uma peça só (8 vizinhos). **Alternativa:** um desenho por quadro sem reaproveitar nada (5× mais texto, mesmo resultado
+  visível). **Motivo:** (a) proporção dos vídeos; reaproveitar a grade de pernas é desenho à mão, não fórmula.
+- **Ficou:** os herbívoros de casco atarracados (~11 × 12, pernas de 2 px, cabeça grande, olho preto, peito creme), como o cervo do vídeo.
+  **Alternativa:** o desenho esguio da 1ª rodada. **Motivo:** revisor, rodada 1 (a).
+- Revisões: ver "Revisores" no fim.
+
+### 2. Cratera
+- **Ficou:** cada meteoro que cai em terra deixa uma **marca** própria (`marks` na simulação: célula, tamanho, semente, passo), independente
+  da cratera do relevo, que continua somando como antes. De perto a marca é um **desenho de chão solto** (como as plantas), sempre de pé na tela:
+  oval de cantos quebrados (polígono de 8 a 11 lados), borda de 3 px, três anéis (#6b5b3d, #453d28, #333020), terra revirada em blocos de 4 px
+  (#76694d, #605338) e respingos. Borda creme na neve, barro claro no resto. Um ano depois, onde chove ≥ 400 mm, o fundo junta água escura.
+  Tamanhos (meia largura): 16, 27, 38 e 52 px; o médio dá ~54 × 32. **Alternativa:** pintar a marca dentro da textura do pedaço (saiu girada 90°
+  perto da aresta da face). **Motivo:** (a) forma do vídeo; desenho solto não gira.
+- ★ **Ficou:** a bacia que o meteoro cava no relevo **não vira lago** na vista de perto, e o fundo da cratera usa o bioma em volta (afundava 500 m
+  e virava estepe). **Alternativa:** lago de cratera (o real, para crateras de dezenas de km). **Motivo:** (a) no vídeo é buraco seco; (c) ficaria
+  certo na escala do mundo, mas de perto vira um lago gigante que esconde a cratera.
+- **Ficou:** célula fria descongelada pelo impacto continua branca de perto. **Motivo:** (a) cratera na neve com neve em volta.
+- **Ficou:** o entulho (estado `Ejecta`) não pinta mais o chão de marrom; a terra revirada é da marca. **Motivo:** era a "mancha gigante".
+
+### 3. Explosão e fumaça
+- **Ficou:** fumaça só difusa, numa camada meio transparente de verdade desenhada por cima de tudo (transparência em degraus por blocos de 2 px,
+  para continuar pixel); começa escura e densa, clareia, se abre ~70 px × tamanho, anda com o vento e some em ~30 s. Bola de fogo laranja nos
+  primeiros 1,4 s, clarão branco-amarelo de borda laranja, jatos de terra em colunas de torrões quadrados, estilhaços escuros e pontos brancos.
+  Números em `src/data/visual.ts` (`FX_TUNING`). **Alternativa:** as bolas opacas que somem em pontilhado (reprovadas). **Motivo:** (a).
+
+### 4. O impacto age no mundo
+- **Ficou:** onde o impacto passou (`Impact`/`Ejecta`), a árvore fica **caída** (o desenho dela deitado, copa seca), **toco** ou **queimada**
+  (40/30/30%); planta pequena some; dentro da marca não sobra planta. Os bichos já morriam e fugiam pela regra da ecologia (E4). **Alternativa:**
+  árvore some (antes). **Motivo:** ordem, item 4.
+
+## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
+| Item | Rodada | Veredito | O que pediu |
+|---|---|---|---|
+| Bichos | 1 | diferenças grosseiras | casco atarracado, rena marrom com galhada escura, elefante com orelha e tromba, antílope menos saturado |
+| Bichos | 2 | diferenças grosseiras | cervo/antílope/rena mais largos que altos; separar cervo de antílope; galhada do alce escura; bicho some sob a copa na taiga |

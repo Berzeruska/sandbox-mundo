@@ -1,6 +1,7 @@
 import { SPECIES_COUNT } from '../world/species';
 import { animalArt, FRAMES, hasLandArt, type Frame } from './animals';
 import { fxArt } from './fx-art';
+import { craterArt, CRATER_PARTS, CRATER_SHAPES } from './crater';
 import { PLANT_COUNT, plantBank, shadowArt } from './paint';
 import { Img } from './raster';
 
@@ -19,8 +20,13 @@ export const BAR = STAIN + 1;
 /** Efeitos (T6): fumaça, poeira, clarão, chama, cascalho, brasa, rocha e raio. Índices de `FX` já somam a base. */
 export const FX_BASE = BAR + 1;
 const FX_ART = fxArt();
-export const FX = { puff: FX_BASE + FX_ART.puff, dust: FX_BASE + FX_ART.dust, flash: FX_BASE + FX_ART.flash, flame: FX_BASE + FX_ART.flame, debris: FX_BASE + FX_ART.debris, ember: FX_BASE + FX_ART.ember, rock: FX_BASE + FX_ART.rock, bolt: FX_BASE + FX_ART.bolt } as const;
+export const FX = { puff: FX_BASE + FX_ART.puff, dust: FX_BASE + FX_ART.dust, flash: FX_BASE + FX_ART.flash, flame: FX_BASE + FX_ART.flame, debris: FX_BASE + FX_ART.debris, ember: FX_BASE + FX_ART.ember, rock: FX_BASE + FX_ART.rock, bolt: FX_BASE + FX_ART.bolt, haze: FX_BASE + FX_ART.haze, hazeDark: FX_BASE + FX_ART.hazeDark, glow: FX_BASE + FX_ART.glow, chip: FX_BASE + FX_ART.chip, spark: FX_BASE + FX_ART.spark } as const;
 export const ATLAS_LEVELS = 3;
+/** Crateras (ordem final, item 2): por tamanho 1 a 4, forma e parte (`craterArt`). */
+export const CRATER_BASE = FX_BASE + FX_ART.list.length;
+export function craterSprite(size: number, shape: number, part: number): number {
+  return CRATER_BASE + ((Math.max(1, Math.min(4, size)) - 1) * CRATER_SHAPES + shape) * CRATER_PARTS + part;
+}
 
 export function animalSprite(species: number, frame: number, baby: boolean): number {
   return ANIMAL_BASE + (species * FRAMES.length + frame) * 2 + (baby ? 1 : 0);
@@ -45,15 +51,17 @@ function bar(): Img {
 function half(src: Uint8Array, w: number, h: number): Uint8Array {
   const W = w >> 1, H = h >> 1, out = new Uint8Array(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    let r = 0, g = 0, b = 0, n = 0;
+    let r = 0, g = 0, b = 0, a = 0, n = 0, soft = false;
     for (let k = 0; k < 4; k++) {
-      const o = ((2 * y + (k >> 1)) * w + 2 * x + (k & 1)) * 4;
-      if ((src[o + 3] as number) < 128) continue;
-      r += src[o] as number; g += src[o + 1] as number; b += src[o + 2] as number; n++;
+      const o = ((2 * y + (k >> 1)) * w + 2 * x + (k & 1)) * 4, al = src[o + 3] as number;
+      if (al === 0) continue;
+      if (al < 255) soft = true;
+      r += (src[o] as number) * al; g += (src[o + 1] as number) * al; b += (src[o + 2] as number) * al; a += al; n++;
     }
-    if (n < 2) continue;
+    // Desenho cheio: cheio se pelo menos 2 dos 4 são. Fumaça (meio transparente): a transparência média.
+    if (!a || (!soft && n < 2)) continue;
     const o = (y * W + x) * 4;
-    out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = 255;
+    out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = soft ? a / 4 : 255;
   }
   return out;
 }
@@ -64,6 +72,7 @@ export function buildAtlas(): Atlas {
   B.shadow.forEach((s, i) => imgs.push(s ? shadowArt(s, i) : null));
   for (let s = 0; s < SPECIES_COUNT; s++) for (let f = 0; f < FRAMES.length; f++) for (const baby of [false, true]) imgs.push(hasLandArt(s) ? animalArt(s, FRAMES[f] as Frame, baby) : null);
   imgs.push(stain(), bar(), ...FX_ART.list);
+  for (let z = 1; z <= 4; z++) for (let k = 0; k < CRATER_SHAPES; k++) for (let p = 0; p < CRATER_PARTS; p++) imgs.push(craterArt(z, k, p));
   // Prateleiras, do mais alto para o mais baixo; tudo começa em múltiplo de 4 (os níveis menores caem certinho).
   const order = imgs.map((img, i) => ({ img, i })).filter((e) => e.img).sort((a, b) => (b.img as Img).h - (a.img as Img).h);
   const W = 1024, up = (v: number): number => Math.ceil(v / 4) * 4;

@@ -234,7 +234,14 @@ export class SimulationCore {
     ice.set(world.ice);
     for (const v of this.disasters?.volcanoes ?? []) if (!v.extinct) volcano[v.cell] = v.awake ? 2 : 1;
     const life = this.ecology ? this.ecology.snapshot() : new Uint16Array(0);
-    this.send({ type: 'maqueteSnapshot', id, seedText: world.params.seedText, height, cover, state, deposit, ice, temp, volcano, life, lifeBlocks: this.ecology?.nb ?? 0 });
+    // Marcas de impacto (célula, tamanho, semente, água, neve): a chuva enche o fundo depois de um ano onde chove o bastante.
+    const list = this.disasters?.marks ?? [], marks = new Int32Array(list.length * 5);
+    list.forEach((k, i) => {
+      const wet = this.clock.tick - k.tick > TICKS_PER_YEAR && (world.precipitation[k.cell] as number) >= 400 && !world.ice[k.cell];
+      const snow = !!world.ice[k.cell] || (world.temperature[k.cell] as number) < -2;
+      marks.set([k.cell, k.size, k.seed | 0, wet ? 1 : 0, snow ? 1 : 0], i * 5);
+    });
+    this.send({ type: 'maqueteSnapshot', id, seedText: world.params.seedText, height, cover, state, deposit, ice, temp, volcano, life, lifeBlocks: this.ecology?.nb ?? 0, marks });
   }
 
   handle(msg: ToWorker): void {

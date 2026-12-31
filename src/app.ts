@@ -1081,7 +1081,7 @@ export class App {
         this.maqueteWaiting = false;
         const fresh = snap.seedText !== this.maqueteSeed;
         this.maqueteSeed = snap.seedText;
-        m.setWorld({ n: info.n, height: snap.height, rgba: this.smoothColors(snap.state), cover: snap.cover, state: snap.state, deposit: snap.deposit, ice: snap.ice, temp: snap.temp, volcano: snap.volcano }, fresh, snap.life, snap.lifeBlocks);
+        m.setWorld({ n: info.n, height: snap.height, rgba: this.smoothColors(snap.state), cover: snap.cover, state: snap.state, deposit: snap.deposit, ice: snap.ice, temp: snap.temp, volcano: snap.volcano, marks: snap.marks }, fresh, snap.life, snap.lifeBlocks);
       });
     }
     // Quantos pedaços sobem por quadro quem decide é o tempo (3 ms), não a contagem.

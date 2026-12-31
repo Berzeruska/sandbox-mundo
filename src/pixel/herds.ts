@@ -1,6 +1,6 @@
 import { SPECIES, SPECIES_COUNT, SPECIES_IDS, type SpeciesInfo } from '../world/species';
 import { h3 } from './raster';
-import { hasLandArt } from './animals';
+import { FRAME, hasLandArt } from './animals';
 import { animalSprite, BAR, STAIN, type AtlasRect } from './atlas';
 import { SPRITE_FLOATS, type SpriteList } from './renderer';
 import type { Place } from './chart';
@@ -37,6 +37,18 @@ const CARDUME = SPECIES_IDS.indexOf('cardume');
 export function shownCount(population: number, block: number, species: number, sea: boolean): number {
   const n = species === CARDUME ? population / SCHOOL : population;
   return Math.min(sea ? MAX_SEA : MAX_LAND, Math.floor(n + h3(block, species, 911)));
+}
+
+/** Quadro do desenho para o estado do bicho: o passo (4 quadros) e a corrida (2) seguem a fase da pata. */
+function frameOf(a: Member): number {
+  if (a.state === 4) return FRAME.dead;
+  const v = a.other;
+  if (a.state === 5 && v && Math.hypot(v.x - a.x, v.z - a.z) < 1.8) return FRAME.attack;
+  if (a.state === 3 && a.gait < 0.3) return FRAME.eat;
+  if (a.gait <= 0.3) return FRAME.idle;
+  const t = ((a.phase / (2 * Math.PI)) % 1 + 1) % 1;
+  if (a.state === 2 || a.state === 5) return t < 0.5 ? FRAME.run1 : FRAME.run2;
+  return FRAME.walk1 + Math.min(3, Math.floor(t * 4));
 }
 
 export class PixelHerds {
@@ -215,7 +227,7 @@ export class PixelHerds {
         const grown = (clock - a.born) / GROW_SECONDS;
         const baby = grown < 0.75;
         const fade = a.state === 4 ? Math.max(0, Math.min(1, (BODY_SECONDS - (clock - a.died)) / FADE_SECONDS)) : 1;
-        const frame = a.state === 4 ? 4 : a.state === 3 && a.gait < 0.3 ? 3 : a.gait > 0.3 ? (Math.sin(a.phase) > 0 ? 1 : 2) : 0;
+        const frame = frameOf(a);
         const size = T.length ? (T[a.species * TRAIT_COUNT + SIZE_TRAIT] as number) : 1;
         void size;
         const r = this.rects[animalSprite(a.species, frame, baby)] as AtlasRect;

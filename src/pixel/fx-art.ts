@@ -10,6 +10,10 @@ import { Img, rng } from './raster';
 const SMOKE = ['#56564a', '#696e61', '#869287'].map(hex);
 const DUST = ['#8a7c5c', '#a29372', '#bcae8a'].map(hex);
 const FIRE = ['#fff1a0', '#ffd23c', '#ffa22a', '#f06a1c', '#b83a16'].map(hex);
+/** Fumaça dos vídeos de guerra: cinza-esverdeada, mais escura logo depois do estouro. */
+const HAZE = ['#6a6e64', '#80857a', '#999d90'].map(hex);
+const HAZE_DARK = ['#3c3d37', '#4d4f47', '#5f6158'].map(hex);
+const GLOW = ['#e0602a', '#f39a3c', '#ffd27a'].map(hex);
 
 export const PUFF_SIZES = [5, 8, 12, 17, 24, 32] as const;
 export const DUST_SIZES = [6, 10, 15] as const;
@@ -93,7 +97,38 @@ function bolt(seed: number): Img {
   return img;
 }
 
-export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number }
+export const HAZE_SIZES = [10, 16, 24, 34, 46, 60] as const;
+export const CHIP_SIZES = [2, 3, 4, 5] as const;
+
+/**
+ * Fumaça difusa (ordem final, item 3): mancha meio transparente, de borda que se desfaz em degraus de transparência por blocos de 2 × 2
+ * (continua pixel de arte, sem borrão liso). Desenhada por cima de tudo, com mistura: muitas camadas juntas cobrem a cena.
+ */
+function haze(d: number, tones: readonly Rgb[], seed: number, strength = 1): Img {
+  const img = new Img(d, d), r = d / 2;
+  const steps = [0.22, 0.38, 0.55, 0.7].map((a) => Math.round(a * 255 * strength));
+  for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
+    const bx = x >> 1, by = y >> 1;
+    const nx = (bx * 2 + 1 - r) / r, ny = (by * 2 + 1 - r) / r;
+    const q = Math.hypot(nx, ny * 1.08) + vnoise(bx * 0.45, by * 0.45, seed) * 0.32;
+    if (q > 1) continue;
+    const k = q < 0.35 ? 3 : q < 0.6 ? 2 : q < 0.82 ? 1 : 0;
+    const l = -0.5 * nx - 0.7 * ny + vnoise(bx * 0.6, by * 0.6, seed + 3) * 0.35;
+    img.set(x, y, tones[l > 0.3 ? 2 : l > -0.25 ? 1 : 0] as Rgb, steps[k]);
+  }
+  img.ax = Math.floor(r); img.ay = Math.floor(r);
+  return img;
+}
+
+/** Torrão de terra quadrado, escuro, com 1 pixel mais claro no canto de cima. */
+function chip(w: number): Img {
+  const img = new Img(w, w), a = hex('#2e251b'), b = hex('#4a3c2a'), c = hex('#5f5038');
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) img.set(x, y, x === 0 && y === 0 ? c : (x + y) % 3 === 0 ? b : a);
+  img.ax = w >> 1; img.ay = w - 1;
+  return img;
+}
+
+export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number; haze: number; hazeDark: number; glow: number; chip: number; spark: number }
 
 /** Todos os desenhos de efeito, na ordem dos índices (a partir de 0; o atlas soma a base). */
 export function fxArt(): FxArt {
@@ -108,6 +143,11 @@ export function fxArt(): FxArt {
     ember: at([dot(1, 1, hex('#ffb02e'))]),
     rock: at([rock()]),
     bolt: at([bolt(361), bolt(362)]),
+    haze: at(HAZE_SIZES.map((d, i) => haze(d, HAZE, 380 + i))),
+    hazeDark: at(HAZE_SIZES.map((d, i) => haze(d, HAZE_DARK, 390 + i, 1.15))),
+    glow: at(HAZE_SIZES.map((d, i) => haze(d, GLOW, 400 + i, 1.3))),
+    chip: at(CHIP_SIZES.map(chip)),
+    spark: at([dot(1, 1, hex('#f4f1e8'))]),
     list,
   };
 }

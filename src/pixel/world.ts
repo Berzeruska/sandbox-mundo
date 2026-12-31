@@ -1,12 +1,13 @@
-import { CHUNK_CELLS, DETAIL, finePoint, type Place } from './chart';
+import { chunkKey, CHUNK_CELLS, DETAIL, finePoint, type Place } from './chart';
 import type { GlobeRenderer } from '../render/globe-renderer';
 import type { ViewCamera } from '../render/view-camera';
-import { buildAtlas, SHADOW_BASE, type AtlasRect } from './atlas';
+import { buildAtlas, craterSprite, SHADOW_BASE, type AtlasRect } from './atlas';
+import { craterPart, CRATER_SHAPES, MARK_FIELDS } from './crater';
 import type { CoarseWorld } from './fields';
 import { PixelFx } from './fx';
 import { PixelHerds } from './herds';
 import { h3 } from './raster';
-import { PixelRenderer, SPRITE_FLOATS, type ChunkDraw, type GpuChunk } from './renderer';
+import { PixelRenderer, SPRITE_FLOATS, type ChunkDraw, type GpuChunk, type SpriteList } from './renderer';
 import type { FromPixelWorker, ToPixelWorker } from './worker';
 
 /**
@@ -337,7 +338,39 @@ export class PixelWorld {
     if (F.s >= 0.3) this.animals.update(time, paused, cam, this.wind);
     else { this.animals.sprites.count = 0; this.animals.shadows.count = 0; }
     this.fx.update(time, paused, cam, this.wind);
-    this.renderer.draw(cam, width, height, this.visible, a, F.s < SMALL_PLANTS, this.animals.sprites, this.animals.shadows, this.fx.sprites);
+    this.craterDecals(cam);
+    this.renderer.draw(cam, width, height, this.visible, a, F.s < SMALL_PLANTS, this.animals.sprites, this.animals.shadows, this.fx.sprites, this.decals, this.fx.haze);
+  }
+
+  /** Desenhos de chão (crateras): de pé na tela, por cima do chão e por baixo das sombras e das plantas. */
+  readonly decals: SpriteList = { data: new Float32Array(SPRITE_FLOATS * 256), count: 0 };
+  private decalP = { x: 0, y: 0 };
+  private craterDecals(cam: ViewCamera): void {
+    const L = this.decals, m = this.lastWorld?.marks, F = cam.frame();
+    L.count = 0;
+    if (!m || !m.length || F.t > 0.05) return;
+    const n = this.n, nn = n * n;
+    const spots: number[] = [];
+    for (let i = 0; i + MARK_FIELDS <= m.length; i += MARK_FIELDS) {
+      const c = m[i] as number, face = Math.floor(c / nn), rest = c - face * nn;
+      const X = ((rest % n) + 0.5) * DETAIL, Z = (n - 1 - Math.floor(rest / n) + 0.5) * DETAIL;
+      const e = this.entries.get(chunkKey(face, Math.floor(X / CHUNK_CELLS), Math.floor(Z / CHUNK_CELLS)));
+      if (!e || !e.place || e.used !== this.frameNo) continue;
+      const p = e.place;
+      cam.chartToScreen(p[0] + p[2] * X + p[3] * Z, p[1] - p[3] * X + p[2] * Z, this.decalP);
+      const sx = Math.round(this.decalP.x), sy = Math.round(this.decalP.y);
+      if (sx < -500 || sy < -400 || sx > cam.width + 500 || sy > cam.height + 400) continue;
+      const size = m[i + 1] as number, shape = ((m[i + 2] as number) >>> 0) % CRATER_SHAPES;
+      spots.push(sx, sy, craterSprite(size, shape, 0), craterSprite(size, shape, craterPart({ wet: m[i + 3] === 1, snow: m[i + 4] === 1 })));
+    }
+    // A terra revirada de todas primeiro, depois os buracos: a cratera nova cobre a velha, e a terra de uma não tapa o buraco da outra.
+    for (const pass of [2, 3]) for (let k = 0; k < spots.length; k += 4) {
+      const r = this.rects[spots[k + pass] as number] as AtlasRect;
+      if ((L.count + 1) * SPRITE_FLOATS > L.data.length) { const d = new Float32Array(L.data.length * 2); d.set(L.data); (L as { data: Float32Array }).data = d; }
+      const o = L.count * SPRITE_FLOATS, d = L.data;
+      d[o] = spots[k] as number; d[o + 1] = spots[k + 1] as number; d[o + 2] = r.x; d[o + 3] = r.y; d[o + 4] = r.w; d[o + 5] = r.h; d[o + 6] = r.ax; d[o + 7] = r.ay; d[o + 8] = 0; d[o + 9] = 1;
+      L.count++;
+    }
   }
 
   /** Quantos pedaços guardados (medição). */

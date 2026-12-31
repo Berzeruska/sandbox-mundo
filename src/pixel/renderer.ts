@@ -94,10 +94,18 @@ in float vFade;
 uniform highp sampler2D uAtlas;
 uniform int uLod;
 uniform int uShadow;
+uniform int uSoft;
 out vec4 outColor;
 void main() {
   ivec2 g = ivec2(floor(vUv)) >> uLod;
   vec4 c = texelFetch(uAtlas, g, uLod);
+  // Fumaça difusa: meio transparente de verdade, misturada por cima (muitas camadas cobrem a cena).
+  if (uSoft == 1) {
+    float a = c.a * vFade;
+    if (a < 0.02) discard;
+    outColor = vec4(c.rgb, a);
+    return;
+  }
   if (c.a < 0.5) discard;
   // Some aos poucos sem ficar transparente: pixels somem em padrão (pixel de arte não tem meio-tom).
   if (vFade < 0.999) {
@@ -190,6 +198,8 @@ export class PixelRenderer {
   private dyn: Instances & { cap: number };
   private shadowDyn: Instances & { cap: number };
   private fxDyn: Instances & { cap: number };
+  private decalDyn: Instances & { cap: number };
+  private softDyn: Instances & { cap: number };
   private mask: { fbo: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number } | null = null;
   private toView = new Float32Array(9);
   stats = { chunks: 0, sprites: 0, drawCalls: 0, gpuBytes: 0 };
@@ -213,6 +223,8 @@ export class PixelRenderer {
     this.dyn = { ...this.instances(null, 4096), cap: 4096 };
     this.shadowDyn = { ...this.instances(null, 1024), cap: 1024 };
     this.fxDyn = { ...this.instances(null, 2048), cap: 2048 };
+    this.decalDyn = { ...this.instances(null, 256), cap: 256 };
+    this.softDyn = { ...this.instances(null, 2048), cap: 2048 };
   }
 
   setAtlas(a: Atlas): void {
@@ -358,7 +370,7 @@ export class PixelRenderer {
   /**
    * Um quadro. `alpha` &lt; 1 na passagem para o globo (o globo já está desenhado por baixo). `bigOnly`: de longe, sem capim nem flor.
    */
-  draw(cam: ViewCamera, w: number, h: number, chunks: readonly ChunkDraw[], alpha: number, bigOnly: boolean, animals: SpriteList, shadows: SpriteList, effects: SpriteList | null = null): void {
+  draw(cam: ViewCamera, w: number, h: number, chunks: readonly ChunkDraw[], alpha: number, bigOnly: boolean, animals: SpriteList, shadows: SpriteList, effects: SpriteList | null = null, decals: SpriteList | null = null, soft: SpriteList | null = null): void {
     const gl = this.gl, F = cam.frame();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
@@ -412,6 +424,13 @@ export class PixelRenderer {
         this.stats.sprites += n; this.stats.drawCalls++;
       }
     };
+    // 1b. Desenhos de chão (crateras), por cima do chão, na ordem em que vieram.
+    if (decals?.count) {
+      gl.uniform1i(su.uShadow ?? null, 0);
+      gl.uniform1f(su.uFade ?? null, alpha);
+      gl.uniform1i(su.uMode ?? null, 1);
+      this.drawDynamic(this.decalDyn, decals);
+    }
     // 2. Sombras: máscara, e o chão escurecido uma vez.
     const mk = this.ensureMask(w, h);
     gl.bindFramebuffer(gl.FRAMEBUFFER, mk.fbo);
@@ -448,6 +467,16 @@ export class PixelRenderer {
     // Efeitos (fogo, fumaça, explosão): os de chão ordenados pelo pé, os de cima na frente de tudo.
     if (effects?.count) { gl.uniform1i(su.uMode ?? null, 1); this.drawDynamic(this.fxDyn, effects); }
     gl.disable(gl.DEPTH_TEST);
+    // 4. Fumaça difusa por cima de tudo, na ordem em que veio (a mais nova por cima).
+    if (soft?.count) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1i(su.uSoft ?? null, 1);
+      gl.uniform1i(su.uMode ?? null, 1);
+      this.drawDynamic(this.softDyn, soft);
+      gl.uniform1i(su.uSoft ?? null, 0);
+      gl.disable(gl.BLEND);
+    }
     gl.bindVertexArray(null);
   }
 

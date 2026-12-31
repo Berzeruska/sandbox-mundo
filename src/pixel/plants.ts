@@ -7,7 +7,8 @@ import { Img, rng } from './raster';
  */
 export const PLANT_KINDS = ['acacia', 'baobab', 'pine', 'snowPine', 'oak', 'midTree', 'tropical', 'palm', 'mangrove', 'cactusTall', 'cactusLow', 'shrub', 'berryShrub', 'desertShrub', 'tundraShrub', 'moss', 'tallGrass', 'flowers', 'savannaGrass', 'reedClump', 'rock', 'sandRock', 'boulder'] as const;
 export type PlantKind = (typeof PLANT_KINDS)[number];
-export const PLANT_STATES = ['adult', 'young', 'dry', 'burned'] as const;
+/** `fallen`: árvore derrubada pelo impacto, deitada com a copa seca; `stump`: toco quebrado (ordem final, item 4). */
+export const PLANT_STATES = ['adult', 'young', 'dry', 'burned', 'fallen', 'stump'] as const;
 export type PlantState = (typeof PLANT_STATES)[number];
 export const PLANT_VARIANTS = 3;
 
@@ -291,6 +292,8 @@ function rock(v: number, s: number, tones: readonly Rgb[], W0: number, H0: numbe
 
 /** O desenho de uma planta (ou pedra) num estado. A muda é a mesma espécie com cerca de metade do tamanho. */
 export function plantArt(kind: PlantKind, state: PlantState, v: number): Img {
+  if (state === 'fallen') return fallen(plantArt(kind, 'dry', v));
+  if (state === 'stump') return stump(plantArt(kind, 'burned', v));
   const s = state === 'young' ? 0.55 : 1;
   switch (kind) {
     case 'acacia': return acacia(state, v, s);
@@ -321,6 +324,34 @@ export function plantArt(kind: PlantKind, state: PlantState, v: number): Img {
 
 /** Sombra de cada desenho no chão: largura da mancha em relação ao desenho e quanto ela desce. */
 export interface ShadowShape { rx: number; ry: number; dx: number; dy: number }
+
+/** A árvore deitada: o desenho girado 90° (a copa para a direita), com o pé do tronco à esquerda, no chão. */
+function fallen(src: Img): Img {
+  const b = src.bounds(), w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1;
+  const o = new Img(h, w);
+  for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+    if (!src.filled(x, y)) continue;
+    // (x, y) → coluna = distância do pé (de baixo para cima vira da esquerda para a direita), linha = x.
+    const c = src.get(x, y);
+    o.set(b.y1 - y, x - b.x0, c);
+  }
+  o.ax = 0; o.ay = Math.min(w - 1, src.ax - b.x0 + 1);
+  return o;
+}
+
+/** O toco: só a parte de baixo do tronco queimado, quebrada em ponta. */
+function stump(src: Img): Img {
+  const b = src.bounds(), keep = Math.min(6, b.y1 - b.y0 + 1), w = b.x1 - b.x0 + 1;
+  const o = new Img(w, keep);
+  for (let y = 0; y < keep; y++) for (let x = 0; x < w; x++) {
+    const sx = b.x0 + x, sy = b.y1 - keep + 1 + y;
+    if (!src.filled(sx, sy)) continue;
+    if (y === 0 && (x + sy) % 2 === 0) continue;
+    o.set(x, y, src.get(sx, sy));
+  }
+  o.ax = src.ax - b.x0; o.ay = keep - 1;
+  return o;
+}
 
 export function plantShadow(kind: PlantKind, img: Img): ShadowShape | null {
   const b = img.bounds(), w = b.x1 - b.x0 + 1;

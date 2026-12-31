@@ -2,8 +2,19 @@
 
 Atualizado em: **2026-12-30**, branch `marco-3`. **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
 Jogo: **https://berzeruska.github.io/sandbox-mundo/** · Prévia: **https://berzeruska.github.io/sandbox-mundo/previa/atual/**
-O Claude Code reescreve este arquivo ao fim de cada tarefa. Se outro documento disser outra coisa sobre "onde
-estamos", vale este.
+
+## MODO CONTÍNUO (ordem final do usuário, 2026-12-30): `docs/ORDEM-FINAL.md`
+Passar por tudo (Fase 1 visual → Lovecraft → M4 → M5 → M6 → M7 → M8) sem esperar aceite. Decisões em **`docs/revisao-final.md`**.
+Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shots.mjs` (capturas; aceita `cell` fixo e `pre`),
+`scripts/firefox/burst.mjs` (explosão em sequência). Compositor sem tela e `vite --port 5199` precisam estar de pé (LEIAME de `scripts/firefox`).
+
+### Fase 1, conserto do visual (fecha o M3) — em andamento
+- [~] 1. Bichos redesenhados em grade (`src/pixel/beasts-art.ts`), 10 quadros + filhote, teste de peça única. Revisor: rodada 2 com
+  diferenças (alargar cervo/antílope/rena, separar cervo de antílope, galhada do alce, bicho sob a copa na taiga). **Próximo: rodada 3.**
+- [~] 2. Cratera como objeto (`marks` na simulação → `src/pixel/crater.ts`, desenho de chão no atlas). Falta revisor.
+- [~] 3. Explosão e fumaça difusa (camada transparente; `FX_TUNING` em `src/data/visual.ts`). Falta revisor.
+- [~] 4. Árvore caída/toco/queimada no impacto. Falta captura de conferência.
+- [ ] 5. Fogo · [ ] 6. Globo liso · [ ] 7. Divisas e rios · [ ] 8. Folha das 14 cenas no jogo · [ ] 9. Interface medieval em pixel
 
 ## Bloco "pixel 2D" (decisão do usuário, 2026-12-30): **T1 a T6 e T8 feitas; a T7 espera o usuário validar a folha da T3**
 O 3D de perto acabou: do chão até o globo o jogo passa a ser pixel 2D, com a aparência dos vídeos de referência do usuário
