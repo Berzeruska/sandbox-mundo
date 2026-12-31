@@ -93,6 +93,7 @@ export const ITEMS: readonly MenuItem[] = [
   { id: 'chronicle', category: 'mundo', label: 'Crônica', icon: '📜', kind: 'action', available: true },
   { id: 'debug', category: 'mundo', label: 'Dados', icon: '🐞', kind: 'action', available: true },
   { id: 'sound', category: 'mundo', label: 'Som', icon: '🔊', kind: 'toggle', available: true },
+  { id: 'nightLayer', category: 'mundo', label: 'Noite e estações', icon: '🌙', kind: 'toggle', available: true },
 ];
 
 /**
@@ -171,7 +172,7 @@ export type MenuEffect =
   | { type: 'view'; id: string | null };
 
 /** Nuvens começam ligadas (T10). */
-export const INITIAL_MENU: MenuState = { open: false, category: 'relevo', active: 'move', view: null, toggles: ['cloudsLayer', 'sound'] };
+export const INITIAL_MENU: MenuState = { open: false, category: 'relevo', active: 'move', view: null, toggles: ['cloudsLayer', 'sound', 'nightLayer'] };
 
 /** Poder = pincel ou desastre: entra no "um efeito por vez" com as visões. */
 function isPower(item: MenuItem | undefined): boolean {

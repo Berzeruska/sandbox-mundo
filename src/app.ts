@@ -2,6 +2,7 @@ import { isolationReloads } from './ui/isolation';
 import { ecoSkip } from './render/eco';
 import { drawSky } from './render/sky';
 import { falloff, Sound } from './audio/sound';
+import { seasonGrade } from './pixel/seasons';
 /** Lua andando de longe: a camada de cima a cada tantos ms, por até tantos ms depois do último movimento. */
 const SKY_MS = 100, SKY_IDLE_MS = 60_000;
 import { quatFromAxisAngle, quatMultiply, quatNormalize } from './core/quat';
@@ -34,7 +35,7 @@ import { DEFAULT_PLATE_RATE, MAX_PLATE_RATE, RIDGE_DEPTH } from './world/tectoni
 import { advanceDisplayTick, MAX_SHADER_PLATES, rotate } from './render/plate-motion';
 import type { PlateMotionUniforms } from './render/globe-renderer';
 import { BIOME_INFO, Biome } from './world/biomes';
-import { BASE_TICKS_PER_SECOND, MAQUETE_PACE } from './core/time';
+import { BASE_TICKS_PER_SECOND, MAQUETE_PACE, TICKS_PER_YEAR } from './core/time';
 import { CLOCK_POST_MS } from './sim/core';
 import { GlobeRenderer } from './render/globe-renderer';
 import { PixelWorld } from './pixel/world';
@@ -205,6 +206,10 @@ export class App {
   private skyAt = 0;
   /** Som (M8, `src/audio/sound.ts`). */
   private sound = new Sound();
+  /** Noite e estações de perto (M8), ligadas de início. */
+  private nightOn = true;
+  /** Para as capturas e o teste manual: fixa (outono, inverno, noite) no lugar da conta. */
+  gradeOverride: [number, number, number] | null = null;
   private lastTime = 0;
   /** `sim.receiveMs` no quadro anterior (o que chegou do worker entre dois quadros). */
   private lastReceiveMs = 0;
@@ -308,6 +313,7 @@ export class App {
         },
         onToggle: (id, on) => {
           if (id === 'sound') this.sound.setEnabled(on);
+          if (id === 'nightLayer') this.nightOn = on;
           if (id === 'cloudsLayer') {
             if (this.renderer) this.renderer.clouds = on ? 1 : 0;
             this.cloudsOn = on;
@@ -1386,6 +1392,9 @@ export class App {
         if (this.maqueteDrawn) this.restoreGlobeState(renderer.context);
         renderer.draw(this.camera, this.motion.uniforms);
       }
+      // Estações pelo mês do jogo e pela latitude do centro da tela; noite no ciclo de tempo real (M8, `src/pixel/seasons.ts`).
+      const c = this.camera.centerPoint();
+      this.maquete.renderer.grade = this.gradeOverride ?? seasonGrade(this.clock.tick % TICKS_PER_YEAR, Math.asin(Math.max(-1, Math.min(1, c[1] as number))), performance.now() / 1000, this.nightOn);
       this.maquete.draw(this.camera, renderer.canvas.width, renderer.canvas.height, performance.now() / 1000, this.clock.speed === 0);
       this.maqueteDrawn = true;
       this.drawOverlay();

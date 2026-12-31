@@ -39,13 +39,52 @@ void main() {
   vUv = aUv;
 }`;
 
+/** Estações e noite (M8): o mesmo ajuste de cor no chão e nos desenhos (uma cópia só). */
+const GRADE = `
+// Estações e noite (M8): ajuste de cor no fim, igual para o chão e os desenhos. uGrade = (outono, inverno, noite), de 0 a 1.
+// Outono: o verde puxa para laranja e marrom, em manchas (k varia por lugar); inverno: o verde e a terra clareiam para a neve;
+// noite: tudo azulado e escuro, menos o que é quente e claro (janela acesa, fogo, brasa), que continua aceso.
+uniform vec3 uGrade;
+vec3 grade(vec3 c, float k, float sprite) {
+  if (uGrade.x + uGrade.y + uGrade.z < 0.001) return c;
+  // Aceso: vermelho quase no máximo (janela, miolo do fogo) ou laranja-avermelhado (chama, brasa); o trigo e a palha não.
+  float warm = max(smoothstep(0.93, 0.99, c.r) * step(c.b, 0.75), smoothstep(0.66, 0.5, c.g / max(c.r, 0.01)) * smoothstep(0.55, 0.7, c.r));
+  float lum = dot(c, vec3(0.3, 0.59, 0.11));
+  float green = clamp((c.g - max(c.r, c.b)) * 10.0, 0.0, 1.0);
+  vec3 fall = mix(vec3(lum * 1.45, lum * 0.95, lum * 0.5), vec3(lum * 1.2, lum * 0.7, lum * 0.42), k);
+  c = mix(c, fall, green * uGrade.x * (0.6 + 0.4 * k) * mix(0.55, 1.0, sprite));
+  // Neve: todo o chão que não é água fica quase branco-acinzentado; as copas ficam claras, mas o escuro (tronco, sombra,
+  // pinheiro fechado) continua lendo; a água fica azul-petróleo apagada.
+  float water = clamp((c.b - max(c.r, c.g)) * 5.0, 0.0, 1.0);
+  float earth = clamp(1.0 - abs(c.r - c.g) * 3.0, 0.0, 1.0) * step(c.b, c.g);
+  float straw = clamp((min(c.r, c.g) - c.b) * 3.0, 0.0, 1.0) * step(c.g, c.r) * (1.0 - warm);
+  vec3 snow = vec3(0.84, 0.86, 0.87) * (0.86 + 0.25 * lum);
+  // Nos desenhos só o verde (copa, mato) e a palha clara do telhado; madeira, gente e bicho ficam com a cor deles.
+  float cover = mix(0.92 * step(0.14, lum), max(green, straw * 0.85 * smoothstep(0.45, 0.6, lum)), sprite) * (1.0 - water);
+  // Desenho (copa, telhado): vira neve guardando o claro e o escuro dele, para a copa e a sombra continuarem lendo.
+  vec3 tone = mix(snow, vec3(0.78, 0.82, 0.86) * (0.45 + 1.6 * lum), sprite);
+  c = mix(c, min(tone, vec3(0.95)), uGrade.y * cover * mix(1.0, 0.9, sprite));
+  c = mix(c, vec3(lum * 0.7, lum * 1.0, lum * 1.05) + vec3(0.02, 0.06, 0.07), uGrade.y * water * 0.7);
+  // Noite: tira a cor e escurece por igual (o azul do rio e o amarelo do trigo também); o aceso continua aceso.
+  float l2 = dot(c, vec3(0.3, 0.59, 0.11));
+  float wet = clamp((c.b - max(c.r, c.g)) * 4.0, 0.0, 1.0);
+  vec3 dark = mix(c, vec3(l2), 0.55 + 0.35 * wet) * mix(vec3(0.30, 0.34, 0.50), vec3(0.32, 0.38, 0.46), wet) * (1.0 - 0.25 * smoothstep(0.35, 0.6, l2)) + vec3(0.008, 0.012, 0.035);
+  return mix(c, mix(dark, c * 1.05, warm), uGrade.z);
+}
+float spots(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float a = fract(sin(dot(i, vec2(12.9898, 78.233))) * 43758.5453), b = fract(sin(dot(i + vec2(1, 0), vec2(12.9898, 78.233))) * 43758.5453);
+  float c = fract(sin(dot(i + vec2(0, 1), vec2(12.9898, 78.233))) * 43758.5453), d = fract(sin(dot(i + vec2(1, 1), vec2(12.9898, 78.233))) * 43758.5453);
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+`;
+
 const GROUND_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uTex;
 uniform float uAlpha;
-out vec4 outColor;
-void main() { outColor = vec4(texture(uTex, vUv).rgb, uAlpha); }`;
+out vec4 outColor;${GRADE}void main() { outColor = vec4(grade(texture(uTex, vUv).rgb, spots(gl_FragCoord.xy / 90.0), 0.0), uAlpha); }`;
 
 const SPRITE_VS = `#version 300 es
 in vec2 aCorner;
@@ -96,15 +135,14 @@ uniform int uLod;
 uniform int uShadow;
 uniform int uSoft;
 uniform int uGhost;
-out vec4 outColor;
-void main() {
+out vec4 outColor;${GRADE}void main() {
   ivec2 g = ivec2(floor(vUv)) >> uLod;
   vec4 c = texelFetch(uAtlas, g, uLod);
   // Fumaça difusa: meio transparente de verdade, misturada por cima (muitas camadas cobrem a cena).
   if (uSoft == 1) {
     float a = c.a * vFade;
     if (a < 0.02) discard;
-    outColor = vec4(c.rgb, a);
+    outColor = vec4(grade(c.rgb, 0.5, 1.0), a);
     return;
   }
   if (c.a < 0.5) discard;
@@ -118,7 +156,8 @@ void main() {
     float b = float(h & 1023u) / 1024.0;
     if (b > vFade) discard;
   }
-  outColor = uShadow == 1 ? vec4(1.0) : vec4(c.rgb, 1.0);
+  // A cor de cada desenho varia com o lugar dele no atlas (cada árvore muda de cor do seu jeito no outono).
+  outColor = uShadow == 1 ? vec4(1.0) : vec4(grade(c.rgb, spots(floor(vUv / 20.0) * 0.73), 1.0), 1.0);
 }`;
 
 const SHADE_VS = `#version 300 es
@@ -191,6 +230,8 @@ export interface ChunkDraw { c: GpuChunk; level: number; place: Place; corner: F
 export class PixelRenderer {
   private ground: WebGLProgram;
   private sprite: WebGLProgram;
+  /** Estações e noite (M8): outono, inverno e noite, de 0 a 1 (`src/pixel/seasons.ts`). */
+  grade: [number, number, number] = [0, 0, 0];
   private shade: WebGLProgram;
   private gu: Record<string, WebGLUniformLocation | null>;
   private su: Record<string, WebGLUniformLocation | null>;
@@ -392,6 +433,7 @@ export class PixelRenderer {
     gl.uniform1f(u.uRadius ?? null, cam.radius());
     gl.uniform1f(u.uMorph ?? null, F.t);
     gl.uniform1f(u.uAlpha ?? null, alpha);
+    gl.uniform3f(u.uGrade ?? null, this.grade[0], this.grade[1], this.grade[2]);
     gl.uniform1i(u.uTex ?? null, 0);
     gl.activeTexture(gl.TEXTURE0);
     for (const it of chunks) {
@@ -410,6 +452,7 @@ export class PixelRenderer {
     const su = this.su;
     this.flatUniforms(su, cam, w, h);
     gl.uniform1f(su.uScale ?? null, F.s);
+    gl.uniform3f(su.uGrade ?? null, this.grade[0], this.grade[1], this.grade[2]);
     gl.uniform1i(su.uAtlas ?? null, 0);
     gl.uniform1i(su.uLod ?? null, lod);
     gl.bindTexture(gl.TEXTURE_2D, this.atlas);

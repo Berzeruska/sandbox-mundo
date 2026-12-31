@@ -39,6 +39,7 @@ const ICONS: Record<string, readonly string[]> = {
   puzzle: ['............', '.oooo.oooo..', '.oggoooggo..', '.oggggggggo.', '.ooggggggggo', 'ogggggggggo.', 'ogggggggggo.', '.ooggggggoo.', '.oggggggggo.', '.oggoooggo..', '.oooo.oooo..', '............'],
   gem: ['............', '...oooooo...', '..occwwcco..', '.occwccwcco.', 'oooooooooooo', 'occcccccccco', '.occcccccco.', '..occcccco..', '...occcco...', '....occo....', '.....oo.....', '............'],
   map: ['............', 'oooo.oooo...', 'oyyyooyyyooo', 'oyyRyoyyyyyo', 'oyyyRyRyyyyo', 'oyyyyRyRyyyo', 'oyyyyyyyRyyo', 'oyyyyyyyyRyo', 'oyyyyoyyyyRo', 'oooyyooyyyyo', '...oooo.oooo', '............'],
+  moon: ['............', '....oooo....', '..ooYYYoo...', '.oYYYoo.....', '.oYYo.......', 'oYYYo.......', 'oYYYo.......', 'oYYYYo......', '.oYYYYoo..o.', '.ooYYYYYoo..', '...ooYYoo...', '.....oo.....'],
   speaker: ['............', '.....o......', '....oko...o.', '...okko.o..o', 'oooKkko..o.o', 'okkKkko..o.o', 'okkKkko..o.o', 'oooKkko..o.o', '...okko.o..o', '....oko...o.', '.....o......', '............'],
   cloud: ['............', '............', '....oooo....', '...owwwwo...', '..owwwwwwoo.', '.owwwwwwwwwo', 'owwwwwwwwwwo', 'owwwwwwwwwwo', 'oSwwwwwwwwSo', '.oSSSSSSSSo.', '..oooooooo..', '............'],
   egg: ['............', '....oooo....', '...owwwwo...', '..owwwwwwo..', '..owwwwwwo..', '.ooyyooyyoo.', 'oyyyyyyyyyyo', 'oyyoyyyyoyyo', 'oyyyyrryyyyo', '.oyyyyyyyyo.', '..oooooooo..', '............'],
@@ -62,7 +63,7 @@ const FROM_EMOJI: Record<string, string> = {
   '⏱️': 'clock', '⏱': 'clock', '⛰️': 'mountain', '⛰': 'mountain', '🌋': 'volcano', '🌍': 'globe', '🌡️': 'thermo', '🌡': 'thermo', '🐾': 'paw', '🪐': 'planet',
   '⏸': 'pause', '▶': 'play', '⏩': 'ffwd', '⏭': 'skip', '🚀': 'rocket', '✋': 'hand', '⛏️': 'pick', '⛏': 'pick', '💧': 'drop', '❄️': 'snow', '❄': 'snow',
   '🔥': 'fire', '💥': 'boom', '🌊': 'wave', '🏜️': 'desert', '🏜': 'desert', '🌧️': 'rain', '🌧': 'rain', '🌀': 'cyclone', '⚡': 'bolt', '☄️': 'meteor', '☄': 'meteor',
-  '🌪️': 'tornado', '🌪': 'tornado', '🎲': 'dice', '📈': 'chart', '🧩': 'puzzle', '💎': 'gem', '🗺️': 'map', '🗺': 'map', '🔊': 'speaker', '☁️': 'cloud', '☁': 'cloud', '🐣': 'egg',
+  '🌪️': 'tornado', '🌪': 'tornado', '🎲': 'dice', '📈': 'chart', '🧩': 'puzzle', '💎': 'gem', '🗺️': 'map', '🗺': 'map', '🔊': 'speaker', '🌙': 'moon', '☁️': 'cloud', '☁': 'cloud', '🐣': 'egg',
   '💀': 'skull', '🎥': 'camera', '🧬': 'dna', '🐞': 'bug', '🧭': 'compass', '✕': 'close', '☰': 'menu', '⚠️': 'warn', '⚠': 'warn', '🕯️': 'candle', '🕯': 'candle',
   '✝️': 'cross', '✝': 'cross', '🌱': 'sprout', '✓': 'check', '🏝️': 'island', '🏝': 'island',
 };

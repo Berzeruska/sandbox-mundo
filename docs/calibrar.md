@@ -154,3 +154,15 @@ Em `src/data/war.ts`, a doutrina "batalha profunda" (só com tanques, planície 
 | `SOUND.shots` / `shotsPerSecond` | volume de cada tiro e quantos por segundo numa batalha cheia à vista | 0–0,5 / 2–20 |
 | `SOUND.boom` / `thunder` | volume do estrondo (impacto, bomba, vulcão, terremoto) e do trovão | 0,2–1 |
 | `falloff(…, reach)` | até que distância do centro da tela (radianos) um estrondo se ouve | 0,2–0,8 |
+
+## Noite e estações (M8) — `src/pixel/seasons.ts` e `grade` em `src/pixel/renderer.ts`
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `NIGHT.cycle` | segundos de tempo real de um dia inteiro de perto | 120–600 |
+| `NIGHT.from` / `to` | parte do ciclo que é noite (0 a 1) | 0,5–0,95 |
+| `NIGHT.fade` | quanto dura o anoitecer e o amanhecer (fração do ciclo) | 0,03–0,15 |
+| `NIGHT.strength` | quão escura fica a noite (1 = o máximo do ajuste) | 0,5–1 |
+| `bump(m, 9.5, 1.8)` / `bump(m, 0.5, 1.8)` | mês do pico do outono e do inverno no norte, e quantos meses cada um dura para cada lado | pico livre / 1–3 |
+| latitudes 20°–35° (outono) e 38°–50° (neve) | a partir de onde há outono e neve | 10°–60° |
+| `grade()` no shader | as cores: laranja/marrom do outono, branco-acinzentado da neve, azul-escuro da noite | à vista |

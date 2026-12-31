@@ -236,6 +236,14 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 - **Limite de tempo do teste de 12.000 anos (T13) subiu de 180 s para 300 s.** Só o relógio: sozinho cada semente leva 89–114 s, e na
   verificação inteira em paralelo passava de 180 s (o commit recusava). Nenhuma conferência do teste mudou.
 
+- **Noite e estações de perto** (decididas pelos vídeos: o do tanque mostra a mesma ponte no outono, no inverno com neve e de noite).
+  Estações pelo **mês do jogo e pelo hemisfério** da latitude do centro da tela: outono de set a nov no norte, neve de dez a fev longe do
+  equador (a partir de ~40°); nos trópicos nada muda. A **noite** vem num ciclo de **4 minutos de tempo real**, porque o dia do jogo passa
+  rápido demais para se ver: azulado e escuro, com as janelas e o fogo acesos. É só cor no fim do desenho (um ajuste no shader, igual para
+  o chão e os desenhos); a simulação não muda. Botão "Noite e estações" no menu Mundo, ligado de início. **Alternativas:** estação na
+  simulação (neve que se acumula, folha que cai), noite pelo dia do jogo ou com luzes de verdade. **Motivo:** (a) e (d): o ajuste de cor
+  é o que se vê nos vídeos, tem custo quase zero e sai com um botão.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
@@ -289,3 +297,4 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).
+| Noite e estações (M8) | 2 | rodada 1: no inverno as copas continuavam verdes, o chão ficava menta e o rio azul; à noite o rio e o trigo ficavam claros. Rodada 2 passou. Menores: laranja um pouco vivo, madeira saturada no inverno, sem halo em volta do fogo à noite |

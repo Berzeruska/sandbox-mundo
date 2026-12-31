@@ -37,7 +37,7 @@ describe('menu de ferramentas: conteúdo', () => {
     expect(itemsOf('tempo').map((i) => i.speed)).toEqual([0, 1, 2, 5, 20, 'max']);
   });
 
-  it('Desastres: os 10 desastres (o raio entrou na R3, meteoro e tempestade de areia na C12), a frequência e "Ver tensão" (sem a lista, R2); Clima tem "Temperatura", "Ver biomas" e "Nuvens"; Geologia tem "Ver placas", "Ver recursos" e "Velocidade"; Mundo tem Novo mundo, Crônica (M5), Dados e Som (M8, ligado de início)', () => {
+  it('Desastres: os 10 desastres (o raio entrou na R3, meteoro e tempestade de areia na C12), a frequência e "Ver tensão" (sem a lista, R2); Clima tem "Temperatura", "Ver biomas" e "Nuvens"; Geologia tem "Ver placas", "Ver recursos" e "Velocidade"; Mundo tem Novo mundo, Crônica (M5), Dados, Som e Noite e estações (M8, ligados de início)', () => {
     expect(itemsOf('desastres').map((i) => [i.label, i.available])).toEqual([
       ['Terremoto', true],
       ['Vulcão', true],
@@ -54,7 +54,7 @@ describe('menu de ferramentas: conteúdo', () => {
     ]);
     expect(itemsOf('clima').map((i) => [i.label, i.available])).toEqual([['Temperatura', true], ['Ver biomas', true], ['Nuvens', true]]);
     expect(itemsOf('geologia').map((i) => [i.label, i.available])).toEqual([['Ver placas', true], ['Ver recursos', true], ['Velocidade', true]]);
-    expect(itemsOf('mundo').map((i) => i.label)).toEqual(['Novo mundo', 'Crônica', 'Dados', 'Som']);
+    expect(itemsOf('mundo').map((i) => i.label)).toEqual(['Novo mundo', 'Crônica', 'Dados', 'Som', 'Noite e estações']);
   });
 });
 
@@ -115,7 +115,7 @@ describe('um efeito por vez (decisão do usuário, 2026-10-19): pincéis, desast
     const s0 = { ...INITIAL_MENU, active: 'raise', open: true, category: 'geologia' as const };
     const a = selectItem(s0, 'platesLayer');
     expect(a.effect).toEqual({ type: 'view', id: 'platesLayer' });
-    expect(a.state).toMatchObject({ open: false, active: 'move', view: 'platesLayer', toggles: ['cloudsLayer', 'sound'] });
+    expect(a.state).toMatchObject({ open: false, active: 'move', view: 'platesLayer', toggles: ['cloudsLayer', 'sound', 'nightLayer'] });
   });
 
   it('escolher outra visão substitui a anterior; tocar na selecionada desliga', () => {
@@ -150,7 +150,7 @@ describe('um efeito por vez (decisão do usuário, 2026-10-19): pincéis, desast
     const a = selectItem(openMenu(INITIAL_MENU, 'geologia'), 'platesLayer');
     const b = selectItem(openMenu({ ...a.state, active: 'raise' }, 'clima'), 'cloudsLayer');
     expect(b.effect).toEqual({ type: 'toggle', id: 'cloudsLayer', on: false });
-    expect(b.state).toMatchObject({ view: 'platesLayer', active: 'raise', toggles: ['sound'] });
+    expect(b.state).toMatchObject({ view: 'platesLayer', active: 'raise', toggles: ['sound', 'nightLayer'] });
   });
 });
 
