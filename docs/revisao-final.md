@@ -85,7 +85,7 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   face; consertar pede janela que atravesse a aresta). Registrado em `docs/bugs.md`.
 
 ### 9. Interface medieval em pixel
-- **Ficou:** fonte Pixelify Sans (OFL, `docs/decisoes.md`); 47 ícones desenhados em grade de 12 × 12 (`src/ui/pixel-icons.ts`) no lugar de
+- **Ficou:** fonte Jersey 10 (OFL, `docs/decisoes.md`; a Pixelify Sans saiu na revisão 1: o 5 parecia S); 47 ícones desenhados em grade de 12 × 12 (`src/ui/pixel-icons.ts`) no lugar de
   todos os emojis (um emoji sem desenho continua como texto, para nada sumir); painéis de madeira escura, borda laranja em degrau de pixel,
   destaque amarelo, cantos retos. Layout, funções e tamanhos de toque iguais. **Alternativa:** reaproveitar o painel verde-escuro do vídeo
   (a ordem pede laranja e amarelo medieval). **Motivo:** ordem, item 9.
@@ -108,3 +108,5 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Globo | 2 | **sem diferença grosseira** | (menores: areia ~10% mais escura; textura miúda) |
 | Divisas e rios | 1 | diferenças grosseiras | praia em serrote, blocos de areia, lagoas em losango, rio reto |
 | Divisas e rios | 2 | diferenças grosseiras | espinho de água na foz; rio curto reto como canal |
+| Interface | 1 | diferenças grosseiras | dígitos ambíguos na fonte (5/S, 2/Z) → Jersey 10 |
+| Divisas e rios | 3 | diferenças grosseiras | rio curto reto no div4 (o resto passou) |

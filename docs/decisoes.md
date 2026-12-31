@@ -1461,7 +1461,7 @@ determinismo. A simulação não mudou.
   junto do risco registrado na T2 (3 ajudantes da vista de perto).
 
 
-## 2026-12-30 — Fonte em pixel: Pixelify Sans (ordem final, item 9)
-- **Decisão:** a interface usa a fonte **Pixelify Sans** (SIL Open Font License 1.1), arquivo `public/fonts/PixelifySans.ttf` (~79 KB) com a licença ao lado (`OFL-PixelifySans.txt`). Não é pacote npm: é um arquivo servido junto do jogo.
-- **Motivo:** a ordem pede fonte em pixel de licença livre com os acentos do português; a Pixelify Sans tem latim completo (á, ã, ç, õ...) e fica legível nos tamanhos da interface.
-- **Alternativas descartadas:** Press Start 2P (larga demais para os rótulos), Silkscreen (só caixa alta, pior de ler), desenhar uma fonte própria (muito trabalho para o mesmo resultado).
+## 2026-12-30 — Fonte em pixel: Jersey 10 (ordem final, item 9)
+- **Decisão:** a interface usa a fonte **Jersey 10** (SIL Open Font License 1.1), arquivo `public/fonts/Jersey10.ttf` (~78 KB) com a licença ao lado (`OFL-Jersey10.txt`). Não é pacote npm: é um arquivo servido junto do jogo. `size-adjust: 128%` a põe no tamanho que a interface já usava.
+- **Motivo:** a ordem pede fonte em pixel de licença livre com os acentos do português; a Jersey 10 tem latim completo e dígitos claros.
+- **Alternativas descartadas:** Pixelify Sans (usada primeiro: o 5 parecia S e o Z parecia 2, o revisor reprovou), VT323 (de terminal, larga), Press Start 2P (larga demais), Silkscreen (só caixa alta).

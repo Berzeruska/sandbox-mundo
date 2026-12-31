@@ -1,9 +1,10 @@
-/* Fonte em pixel com acentos do português: Pixelify Sans (SIL OFL 1.1, public/fonts/OFL-PixelifySans.txt). */
+/* Fonte em pixel com acentos do português: Jersey 10 (SIL OFL 1.1, public/fonts/OFL-Jersey10.txt). Ela é miúda no mesmo corpo:
+   `size-adjust` a deixa do tamanho que a interface já usava (layout e toque iguais). */
 @font-face {
-  font-family: 'Pixelify Sans';
-  src: url('/fonts/PixelifySans.ttf') format('truetype');
-  font-weight: 400 700;
+  font-family: 'Jersey 10';
+  src: url('/fonts/Jersey10.ttf') format('truetype');
   font-display: swap;
+  size-adjust: 128%;
 }
 
 html,
@@ -12,7 +13,7 @@ body {
   height: 100%;
   background: #02030a;
   color: #f4e6c4;
-  font-family: 'Pixelify Sans', system-ui, sans-serif;
+  font-family: 'Jersey 10', system-ui, sans-serif;
   overscroll-behavior: none;
   touch-action: none;
   user-select: none;
@@ -822,7 +823,7 @@ body {
 
 /* ---- Tema medieval em pixel (ordem final, item 9): madeira escura, borda laranja e amarela em degrau de pixel, cantos retos. ----
    Só a aparência muda: layout, funções e tamanhos de toque ficam os mesmos. */
-.hud, .hud button, .hud input, .hud select, .dis-toast, .panel, .modal { font-family: 'Pixelify Sans', system-ui, sans-serif; }
+.hud, .hud button, .hud input, .hud select, .dis-toast, .panel, .modal { font-family: 'Jersey 10', system-ui, sans-serif; }
 .hud *, .dis-toast, .hud { border-radius: 0 !important; }
 .hud button, .dis-toast {
   border: 2px solid #8a4b16;

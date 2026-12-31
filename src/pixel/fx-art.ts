@@ -14,6 +14,9 @@ const DUST = ['#8a7c5c', '#a29372', '#bcae8a'].map(hex);
 const FLASH_TONES = ['#fffdf2', '#fff1a0', '#ffc94a', '#f0782a'].map(hex);
 const HAZE = ['#5f5b4e', '#736e60', '#8a8576'].map(hex);
 const HAZE_DARK = ['#3e3b32', '#4b473c', '#5a5648'].map(hex);
+const DUST_HAZE = ['#7d6c52', '#988664', '#b3a17c'].map(hex);
+const SAND_HAZE = ['#a88a58', '#c2a46c', '#d8bf88'].map(hex);
+const STORM_HAZE = ['#7d8790', '#9aa4ac', '#c4ccd2'].map(hex);
 const GLOW = ['#e0602a', '#f39a3c', '#ffd27a'].map(hex);
 
 export const PUFF_SIZES = [5, 8, 12, 17, 24, 32] as const;
@@ -136,6 +139,20 @@ function light(r: number): Img {
   return img;
 }
 
+/**
+ * Parede do tsunami (item 8), desenhada à mão: coluna de água alta (18 px), azul escuro embaixo clareando para cima, crista de espuma branca
+ * que dobra para a frente e respingos; 4 quadros que andam. Muitas lado a lado fazem a parede.
+ */
+const WAVE_GRIDS = [
+  ['...w.w..', '..wwww.w', '.wwBwww.', 'wwBBBww.', 'wBBBBBw.', 'BBbBBBB.', 'BbbbBBb.', 'bbbbbbb.', 'bbDbbbb.', 'bDDbbDb.', 'bDDDbDD.', 'DDDDDDD.', 'DDnDDDD.', 'DnnDDnD.', 'nnnnDnn.', 'nnnnnnn.', 'wnwnnwn.', 'wwwwwww.'],
+  ['..w.w...', '.wwwww..', 'wwBwwww.', 'wBBBBww.', 'BBBBBBw.', 'BBbBBBB.', 'bbbBBbb.', 'bbbbbbb.', 'bDbbbbb.', 'DDbbDbb.', 'DDDbDDb.', 'DDDDDDD.', 'DnDDDDD.', 'nnDDnDD.', 'nnnnnDn.', 'nnnnnnn.', 'nwnnwnw.', 'wwwwwww.'],
+  ['.w...w..', 'wwwwww..', 'wwwBww.w', 'wwBBBww.', 'wBBBBBB.', 'BBBbBBB.', 'BbbbbBB.', 'bbbbbbb.', 'bbbDbbb.', 'bbDDbDb.', 'bDDDDDb.', 'DDDDDDD.', 'DDDnDDD.', 'DDnnDnD.', 'nnnnnnD.', 'nnnnnnn.', 'nnwnnwn.', 'wwwwwww.'],
+  ['w..w....', '.wwwww.w', 'wwwwBww.', 'wwBBBBw.', 'BBBBBBw.', 'BBBBbBB.', 'BBbbbbB.', 'bbbbbbb.', 'bbbbDbb.', 'Dbbbbdb.', 'DDbDDDD.', 'DDDDDDD.', 'DDDDnDD.', 'DnDnnDD.', 'nnDnnnn.', 'nnnnnnn.', 'wnnwnnn.', 'wwwwwww.'],
+];
+function waveWall(f: number): Img {
+  return gridImg(WAVE_GRIDS[f] as string[], { w: '#f2f6f6', B: '#7fb4d6', b: '#3f7fb2', d: '#3f7fb2', D: '#235a8c', n: '#163e6a' }, [4, 17]);
+}
+
 /** Torrão de terra quadrado, escuro, com 1 pixel mais claro no canto de cima. */
 function chip(w: number): Img {
   const img = new Img(w, w), a = hex('#2e251b'), b = hex('#4a3c2a'), c = hex('#5f5038');
@@ -144,7 +161,7 @@ function chip(w: number): Img {
   return img;
 }
 
-export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number; haze: number; hazeDark: number; blaze: number; light: number; glow: number; chip: number; spark: number }
+export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number; haze: number; hazeDark: number; blaze: number; light: number; dustHaze: number; sandHaze: number; stormHaze: number; wave: number; glow: number; chip: number; spark: number }
 
 /** Todos os desenhos de efeito, na ordem dos índices (a partir de 0; o atlas soma a base). */
 export function fxArt(): FxArt {
@@ -165,6 +182,10 @@ export function fxArt(): FxArt {
     glow: at(HAZE_SIZES.map((d, i) => haze(d, GLOW, 400 + i, 1.3))),
     chip: at(CHIP_SIZES.map(chip)),
     light: at([light(9), light(16)]),
+    dustHaze: at(HAZE_SIZES.map((d, i) => haze(d, DUST_HAZE, 410 + i, 1.1))),
+    sandHaze: at(HAZE_SIZES.map((d, i) => haze(d, SAND_HAZE, 420 + i, 1.25))),
+    stormHaze: at(HAZE_SIZES.map((d, i) => haze(d, STORM_HAZE, 430 + i, 1.2))),
+    wave: at([0, 1, 2, 3].map(waveWall)),
     spark: at([dot(1, 1, hex('#f4f1e8'))]),
     list,
   };

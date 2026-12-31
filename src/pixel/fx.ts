@@ -2,7 +2,7 @@ import type { Place } from './chart';
 import type { ViewCamera } from '../render/view-camera';
 import { DisasterKind, type DisasterEvent } from '../world/disasters/types';
 import { FX, type AtlasRect } from './atlas';
-import { CHIP_SIZES, DUST_SIZES, FLASH_SIZES, HAZE_SIZES, PUFF_SIZES } from './fx-art';
+import { CHIP_SIZES, FLASH_SIZES, HAZE_SIZES, PUFF_SIZES } from './fx-art';
 import { FX_TUNING } from '../data/visual';
 import { h3 } from './raster';
 import { SPRITE_FLOATS, type SpriteList } from './renderer';
@@ -163,10 +163,13 @@ export class PixelFx {
           this.put(this.rects[FX.ember] as AtlasRect, sx + Math.cos(a) * v * 0.5 * ph * s, sy + Math.sin(a) * v * 0.2 * ph * s, s, 6 + v * ph - 22 * ph * ph, end * (1 - ph / life), true);
         }
       } else if (b.kind === 'dust') {
-        for (let i = 0; i < 18 * Math.min(3, b.power); i++) {
-          const a = h3(b.seed, i, 1) * 6.283, d = 10 + h3(b.seed, i, 2) * 50 * b.power, u = Math.min(1, age / QUAKE_SECONDS);
-          const rect = this.rects[FX.dust + Math.min(DUST_SIZES.length - 1, Math.floor(u * 3 + h3(b.seed, i, 3)))] as AtlasRect;
-          this.put(rect, sx + Math.cos(a) * d * (0.6 + u * 0.4) * s, sy + Math.sin(a) * d * 0.5 * (0.6 + u * 0.4) * s, s, u * 6, 1 - u, true);
+        // Poeira do terremoto (item 8): camadas de poeira marrom-clara, meio transparentes, que sobem rasteiras ao longo do chão e o vento leva.
+        for (let i = 0; i < 26 * Math.min(3, b.power); i++) {
+          const a = h3(b.seed, i, 1) * 6.283, d = 8 + Math.sqrt(h3(b.seed, i, 2)) * 70 * b.power, u = Math.min(1, age / QUAKE_SECONDS);
+          const born = h3(b.seed, i, 4) * 0.8;
+          if (age < born) continue;
+          const size = Math.min(HAZE_SIZES.length - 1, 1 + Math.floor(h3(b.seed, i, 3) * 2 + u * 3));
+          this.soft(this.rects[FX.dustHaze + size] as AtlasRect, sx + (Math.cos(a) * d * (0.5 + u * 0.5) + wx * age) * s, sy + (Math.sin(a) * d * 0.45 * (0.5 + u * 0.5) - u * 10 + wy * age) * s, Math.min(1, (age - born) / 0.4) * (1 - u) * 0.75);
         }
       } else if (b.kind === 'bolt') {
         this.put(this.rects[FX.bolt + (b.seed & 1)] as AtlasRect, sx, sy, s, 0, age < BOLT_SECONDS * 0.6 ? 1 : 0.5, true);

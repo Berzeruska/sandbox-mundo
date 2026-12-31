@@ -113,7 +113,7 @@ export class CellWindow {
   /** Distância (em células finas) até o rio mais perto menos a meia-largura: negativa dentro do rio. */
   river(X0: number, Z0: number): number {
     // Meandro: o ponto anda um pouco por um ruído antes de medir, e o trecho reto vira curva (ordem final, item 7).
-    const X = X0 + vnoise(X0 * 0.16, Z0 * 0.16, 617) * 0.9, Z = Z0 + vnoise(X0 * 0.16, Z0 * 0.16, 619) * 0.9;
+    const X = X0 + vnoise(X0 * 0.16, Z0 * 0.16, 617) * 1.1 + vnoise(X0 * 0.4, Z0 * 0.4, 623) * 0.35, Z = Z0 + vnoise(X0 * 0.16, Z0 * 0.16, 619) * 1.1 + vnoise(X0 * 0.4, Z0 * 0.4, 627) * 0.35;
     let best = 99;
     for (const s of this.rivers) {
       const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz || 1;
@@ -182,7 +182,7 @@ function riverSegments(win: CellWindow): RiverSeg[] {
       for (let k = 0; k < 3; k++) out.push({ ax: cx + (m0x - cx) * k / 3, az: cz + (m0z - cz) * k / 3, bx: cx + (m0x - cx) * (k + 1) / 3, bz: cz + (m0z - cz) * (k + 1) / 3, half: half * (0.25 + 0.25 * k) });
     } else out.push({ ax: cx, az: cz, bx: m0x, bz: m0z, half });
     const pp = down[p] as number, mouth = (win.w.height[win.cell[p] as number] as number) <= 0;
-    if (pp < 0 || mouth) { out.push({ ax: m0x, az: m0z, bx: px, bz: pz, half: mouth ? half * 1.8 : half }); continue; }
+    if (pp < 0 || mouth) { out.push({ ax: m0x, az: m0z, bx: px, bz: pz, half: mouth ? half * 1.3 : half }); continue; }
     const m1x = (px + (nodeX[pp] as number)) / 2, m1z = (pz + (nodeZ[pp] as number)) / 2;
     let qx = m0x, qz = m0z;
     for (let t = 1; t <= 5; t++) {
