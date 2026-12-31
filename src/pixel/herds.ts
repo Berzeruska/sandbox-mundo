@@ -24,6 +24,12 @@ interface Herd { key: number; block: number; members: Member[]; mask: Uint8Array
 export interface MythicView { id: number; species: number; x: number; z: number }
 export interface AnimalHandle { herd: number; member: Member }
 
+/** Susto do impacto (item 4): raio em que os bichos morrem e em que fogem, em células finas por unidade de força. */
+const SHOCK_KILL = 4, SHOCK_FLEE = 16;
+/** O que o impacto faz com um bicho a `d` células finas dele: morre, foge ou nada. */
+export function shockOutcome(d: number, power: number): 'die' | 'flee' | null {
+  return d < SHOCK_KILL * power ? 'die' : d <= SHOCK_FLEE * power ? 'flee' : null;
+}
 const GRID = 33;
 const SPEED: Partial<Record<string, number>> = { elefante: 0.7, lebre: 1.1, jacare: 0.35, urso: 0.55, aguia: 2.4 };
 const GRAZERS = new Set(['rena', 'lebre', 'cervo', 'alce', 'bisao', 'antilope', 'zebra', 'elefante', 'capivara', 'camelo', 'cabra', 'javali', 'macaco', 'urso']);
@@ -47,7 +53,7 @@ function frameOf(a: Member): number {
   if (a.state === 3 && a.gait < 0.3) return FRAME.eat;
   if (a.gait <= 0.3) return FRAME.idle;
   const t = ((a.phase / (2 * Math.PI)) % 1 + 1) % 1;
-  if (a.state === 2 || a.state === 5) return t < 0.5 ? FRAME.run1 : FRAME.run2;
+  if (a.state === 2 || a.state === 5 || a.state === 6) return t < 0.5 ? FRAME.run1 : FRAME.run2;
   return FRAME.walk1 + Math.min(3, Math.floor(t * 4));
 }
 
@@ -125,6 +131,33 @@ export class PixelHerds {
     }
   }
 
+  /** Impactos à espera de virar susto (ponto na esfera e força): no próximo quadro, quem está perto morre e quem está em volta foge. */
+  private shocks: { p: readonly number[]; power: number }[] = [];
+  /**
+   * Item 4 da ordem final: o impacto age nos bichos que se veem. Até `SHOCK_KILL` células finas × força eles morrem na hora (com
+   * sangue); até `SHOCK_FLEE` × força fogem correndo para longe do ponto por alguns segundos. A conta da simulação (E4) já tira e
+   * espalha a população do bloco; isto é o que o jogador vê no instante.
+   */
+  shock(p: readonly number[], power: number): void { this.shocks.push({ p, power }); }
+
+  private applyShocks(cam: ViewCamera): void {
+    for (const sh of this.shocks) {
+      const c = cam.planeOf(sh.p);
+      if (!c) continue;
+      for (const h of this.herds.values()) for (const a of h.members) {
+        if (a.state === 4) continue;
+        const q = this.chartOf(h, a), dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz);
+        const o = shockOutcome(d, sh.power);
+        if (o === 'die') { this.die(a, true); continue; }
+        if (o === null) continue;
+        // Direção para longe, do mapa para as coordenadas do pedaço (o mapa gira de 90° em 90°).
+        const P = h.place, lx = P[2] * dx - P[3] * dz, lz = P[3] * dx + P[2] * dz;
+        a.state = 6; a.other = null; a.heading = Math.atan2(-lz, lx); a.yaw = a.heading - 0.3; a.until = this.clock + 4 + h3(a.seed, 3, 1) * 3;
+      }
+    }
+    this.shocks.length = 0;
+  }
+
   private die(m: Member, blood: boolean): void { m.state = 4; m.died = this.clock; m.blood = blood; m.other = null; }
 
   private chartOf(h: Herd, m: Member): { x: number; z: number } {
@@ -164,6 +197,7 @@ export class PixelHerds {
     this.clock = clock;
     this.sprites.count = 0; this.shadows.count = 0;
     const T = this.traits, F = cam.frame(), s = F.s;
+    if (this.shocks.length) this.applyShocks(cam);
     let total = 0;
     for (const h of this.herds.values()) {
       if ((!paused || !h.filled) && clock >= h.nextSync) { this.sync(h); h.nextSync = clock + SYNC_SECONDS * (0.8 + h3(h.key, 3, 5) * 0.4); }
@@ -187,6 +221,10 @@ export class PixelHerds {
           a.heading = Math.atan2(a.z - p.z, a.x - p.x) + Math.sin(clock * 2 + a.seed) * 0.5;
           run = 1.9;
           if (p.state !== 5 || clock > a.until) { a.state = 0; a.other = null; }
+        } else if (a.state === 6) {
+          // Fugindo do impacto: corre reto para longe, desviando do que não dá para pisar.
+          run = 2.3;
+          if (clock > a.until) a.state = 0;
         } else if (clock > a.until) {
           a.seed = h3(Math.floor(a.seed) + 1, a.species, 7) * 99991;
           const r = (a.seed % 1000) / 1000;
@@ -197,7 +235,7 @@ export class PixelHerds {
         if (a.state !== 4) {
           const dy = Math.atan2(Math.sin(a.heading - a.yaw), Math.cos(a.heading - a.yaw));
           a.yaw += dy * Math.min(1, dt * (run > 1 ? 5 : 2.4));
-          const moving = a.state === 1 || a.state === 2 || a.state === 5;
+          const moving = a.state === 1 || a.state === 2 || a.state === 5 || a.state === 6;
           a.gait += ((moving ? 1 : 0) - a.gait) * Math.min(1, dt * 5);
           if (a.gait > 0.02 && dt > 0) {
             const v = speed * a.gait * run;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shownCount } from '../../src/pixel/herds';
+import { shockOutcome, shownCount } from '../../src/pixel/herds';
 import { SPECIES_IDS } from '../../src/world/species';
 
 describe('indivíduos pelos números (E5)', () => {
@@ -13,5 +13,13 @@ describe('indivíduos pelos números (E5)', () => {
     expect(shownCount(900, 1, 3, false)).toBeLessThanOrEqual(18);
     // Um desenho de cardume já são vários peixes.
     expect(shownCount(27, 2, SPECIES_IDS.indexOf('cardume'), true)).toBeLessThanOrEqual(4);
+  });
+
+  it('o impacto mata os bichos de perto e espanta os de volta; longe, nada; impacto maior alcança mais longe (item 4)', () => {
+    expect(shockOutcome(1, 1)).toBe('die');
+    expect(shockOutcome(10, 1)).toBe('flee');
+    expect(shockOutcome(40, 1)).toBeNull();
+    expect(shockOutcome(10, 3)).toBe('die');
+    expect(shockOutcome(40, 3)).toBe('flee');
   });
 });

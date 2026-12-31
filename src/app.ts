@@ -714,6 +714,7 @@ export class App {
       this.maqueteAskedAt = -Infinity;
       const e = this.fx.land(id, now);
       this.maquete?.fx.land(id, e ? 1 + Math.max(0, e.magnitude - 1) * 0.35 : 1);
+      if (e) this.maquete?.animals.shock(e.point, 1 + Math.max(0, e.magnitude - 1) * 0.35);
       if (e && SHAKE_MAGNITUDE[e.magnitude]) this.startShake({ ...e, magnitude: SHAKE_MAGNITUDE[e.magnitude] as number }, now);
     }
     for (const e of events) if (isToast(e)) this.toasts.show(toEntry(e));

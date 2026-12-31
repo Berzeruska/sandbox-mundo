@@ -101,6 +101,11 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 - **Poeira do terremoto:** camadas de poeira marrom-clara meio transparentes que saem rasteiras e o vento leva (era bolinha opaca).
 - Números em `RELIEF` (`src/data/visual.ts`).
 
+### 4. O impacto age nos bichos que se veem
+- **Ficou:** no instante do impacto, os bichos desenhados até 4 células finas × força morrem (com sangue) e os até 16 fogem correndo
+  para longe por 4 a 7 s (`shockOutcome` em `src/pixel/herds.ts`). A conta da população (E4) já existia na simulação. **Alternativa:**
+  esperar a sincronização do bloco (os bichos sumiam alguns segundos depois, sem fuga). **Motivo:** ordem, item 4.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
