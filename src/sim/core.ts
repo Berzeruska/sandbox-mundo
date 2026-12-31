@@ -4,6 +4,8 @@ import { maxSpeedQuota } from '../core/geologic-time';
 import { CellState } from '../world/disasters/ground';
 import { Ecology, type EcologyYear } from '../world/ecology';
 import { People, type PeopleEvent } from '../world/people';
+import { Chronicle } from '../world/chronicle';
+import { ECONOMIES, PHILOSOPHIES, REGIMES } from '../data/politics';
 import { Clock, holdsSpeedChange, MAQUETE_PACE, TICKS_PER_YEAR, type Speed } from '../core/time';
 import { applyBrush, applyTerrainDeltas, RAISE_RATE } from '../input/tools';
 import { buildColors, colorCacheBytes, forgetResourceHalo, NO_LAYERS, tintStress, withRing, type Layers } from '../render/colors';
@@ -11,7 +13,7 @@ import { dirtyRects } from '../render/dirty';
 import { applyClimateOffset, climateCacheBytes, type ImpactWinter, climateOffsetAt, CONTROL_APPLY_STEP, impactCooling, CONTROL_MAX, CONTROL_MIN, glideToward, updateClimate, updateWaterDistance } from '../world/climate';
 import type { CellPool } from '../world/cell-pool';
 import { createWorld, WORLD_STAGES } from '../world/create';
-import { DEFAULT_FREQUENCY, DisasterKind, Disasters, FREQUENCIES, type DisasterOutcome } from '../world/disasters';
+import { DEFAULT_FREQUENCY, DISASTER_NAMES, DisasterKind, Disasters, FREQUENCIES, type DisasterOutcome } from '../world/disasters';
 import { meteorFallTicks } from '../world/disasters/meteor';
 import { Tool } from '../input/tools';
 import { DEFAULT_PLATE_RATE, type Tectonics } from '../world/tectonics';
@@ -21,7 +23,7 @@ import { CubeSphere, type Vec3 } from '../world/cubesphere';
 import { archipelagoReached } from '../world/generation';
 import type { WorldKind, WorldState } from '../world/state';
 import { emptyWork, type WorkCounters } from '../ui/benchmark';
-import { LIFE_MAP_BLOCKS, LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, makePatches, PEOPLE_FLOATS, STORM_FLOATS, transferables, type FromWorker, type Patch, type ToWorker } from './protocol';
+import { LIFE_MAP_BLOCKS, LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, makePatches, PEOPLE_FLOATS, STORM_FLOATS, transferables, type FromWorker, type NationView, type Patch, type ToWorker } from './protocol';
 
 /** De quantos em quantos anos a camada "Ver tensão" é repintada (a tensão sobe devagar). */
 const STRESS_REFRESH_YEARS = 2;
@@ -169,6 +171,10 @@ export class SimulationCore {
   /** Ecologia em números (M3): anda no relógio, depois dos desastres. */
   ecology: Ecology | null = null;
   people: People | null = null;
+  /** Crônica do mundo (M5). */
+  chronicle = new Chronicle();
+  private firstFire = false;
+  private pangea = false;
   private disasterFrequency = DEFAULT_FREQUENCY;
   private stressBuf = new Float32Array(0);
   /** Células com aparência nova esperando a repintura do fim do laço. */
@@ -366,6 +372,9 @@ export class SimulationCore {
     this.ecology = new Ecology(world, this.disasters.ground);
     // Os povos (M4) nascem com a vida: poucos bandos nos melhores lugares.
     this.people = new People(world, this.ecology, this.disasters.ground);
+    this.chronicle = new Chronicle();
+    this.firstFire = false;
+    this.pangea = false;
     this.cellRef = new Int32Array(world.cellCount);
     for (let c = 0; c < world.cellCount; c++) this.cellRef[c] = c;
     stagesMs[current] = this.now() - mark;
@@ -554,6 +563,8 @@ export class SimulationCore {
       // Fogo de raio, de lava ou de meteoro ensina o fogo a quem está perto (a "Piromania", M4).
       if (this.people && (e.kind === DisasterKind.Fire || e.kind === DisasterKind.Volcano || e.kind === DisasterKind.Meteor)) this.people.noteFires([world.grid.pointToCellOf(e.point)]);
       if (e.impactTick !== undefined) e.fallDone = this.clock.backlog / Math.max(1, e.impactTick - e.tick);
+      // Desastre grande entra na Crônica.
+      if (e.notable) this.chronicle.add(this.ecology?.year ?? 0, 'desastre', world.grid.pointToCellOf(e.point), [DISASTER_NAMES[e.kind]], `${e.label}${e.manual ? ', pela mão de deus' : ''}`);
     }
     // Depois do remendo com a cratera: a tela recebe os dois juntos e o impacto cai no mesmo quadro.
     if (o.events.length || o.impacts.length) this.send({ type: 'disasters', events: o.events, impacts: o.impacts });
@@ -969,8 +980,39 @@ export class SimulationCore {
     if (!pp || !world) return;
     const pos = world.grid.positions, point = (c: number): Vec3 => [pos[c * 3] as number, pos[c * 3 + 1] as number, pos[c * 3 + 2] as number];
     const list = pp.settlements, out = new Float32Array(list.length * PEOPLE_FLOATS);
-    list.forEach((s, i) => { const p = point(s.cell); out.set([s.id, p[0], p[1], p[2], s.pop, s.stage, s.fire ? 1 : 0, s.nation, s.herd, s.fields.length], i * PEOPLE_FLOATS); });
-    this.send({ type: 'people', year: pp.year, total: pp.total, settlements: out, nations: pp.nations.map((n) => ({ id: n.id, name: n.name, hue: n.hue, capital: n.capital })), events: events.map((e) => ({ kind: e.kind, point: point(e.cell), year: e.year, note: e.note })) });
+    list.forEach((s, i) => { const p = point(s.cell); out.set([s.id, p[0], p[1], p[2], s.pop, s.stage, s.fire ? 1 : 0, s.nation, s.herd, s.fields.length, s.genes[0] as number, s.genes[1] as number], i * PEOPLE_FLOATS); });
+    this.chronicleFrom(events);
+    const pol = pp.polity;
+    const nations: NationView[] = pp.nations.map((n) => {
+      const st = pol.states.get(n.id);
+      return {
+        id: n.id, name: n.name, hue: n.hue, capital: n.capital,
+        regime: st ? (REGIMES[st.regime] as (typeof REGIMES)[number]).name : 'chefia', leader: st?.leader.name ?? '', philosophy: st ? PHILOSOPHIES[st.leader.philosophy] as string : '',
+        chief: st?.chief.name ?? '', legitimacy: st ? Math.round(st.legitimacy) : 0, economy: st ? (ECONOMIES[st.economy] as (typeof ECONOMIES)[number]).name : '',
+        tradition: st ? pp.names.label(st.tradition) : '', classes: st ? st.sat.slice() : [], polarization: st?.polarization ?? 0,
+      };
+    });
+    const chron = this.chronicle.takeFresh().map((e) => ({ id: e.id, year: e.year, kind: e.kind, point: e.cell >= 0 ? point(e.cell) : null, who: e.who, text: e.text }));
+    this.send({ type: 'people', year: pp.year, total: pp.total, settlements: out, nations, events: events.map((e) => ({ kind: e.kind, point: point(e.cell), year: e.year, note: e.note })), chronicle: chron });
+  }
+
+  /** A Crônica (M5): os eventos dos povos e da política do ano entram nela (os menores no resumo da década). */
+  private chronicleFrom(events: PeopleEvent[]): void {
+    const pp = this.people, ch = this.chronicle;
+    if (!pp) return;
+    for (const e of events) {
+      if (e.kind === 'fogo' && !this.firstFire) { this.firstFire = true; ch.add(e.year, 'piromania', e.cell, [], 'Piromania: pela primeira vez um bando pegou um graveto de um incêndio e dominou o fogo'); continue; }
+      if (e.kind === 'pais') { ch.add(e.year, 'pais', e.cell, [e.note.replace(/^nasceu /, '').replace(/ \(.*$/, '')], e.note.charAt(0).toUpperCase() + e.note.slice(1)); continue; }
+      const big = (e.kind === 'fome' || e.kind === 'epidemia') && Number(/(\d+)/.exec(e.note)?.[1] ?? 0) >= 150;
+      if (big) ch.add(e.year, e.kind as 'fome' | 'epidemia', e.cell, [], e.note.charAt(0).toUpperCase() + e.note.slice(1));
+      else if (e.kind === 'aldeia' || e.kind === 'fundacao') ch.note(e.year, 'aldeia', e.cell);
+      else if (e.kind === 'rota' || e.kind === 'jazida' || e.kind === 'lavoura' || e.kind === 'rebanho' || e.kind === 'fogo' || e.kind === 'fome' || e.kind === 'epidemia' || e.kind === 'fim') ch.note(e.year, e.kind, e.cell);
+    }
+    for (const e of pp.polityEvents) {
+      const kind = e.kind === 'crise' ? 'acao' : e.kind;
+      ch.add(e.year, kind, e.cell, e.who, e.text.charAt(0).toUpperCase() + e.text.slice(1));
+    }
+    pp.polityEvents.length = 0;
   }
 
   /** Poder de deus sobre as criaturas: vale no passo em que chega, como os desastres do jogador. */
@@ -1043,6 +1085,8 @@ export class SimulationCore {
       this.work.welds = s.welds;
       this.work.fragments = s.fragments;
       this.work.ruptures = s.ruptures;
+      // A primeira ruptura do supercontinente entra na Crônica com nome próprio (`docs/07-cronica-nomes.md`).
+      if (s.ruptures > 0 && !this.pangea) { this.pangea = true; this.chronicle.add(this.ecology?.year ?? 0, 'pangeia', -1, [], 'Fim da Pangeia: o supercontinente se partiu e os pedaços começaram a se afastar'); }
       this.work.supercontinents = s.supercontinents;
       this.work.cyclePhase = s.cyclePhase;
     }

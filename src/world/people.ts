@@ -10,6 +10,10 @@ import { Biome as B } from './biomes';
 import { CellState, type Ground } from './disasters/ground';
 import { BLOCK, type Ecology } from './ecology';
 import { depositSize, depositType, isRevealed, packDeposit, Resource, REVEALED_BIT } from './resources';
+import { founders, drift, mix, newPool, type GenePool } from './genetics';
+import { Names } from './names';
+import { Polity, type NationStats, type PolityEvent } from './polity';
+import { GENETICS } from '../data/genetics';
 import { SPECIES, isSeaSpecies } from './species';
 import type { WorldState } from './state';
 
@@ -45,6 +49,11 @@ export interface Settlement {
   born: number;
   /** Não procura lugar para fundar outra antes deste ano (a última busca não achou: o mundo em volta está cheio). */
   wait?: number;
+  /** Nome (da tradição do povo; o bando ganha nome quando assenta) e a tradição dos nomes (M5). */
+  name: string;
+  tradition: number;
+  /** Banco de genes do povo (M5, `src/world/genetics.ts`). */
+  genes: GenePool;
 }
 
 export interface Nation { id: number; name: string; capital: number; hue: number; born: number }
@@ -63,7 +72,6 @@ const FARM: readonly number[] = (() => {
 /** Espécies que a gente caça em terra e pesca no mar (sem os míticos). */
 const LAND_GAME: readonly number[] = SPECIES.map((_, i) => i).filter((i) => !SPECIES[i]?.mythic && !isSeaSpecies(i));
 const SEA_GAME: readonly number[] = SPECIES.map((_, i) => i).filter((i) => !SPECIES[i]?.mythic && isSeaSpecies(i));
-const SYL = ['ka', 'ra', 'mi', 'to', 'lu', 'an', 'es', 'or', 'va', 'ti', 'no', 'ba', 'del', 'sur', 'mar', 'ost', 'ul', 'ze', 'qu', 'ha', 'lin', 'go', 'pe', 'is'];
 /** Anos que um campo/trilha/chão de aldeia fica marcado sem ninguém renovar. */
 const MARK_YEARS = 12;
 /** Troca, política, corte de mata e marcas no chão: a cada tantos anos. */
@@ -76,6 +84,7 @@ export class People {
   nations: Nation[] = [];
   routes: Route[] = [];
   private nextId = 1;
+  private gene: Rng;
   private nextNation = 1;
   private readonly rng: Rng;
   private readonly fireBlocks = new Set<number>();
@@ -84,8 +93,17 @@ export class People {
   private taken = new Set<number>();
   year = 0;
 
+  /** Nomes e política (M5): sementes próprias, para o M4 continuar igual. */
+  readonly names: Names;
+  readonly polity: Polity;
+  /** Eventos da política desde a última vez (o núcleo leva para a Crônica). */
+  polityEvents: PolityEvent[] = [];
+
   constructor(private world: WorldState, private eco: Ecology, private ground: Ground | null, start = true) {
     this.rng = createRng((world.params.seed ^ 0x9e0b1e5) >>> 0);
+    this.gene = createRng((world.params.seed ^ 0x6e3e7a1) >>> 0);
+    this.names = new Names(createRng((world.params.seed ^ 0x4a3e5d1) >>> 0));
+    this.polity = new Polity(createRng((world.params.seed ^ 0x7011c5) >>> 0), this.names);
     if (start) this.seedBands();
   }
 
@@ -153,7 +171,8 @@ export class People {
   /** Um povo novo (deus põe um bando, ou uma aldeia manda gente). */
   found(cell: number, pop: number, year: number, stage: Stage = Stage.Band, fire = false): Settlement | null {
     if (this.world.isWater(cell)) return null;
-    const s: Settlement = { id: this.nextId++, cell, pop, stage, fire, good: 0, settled: stage === Stage.Band ? -1 : year, fields: [], herd: -1, contact: 0, metal: 0, wealth: 0, nation: 0, fed: 1, born: year };
+    const tradition = this.names.tradition();
+    const s: Settlement = { id: this.nextId++, cell, pop, stage, fire, good: 0, settled: stage === Stage.Band ? -1 : year, fields: [], herd: -1, contact: 0, metal: 0, wealth: 0, nation: 0, fed: 1, born: year, name: stage === Stage.Band ? '' : this.names.city(tradition), tradition, genes: newPool(this.gene) };
     this.settlements.push(s);
     return s;
   }
@@ -172,9 +191,23 @@ export class People {
     const s = this.nearest(cell);
     if (!s) return null;
     if (!s.fire) s.fire = true;
-    else if (s.stage === Stage.Band) { s.stage = Stage.Village; s.settled = year; }
+    else if (s.stage === Stage.Band) this.settle(s, year);
+    // Povo de um país: a concessão sobe o regime do país (M5).
+    else if (s.nation) this.polity.grant(s.nation, year, s.cell, this.polityEvents);
     else if (s.stage === Stage.Village) { s.stage = Stage.Chiefdom; this.makeNation(s, year); }
+    this.syncNames();
     return s;
+  }
+
+  /** O bando assenta: vira aldeia e ganha nome de cidade da tradição dele. */
+  private settle(s: Settlement, year: number): void {
+    s.stage = Stage.Village; s.settled = year;
+    if (!s.name) s.name = this.names.city(s.tradition);
+  }
+
+  /** O nome de cada país segue o regime ("Reino de X"). */
+  private syncNames(): void {
+    for (const n of this.nations) { const st = this.polity.states.get(n.id); if (st) n.name = this.polity.title(st); }
   }
 
   nearest(cell: number): Settlement | null {
@@ -203,6 +236,9 @@ export class People {
     if (this.settlements.length !== before) this.cleanNations();
     // Troca, política e marcas no chão mudam devagar: a cada PERIOD anos (o custo do ano fica baixo em 12 mil anos de jogo).
     if (year % PERIOD === 0) { this.trade(year, out); this.politics(year, out); }
+    // Genes: deriva a cada PERIOD anos, cada povo no seu ano.
+    for (const s of this.settlements) if ((year + s.id) % PERIOD === 0) drift(s.genes, s.pop, PERIOD, this.gene);
+    this.govern(year, out);
     this.markGround(year);
     return out;
   }
@@ -222,6 +258,8 @@ export class People {
     if ((w.waterDistance[s.cell] as number) <= 2) food += this.hunt(s, b, Math.min(need - food, s.pop * P.fish * (s.stage ? 1.5 : 1)), true);
     for (const c of s.fields) food += P.farmYield * (FARM[w.biome[c] as number] as number) * (this.ground?.state[c] === CellState.Fertile ? 1.5 : 1);
     if (s.herd >= 0) food += P.herdYield * Math.min(1, eco.blockPopulation(s.herd, b) / 5 + 0.3);
+    // O país mexe na comida (sistema econômico, imposto, competência do líder; M5).
+    if (s.nation) food *= this.polity.foodMul(s.nation);
     s.fed = food / Math.max(1, need);
     // Crescer com fartura, morrer de fome na falta.
     if (s.fed >= 0.9) s.good++; else s.good = 0;
@@ -249,7 +287,7 @@ export class People {
       if (to >= 0) {
         const go = s.pop * P.splitShare;
         s.pop -= go;
-        const n: Settlement = { id: this.nextId++, cell: eco.centerCell(to), pop: go, stage: Stage.Village, fire: true, good: 0, settled: year, fields: [], herd: s.herd, contact: 0, metal: 0, wealth: 0, nation: 0, fed: 1, born: year };
+        const n: Settlement = { id: this.nextId++, cell: eco.centerCell(to), pop: go, stage: Stage.Village, fire: true, good: 0, settled: year, fields: [], herd: s.herd, contact: 0, metal: 0, wealth: 0, nation: 0, fed: 1, born: year, name: this.names.city(s.tradition), tradition: s.tradition, genes: founders(s.genes, go, this.gene) };
         born.push(n);
         out.push({ kind: 'fundacao', cell: n.cell, year, note: 'gente de uma aldeia fundou outra' });
       }
@@ -257,7 +295,7 @@ export class People {
       // Bando grande se divide e o outro vai embora (é assim que o mundo vai sendo ocupado antes das aldeias).
       const to = this.spot(b, P.splitReach * 2);
       if (to < 0) s.wait = year + SPLIT_RETRY;
-      if (to >= 0) { const go = s.pop / 2; s.pop -= go; born.push({ ...s, id: this.nextId++, cell: eco.centerCell(to), pop: go, fields: [], good: 0, born: year }); }
+      if (to >= 0) { const go = s.pop / 2; s.pop -= go; born.push({ ...s, id: this.nextId++, cell: eco.centerCell(to), pop: go, fields: [], good: 0, born: year, genes: founders(s.genes, go, this.gene) }); }
     }
   }
 
@@ -294,8 +332,8 @@ export class People {
   /** Bando nômade: segue a comida para o bloco vizinho melhor; com fogo e fartura, assenta. */
   private wander(s: Settlement, b: number, year: number, out: PeopleEvent[]): void {
     if (s.fire && s.good >= P.settleYears && this.habitability(b) > 0.4) {
-      s.stage = Stage.Village; s.settled = year;
-      out.push({ kind: 'aldeia', cell: s.cell, year, note: 'um bando assentou e fez uma aldeia' });
+      this.settle(s, year);
+      out.push({ kind: 'aldeia', cell: s.cell, year, note: `um bando assentou e fundou ${s.name}` });
       return;
     }
     if (s.fed >= 1.1) return;
@@ -450,7 +488,9 @@ export class People {
       if (!best) continue;
       // Quem tem mais metal ou comida dá; os dois ganham.
       const gain = PERIOD * 0.05 * Math.min(a.pop, best.pop) / 100;
-      a.wealth += gain; best.wealth += gain;
+      a.wealth += gain * (a.nation ? this.polity.wealthMul(a.nation) : 1); best.wealth += gain * (best.nation ? this.polity.wealthMul(best.nation) : 1);
+      // Quem troca também casa: os bancos de genes se misturam um pouco (M5).
+      mix(a.genes, best.genes, GENETICS.tradeMix); mix(best.genes, a.genes, GENETICS.tradeMix);
       const key = a.id < best.id ? `${a.id}-${best.id}` : `${best.id}-${a.id}`;
       if (this.routeKeys.has(key)) continue;
       const path = this.path(a.cell, best.cell);
@@ -504,15 +544,54 @@ export class People {
     }
   }
 
+  /** A chefia funda um país: o nome vem da capital (tradição dela) e o regime começa na chefia (M5). */
   private makeNation(s: Settlement, year: number, out?: PeopleEvent[]): void {
-    const r = this.rng, n = 2 + r.int(0, 1);
-    let name = '';
-    for (let k = 0; k < n; k++) name += SYL[r.int(0, SYL.length - 1)];
-    name = name.charAt(0).toUpperCase() + name.slice(1);
-    const nation: Nation = { id: this.nextNation++, name, capital: s.id, hue: (this.nextNation * 137.5) % 360, born: year };
+    if (!s.name) s.name = this.names.city(s.tradition);
+    const nation: Nation = { id: this.nextNation++, name: s.name, capital: s.id, hue: (this.nextNation * 137.5) % 360, born: year };
     this.nations.push(nation);
     s.nation = nation.id;
-    out?.push({ kind: 'pais', cell: s.cell, year, note: `nasceu o país ${name}` });
+    const st = this.polity.create(nation.id, s.name, s.tradition, year, s.genes);
+    nation.name = this.polity.title(st);
+    out?.push({ kind: 'pais', cell: s.cell, year, note: `nasceu ${nation.name} (tradição ${this.names.label(s.tradition)}), com ${st.leader.name} no comando` });
+  }
+
+  /** A política de cada país (M5): números do país para a `Polity`, e o pedido de fundar aldeia volta para cá. */
+  private govern(year: number, out: PeopleEvent[]): void {
+    if (!this.nations.length) return;
+    const stats = new Map<number, NationStats & { fedSum: number }>(), byId = new Map<number, Settlement>();
+    for (const s of this.settlements) byId.set(s.id, s);
+    const plague = new Set(out.filter((e) => e.kind === 'epidemia').map((e) => e.cell));
+    for (const n of this.nations) {
+      const cap = byId.get(n.capital);
+      if (cap) stats.set(n.id, { pop: 0, villages: 0, wealth: 0, fed: 0, fedSum: 0, plague: false, capitalCell: cap.cell, pool: cap.genes });
+    }
+    for (const s of this.settlements) {
+      const t = s.nation ? stats.get(s.nation) : undefined;
+      if (!t) continue;
+      t.pop += s.pop; t.villages++; t.wealth += s.wealth + s.metal; t.fedSum += s.fed * s.pop;
+      if (plague.has(s.cell)) t.plague = true;
+    }
+    for (const t of stats.values()) t.fed = t.pop ? t.fedSum / t.pop : 1;
+    this.polity.step(year, stats, this.polityEvents);
+    // O líder mandou fundar: a capital manda gente para um lugar livre perto.
+    for (const st of this.polity.states.values()) {
+      if (!st.found) continue;
+      st.found = false;
+      const n = this.nations.find((x) => x.id === st.nation), cap = n ? byId.get(n.capital) : undefined;
+      // País cheio (no máximo `nationMax` aldeias): a aldeia nova nasce livre (pode fundar outro país depois).
+      const full = (stats.get(st.nation)?.villages ?? 0) >= P.nationMax;
+      if (!cap || cap.pop < 60) continue;
+      const to = this.spot(this.eco.blockOf(cap.cell), P.splitReach);
+      if (to < 0) continue;
+      const go = cap.pop * 0.2;
+      cap.pop -= go;
+      const v: Settlement = { id: this.nextId++, cell: this.eco.centerCell(to), pop: go, stage: Stage.Village, fire: true, good: 0, settled: year, fields: [], herd: cap.herd, contact: 0, metal: 0, wealth: 0, nation: cap.nation, fed: 1, born: year, name: this.names.city(cap.tradition), tradition: cap.tradition, genes: founders(cap.genes, go, this.gene) };
+      if (full) v.nation = 0;
+      else { const t = stats.get(st.nation); if (t) t.villages++; }
+      this.settlements.push(v);
+      out.push({ kind: 'fundacao', cell: v.cell, year, note: `${st.leader.name} mandou fundar ${v.name}` });
+    }
+    this.syncNames();
   }
 
   /** País cuja capital sumiu passa a capital para a maior aldeia dele; sem aldeias, acaba. */
@@ -522,7 +601,7 @@ export class People {
     this.nations = this.nations.filter((n) => {
       if (alive.has(n.capital)) return true;
       const members = this.settlements.filter((s) => s.nation === n.id).sort((a, b) => b.pop - a.pop || a.id - b.id);
-      if (!members.length) return false;
+      if (!members.length) { this.polity.remove(n.id); return false; }
       n.capital = (members[0] as Settlement).id;
       return true;
     });

@@ -4,12 +4,16 @@
  * Só desenho: a simulação está em `src/world/people.ts`. O lugar das casas e o caminho de cada pessoa saem do id (fixos).
  */
 import { PEOPLE, type AtlasRect } from './atlas';
-import { BANNER_HUES, FIRE_FRAMES, HUTS, PERSON_FRAMES, PERSON_LOOKS, TENTS } from './people-art';
+import { BANNER_HUES, FIRE_FRAMES, HUTS, PERSON_FRAMES, PERSON_LOOKS, SKIN_TONES, TENTS } from './people-art';
 import { h3 } from './raster';
 import { SPRITE_FLOATS, type SpriteList } from './renderer';
 import type { ViewCamera } from '../render/view-camera';
 
-export interface VillageView { id: number; x: number; z: number; pop: number; stage: number; fire: boolean; hue: number }
+export interface VillageView {
+  id: number; x: number; z: number; pop: number; stage: number; fire: boolean; hue: number;
+  /** Frequência do alelo escuro nos dois genes da pele do povo (M5): cada pessoa desenhada sorteia a cor dela daqui. */
+  skinA?: number; skinB?: number;
+}
 
 /** Uma casa para cada tantos moradores, até o máximo. */
 const PER_HUT = 30, MAX_HUTS = 7, MAX_WALKERS = 16;
@@ -72,7 +76,10 @@ export class PixelVillages {
       // Gente andando: da porta de uma casa para a fogueira ou para os campos e de volta; uns param e trabalham.
       const walkers = Math.min(MAX_WALKERS, Math.max(2, Math.round(v.pop / 12)));
       for (let i = 0; i < walkers; i++) {
-        const look = Math.floor(h3(v.id, i, 307) * PERSON_LOOKS), period = 9 + h3(v.id, i, 309) * 8, t = (clock / period + h3(v.id, i, 311)) % 1;
+        // A pele da pessoa: 4 cópias sorteadas pelas frequências do povo (0 = branco … 4 = preto, M5); a roupa à parte.
+        const fa = v.skinA ?? 0.5, fb = v.skinB ?? 0.5;
+        const dark = (h3(v.id, i, 331) < fa ? 1 : 0) + (h3(v.id, i, 333) < fa ? 1 : 0) + (h3(v.id, i, 335) < fb ? 1 : 0) + (h3(v.id, i, 337) < fb ? 1 : 0);
+        const look = dark + SKIN_TONES * Math.floor(h3(v.id, i, 307) * (PERSON_LOOKS / SKIN_TONES)), period = 9 + h3(v.id, i, 309) * 8, t = (clock / period + h3(v.id, i, 311)) % 1;
         const home = spots[i % spots.length] as [number, number];
         // Um em cada três fica em volta da fogueira (de pé ou indo e vindo devagar).
         if (v.fire && i % 3 === 0) {

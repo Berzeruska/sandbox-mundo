@@ -203,3 +203,35 @@ describe('povos (M4)', () => {
     expect(x.p.settlements.includes(s)).toBe(false);
   });
 });
+
+describe('política, nomes e genética nos povos (M5)', () => {
+  it('em 1500 anos os países andam de regime, têm líder e nome pela tradição; sem extinção nem mundo parado', () => {
+    const x = fresh();
+    const pops: number[] = [];
+    run(x, 40, 1500, (_e, y) => { if ((y - 40) % 100 === 99) pops.push(x.p.total); });
+    for (let i = 1; i < pops.length; i++) expect(pops[i]!).toBeGreaterThan(pops[i - 1]! * 0.5);
+    expect(x.p.nations.length).toBeGreaterThanOrEqual(3);
+    const regimes = new Set<number>();
+    for (const n of x.p.nations) {
+      const st = x.p.polity.states.get(n.id)!;
+      expect(st).toBeDefined();
+      expect(n.name).toBe(x.p.polity.title(st));
+      expect(st.leader.name.length).toBeGreaterThan(1);
+      regimes.add(st.regime);
+    }
+    // Saiu da chefia: algum país chegou pelo menos ao reino feudal.
+    expect(Math.max(...regimes)).toBeGreaterThanOrEqual(2);
+    // Aldeias têm nome; povos têm banco de genes.
+    for (const s of x.p.settlements) { if (s.stage !== Stage.Band) expect(s.name.length).toBeGreaterThan(1); expect(s.genes.length).toBe(7); }
+  }, 120_000);
+
+  it('quem sai para fundar outro povo leva o banco de genes de onde veio (parecido, com a deriva dos poucos)', () => {
+    const x = fresh(false), v = x.p.found(x.e.centerCell(goodBlock(x)), P.splitAt * 1.5, 40, Stage.Village, true)!;
+    v.genes[0] = 0.9; v.genes[1] = 0.9;
+    run(x, 40, 30);
+    const kids = x.p.settlements.filter((s) => s !== v);
+    expect(kids.length).toBeGreaterThan(0);
+    for (const k of kids) expect(k.genes[0]!).toBeGreaterThan(0.6);
+  });
+});
+

@@ -37,7 +37,7 @@ describe('menu de ferramentas: conteúdo', () => {
     expect(itemsOf('tempo').map((i) => i.speed)).toEqual([0, 1, 2, 5, 20, 'max']);
   });
 
-  it('Desastres: os 10 desastres (o raio entrou na R3, meteoro e tempestade de areia na C12), a frequência e "Ver tensão" (sem a lista, R2); Clima tem "Temperatura", "Ver biomas" e "Nuvens"; Geologia tem "Ver placas", "Ver recursos" e "Velocidade"; Mundo tem Novo mundo e Dados', () => {
+  it('Desastres: os 10 desastres (o raio entrou na R3, meteoro e tempestade de areia na C12), a frequência e "Ver tensão" (sem a lista, R2); Clima tem "Temperatura", "Ver biomas" e "Nuvens"; Geologia tem "Ver placas", "Ver recursos" e "Velocidade"; Mundo tem Novo mundo, Crônica (M5) e Dados', () => {
     expect(itemsOf('desastres').map((i) => [i.label, i.available])).toEqual([
       ['Terremoto', true],
       ['Vulcão', true],
@@ -54,7 +54,7 @@ describe('menu de ferramentas: conteúdo', () => {
     ]);
     expect(itemsOf('clima').map((i) => [i.label, i.available])).toEqual([['Temperatura', true], ['Ver biomas', true], ['Nuvens', true]]);
     expect(itemsOf('geologia').map((i) => [i.label, i.available])).toEqual([['Ver placas', true], ['Ver recursos', true], ['Velocidade', true]]);
-    expect(itemsOf('mundo').map((i) => i.label)).toEqual(['Novo mundo', 'Dados']);
+    expect(itemsOf('mundo').map((i) => i.label)).toEqual(['Novo mundo', 'Crônica', 'Dados']);
   });
 });
 

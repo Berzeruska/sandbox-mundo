@@ -7,6 +7,7 @@ import { PaintGate, TAP_HOLD_MS } from './input/paint-gate';
 import { KeyControls } from './input/keys';
 import { DisasterFx } from './render/disaster-fx';
 import { isToast, lifeEntry, peopleEntry, toEntry } from './ui/disaster-log';
+import { ChroniclePanel } from './ui/chronicle-panel';
 import { DisasterToasts } from './ui/disaster-panel';
 import { CellState, STATE_NAMES } from './world/disasters/ground';
 import { droughtHeat } from './world/disasters/drought';
@@ -151,6 +152,7 @@ export class App {
   private stressLegend!: BiomeLegend;
   /** Lista e avisos de desastres (T12) e o voo da câmera até um deles. */
   private toasts!: DisasterToasts;
+  private chronicle!: ChroniclePanel;
   private flight: { from: Vec3; to: Vec3; start: number } | null = null;
   /**
    * Modo de tempo geológico: salto da data em anos (0: desligado), o zoom que o jogador usava antes
@@ -285,6 +287,7 @@ export class App {
         onTogglePause: () => this.togglePause(),
         onAction: (action) => {
           if (action === 'newWorld') this.worldDialog.show(this.info?.seedText ?? '', this.worldKind);
+          if (action === 'chronicle') this.chronicle.toggle();
           if (action === 'debug') {
             this.debug.toggle();
             this.updateDebug();
@@ -340,6 +343,7 @@ export class App {
       order.map((b) => BIOME_LAYER_COLORS[b] ?? [0, 0, 0]),
     );
     this.toasts = new DisasterToasts(this.hud.root, (p) => this.flyTo(p));
+    this.chronicle = new ChroniclePanel(this.hud.root, (p) => this.flyTo(p));
     // Camada "Ver tensão" (T11): a escala de cores das fronteiras.
     this.stressLegend = new BiomeLegend(this.hud.root, ['Tensão baixa', 'média', 'alta: terremoto perto'], STRESS_COLORS);
     this.errorScreen = new ErrorScreen(root, () => void retry());
@@ -519,6 +523,9 @@ export class App {
   }
 
   private onWorld(info: WorldInfo, colors: Uint8Array, plateCells: Uint8Array, deposits: Uint8Array): void {
+    // Mundo novo: a Crônica e os avisos dos povos recomeçam.
+    this.chronicle.clear();
+    this.peopleNews.clear();
     const receiveStart = performance.now();
     this.worldTotalMs = receiveStart - this.worldRequestedAt;
     this.firstLoad ??= { pageToGlobeMs: receiveStart - this.choosingMs, requestToGlobeMs: this.worldTotalMs, workerMs: info.generationMs, stagesMs: info.stagesMs };
@@ -805,6 +812,11 @@ export class App {
       this.peopleNews.set(e.kind, seen + 1);
       if (show) this.toasts.show(peopleEntry(e.kind, e.note, e.year, e.point, this.lifeToastId++));
     }
+    // Crônica (M5): tudo entra no painel; os marcos da história também viram aviso.
+    this.chronicle.add(m.chronicle, m.nations);
+    for (const c of m.chronicle) {
+      if (c.point && (c.kind === 'golpe' || c.kind === 'revolucao' || c.kind === 'socrates' || c.kind === 'reforma')) this.toasts.show(peopleEntry(c.kind, c.text, c.year, c.point, this.lifeToastId++));
+    }
     this.requestDraw();
   }
 
@@ -852,7 +864,7 @@ export class App {
         const x = d[o + 1] as number, y = d[o + 2] as number, z = d[o + 3] as number;
         if (x * (c[0] as number) + y * (c[1] as number) + z * (c[2] as number) < 0.97) continue;
         const p = this.camera.planeOf([x, y, z]);
-        if (p) out.push({ id: d[o] as number, x: p.x, z: p.z, pop: d[o + 4] as number, stage: d[o + 5] as number, fire: (d[o + 6] as number) > 0, hue: hue.get(d[o + 7] as number) ?? -1 });
+        if (p) out.push({ id: d[o] as number, x: p.x, z: p.z, pop: d[o + 4] as number, stage: d[o + 5] as number, fire: (d[o + 6] as number) > 0, hue: hue.get(d[o + 7] as number) ?? -1, skinA: d[o + 10] as number, skinB: d[o + 11] as number });
       }
     }
     this.maquete?.villages.set(out);

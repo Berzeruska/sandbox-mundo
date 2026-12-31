@@ -62,6 +62,37 @@ Gente em pessoas; comida em "anos de uma pessoa". Todos ficam no mesmo arquivo, 
 | `tameYears` / `herdYield` | anos de contato até domesticar; gente que o rebanho sustenta | 10–120 / 10–80 |
 | `FARM` (`src/world/people.ts`) | quanto cada bioma rende lavrado (pradaria 1, mata temperada 0,9 … deserto 0,1) | 0–1 |
 
+## Política e mente (M5) — `src/data/politics.ts`
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `REGIMES[].needPop` / `needVillages` / `needWealth` / `needYears` / `needLegit` | requisitos para o país subir de regime sozinho (chefia → feudos → reino → monarquia) | ±50% |
+| `REGIMES[].stability` | quanto cada regime segura a legitimidade | 0–2 |
+| `ECONOMIES[]` (`food`, `wealth`, `inequality`, `innovation`, `stability`, `crisis`) | o que cada sistema econômico faz (comida e riqueza dos povos, desigualdade, chance de crise por década) | food 0,8–1,2; crisis 0–0,2 |
+| `CLASS_SHARE` / `CLASS_WEIGHT` | tamanho das 4 classes e peso de cada uma na legitimidade | somam 1 |
+| `POLITICS.period` / `noise` | anos entre as decisões do líder; ruído na nota das ações (líderes menos previsíveis) | 1–10 / 0–0,5 |
+| `POLITICS.leaderAge` / `leaderMaxAge` | idade média em que o líder assume; idade máxima | 20–45 / 60–100 |
+| `POLITICS.legitStep` | quanto a legitimidade anda por passo | 2–20 |
+| `POLITICS.coupChance` / `coupMilitary` / `coupLegit` / `coupPolar` | golpe: chance e condições (militar insatisfeito, legitimidade baixa, polarização alta) | 0–0,5 / 0,1–0,6 / 10–60 / 0,1–0,4 |
+| `POLITICS.revoChance` / `revoWorkers` / `revoLegit` / `revoInequality` | revolução: chance e condições (operários insatisfeitos, legitimidade baixa, desigualdade alta; a fome dobra) | 0–0,4 / 0,2–0,6 / 20–60 / 0,3–0,7 |
+| `POLITICS.reformYears` / `reformPolar` | reforma pacífica: anos de prosperidade e polarização baixa | 20–200 / 0,1–0,4 |
+| `POLITICS.socratesChance` | chance do "Sócrates" por ano num reino com a elite cultural forte | 0–0,05 |
+| `POLITICS.ideaFlow` | quão rápido as ideias andam entre classes e país | 0,005–0,1 |
+| `TRANSITIONS[].outcomes` | desfechos de golpe, revolução, reforma e restauração, com pesos (a ideologia mexe neles) | pesos ≥ 0 |
+
+## Genética (M5) — `src/data/genetics.ts`
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `skinMin` / `skinMax` | pele dos bandos do começo (frequência do alelo escuro): mais perto, povos mais parecidos | 0–1 |
+| `capSpread` | quanto as capacidades variam entre os povos do começo | 0–0,6 |
+| `diseaseStart` / `diseaseCost` | alelo da doença recessiva no começo; quanto a doença em dose dupla tira por geração | 0–0,2 / 0–1 |
+| `generation` | anos por geração (deriva) | 20–30 |
+| `tradeMix` | mistura dos bancos de genes entre parceiros de troca, por passo | 0–0,05 |
+| `leaderGenes` | peso dos genes de capacidade na competência e na ambição do líder (a cor nunca entra) | 0–0,6 |
+
+Nomes: `src/data/names/index.ts` — listas de cidades e pessoas por tradição e as sílabas do gerador (acrescente à vontade).
+
 ## Simulação que já existe (marcos 1 a 3)
 
 | Número | Muda o quê | Onde | Faixa segura |

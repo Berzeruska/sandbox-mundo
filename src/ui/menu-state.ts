@@ -90,6 +90,7 @@ export const ITEMS: readonly MenuItem[] = [
   { id: 'lifeTraits', category: 'vida', label: 'Mudar', icon: '🧬', kind: 'tool', available: true },
 
   { id: 'newWorld', category: 'mundo', label: 'Novo mundo', icon: '🌍', kind: 'action', available: true },
+  { id: 'chronicle', category: 'mundo', label: 'Crônica', icon: '📜', kind: 'action', available: true },
   { id: 'debug', category: 'mundo', label: 'Dados', icon: '🐞', kind: 'action', available: true },
 ];
 

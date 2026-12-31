@@ -845,3 +845,52 @@ body {
 .hud-big-icon.px-icon { width: 28px; height: 28px; }
 /* A fonte pixel é mais larga: rótulo comprido quebra em duas linhas em vez de sair do botão. */
 .hud-tile > span:last-child { white-space: normal; line-height: 1.05; text-align: left; overflow-wrap: anywhere; }
+
+/* Crônica do mundo (M5): lista longa à direita, rolando; cada linha leva a câmera ao lugar. */
+.chronicle-panel {
+  right: 10px;
+  top: calc(48px + env(safe-area-inset-top));
+  width: min(560px, calc(100vw - 20px));
+  max-height: calc(100% - 140px - env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chronicle-head { justify-content: space-between; align-items: center; flex-wrap: nowrap; }
+.chronicle-tabs { display: flex; gap: 6px; }
+.chronicle-head .panel-btn, .chronicle-tabs .panel-btn { min-height: 34px; padding: 0 10px; font-size: 13px; }
+.chronicle-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.chronicle-filters.hidden, .chronicle-list.hidden { display: none; }
+.chronicle-filters .panel-input { font-size: 14px; padding: 6px 8px; }
+.chronicle-count { font-size: 12px; opacity: 0.75; }
+.chronicle-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.chronicle-row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 2px 8px;
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.chronicle-row:disabled { cursor: default; }
+.chronicle-when { font-weight: 700; color: #f0c070; }
+.chronicle-kind { font-size: 11px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.04em; }
+.chronicle-text { grid-column: 1 / -1; line-height: 1.3; }
+.chronicle-row.kind-golpe .chronicle-when, .chronicle-row.kind-revolucao .chronicle-when { color: #ff8a6a; }
+.chronicle-row.kind-pangeia, .chronicle-row.kind-piromania, .chronicle-row.kind-socrates { background: rgba(200, 112, 30, 0.22); }
+.chronicle-row.kind-decada { opacity: 0.7; }
+.chronicle-nation { background: rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.nation-name { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.nation-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.nation-info { opacity: 0.85; font-size: 12px; line-height: 1.3; }
+.nation-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
+.nation-bar { display: grid; grid-template-columns: 1fr; font-size: 11px; opacity: 0.9; }
+.nation-bar .track { height: 5px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; overflow: hidden; }
+.nation-bar .fill { display: block; height: 100%; background: #c8701e; }

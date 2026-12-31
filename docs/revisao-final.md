@@ -154,6 +154,26 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 - **Povos andam com as placas:** a recomposição leva a aldeia, os campos e as trilhas junto com a crosta.
 - **Ganchos dos míticos que dependem de gente** (cultos, loucura, pactos) ficam para o M5 (ideologia/crônica).
 
+## Fase 4 (M5, política e mente, Crônica, nomes, genética) — especificação em `docs/M5-especificacao.md`
+- **A política é por país, não por pessoa** (`src/world/polity.ts`): regime, economia, 6 eixos, 4 classes, legitimidade, líder e chefe.
+  **Alternativa:** pessoas com opinião. **Motivo:** (d) e desempenho; o país do M4 já é a unidade.
+- **Regras de golpe, revolução, reforma e restauração numa tabela** (`src/data/politics.ts`), como pede o 05. Calibradas para, em 3000 anos
+  com 14 países, dar alguns golpes e revoluções (6 e 9 na rodada de calibração) e todos os regimes; não toda década.
+- **Revolução sem exigir fome:** operários insatisfeitos + legitimidade baixa + desigualdade alta; a fome dobra a chance. **Alternativa:**
+  só com fome (como o 05 dá de exemplo). **Motivo:** com a comida do M4 a fome longa é rara e não havia revolução nenhuma (c: a de 1789
+  teve fome, mas a desigualdade pesou mais).
+- **Monarquia pede 1500 pessoas e 6 aldeias** (era 3000): com o teto de 10 aldeias por país do M4, ninguém chegava.
+- **Concessão divina:** "Mudar" sobre um povo de um país sobe o regime do país; da monarquia, a ideologia escolhe república, monarquia
+  constitucional ou partido único. **Alternativa:** um botão por regime. **Motivo:** (d), mesmo gesto do M4.
+- **Nomes:** listas históricas reais por tradição (10 tradições) + gerador por sílabas; o país leva o nome da capital com o título do
+  regime ("Reino de Tebas"). **Alternativa:** nome sorteado de sílabas (o do M4). **Motivo:** (b), o 07 pede listas reais.
+- **Crônica:** tudo da política e os marcos (Piromania, Fim da Pangeia, Sócrates, desastres grandes, países); o miúdo (aldeia,
+  trilha, jazida, fome e epidemia pequenas) num resumo por década. Painel no menu Mundo, com a aba Países.
+- **Genética de população:** banco de alelos por povo (2 genes aditivos de pele, sexo à parte, 4 capacidades, 1 doença recessiva), com
+  deriva, efeito fundador e mistura pela troca; sem seleção pela cor. As pessoas desenhadas sorteiam a pele do banco do povo. O líder tira
+  competência e ambição em parte dos genes de capacidade, nada da cor (testado). **Alternativa:** genes por pessoa. **Motivo:** desempenho e (d).
+- **Ficou para depois:** "vila gasolina" e "era dos piratas" (M7, com petróleo e barcos); classes do clima extremo (M6/M7).
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|

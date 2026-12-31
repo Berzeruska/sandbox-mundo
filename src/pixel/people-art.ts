@@ -18,6 +18,8 @@ function outline(img: Img, c: Rgb = OUT): void {
 const SKIN: readonly Rgb[] = ['#f1c9a5', '#d9a47a', '#b97c52', '#8d5a36', '#5e3a22'].map(hex);
 const CLOTH: readonly Rgb[] = ['#b8463a', '#3f6fae', '#d8b04a', '#6a9a48', '#8a5aa6', '#e0e0d8', '#a26a3a', '#4a8a8a'].map(hex);
 export const PERSON_LOOKS = SKIN.length * CLOTH.length;
+/** Tons de pele do mais claro ao mais escuro (o índice é o número de cópias escuras, 0–4; M5). */
+export const SKIN_TONES = SKIN.length;
 
 /** Pessoa vista de cima e de lado (6 × 11): cabeça, tronco com a roupa, pernas que andam (quadro 0 parado, 1 e 2 andando, 3 trabalhando). */
 function person(look: number, f: number): Img {

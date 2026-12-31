@@ -154,13 +154,23 @@ export type FromWorker =
    * Povos (M4), uma vez por ano: PEOPLE_FLOATS números por povoado (id, x, y, z, gente, estágio, fogo, país, rebanho, campos),
    * os países (id, nome, matiz, id da capital) e os avisos do ano.
    */
-  | { type: 'people'; year: number; total: number; settlements: Float32Array; nations: { id: number; name: string; hue: number; capital: number }[]; events: PeopleNews[] }
+  | { type: 'people'; year: number; total: number; settlements: Float32Array; nations: NationView[]; events: PeopleNews[]; chronicle: ChronicleNews[] }
   | { type: 'sharedProbe'; ok: boolean };
 
 export const STORM_FLOATS = 7;
 export const LIFE_MYTHIC_FLOATS = 5;
 export const LIFE_MAP_FLOATS = 4;
-export const PEOPLE_FLOATS = 10;
+/** Por povo: id, x, y, z, gente, estágio, fogo, país, rebanho, campos, e a frequência do alelo escuro nos dois genes da pele (M5). */
+export const PEOPLE_FLOATS = 12;
+/** País para a tela (M5): nome do regime, líder, legitimidade, economia, tradição e as classes. */
+export interface NationView {
+  id: number; name: string; hue: number; capital: number;
+  regime: string; leader: string; philosophy: string; chief: string; legitimacy: number; economy: string; tradition: string;
+  /** Satisfação das 4 classes (0–1) e polarização (0–1). */
+  classes: number[]; polarization: number;
+}
+/** Uma linha da Crônica (M5), com o ponto do lugar (null: o mundo todo). */
+export interface ChronicleNews { id: number; year: number; kind: string; point: Vec3 | null; who: string[]; text: string }
 /** Aviso dos povos (fogo, aldeia, país, epidemia…), com o ponto para a câmera. */
 export interface PeopleNews { kind: string; point: Vec3; year: number; note: string }
 /** Quantos blocos, no máximo, viram ícone no globo. */
