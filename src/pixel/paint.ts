@@ -15,7 +15,8 @@ import { craterHalf, inCrater, MARK_FIELDS, type CraterMark } from './crater';
  */
 export const CHUNK = 32;
 export const LEVEL_TEXEL = [1, 2, 4] as const;
-const MARGIN = 3;
+/** Células de folga em volta do pedaço: cobre a distorção das divisas (até ±24 finas = 6 células) e o vizinho de 1. */
+const MARGIN = 7;
 const LSTEP = 0.25;
 const PAD = 2.5;
 

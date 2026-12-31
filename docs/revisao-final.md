@@ -80,6 +80,7 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   é um chanfro de verdade (altura ÷ declive fazia triângulos); célula de Praia e célula de oceano do lado de terra usam o chão de terra vizinho
   (a areia vem só da faixa medida do mar: acabaram os blocos e dentes de areia); bioma lido com ondulação própria de ±1,5 célula; rio com
   meandro e margem verde de ~9 a 20 px. **Alternativa:** manter a praia como bioma de célula (blocos). **Motivo:** ordem, item 7; (a) praia fina no vídeo.
+- **Ficou (revisão 3):** distorção larga de ±4 células nas divisas (o mapa da simulação tem bordas retas de ~10 células, ex.: deserto contra estepe); a folga do pedaço passou de 3 para 7 células. **Alternativa:** suavizar o mapa de biomas na simulação (mexe no jogo; descartado).
 - **Ficou (revisão 2):** rio afina até um fio na nascente e abre em boca larga na foz (o espinho de água na costa e o canal reto curto).
 - **Não ficou bom:** divisa de bioma que cai exatamente na aresta entre duas faces do cubo continua reta (a janela de células não enxerga a outra
   face; consertar pede janela que atravesse a aresta). Registrado em `docs/bugs.md`.

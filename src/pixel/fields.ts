@@ -106,8 +106,10 @@ export class CellWindow {
    */
   biomeWarp(X: number, Z: number, out: Float32Array): void {
     const edge = Math.min(X, Z, this.fine - X, this.fine - Z), fade = Math.max(0, Math.min(1, edge / 3)), f = this.face * 7;
-    out[0] = (vnoise(X * 0.045, Z * 0.045, 23 + f) * 6 + vnoise(X * 0.16, Z * 0.16, 29 + f) * 1.6) * fade;
-    out[1] = (vnoise(X * 0.045, Z * 0.045, 31 + f) * 6 + vnoise(X * 0.16, Z * 0.16, 37 + f) * 1.6) * fade;
+    // Três oitavas: a larga (±16 finas = 4 células, onda de ~60) desfaz as divisas retas de muitas células que o mapa da simulação tem
+    // (deserto contra estepe, ordem final item 7); as outras dão o recorte miúdo.
+    out[0] = (vnoise(X * 0.016, Z * 0.016, 41 + f) * 16 + vnoise(X * 0.045, Z * 0.045, 23 + f) * 6 + vnoise(X * 0.16, Z * 0.16, 29 + f) * 1.6) * fade;
+    out[1] = (vnoise(X * 0.016, Z * 0.016, 43 + f) * 16 + vnoise(X * 0.045, Z * 0.045, 31 + f) * 6 + vnoise(X * 0.16, Z * 0.16, 37 + f) * 1.6) * fade;
   }
 
   /** Distância (em células finas) até o rio mais perto menos a meia-largura: negativa dentro do rio. */
