@@ -6,7 +6,8 @@
 
 export type ChronicleKind =
   | 'piromania' | 'pais' | 'regime' | 'golpe' | 'revolucao' | 'reforma' | 'restauracao' | 'lider' | 'morte' | 'socrates'
-  | 'fome' | 'epidemia' | 'desastre' | 'extincao' | 'ultimo' | 'pangeia' | 'fim' | 'acao' | 'decada';
+  | 'fome' | 'epidemia' | 'desastre' | 'extincao' | 'ultimo' | 'pangeia' | 'fim' | 'acao' | 'decada'
+  | 'guerra' | 'batalha' | 'conquista' | 'trincheira' | 'paz';
 
 /** Tipos que entram no resumo da década em vez de uma linha cada. */
 export type MinorKind = 'aldeia' | 'rota' | 'jazida' | 'lavoura' | 'rebanho' | 'fogo' | 'fome' | 'epidemia' | 'fim';
@@ -15,6 +16,7 @@ export const KIND_LABEL: Record<ChronicleKind, string> = {
   piromania: 'Piromania', pais: 'fundação de país', regime: 'mudança de regime', golpe: 'golpe', revolucao: 'revolução', reforma: 'reforma',
   restauracao: 'restauração', lider: 'líder', morte: 'morte de líder', socrates: 'filosofia', fome: 'fome', epidemia: 'epidemia',
   desastre: 'desastre', extincao: 'extinção', ultimo: 'último indivíduo', pangeia: 'Fim da Pangeia', fim: 'fim de povo', acao: 'decisão', decada: 'resumo da década',
+  guerra: 'guerra', batalha: 'batalha', conquista: 'conquista', trincheira: 'trincheira', paz: 'paz',
 };
 
 const MINOR_TEXT: Record<MinorKind, [string, string]> = {

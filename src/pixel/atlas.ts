@@ -3,6 +3,7 @@ import { animalArt, FRAMES, hasLandArt, type Frame } from './animals';
 import { fxArt } from './fx-art';
 import { craterArt, CRATER_PARTS, CRATER_SHAPES } from './crater';
 import { PLANT_COUNT, plantBank, shadowArt } from './paint';
+import { warArt } from './war-art';
 import { peopleArt } from './people-art';
 import { Img } from './raster';
 
@@ -33,6 +34,11 @@ export function craterSprite(size: number, shape: number, part: number): number 
 export const PEOPLE_BASE = CRATER_BASE + 4 * CRATER_SHAPES * CRATER_PARTS;
 const PEOPLE_ART = peopleArt();
 export const PEOPLE = { person: PEOPLE_BASE + PEOPLE_ART.person, hut: PEOPLE_BASE + PEOPLE_ART.hut, tent: PEOPLE_BASE + PEOPLE_ART.tent, fire: PEOPLE_BASE + PEOPLE_ART.fire, banner: PEOPLE_BASE + PEOPLE_ART.banner, fence: PEOPLE_BASE + PEOPLE_ART.fence, fenceSide: PEOPLE_BASE + PEOPLE_ART.fenceSide, gate: PEOPLE_BASE + PEOPLE_ART.gate, logs: PEOPLE_BASE + PEOPLE_ART.logs } as const;
+
+/** Guerra (M6): trincheiras e soldados, depois dos povos. */
+export const WAR_BASE = PEOPLE_BASE + PEOPLE_ART.list.length;
+const WAR_ART = warArt();
+export const WAR = { trench: WAR_BASE + WAR_ART.trench, soldier: WAR_BASE + WAR_ART.soldier, muzzle: WAR_BASE + WAR_ART.muzzle } as const;
 
 export function animalSprite(species: number, frame: number, baby: boolean): number {
   return ANIMAL_BASE + (species * FRAMES.length + frame) * 2 + (baby ? 1 : 0);
@@ -80,6 +86,7 @@ export function buildAtlas(): Atlas {
   imgs.push(stain(), bar(), ...FX_ART.list);
   for (let z = 1; z <= 4; z++) for (let k = 0; k < CRATER_SHAPES; k++) for (let p = 0; p < CRATER_PARTS; p++) imgs.push(craterArt(z, k, p));
   imgs.push(...PEOPLE_ART.list);
+  imgs.push(...WAR_ART.list);
   // Prateleiras, do mais alto para o mais baixo; tudo começa em múltiplo de 4 (os níveis menores caem certinho).
   const order = imgs.map((img, i) => ({ img, i })).filter((e) => e.img).sort((a, b) => (b.img as Img).h - (a.img as Img).h);
   const W = 1024, up = (v: number): number => Math.ceil(v / 4) * 4;

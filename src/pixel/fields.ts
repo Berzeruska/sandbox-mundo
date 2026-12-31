@@ -328,7 +328,7 @@ export function pickPlant(face: number, gx: number, gz: number, biome: number, c
   const list = FLORA[biome];
   if (!list) return null;
   // Campo, trilha e terreiro dos povos (M4): sem árvore, mato nem pedra.
-  if (state === CellState.Field || state === CellState.Road || state === CellState.Village) return null;
+  if (state === CellState.Field || state === CellState.Road || state === CellState.Village || state === CellState.Trench) return null;
   const r = h3(gx, gz, 401 + face);
   let edge = 0;
   for (const it of list) {

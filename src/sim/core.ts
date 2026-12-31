@@ -15,6 +15,7 @@ import type { CellPool } from '../world/cell-pool';
 import { createWorld, WORLD_STAGES } from '../world/create';
 import { DEFAULT_FREQUENCY, DISASTER_NAMES, DisasterKind, Disasters, FREQUENCIES, type DisasterOutcome } from '../world/disasters';
 import { meteorFallTicks } from '../world/disasters/meteor';
+import { WAR } from '../data/war';
 import { Tool } from '../input/tools';
 import { DEFAULT_PLATE_RATE, type Tectonics } from '../world/tectonics';
 import { CONTINENTAL_DEPTH, Crust } from '../world/plates';
@@ -23,7 +24,7 @@ import { CubeSphere, type Vec3 } from '../world/cubesphere';
 import { archipelagoReached } from '../world/generation';
 import type { WorldKind, WorldState } from '../world/state';
 import { emptyWork, type WorkCounters } from '../ui/benchmark';
-import { LIFE_MAP_BLOCKS, LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, makePatches, PEOPLE_FLOATS, STORM_FLOATS, transferables, type FromWorker, type NationView, type Patch, type ToWorker } from './protocol';
+import { LIFE_MAP_BLOCKS, LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, makePatches, PEOPLE_FLOATS, ARMY_FLOATS, TRENCH_FLOATS, STORM_FLOATS, transferables, type FromWorker, type NationView, type Patch, type ToWorker } from './protocol';
 
 /** De quantos em quantos anos a camada "Ver tensão" é repintada (a tensão sobe devagar). */
 const STRESS_REFRESH_YEARS = 2;
@@ -993,7 +994,15 @@ export class SimulationCore {
       };
     });
     const chron = this.chronicle.takeFresh().map((e) => ({ id: e.id, year: e.year, kind: e.kind, point: e.cell >= 0 ? point(e.cell) : null, who: e.who, text: e.text }));
-    this.send({ type: 'people', year: pp.year, total: pp.total, settlements: out, nations, events: events.map((e) => ({ kind: e.kind, point: point(e.cell), year: e.year, note: e.note })), chronicle: chron });
+    // Guerra (M6): exércitos (peças com posição e número) e trincheiras (com o lado do inimigo e o estágio do mato).
+    const W = pp.wars, armies = new Float32Array(W.armies.length * ARMY_FLOATS), trenches = new Float32Array(W.trenches.length * TRENCH_FLOATS);
+    W.armies.forEach((a, i) => { const p = point(a.cell); armies.set([a.id, p[0], p[1], p[2], a.nation, a.soldiers, (a.fighting ? 1 : 0) | (a.trench >= 0 ? 2 : 0) | (a.retreat ? 4 : 0), a.doctrine, a.morale, a.cell], i * ARMY_FLOATS); });
+    W.trenches.forEach((t, i) => {
+      const p = point(t.cell), f = point(t.foe), age = pp.year - t.last, used = W.armies.some((a) => a.trench === t.id);
+      trenches.set([t.id, p[0], p[1], p[2], f[0], f[1], f[2], used || age < WAR.trenchFresh ? 0 : age < WAR.trenchGrown ? 1 : 2], i * TRENCH_FLOATS);
+    });
+    const wars = W.wars.map((w) => ({ a: w.a, b: w.b, since: w.since }));
+    this.send({ type: 'people', year: pp.year, total: pp.total, settlements: out, nations, armies, trenches, wars, events: events.map((e) => ({ kind: e.kind, point: point(e.cell), year: e.year, note: e.note })), chronicle: chron });
   }
 
   /** A Crônica (M5): os eventos dos povos e da política do ano entram nela (os menores no resumo da década). */
@@ -1013,6 +1022,12 @@ export class SimulationCore {
       ch.add(e.year, kind, e.cell, e.who, e.text.charAt(0).toUpperCase() + e.text.slice(1));
     }
     pp.polityEvents.length = 0;
+    // Guerra (M6): tudo entra; batalhas só as grandes (a guerra já sorteia poucas).
+    for (const e of pp.wars.events) ch.add(e.year, e.kind, e.cell, e.who, e.text.charAt(0).toUpperCase() + e.text.slice(1));
+    pp.wars.events.length = 0;
+    // As crateras da artilharia ficam no chão, como as do meteoro.
+    for (const c of pp.wars.craters) this.disasters?.addMark(c, WAR.craterSize, this.clock.tick);
+    pp.wars.craters.length = 0;
   }
 
   /** Poder de deus sobre as criaturas: vale no passo em que chega, como os desastres do jogador. */

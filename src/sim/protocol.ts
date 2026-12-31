@@ -154,13 +154,20 @@ export type FromWorker =
    * Povos (M4), uma vez por ano: PEOPLE_FLOATS números por povoado (id, x, y, z, gente, estágio, fogo, país, rebanho, campos),
    * os países (id, nome, matiz, id da capital) e os avisos do ano.
    */
-  | { type: 'people'; year: number; total: number; settlements: Float32Array; nations: NationView[]; events: PeopleNews[]; chronicle: ChronicleNews[] }
+  | { type: 'people'; year: number; total: number; settlements: Float32Array; nations: NationView[]; armies: Float32Array; trenches: Float32Array; wars: WarView[]; events: PeopleNews[]; chronicle: ChronicleNews[] }
   | { type: 'sharedProbe'; ok: boolean };
 
 export const STORM_FLOATS = 7;
 export const LIFE_MYTHIC_FLOATS = 5;
 export const LIFE_MAP_FLOATS = 4;
 /** Por povo: id, x, y, z, gente, estágio, fogo, país, rebanho, campos, e a frequência do alelo escuro nos dois genes da pele (M5). */
+/** Exército (M6): id, ponto (x, y, z), país, soldados, bandeiras (1 lutando, 2 na trincheira, 4 recuando), doutrina, moral, célula. */
+export const ARMY_FLOATS = 10;
+/** Trincheira (M6): id, ponto, ponto do inimigo (a vala corre de lado para ele), estágio do mato (0 recém-cavada, 1 mato nas bordas, 2 coberta). */
+export const TRENCH_FLOATS = 8;
+/** Uma guerra em curso: os dois países e o ano em que começou. */
+export interface WarView { a: number; b: number; since: number }
+
 export const PEOPLE_FLOATS = 12;
 /** País para a tela (M5): nome do regime, líder, legitimidade, economia, tradição e as classes. */
 export interface NationView {

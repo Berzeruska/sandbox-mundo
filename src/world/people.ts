@@ -12,6 +12,8 @@ import { BLOCK, type Ecology } from './ecology';
 import { depositSize, depositType, isRevealed, packDeposit, Resource, REVEALED_BIT } from './resources';
 import { founders, drift, mix, newPool, type GenePool } from './genetics';
 import { Names } from './names';
+import { Wars, type WarHost } from './war';
+import { WAR } from '../data/war';
 import { Polity, type NationStats, type PolityEvent } from './polity';
 import { GENETICS } from '../data/genetics';
 import { SPECIES, isSeaSpecies } from './species';
@@ -98,12 +100,15 @@ export class People {
   readonly polity: Polity;
   /** Eventos da política desde a última vez (o núcleo leva para a Crônica). */
   polityEvents: PolityEvent[] = [];
+  /** Guerra (M6, `src/world/war.ts`): semente própria. */
+  readonly wars: Wars;
 
   constructor(private world: WorldState, private eco: Ecology, private ground: Ground | null, start = true) {
     this.rng = createRng((world.params.seed ^ 0x9e0b1e5) >>> 0);
     this.gene = createRng((world.params.seed ^ 0x6e3e7a1) >>> 0);
     this.names = new Names(createRng((world.params.seed ^ 0x4a3e5d1) >>> 0));
     this.polity = new Polity(createRng((world.params.seed ^ 0x7011c5) >>> 0), this.names);
+    this.wars = new Wars(createRng((world.params.seed ^ 0x3a51e7) >>> 0));
     if (start) this.seedBands();
   }
 
@@ -142,6 +147,7 @@ export class People {
     const out: number[] = [];
     for (const s of this.settlements) { out.push(s.cell); for (const c of s.fields) out.push(c); }
     for (const r of this.routes) for (const c of r.cells) out.push(c);
+    for (const c of this.wars.cells()) out.push(c);
     return out;
   }
 
@@ -155,6 +161,7 @@ export class People {
       return true;
     });
     for (const r of this.routes) r.cells = r.cells.map((c) => moved.get(c) ?? -1).filter((c) => c >= 0);
+    this.wars.remap(moved);
     this.rings.clear();
     this.cleanNations();
   }
@@ -239,6 +246,12 @@ export class People {
     // Genes: deriva a cada PERIOD anos, cada povo no seu ano.
     for (const s of this.settlements) if ((year + s.id) % PERIOD === 0) drift(s.genes, s.pop, PERIOD, this.gene);
     this.govern(year, out);
+    if (this.nations.length > 1 || this.wars.wars.length) {
+      this.wars.step(year, this.host());
+      this.settlements = this.settlements.filter((s) => s.pop >= 2);
+      this.cleanNations();
+      this.syncNames();
+    }
     this.markGround(year);
     return out;
   }
@@ -259,7 +272,7 @@ export class People {
     for (const c of s.fields) food += P.farmYield * (FARM[w.biome[c] as number] as number) * (this.ground?.state[c] === CellState.Fertile ? 1.5 : 1);
     if (s.herd >= 0) food += P.herdYield * Math.min(1, eco.blockPopulation(s.herd, b) / 5 + 0.3);
     // O país mexe na comida (sistema econômico, imposto, competência do líder; M5).
-    if (s.nation) food *= this.polity.foodMul(s.nation);
+    if (s.nation) food *= this.polity.foodMul(s.nation) * this.wars.foodMul(s.nation);
     s.fed = food / Math.max(1, need);
     // Crescer com fartura, morrer de fome na falta.
     if (s.fed >= 0.9) s.good++; else s.good = 0;
@@ -555,6 +568,9 @@ export class People {
     out?.push({ kind: 'pais', cell: s.cell, year, note: `nasceu ${nation.name} (tradição ${this.names.label(s.tradition)}), com ${st.leader.name} no comando` });
   }
 
+  /** O que a guerra lê dos povos (M6). */
+  private host(): WarHost { return { world: this.world, eco: this.eco, polity: this.polity, settlements: this.settlements, nations: this.nations, nationMax: P.nationMax }; }
+
   /** A política de cada país (M5): números do país para a `Polity`, e o pedido de fundar aldeia volta para cá. */
   private govern(year: number, out: PeopleEvent[]): void {
     if (!this.nations.length) return;
@@ -594,12 +610,12 @@ export class People {
     this.syncNames();
   }
 
-  /** País cuja capital sumiu passa a capital para a maior aldeia dele; sem aldeias, acaba. */
-  private cleanNations(): void {
+  /** País cuja capital sumiu (ou foi tomada na guerra) passa a capital para a maior aldeia dele; sem aldeias, acaba. */
+  cleanNations(): void {
     const alive = new Map<number, Settlement>();
     for (const s of this.settlements) alive.set(s.id, s);
     this.nations = this.nations.filter((n) => {
-      if (alive.has(n.capital)) return true;
+      if (alive.get(n.capital)?.nation === n.id) return true;
       const members = this.settlements.filter((s) => s.nation === n.id).sort((a, b) => b.pop - a.pop || a.id - b.id);
       if (!members.length) { this.polity.remove(n.id); return false; }
       n.capital = (members[0] as Settlement).id;
@@ -622,6 +638,11 @@ export class People {
       // O terreiro e os campos não têm mato (as árvores saem para as casas e a lavoura).
       for (const c of this.square(s.cell, 2)) if (!this.world.isWater(c)) { g.setState(c, CellState.Village, tick, MARK_YEARS, TICKS_PER_YEAR); g.damage(c, 1); }
       for (const c of s.fields) { g.setState(c, CellState.Field, tick, MARK_YEARS, TICKS_PER_YEAR); g.damage(c, 1); }
+    }
+    // Trincheiras em uso (M6): a terra revirada fica sem mato; abandonada, a marca vence e o mato volta (`trenchGrown` anos).
+    for (const t of this.wars.trenches) {
+      if (year - t.last > 1) continue;
+      for (const c of this.wars.footprint(this.host(), t)) { g.setState(c, CellState.Trench, tick, WAR.trenchGrown, TICKS_PER_YEAR); g.damage(c, 1); }
     }
     if (year % (PERIOD * 2) !== 0) return;
     for (const r of this.routes) for (const c of r.cells) if (!this.world.isWater(c) && (!g.state[c] || g.state[c] === CellState.Road)) g.setState(c, CellState.Road, tick, MARK_YEARS * 2, TICKS_PER_YEAR);

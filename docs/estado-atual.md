@@ -1,12 +1,19 @@
 # Estado atual do projeto
 
-Atualizado em: **2026-12-31**, branch `marco-5` (saiu da tag `marco-4-pronto`). **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
+Atualizado em: **2026-12-31**, branch `marco-6` (saiu da tag `marco-5-pronto`). **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
 Jogo: **https://berzeruska.github.io/sandbox-mundo/** · Prévia: **https://berzeruska.github.io/sandbox-mundo/previa/atual/**
 
 ## MODO CONTÍNUO (ordem final do usuário, 2026-12-30): `docs/ORDEM-FINAL.md`
 Passar por tudo (Fase 1 visual → Lovecraft → M4 → M5 → M6 → M7 → M8) sem esperar aceite. Decisões em **`docs/revisao-final.md`**.
 Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shots.mjs` (capturas; aceita `cell` fixo e `pre`),
 `scripts/firefox/burst.mjs` (explosão em sequência). Compositor sem tela e `vite --port 5199` precisam estar de pé (LEIAME de `scripts/firefox`).
+
+### Fase 5, M6 guerra — em andamento — `docs/M6-especificacao.md`
+- [x] Guerra na simulação (`src/world/war.ts`, números em `src/data/war.ts`): tensão, declaração, exércitos com general e doutrina,
+  marcha, batalha, cerco e conquista, trincheira na frente parada, crateras de artilharia, moral e paz; Crônica e avisos.
+- [x] Desenho: trincheira com o oval de terra e o mato voltando em 3 estágios, soldados por exército (marchando, na vala, atirando, caídos);
+  no globo, o número de cada exército, a seta da ofensiva e o traço da frente.
+- [ ] Revisor visual (rodada 1: diferenças grosseiras, corrigidas; rodada 2 em andamento); medição; prévia e tag `marco-6-pronto`.
 
 ### Fase 4, M5 política e mente — pronto (tag `marco-5-pronto`) — `docs/M5-especificacao.md`
 - [x] Política por país (`src/world/polity.ts`, tabela `src/data/politics.ts`): regimes da chefia ao estado moderno, economia, 6 eixos,

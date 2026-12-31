@@ -13,9 +13,10 @@ import { CellState, STATE_NAMES } from './world/disasters/ground';
 import { droughtHeat } from './world/disasters/drought';
 import { MAX_DUST, MAX_STORMS } from './render/shaders';
 import { DEFAULT_FREQUENCY, DisasterKind, FREQUENCIES, type DisasterEvent } from './world/disasters/types';
-import { LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, PEOPLE_FLOATS, STORM_FLOATS, type FromWorker, type LifeEvent } from './sim/protocol';
+import { LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, PEOPLE_FLOATS, ARMY_FLOATS, TRENCH_FLOATS, STORM_FLOATS, type FromWorker, type LifeEvent } from './sim/protocol';
 import type { AnimalHandle, MythicView } from './pixel/herds';
 import type { VillageView } from './pixel/villages';
+import type { ArmyView, TrenchView } from './pixel/armies';
 import { speciesIcon } from './ui/species-icon';
 import { SPECIES, type SpeciesInfo } from './world/species';
 import { feltRadius } from './world/disasters/quakes';
@@ -815,7 +816,7 @@ export class App {
     // Crônica (M5): tudo entra no painel; os marcos da história também viram aviso.
     this.chronicle.add(m.chronicle, m.nations);
     for (const c of m.chronicle) {
-      if (c.point && (c.kind === 'golpe' || c.kind === 'revolucao' || c.kind === 'socrates' || c.kind === 'reforma')) this.toasts.show(peopleEntry(c.kind, c.text, c.year, c.point, this.lifeToastId++));
+      if (c.point && (c.kind === 'golpe' || c.kind === 'revolucao' || c.kind === 'socrates' || c.kind === 'reforma' || c.kind === 'guerra' || c.kind === 'paz')) this.toasts.show(peopleEntry(c.kind, c.text, c.year, c.point, this.lifeToastId++));
     }
     this.requestDraw();
   }
@@ -850,7 +851,53 @@ export class App {
       g.fillRect(Math.round(s.x - r), Math.round(s.y - r), Math.round(r * 2), Math.round(r * 2));
       g.strokeRect(Math.round(s.x - r) + 0.5, Math.round(s.y - r) + 0.5, Math.round(r * 2) - 1, Math.round(r * 2) - 1);
     }
+    this.drawWarOnGlobe(g, hue);
     g.restore();
+  }
+
+  /**
+   * Guerra no globo (M6, "de longe"): cada exército é uma peça com o número de soldados, na cor do país; a seta mostra a ofensiva (para o
+   * inimigo mais perto) e, onde dois exércitos se enfrentam, a frente é um traço grosso entre eles, de lado, na cor de quem ataca.
+   */
+  private drawWarOnGlobe(g: CanvasRenderingContext2D, hue: Map<number, number>): void {
+    const m = this.people;
+    if (!m || !m.armies.length) return;
+    const cam = this.camera, A = m.armies, list: { x: number; y: number; nation: number; soldiers: number; flags: number; p: Vec3 }[] = [];
+    for (let o = 0; o + ARMY_FLOATS <= A.length; o += ARMY_FLOATS) {
+      const p: Vec3 = [A[o + 1] as number, A[o + 2] as number, A[o + 3] as number], s = cam.worldToScreen(p);
+      if (s.visible) list.push({ x: s.x, y: s.y, nation: A[o + 4] as number, soldiers: A[o + 5] as number, flags: A[o + 6] as number, p });
+    }
+    const foes = (n: number): Set<number> => { const f = new Set<number>(); for (const w of m.wars) { if (w.a === n) f.add(w.b); if (w.b === n) f.add(w.a); } return f; };
+    g.lineCap = 'round';
+    for (const a of list) {
+      const F = foes(a.nation);
+      let best: (typeof list)[number] | null = null, bd = Infinity;
+      for (const b of list) if (F.has(b.nation)) { const d = Math.hypot(b.x - a.x, b.y - a.y); if (d < bd) { bd = d; best = b; } }
+      const h = hue.get(a.nation) ?? 0;
+      if (best && bd > 1) {
+        const ux = (best.x - a.x) / bd, uy = (best.y - a.y) / bd;
+        if ((a.flags & 1) && (best.flags & 1)) {
+          // Frente: traço de lado no meio do caminho (os dois desenham metade cada, na cor de cada um).
+          const mx = (a.x + best.x) / 2 - ux * 2, my = (a.y + best.y) / 2 - uy * 2, L = 9;
+          g.strokeStyle = `hsl(${h} 80% 55%)`; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(mx - uy * L, my + ux * L); g.lineTo(mx + uy * L, my - ux * L); g.stroke();
+        } else if (!(a.flags & 4)) {
+          // Seta da ofensiva.
+          const L = Math.min(26, bd * 0.6), tx = a.x + ux * L, ty = a.y + uy * L;
+          g.strokeStyle = `hsl(${h} 80% 60%)`; g.lineWidth = 2;
+          g.beginPath(); g.moveTo(a.x + ux * 7, a.y + uy * 7); g.lineTo(tx, ty); g.stroke();
+          g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx - ux * 5 - uy * 4, ty - uy * 5 + ux * 4); g.moveTo(tx, ty); g.lineTo(tx - ux * 5 + uy * 4, ty - uy * 5 - ux * 4); g.stroke();
+        }
+      }
+    }
+    g.font = '10px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const a of list) {
+      const h = hue.get(a.nation) ?? 0, label = a.soldiers >= 1000 ? `${(a.soldiers / 1000).toFixed(1)} mil` : `${Math.round(a.soldiers)}`;
+      const w = Math.max(18, g.measureText(label).width + 6);
+      g.fillStyle = '#1c1610'; g.fillRect(Math.round(a.x - w / 2) - 1, Math.round(a.y - 7) - 1, Math.round(w) + 2, 14);
+      g.fillStyle = `hsl(${h} 65% 42%)`; g.fillRect(Math.round(a.x - w / 2), Math.round(a.y - 7), Math.round(w), 12);
+      g.fillStyle = '#f4ead0'; g.fillText(label, Math.round(a.x), Math.round(a.y - 1));
+    }
   }
 
   /** As aldeias no plano da maquete (só as perto do centro da câmera). */
@@ -868,6 +915,46 @@ export class App {
       }
     }
     this.maquete?.villages.set(out);
+    this.placeArmies();
+  }
+
+  /** Exércitos e trincheiras (M6) no plano da maquete, só os perto do centro da câmera; cada exército olha para o inimigo mais perto. */
+  private placeArmies(): void {
+    const m = this.people, armies: ArmyView[] = [], trenches: TrenchView[] = [];
+    if (m && (m.armies.length || m.trenches.length)) {
+      const hue = new Map<number, number>();
+      for (const n of m.nations) hue.set(n.id, n.hue);
+      const c = this.camera.centerPoint(), A = m.armies, T = m.trenches;
+      const near = (x: number, y: number, z: number): boolean => x * (c[0] as number) + y * (c[1] as number) + z * (c[2] as number) >= 0.97;
+      const foeOf = (nation: number): Set<number> => { const f = new Set<number>(); for (const w of m.wars) { if (w.a === nation) f.add(w.b); if (w.b === nation) f.add(w.a); } return f; };
+      for (let o = 0; o + ARMY_FLOATS <= A.length; o += ARMY_FLOATS) {
+        const x = A[o + 1] as number, y = A[o + 2] as number, z = A[o + 3] as number;
+        if (!near(x, y, z)) continue;
+        const nation = A[o + 4] as number, foes = foeOf(nation);
+        let best: [number, number, number] = [x, y, z], bd = -2;
+        for (let k = 0; k + ARMY_FLOATS <= A.length; k += ARMY_FLOATS) {
+          if (!foes.has(A[k + 4] as number)) continue;
+          const d = x * (A[k + 1] as number) + y * (A[k + 2] as number) + z * (A[k + 3] as number);
+          if (d > bd) { bd = d; best = [A[k + 1] as number, A[k + 2] as number, A[k + 3] as number]; }
+        }
+        if (bd < -1) for (let k = 0; k + PEOPLE_FLOATS <= m.settlements.length; k += PEOPLE_FLOATS) {
+          const S = m.settlements;
+          if (!foes.has(S[k + 7] as number)) continue;
+          const d = x * (S[k + 1] as number) + y * (S[k + 2] as number) + z * (S[k + 3] as number);
+          if (d > bd) { bd = d; best = [S[k + 1] as number, S[k + 2] as number, S[k + 3] as number]; }
+        }
+        const p = this.camera.planeOf([x, y, z]), f = this.camera.planeOf(best);
+        const flags = A[o + 6] as number;
+        if (p) armies.push({ cell: A[o + 9] as number, id: A[o] as number, x: p.x, z: p.z, hue: hue.get(nation) ?? -1, soldiers: A[o + 5] as number, fighting: (flags & 1) > 0, trench: (flags & 2) > 0, retreat: (flags & 4) > 0, fx: f?.x ?? p.x, fz: f?.z ?? p.z });
+      }
+      for (let o = 0; o + TRENCH_FLOATS <= T.length; o += TRENCH_FLOATS) {
+        const x = T[o + 1] as number, y = T[o + 2] as number, z = T[o + 3] as number;
+        if (!near(x, y, z)) continue;
+        const p = this.camera.planeOf([x, y, z]), f = this.camera.planeOf([T[o + 4] as number, T[o + 5] as number, T[o + 6] as number]);
+        if (p) trenches.push({ id: T[o] as number, x: p.x, z: p.z, fx: f?.x ?? p.x, fz: f?.z ?? p.z + 1, stage: T[o + 7] as number });
+      }
+    }
+    this.maquete?.armies.set(armies, trenches);
   }
 
   /** Os míticos no plano da maquete, a partir do ponto do planeta que a simulação deu. */

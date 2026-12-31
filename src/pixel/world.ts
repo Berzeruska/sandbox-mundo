@@ -7,6 +7,7 @@ import type { CoarseWorld } from './fields';
 import { PixelFx } from './fx';
 import { PixelHerds } from './herds';
 import { PixelVillages } from './villages';
+import { PixelArmies } from './armies';
 import { h3 } from './raster';
 import { PixelRenderer, SPRITE_FLOATS, type ChunkDraw, type GpuChunk, type SpriteList } from './renderer';
 import type { FromPixelWorker, ToPixelWorker } from './worker';
@@ -56,6 +57,7 @@ export class PixelWorld {
   readonly animals: PixelHerds;
   /** Aldeias e bandos (M4). */
   readonly villages: PixelVillages;
+  readonly armies: PixelArmies;
   /** Fogo, fumaça e explosão em pixel chegam na T6; até lá os desastres de perto são os do globo. */
   /** Fogo, fumaça e explosões da vista de perto (T6). */
   readonly fx: PixelFx;
@@ -92,6 +94,8 @@ export class PixelWorld {
     this.renderer.setAtlas(atlas);
     this.animals = new PixelHerds(this.rects);
     this.villages = new PixelVillages(this.rects);
+    this.armies = new PixelArmies(this.rects);
+    this.armies.water = (cell, dx, dz) => this.waterNear(cell, dx, dz);
     this.fx = new PixelFx(this.rects);
     const onMessage = (e: MessageEvent<FromPixelWorker>): void => {
       const m = e.data;
@@ -339,7 +343,7 @@ export class PixelWorld {
     const a = this.alpha(cam);
     if (a <= 0) return;
     const F = cam.frame();
-    if (F.s >= 0.3) { this.animals.update(time, paused, cam, this.wind); this.villages.update(time, cam, this.animals.sprites); }
+    if (F.s >= 0.3) { this.animals.update(time, paused, cam, this.wind); this.villages.update(time, cam, this.animals.sprites); this.armies.update(time, cam, this.animals.sprites); }
     else { this.animals.sprites.count = 0; this.animals.shadows.count = 0; }
     this.fx.update(time, paused, cam, this.wind);
     this.craterDecals(cam);
@@ -352,7 +356,9 @@ export class PixelWorld {
   private craterDecals(cam: ViewCamera): void {
     const L = this.decals, m = this.lastWorld?.marks, F = cam.frame();
     L.count = 0;
+    // Crateras antes e trincheiras por cima: a vala continua legível mesmo onde um impacto antigo caiu (no vídeo as crateras nunca a cortam).
     if (m && m.length && F.t <= 0.05) this.markDecals(cam, m);
+    if (F.t <= 0.05) this.armies.trenchDecals(cam, L);
     // A luz do fogo no chão vem por último (por cima das crateras, por baixo das plantas).
     const G = this.fx.lights;
     if (G.count) {
@@ -386,6 +392,23 @@ export class PixelWorld {
       d[o] = spots[k] as number; d[o + 1] = spots[k + 1] as number; d[o + 2] = r.x; d[o + 3] = r.y; d[o + 4] = r.w; d[o + 5] = r.h; d[o + 6] = r.ax; d[o + 7] = r.ay; d[o + 8] = 0; d[o + 9] = 1;
       L.count++;
     }
+  }
+
+  /**
+   * Há água a (dx, dz) células finas do plano a partir do meio da célula `cell`? Lê a máscara dos bichos do pedaço (2 = mar, 4 = rio ou lago fundo,
+   * 3 = alagado), girando o passo do plano para a face pelo lugar do pedaço. Pedaço que não está pronto: sem água.
+   */
+  waterNear(cell: number, dx: number, dz: number): boolean {
+    const n = this.n, nn = n * n, face = Math.floor(cell / nn), rest = cell - face * nn;
+    const X0 = ((rest % n) + 0.5) * DETAIL, Z0 = (n - 1 - Math.floor(rest / n) + 0.5) * DETAIL;
+    const e0 = this.entries.get(chunkKey(face, Math.floor(X0 / CHUNK_CELLS), Math.floor(Z0 / CHUNK_CELLS)));
+    if (!e0 || !e0.place) return false;
+    const p = e0.place, X = X0 + (p[2] * dx - p[3] * dz), Z = Z0 + (p[3] * dx + p[2] * dz);
+    const cx = Math.floor(X / CHUNK_CELLS), cz = Math.floor(Z / CHUNK_CELLS), e = this.entries.get(chunkKey(face, cx, cz));
+    if (!e || !e.mask) return false;
+    const G = CHUNK_CELLS + 1, i = Math.round(X - cx * CHUNK_CELLS), j = Math.round(Z - cz * CHUNK_CELLS);
+    if (i < 0 || j < 0 || i >= G || j >= G) return false;
+    return (e.mask[j * G + i] as number) >= 2;
   }
 
   /** Quantos pedaços guardados (medição). */

@@ -174,6 +174,24 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   competência e ambição em parte dos genes de capacidade, nada da cor (testado). **Alternativa:** genes por pessoa. **Motivo:** desempenho e (d).
 - **Ficou para depois:** "vila gasolina" e "era dos piratas" (M7, com petróleo e barcos); classes do clima extremo (M6/M7).
 
+## Fase 5 (M6, guerra) — especificação em `docs/M6-especificacao.md`
+- **Exércitos como peças** (`src/world/war.ts`): posição, número, moral, suprimento, general (o chefe do exército do M5) e doutrina;
+  de longe, o número no globo com a seta da ofensiva e o traço da frente; de perto, um soldado desenhado para cada 20. **Alternativa:**
+  campo de controle por célula com linha suave (06). **Motivo:** (d) e desempenho; o controle continua sendo o povo mais perto (o país
+  de cada aldeia), e a frente aparece onde os exércitos se enfrentam. As 4–6 formas de otimizar a batalha de longe (06) não foram
+  medidas: o combate de longe é agregado por exército (custo ~0), e o que se vê de perto é desenho, não cálculo por soldado.
+- **Guerra com custo:** mobilização tira gente e comida; mortos não voltam; moral nacional baixa ou guerra longa (25 anos) dá paz,
+  e o perdedor perde legitimidade (golpe e revolução do M5 podem vir). Calibrado para os países ficarem a maior parte do tempo em paz
+  (teste de 1500 anos: < 60% do tempo em guerra).
+- **Conquista pode passar do teto de 10 aldeias** (até 20): o teto do M4 vale para fundar. **Motivo:** (c), impérios crescem na guerra.
+  O teste do M4 "nenhum país maior que o limite" passou a conferir o limite novo (10 × `conquestMax`), pela regra nova.
+- **Trincheira** só da monarquia em diante (época moderna), com a frente parada 2 anos; fica atrás da linha, fora das aldeias, da água
+  (rios pelo mesmo cálculo do desenho) e a 4 células do inimigo; o chão dela não tem mato nem bicho enquanto é usada; abandonada, o mato
+  volta em 3 estágios. Crateras de artilharia são as mesmas marcas do meteoro (tamanho 2) e ficam.
+- **Doutrinas** com nomes nossos (emboscada de mata, assalto em massa, defesa de serra, terra arrasada, ataque a todo custo), pela mata,
+  serra e cultura de casa. **Alternativa:** as nacionais do 06 (soviética, alemã…). **Motivo:** o 06 pede "só a ideia; nomes e regras nossos".
+- **Ficou para o M7:** tanques, aviões, bombas e a guerra mecanizada (a doutrina de ruptura); logística por linhas visíveis.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
@@ -213,6 +231,8 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Aldeia | 4 | diferenças grosseiras | campo em escada; pedras e mato sobre o trigo; pontilhado verde no lote |
 | Aldeia | 5 | **sem diferença grosseira** | menores (ficam para o M8): divisórias dos lotes fortes demais, listras do trigo regulares, lavoura grande perto da aldeia |
 | Crônica (painel) | 1 | **sem diferença grosseira** | menores feitos: ordem por ano, grupos "Estado" e "Satisfação das classes", campo de ano sem setinhas; fonte pequena (11 px) fica para o M8 |
+| Guerra (trincheira, soldados, crateras) | 1 | há diferenças grosseiras | terra por cima do rio; árvores no monte; crateras pequenas; mato voltando errado; corrigidos |
+| Guerra | 2 | há diferenças grosseiras | cratera cortando a vala; clarão em bloco; soldados de corpo inteiro em cima da vala; corrigidos |
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).

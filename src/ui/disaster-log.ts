@@ -53,7 +53,7 @@ export function lifeEntry(kind: 'risco' | 'ultimo' | 'extinta' | 'recuperada' | 
 }
 
 /** Avisos dos povos (M4): o fogo dominado, a aldeia, a lavoura, o país, o petróleo achado. */
-export const PEOPLE_ICONS: Record<string, string> = { fogo: '🔥', aldeia: '🛖', lavoura: '🌾', pais: '🚩', jazida: '⛏️', epidemia: '☠️', fome: '🥀', rota: '🛤️', fundacao: '🛖', fim: '✝️', rebanho: '🐐' };
+export const PEOPLE_ICONS: Record<string, string> = { fogo: '🔥', aldeia: '🛖', lavoura: '🌾', pais: '🚩', jazida: '⛏️', epidemia: '☠️', fome: '🥀', rota: '🛤️', fundacao: '🛖', fim: '✝️', rebanho: '🐐', guerra: '⚔️', paz: '🕊️', golpe: '🗡️', revolucao: '✊', reforma: '📜', socrates: '🏛️' };
 export function peopleEntry(kind: string, note: string, year: number, point: Vec3, id: number): LogEntry {
   return { id, kind: -1 as DisasterKind, year: year + 1, label: note.charAt(0).toUpperCase() + note.slice(1), point, notable: true, manual: false, icon: PEOPLE_ICONS[kind] ?? '👣' };
 }

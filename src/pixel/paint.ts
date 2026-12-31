@@ -554,7 +554,7 @@ function plantsIn(win: CellWindow, L: Lattice, face: number, X0: number, Z0: num
     const q = win.at(wx + (BW[0] as number), wz + (BW[1] as number));
     // Lavoura, terreiro e trilha dos povos vão pela célula sem distorção (como o chão deles): nada de pedra ou mato no trigo.
     const own = win.state[win.at(cx, cz)] as number;
-    if (own === CellState.Field || own === CellState.Village || own === CellState.Road) continue;
+    if (own === CellState.Field || own === CellState.Village || own === CellState.Road || own === CellState.Trench) continue;
     const biome = win.biome[q] as number;
     const p = pickPlant(face, gx, gz, biome, win.cover[q] as number, win.state[q] as number, win.temp[q] as number, clusterNoise(face, cx, cz));
     if (!p) continue;
@@ -694,9 +694,11 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
     const st = win.state[win.at(X, Z)] as number;
     if (st === CellState.Surge || st === CellState.Flooded || st === CellState.Wave) mask[j * G + i] = 3;
     else if (land < -4 && L.nearestKind(X, Z) === 0) mask[j * G + i] = 2;
+    // Rio e lago fundos (M6: os soldados também não pisam): 4; a margem continua 1.
+    else if (land < -1) mask[j * G + i] = 4;
     else if (land < 2) mask[j * G + i] = 1;
     // Bicho selvagem não entra na aldeia nem na lavoura (M4).
-    else if (st === CellState.Village || st === CellState.Field) mask[j * G + i] = 1;
+    else if (st === CellState.Village || st === CellState.Field || st === CellState.Trench) mask[j * G + i] = 1;
   }
   // Fogo rasteiro no capim da célula que queima (as chamas das plantas grandes já vieram acima).
   const flames = fire;

@@ -91,6 +91,27 @@ Gente em pessoas; comida em "anos de uma pessoa". Todos ficam no mesmo arquivo, 
 | `tradeMix` | mistura dos bancos de genes entre parceiros de troca, por passo | 0–0,05 |
 | `leaderGenes` | peso dos genes de capacidade na competência e na ambição do líder (a cor nunca entra) | 0–0,6 |
 
+## Guerra (M6) — `src/data/war.ts`
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `warReach` | distância (blocos) entre capitais para dois países poderem brigar | 6–20 |
+| `tensionRise` / `tensionDecay` / `declareAt` | quão rápido a tensão sobe (líder nacionalista/militarista, ideologias distantes) e cai; limite para declarar | 0,005–0,03 / 0,005–0,03 / 0,5–2 |
+| `cooldown` | anos de paz forçada entre os mesmos dois países | 10–100 |
+| `mobilize` | fração da gente que vira soldado ao declarar | 0,02–0,3 |
+| `march` / `engage` / `contact` | passos por ano; distância (blocos) para ir atrás do inimigo; para lutar | 4–20 / 1–6 / 0,6–2 |
+| `battleLoss` / `moraleHit` / `retreatMorale` | perdas por ano de batalha; moral perdida por fração de mortos; moral em que recua | 0,05–0,4 / 0,4–2 / 0,1–0,5 |
+| `trenchYears` / `trenchRegime` / `trenchDefense` / `trenchLoss` | anos de frente parada para cavar; regime a partir do qual cava; defesa na vala; perdas na guerra de desgaste | 1–6 / 2–5 / 1,2–4 / 0,2–1 |
+| `trenchClear` / `noMansLand` / `trenchLong` / `trenchShort` | distância das aldeias e do inimigo para cavar; tamanho do chão limpo da vala (células) | 3–6 / 2–6 / 2–4 / 1–2 |
+| `craters` / `craterSize` | crateras de artilharia por ano de batalha moderna e o tamanho delas (do meteoro) | 0–6 / 1–3 |
+| `supplyReach` | distância (blocos) de casa em que o suprimento chega ao mínimo | 3–15 |
+| `siegeLoss` / `siegeYears` / `siegeReach` | cerco: gente que morre por ano, anos até o povo cair, alcance | 0–0,2 / 1–10 / 0,6–2 |
+| `peaceMorale` / `maxYears` / `loserLegit` / `winnerLegit` | moral nacional que pede paz; guerra mais longa termina; legitimidade perdida/ganha | 0,1–0,5 / 10–60 / 0–40 / 0–20 |
+| `conquestMax` | até quantas vezes o teto de aldeias do país (M4) ele chega tomando povos | 1–3 |
+| `trenchFresh` / `trenchGrown` / `trenchGone` | anos da vala abandonada até o mato nas bordas, até cobrir, até sumir | 5–40 / 20–100 / 100–500 |
+| `wetYears` | anos que o mapa de rios (para não cavar neles) vale | 20–300 |
+| `DOCTRINES[]` | força de cada doutrina na mata, no aberto, na serra, defendendo; moral e perdas | 0,5–2 |
+
 Nomes: `src/data/names/index.ts` — listas de cidades e pessoas por tradição e as sílabas do gerador (acrescente à vontade).
 
 ## Simulação que já existe (marcos 1 a 3)

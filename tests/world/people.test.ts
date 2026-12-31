@@ -1,3 +1,4 @@
+import { WAR } from '../../src/data/war';
 import { describe, expect, it } from 'vitest';
 import { seedFrom } from '../../src/core/rng';
 import { PEOPLE as P } from '../../src/data/people';
@@ -162,7 +163,8 @@ describe('povos (M4)', () => {
     expect(x.p.nations.length).toBeGreaterThanOrEqual(3);
     const size = new Map<number, number>();
     for (const s of x.p.settlements) if (s.nation) size.set(s.nation, (size.get(s.nation) ?? 0) + 1);
-    for (const n of size.values()) expect(n).toBeLessThanOrEqual(P.nationMax);
+    // O teto do M4 vale para fundar; tomando povos na guerra (M6) o país chega até `conquestMax` vezes ele (docs/revisao-final.md, Fase 5).
+    for (const n of size.values()) expect(n).toBeLessThanOrEqual(P.nationMax * WAR.conquestMax);
     expect(new Set(x.p.settlements.map((s) => Math.floor(s.cell / (N * N)))).size).toBeGreaterThanOrEqual(3);
     // Sem extinção em massa: em nenhum século a gente cai para menos da metade do século anterior.
     for (let i = 1; i < pops.length; i++) expect(pops[i]!).toBeGreaterThan(pops[i - 1]! * 0.5);

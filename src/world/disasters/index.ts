@@ -154,6 +154,13 @@ export class Disasters {
    * crateras do relevo: se sobrepõem. A semente sai da posição e do passo (não gasta o sorteio do mundo).
    */
   marks: { cell: number; size: number; seed: number; tick: number }[] = [];
+
+  /** Uma cratera pequena que fica no chão (a artilharia da guerra, M6): só a marca, sem mexer no relevo. */
+  addMark(cell: number, size: number, tick: number): void {
+    if (this.world.isWater(cell)) return;
+    this.marks.push({ cell, size, seed: (Math.imul(cell, 2654435761) ^ Math.imul(tick + 1, 40503) ^ (size + 7)) >>> 0, tick });
+    if (this.marks.length > MAX_MARKS) this.marks.shift();
+  }
   private nextVolcanoId = 1;
   /** Relevo dos vulcões do começo, para o relógio aplicar antes de o mundo aparecer. */
   private initialTerrain: TerrainChange[] = [];

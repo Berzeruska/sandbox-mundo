@@ -44,6 +44,8 @@ export const CellState = {
   Field: 24,
   Road: 25,
   Village: 26,
+  /** Guerra (M6): a terra revirada da trincheira (sem mato nem bicho enquanto é usada; depois o mato volta). */
+  Trench: 27,
 } as const;
 export type CellState = (typeof CellState)[keyof typeof CellState];
 
@@ -75,6 +77,7 @@ export const STATE_NAMES: Record<number, string> = {
   [CellState.Field]: 'campo lavrado',
   [CellState.Road]: 'trilha',
   [CellState.Village]: 'aldeia',
+  [CellState.Trench]: 'trincheira',
 };
 
 /**
@@ -101,11 +104,11 @@ const REGROW_TABLE = new Float32Array(32);
 for (const [b, y] of Object.entries(REGROW_YEARS)) REGROW_TABLE[Number(b)] = y as number;
 
 /** Estados em que a vegetação não volta (o chão ainda queima, é rocha, está salgado ou na seca). */
-const NO_REGROW: ReadonlySet<number> = new Set([CellState.Burning, CellState.Lava, CellState.Basalt, CellState.Mud, CellState.Heat, CellState.Lake, CellState.Surge, CellState.Meltwater, CellState.Outwash, CellState.Impact, CellState.Ejecta, CellState.Ruin, CellState.Blight, CellState.Field, CellState.Road, CellState.Village]);
+const NO_REGROW: ReadonlySet<number> = new Set([CellState.Burning, CellState.Lava, CellState.Basalt, CellState.Mud, CellState.Heat, CellState.Lake, CellState.Surge, CellState.Meltwater, CellState.Outwash, CellState.Impact, CellState.Ejecta, CellState.Ruin, CellState.Blight, CellState.Field, CellState.Road, CellState.Village, CellState.Trench]);
 const NO_REGROW_TABLE = new Uint8Array(32);
 /** Estados que não mudam de cor enquanto duram (M4). */
 const STEADY_TABLE = new Uint8Array(32);
-STEADY_TABLE[CellState.Field] = 1; STEADY_TABLE[CellState.Road] = 1; STEADY_TABLE[CellState.Village] = 1;
+STEADY_TABLE[CellState.Field] = 1; STEADY_TABLE[CellState.Road] = 1; STEADY_TABLE[CellState.Village] = 1; STEADY_TABLE[CellState.Trench] = 1;
 for (const s of NO_REGROW) NO_REGROW_TABLE[s] = 1;
 /** Solo fértil (o que a enchente deixa): a vegetação volta 2× mais rápido. */
 const FERTILE_REGROW = 2;
@@ -129,7 +132,7 @@ const NEXT_STATE: Readonly<Partial<Record<number, readonly [Exclude<CellState, 0
  * se a célula ficar coberta de gelo (achados da revisão E13, 2026-10-19: ficavam escondidos lá).
  */
 const LAND_ONLY_TABLE = new Uint8Array(32);
-for (const s of [CellState.Burning, CellState.Burned, CellState.Heat, CellState.Sand, CellState.Fertile, CellState.Mud, CellState.Ash, CellState.Slide, CellState.Crack, CellState.Outwash, CellState.Flooded, CellState.Lake, CellState.Ruin, CellState.Blight, CellState.Tracks, CellState.Field, CellState.Road, CellState.Village]) LAND_ONLY_TABLE[s] = 1;
+for (const s of [CellState.Burning, CellState.Burned, CellState.Heat, CellState.Sand, CellState.Fertile, CellState.Mud, CellState.Ash, CellState.Slide, CellState.Crack, CellState.Outwash, CellState.Flooded, CellState.Lake, CellState.Ruin, CellState.Blight, CellState.Tracks, CellState.Field, CellState.Road, CellState.Village, CellState.Trench]) LAND_ONLY_TABLE[s] = 1;
 const NOT_ON_ICE_TABLE = new Uint8Array(32);
 for (const s of [CellState.Burning, CellState.Burned, CellState.Heat, CellState.Sand, CellState.Ash]) NOT_ON_ICE_TABLE[s] = 1;
 /** Estados que só a lava cobre (um alagamento não apaga um derrame de basalto). */
