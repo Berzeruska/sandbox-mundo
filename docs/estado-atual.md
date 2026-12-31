@@ -4,19 +4,32 @@ Atualizado em: **2026-12-31**, branch **`rumo-novo`** (saiu do `marco-8`, `d5aca
 o jogo só volta a ser construído quando as mecânicas e os sprites estiverem aprovados pelo usuário. O `main` não recebe nada; PRs #5 e #6 abertos, sem merge.
 Modo contínuo encerrado; todas as regras do `CLAUDE.md` valem. Equipe em `.claude/agents/`; histórico em `docs/resumo/historico.md`.
 
-## Etapa atual: fatia jogável (ordem de 2026-12-31) — passo (a) pronto, (b) a seguir
-Ordem: (a) ferramenta + folha dos 3 tamanhos → (b) teste das 200 mil pessoas (branch descartável, sem visual) → (c) mecanicista ajusta guerra
-e caça e escreve o que a fatia precisa → (d) `docs/fatia-especificacao.md` + crítico → **PARADA** → (e) construir a fatia → (f) próxima camada só depois de "diverte".
-- [x] A: limpeza, equipe, histórico (linhas 1 a 146).
-- [x] Inventário `docs/resumo/mecanicas.md` + `contradicoes.md` (crítico: passa com correções, corrigido). Aguardando o usuário.
-- [x] Ferramenta `scripts/sprites/` (54 testes; testador: 11 defeitos fechados; abertos N1 mensagem diz 4 milhões e o limite é 4,7; N2 imagem de ~2000 px leva ~25 s e 1,1 GB; N3 paleta vazia dá traceback).
-- [x] Folha do 7a: `docs/sprites/folha-7a/folha-conjunto.png` (opção 7, 18 e 12) e a opção 7 em `docs/sprites/custo-tamanho.md`. **Aguardando o usuário escolher.**
-- [ ] (b) Teste das 200 mil pessoas: critérios congelados (`f561f15`); protótipo no branch `teste-200mil` (`df5e9ab`, worktree `../teste-200mil`).
-  Preliminar (Firefox do usuário aberto, não vale) dentro dos limites nas pessoas. **Esperando o usuário:** liberar a máquina para a rodada oficial
-  (`npm run t200k:oficial`, ~75 min) e decidir a leitura do critério 3.3 (passo inteiro do worker já passa de 16 ms sem pessoas).
-- [ ] (c) Guerra e caça: corrigir pelos pareceres (`docs/resumo/parecer-critico-guerra-2.md`, `parecer-critico-caca.md`) e pelas respostas do usuário.
-- Bases aprovadas (fora do jogo): homem, mulher e cervo em `assets/sprites/`. Limpezas propostas (olho da mulher; patas e pixels do cervo) esperam o artista.
-- Cota: um agente por vez.
+## Etapa atual: fatia jogável — passo (b), rodada oficial do teste das 200 mil (2026-12-31, ~19h30)
+**Ordem combinada (usuário, 2026-12-31):** (a) ferramenta + folha dos tamanhos ✔ → (b) teste das 200 mil → (c) mecanicista ajusta guerra e caça
+(pareceres `docs/resumo/parecer-critico-guerra-2.md`, `parecer-critico-caca.md` + respostas do usuário em `docs/decisoes.md`) e escreve o que a fatia
+precisa: pessoas, Dagon, salvar, Crônica que chama, "por quê?", cenário "A última aldeia" e **interiores** (`docs/mecanicas/interiores.md`) →
+(d) `docs/fatia-especificacao.md` + crítico → **PARADA** → (e) construir a fatia → (f) próxima camada só depois de "diverte".
+Entre (b) e (d), com **um agente por vez**: paleta nova a partir dos sprites aprovados (a provisória foi REPROVADA), folha nova (original × filtrado sem
+diferença a olho; zoom máximo real; multidão de 50–100; soldados em formação; bioma escuro; árvores de 34, 50 e 70 ao lado do homem e da casa, com custo);
+ferramenta: folha 3×3 do Gemini (ida e volta), receita do passo oposto, N1–N3; artista: limpezas com antes e depois (olho da mulher; patas e pixels
+soltos do cervo; risco branco do Dagon na 5ª vista; pixels soltos da casa; alinhar base do interior com a casa; marcar pontos de uso e passagem do
+interior; armas na mão certa — lanceiro e espadachim 4ª e 8ª, comandante 4ª, arqueiro 4ª, 5ª e 8ª, também nos quadros de andar e ataque; contorno do
+arco; duas cores de tropa nos 4 soldados).
+
+**(b) Teste das 200 mil:** critérios congelados em `docs/testes/200mil-criterios.md` (`f561f15`). Protótipo no branch `teste-200mil` (`df5e9ab`,
+worktree `/home/berzerusk/Projetos/GodWarBox/teste-200mil`). Preliminar (não vale): pessoas dentro dos limites. Usuário autorizou a rodada oficial:
+o coordenador roda `cd ../teste-200mil && npm run t200k:oficial` (~75 min) com o Firefox do usuário fechado, `systemd-inhibit` contra suspensão e
+nenhum agente junto. Decisão de PARAR/seguir pela parte das pessoas (critério 3.3; defeito dos passos 92–732 ms em `docs/bugs.md`). Depois:
+commit, push, resumo simples; o teste de tela de 12 min (`npm run t200k:tela`) o usuário faz depois, guiado.
+
+**Decidido hoje (detalhes em `docs/decisoes.md`, histórico 130–155):** tamanho **opção 7** (dois tamanhos de pixel; bases 64×64 de construção e colosso
+no pixel do chão); método de sprites (bases no PixelLab, variações no Gemini com a folha do aprovado anexada, artista só limpa/pinta/monta);
+rotina de imagens (copiar, commit e push só da imagem, dizer "pode apagar de Downloads:"; nunca apagar lá); interiores (telhado some no mesmo lugar).
+**Sprites aprovados (fora do jogo), em `assets/sprites/`:** homem, mulher, cervo, casa medieval + interior, Dagon, lanceiro (parado, passo A, passo B,
+ataque, golpeado, morto), espadachim, arqueiro, comandante.
+**Feito:** inventário e contradições; guerra (`docs/mecanicas/guerra.md`, `guerra-decisao.md`) e caça (`caca.md`) com pareceres do crítico a aplicar;
+ferramenta `scripts/sprites/` (54 testes); folha 7a `docs/sprites/folha-7a/`; limite de 30 s por teste (aceito).
+**Perguntas abertas ao usuário:** as do inventário/guerra/caça, no máximo 5 por vez, só as que travam ([proposta] seguir com sugestão provisória).
 
 ---
 
