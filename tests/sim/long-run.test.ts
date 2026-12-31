@@ -89,5 +89,7 @@ describe('T13: 12.000 anos de jogo no padrão, partindo da Pangeia (N = 128)', (
     expect(notablePer1000).toBeLessThanOrEqual(NOTABLE_PER_1000[1]);
     // Desastres terminam: os que andam agora são poucos perto do que aconteceu (nada acumulando).
     expect(core.disasters!.running).toBeLessThan(100);
-  }, 180_000);
+  // Limite de relógio, não critério: sozinho cada semente leva ~90–115 s; com a verificação inteira rodando em paralelo (povos, guerra e
+  // tecnologia do M4–M7 a mais por ano) passava de 180 s. Nenhuma conferência mudou (M8, `docs/revisao-final.md`).
+  }, 300_000);
 });

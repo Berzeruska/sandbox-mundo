@@ -144,3 +144,13 @@ Em `src/data/war.ts`, a doutrina "batalha profunda" (só com tanques, planície 
 | `GLACIAL_AMPLITUDE`, `GLACIAL_PERIOD_TICKS` | tamanho e período do ciclo glacial | `src/world/climate.ts` | 4–12 °C; ≥ 60.000 passos |
 | `SEA_RISE_PER_DEGREE`, `SEA_DROP_PER_DEGREE` | quanto o mar sobe ou desce por grau | `src/world/climate.ts` | 3–20 m |
 | `TEMP_VARIATION`, `RAIN_VARIATION` | quanto o clima varia de ano a ano | `src/world/climate.ts` | 1–5 °C; 0,2–0,7 |
+
+## Som (M8) — `src/audio/sound.ts`
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `SOUND.master` | volume geral de início | 0,2–1 |
+| `SOUND.wind` / `fire` / `tanks` | volume do vento de perto, do estalo do fogo à vista, do ronco dos tanques | 0–0,4 |
+| `SOUND.shots` / `shotsPerSecond` | volume de cada tiro e quantos por segundo numa batalha cheia à vista | 0–0,5 / 2–20 |
+| `SOUND.boom` / `thunder` | volume do estrondo (impacto, bomba, vulcão, terremoto) e do trovão | 0,2–1 |
+| `falloff(…, reach)` | até que distância do centro da tela (radianos) um estrondo se ouve | 0,2–0,8 |

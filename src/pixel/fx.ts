@@ -45,6 +45,8 @@ export class PixelFx {
   constructor(private rects: readonly AtlasRect[]) {}
 
   get active(): boolean { return this.flames.size > 0 || this.bursts.length > 0 || this.rocks.length > 0; }
+  /** Quantas chamas há nos pedaços carregados (para o som do fogo, M8). */
+  get flameCount(): number { let n = 0; for (const f of this.flames.values()) n += f.cells.length / 4; return n; }
 
   setFlames(key: number, cells: Float32Array, place: Place): void {
     if (cells.length) this.flames.set(key, { cells, place }); else this.flames.delete(key);

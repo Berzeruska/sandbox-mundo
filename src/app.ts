@@ -1,6 +1,7 @@
 import { isolationReloads } from './ui/isolation';
 import { ecoSkip } from './render/eco';
 import { drawSky } from './render/sky';
+import { falloff, Sound } from './audio/sound';
 /** Lua andando de longe: a camada de cima a cada tantos ms, por até tantos ms depois do último movimento. */
 const SKY_MS = 100, SKY_IDLE_MS = 60_000;
 import { quatFromAxisAngle, quatMultiply, quatNormalize } from './core/quat';
@@ -202,6 +203,8 @@ export class App {
   private ecoDrawnAt = 0;
   /** A última vez que o céu (lua e sol) foi desenhado. */
   private skyAt = 0;
+  /** Som (M8, `src/audio/sound.ts`). */
+  private sound = new Sound();
   private lastTime = 0;
   /** `sim.receiveMs` no quadro anterior (o que chegou do worker entre dois quadros). */
   private lastReceiveMs = 0;
@@ -304,6 +307,7 @@ export class App {
           }
         },
         onToggle: (id, on) => {
+          if (id === 'sound') this.sound.setEnabled(on);
           if (id === 'cloudsLayer') {
             if (this.renderer) this.renderer.clouds = on ? 1 : 0;
             this.cloudsOn = on;
@@ -373,6 +377,10 @@ export class App {
     this.hud.setDate(formatDate(this.clock));
 
     // Notebook: barra de espaço pausa e retoma (sem "clicar" no botão que estiver com foco).
+    // Som (M8): o navegador só deixa tocar depois de um gesto do jogador.
+    const unlock = (): void => this.sound.unlock();
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock);
     window.addEventListener('keydown', (e) => {
       if (e.code !== 'Space' || e.target instanceof HTMLInputElement) return;
       e.preventDefault();
@@ -725,6 +733,11 @@ export class App {
     for (const e of events) {
       this.fx.add(e, now);
       this.maquete?.fx.add(e);
+      // Som (M8): estrondo do vulcão e do terremoto, trovão do raio, pela distância do centro da tela.
+      const lv = this.soundLevel(e.point);
+      if (e.kind === DisasterKind.Lightning) this.sound.thunder(lv);
+      else if (e.kind === DisasterKind.Volcano) this.sound.boom(1.4, lv);
+      else if (e.kind === DisasterKind.Quake) this.sound.boom(0.7 + Math.max(0, e.magnitude - 6) * 0.3, lv);
       if (e.kind === DisasterKind.Quake) this.startShake(e, now);
     }
     // A rocha toca o chão: o clarão vem no próximo desenho e o meteoro grande e o gigante tremem a tela.
@@ -733,6 +746,7 @@ export class App {
       this.maqueteAskedAt = -Infinity;
       const e = this.fx.land(id, now);
       this.maquete?.fx.land(id, e ? 1 + Math.max(0, e.magnitude - 1) * 0.35 : 1);
+      if (e) this.sound.boom(1 + Math.max(0, e.magnitude - 1) * 0.4, this.soundLevel(e.point));
       if (e) this.maquete?.animals.shock(e.point, 1 + Math.max(0, e.magnitude - 1) * 0.35);
       if (e && SHAKE_MAGNITUDE[e.magnitude]) this.startShake({ ...e, magnitude: SHAKE_MAGNITUDE[e.magnitude] as number }, now);
     }
@@ -827,7 +841,7 @@ export class App {
     for (const c of m.chronicle) {
       if (c.point && (c.kind === 'golpe' || c.kind === 'revolucao' || c.kind === 'socrates' || c.kind === 'reforma' || c.kind === 'guerra' || c.kind === 'paz' || c.kind === 'dissuasao' || c.kind === 'aquecimento')) this.toasts.show(peopleEntry(c.kind, c.text, c.year, c.point, this.lifeToastId++));
       // Bombardeio (M7): a explosão grande no povo, de perto (o clarão, o cascalho e a nuvem do impacto).
-      if (c.point && c.kind === 'bombardeio') this.maquete?.fx.explode(c.point, 1.3);
+      if (c.point && c.kind === 'bombardeio') { this.maquete?.fx.explode(c.point, 1.3); this.sound.boom(1.3, this.soundLevel(c.point)); }
     }
     this.requestDraw();
   }
@@ -1355,6 +1369,7 @@ export class App {
     const slow = this.camera.lifeNear && this.bench === null;
     if (slow !== this.slowPace) { this.slowPace = slow; this.sim.setPace(slow ? MAQUETE_PACE : 1); this.hud.setSlowPace(slow); }
     const near = !!this.maquete && this.maquete.ready && this.maquete.alpha(this.camera) > 0;
+    this.updateSound(performance.now());
     // Modo econômico (M8, ajuste fino, `src/render/eco.ts`): pausado e sem nada mexendo por uns segundos, a vista de perto vai a poucos quadros por
     // segundo (o capim, o fogo e a fumaça continuam, mais devagar na tela); qualquer toque, câmera ou tempo andando volta ao normal.
     const nowMs = performance.now();
@@ -1781,6 +1796,24 @@ export class App {
     );
     this.debug.showReport(`${report}\n\nVista de perto:\n${maqueteLines.join('\n')}`);
     this.updateDebug();
+  }
+
+  /** Volume de um som no ponto: pela distância do centro da tela e por quão perto está a câmera. */
+  private soundLevel(p: readonly number[]): number {
+    const c = this.camera.centerPoint();
+    return falloff((p[0] as number) * (c[0] as number) + (p[1] as number) * (c[1] as number) + (p[2] as number) * (c[2] as number), this.maquete?.alpha(this.camera) ?? 0);
+  }
+
+  /** Som contínuo do quadro (M8): vento de perto, fogo à vista, tiros e tanques das batalhas à vista. */
+  private updateSound(now: number): void {
+    const m = this.maquete, near = m?.alpha(this.camera) ?? 0;
+    let battle = 0, tanks = 0;
+    if (m && near > 0) for (const a of m.armies.armies) {
+      if (a.fighting) battle += 0.5;
+      if (a.tanks && (a.fighting || !a.trench)) tanks += 0.5;
+    }
+    const paused = this.clock.speed === 0;
+    this.sound.update({ near, fire: m && near > 0 ? Math.min(1, m.fx.flameCount / 300) : 0, battle: paused ? 0 : Math.min(1, battle), tanks: paused ? 0 : Math.min(1, tanks) }, now);
   }
 
   private drawOverlay(): void {

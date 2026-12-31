@@ -228,6 +228,14 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   pixel no canto de onde vem a luz do globo, com coroa e raios. **Alternativa:** o sol iluminando o globo pelo lado de verdade (girar a
   luz). **Motivo:** o pedido ("simples, só para dizer que tem") e (d): a luz fixa foi aprovada no M2.
 
+- **Som sintetizado** (Web Audio, ruído filtrado e osciladores), sem arquivo nem pacote. **Alternativa:** arquivos de som gravados.
+  **Motivo:** sem dependência nem arquivo de terceiros (regras 7 e 8) e (d). Ligado de início no menu Mundo ("Som"), tocando só depois do
+  primeiro toque. Verificado no Firefox: o contexto liga com um clique e sai sinal (pico 0,14 no estrondo). **Não ouvido por mim:** o
+  usuário julga o timbre.
+
+- **Limite de tempo do teste de 12.000 anos (T13) subiu de 180 s para 300 s.** Só o relógio: sozinho cada semente leva 89–114 s, e na
+  verificação inteira em paralelo passava de 180 s (o commit recusava). Nenhuma conferência do teste mudou.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
