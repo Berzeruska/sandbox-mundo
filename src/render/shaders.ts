@@ -646,7 +646,7 @@ float hash(vec2 p) {
 }
 
 vec3 space(vec2 frag, float r) {
-  vec3 col = vec3(0.01, 0.012, 0.03);
+  vec3 col = vec3(0.016, 0.047, 0.102); // #040c1a, o espaço do vídeo
   // Estrelas esparsas e fixas.
   vec2 cell = floor(frag / 3.0);
   float h = hash(cell);

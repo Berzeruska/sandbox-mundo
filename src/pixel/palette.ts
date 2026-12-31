@@ -32,9 +32,10 @@ export const GROUND: Readonly<Record<number, readonly Rgb[]>> = {
 };
 
 /** Água: fundo, raso e a faixa encostada na praia; espuma clara em degraus. */
-export const WATER_DEEP = tones('#236da2', '#226a9e', '#2470a5');
-export const WATER_SHALLOW = tones('#2b8aae', '#2a87ab', '#2d8db1');
-export const WATER_SHORE = tones('#3198b7', '#3095b4', '#339bba');
+// Mar de perto com a cor do mar do globo (#0e2d5d, do vídeo), clareando só perto da costa.
+export const WATER_DEEP = tones('#0e2d5d', '#0d2b5a', '#102f60');
+export const WATER_SHALLOW = tones('#16396e', '#15376b', '#183c72');
+export const WATER_SHORE = tones('#22507f', '#214d7c', '#245383');
 export const FOAM = tones('#8fcfdc', '#a6dbe4');
 /** Mar congelado e gelo boiando. */
 export const SEA_ICE = tones('#c9dfe8', '#d3e7ee', '#c4dbe5');

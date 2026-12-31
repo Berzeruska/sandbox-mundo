@@ -64,6 +64,12 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 - **Ficou (explosão, revisões 2 e 3):** o clarão vai por último na camada de cima (nada laranja o cobre) e some em 0,22 s; sem brilho borrado;
   fumaça cinza-oliva escura no miolo; torrões boiando dentro dela.
 
+### 6. Globo
+- ★ **Ficou:** a cor de cada bioma no globo é a média do chão da vista de perto (florestas um pouco mais escuras pelas copas); o mar é #0e2d5d
+  (medido no vídeo, igual de longe e de perto: o mar de perto escureceu de #236da2 para #0e2d5d, clareando só na costa); o espaço é #040c1a; o gelo
+  em terra parte sempre do branco. **Alternativa:** manter as cores fortes antigas e só suavizar (o salto de cor ao aproximar continuaria).
+  **Motivo:** (a) cores medidas nos quadros do vídeo; "sem salto de cor no zoom".
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
@@ -76,3 +82,5 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Explosão | 2 | diferenças grosseiras | clarão laranja no meio; fumaça rala depois de 4 s |
 | Explosão | 3 | diferenças grosseiras | brilho borrado em 0,15 s; fumaça clara e fria |
 | Fogo | 1 | diferenças grosseiras | luz e chamas borradas; fumaça lisa; some cedo; borda do queimado lisa |
+| Explosão | 4 | **sem diferença grosseira** | (menor: torrões chapados — feito) |
+| Fogo | 2 | **sem diferença grosseira** | (menores: pontilhado regular, brasa dura pouco) |

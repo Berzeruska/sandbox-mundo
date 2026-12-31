@@ -67,6 +67,7 @@ export const BIOME_LAYER_COLORS: readonly (readonly [number, number, number])[] 
  */
 const iceOut = new Float64Array(3);
 const SEA_COLOR = BIOME_INFO[1]?.color ?? [44, 98, 160];
+const ICE_COLOR = BIOME_INFO[Biome.Ice]?.color ?? [236, 244, 250];
 
 /** Escreve em `iceOut` (sem criar array por célula: roda no mundo todo a cada recálculo de clima). */
 function iceColor(world: WorldState, i: number, h: number, r: number, g: number, b: number): void {
@@ -206,8 +207,11 @@ export function writeCellColor(world: WorldState, i: number, out: Uint8Array, la
   let base: readonly number[] = info.color;
   if (showGround && (ground.cover[i] as number) < 1) base = vegetationColor(biome, stepCover(ground.cover[i] as number)) ?? base;
   if (showGround && ground.rock[i]) base = rockColor(ground.rock[i] as number, base);
+  // Gelo em terra é branco seja qual for o bioma por baixo (o clima já põe o bioma Gelo; isto vale no meio da troca).
+  if (world.ice[i] && h > 0 && !craterOnIce) base = ICE_COLOR;
   let k: number;
-  if (h <= 0 && !world.ice[i]) k = 1.12 - 0.42 * Math.min(1, -h / 5000);
+  // Mar: perto da cor do vídeo (#0e2d5d) no fundo, um pouco mais claro só no raso.
+  if (h <= 0 && !world.ice[i]) k = 1.08 - 0.12 * Math.min(1, -h / 5000);
   // Em terra, altura e degraus contam do nível de base do mar: com o mar subindo ou descendo (gelo,
   // inverno de impacto) só a costa muda, e não o relevo do mundo inteiro de uma vez (E6).
   else k = (world.ice[i] ? 0.94 : 0.88) + 0.2 * Math.min(1, Math.max(0, world.heightAboveBase(i)) / 6000);

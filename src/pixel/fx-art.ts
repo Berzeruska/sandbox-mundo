@@ -139,7 +139,7 @@ function light(r: number): Img {
 /** Torrão de terra quadrado, escuro, com 1 pixel mais claro no canto de cima. */
 function chip(w: number): Img {
   const img = new Img(w, w), a = hex('#2e251b'), b = hex('#4a3c2a'), c = hex('#5f5038');
-  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) img.set(x, y, x === 0 && y === 0 ? c : (x + y) % 3 === 0 ? b : a);
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) img.set(x, y, x === 0 && y === 0 ? c : w > 3 && x === w - 1 && y === w - 1 ? b : a);
   img.ax = w >> 1; img.ay = w - 1;
   return img;
 }
