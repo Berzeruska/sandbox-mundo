@@ -89,6 +89,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.hud-chip {
+  pointer-events: auto;
+}
+
+.hud-date, .hud-speed-badge {
+  cursor: pointer;
+}
+
 .hud-speed-badge {
   background: var(--hud-accent);
   border-radius: 10px;
@@ -695,10 +703,11 @@ body {
   min-width: 0;
 }
 
-/* Avisos de desastre grande (T12; R2: canto inferior esquerdo, acima da barra); tocar leva a câmera até lá. */
+/* Avisos de desastre grande (T12); tocar leva a câmera até lá. B8 (M8): embaixo da etiqueta "PRÉVIA" (ou do ano, sem ela),
+   empilhados para baixo, o mais novo em cima. */
 .dis-toasts {
   position: absolute;
-  bottom: calc(var(--gap) + env(safe-area-inset-bottom) + 52px + 8px);
+  top: calc(76px + env(safe-area-inset-top));
   left: calc(var(--gap) + env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
@@ -757,12 +766,6 @@ body {
   font-size: 11px;
 }
 
-/* Na tela larga a barra fica à direita: os avisos descem até a altura dela. */
-@media (min-width: 900px) {
-  .dis-toasts {
-    bottom: calc(var(--gap) + env(safe-area-inset-bottom));
-  }
-}
 
 /* Tipo de mundo na janela "Novo mundo": cartões com miniatura. */
 .world-kinds {

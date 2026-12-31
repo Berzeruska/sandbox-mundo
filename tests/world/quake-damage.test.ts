@@ -5,7 +5,8 @@ import { SimulationCore } from '../../src/sim/core';
 import { createWorld } from '../../src/world/create';
 import { cellPoint, DisasterKind } from '../../src/world/disasters';
 import { CellState, Ground, hasVegetation } from '../../src/world/disasters/ground';
-import { crackLength, damageRadius, quakeDamage, SLIDE_MIN_DROP } from '../../src/world/disasters/quake-damage';
+import { crackLength, damageRadius, faultStep, quakeDamage, SLIDE_MIN_DROP, STEP_FULL } from '../../src/world/disasters/quake-damage';
+import { MAX_ELEVATION } from '../../src/input/tools';
 import type { WorldState } from '../../src/world/state';
 
 const worldOf = (seed = 'terra', n = 128) => createWorld({ seedText: seed, seed: seedFrom(seed), n, seaLevel: 0, landFraction: 0.3 });
@@ -150,4 +151,39 @@ describe('terremoto (R5)', () => {
     expect(ratios.filter((r) => r >= 0.5).length).toBeGreaterThanOrEqual(found * 0.9);
     expect(moved).toBeGreaterThan(0);
   }, 20_000); // dois mundos com placas e povos: ~3 s sozinho, passa de 5 s com a suíte inteira rodando junto
+
+  // B5 (mescla do M2, feita no M8): degrau permanente nos M ≥ 8; o critério é a tabela da proposta.
+  it('degrau do terremoto: sobe 300 · 450 · 750 · 900 m e desce 150 · 150 · 300 · 300 m em M 8 · 8,5 · 9 · 9,5; nada abaixo de M 8', () => {
+    expect([8, 8.5, 9, 9.5].map((m) => faultStep(m))).toEqual([
+      { up: 300, down: 150 }, { up: 450, down: 150 }, { up: 750, down: 300 }, { up: 900, down: 300 },
+    ]);
+    expect(faultStep(7.9)).toEqual({ up: 0, down: 0 });
+    for (const m of [8, 8.2, 8.7, 9.1, 9.5]) { const { up, down } = faultStep(m); expect(up % 150).toBe(0); expect(down % 150).toBe(0); expect(down).toBeGreaterThanOrEqual(150); expect(up).toBeLessThanOrEqual(900); }
+  });
+
+  it('o degrau separa os dois lados da falha: perto dela um lado sobe a tabela inteira e o outro desce; M 7,9 não faz degrau', () => {
+    const w = worldOf();
+    const c = steepSpot(w);
+    const d = quakeDamage(w, new Ground(w.cellCount), c, 9, 0, createRng(4));
+    const full = d.terrainDeltas.filter((x) => Math.abs(x) === 750 || Math.abs(x) === 300);
+    expect(full.some((x) => x === 750)).toBe(true);
+    expect(full.some((x) => x === -300)).toBe(true);
+    for (const x of d.terrainDeltas) expect(Math.abs(x)).toBeLessThanOrEqual(750 + 60);
+    expect(STEP_FULL).toBeGreaterThan(0);
+    const small = quakeDamage(w, new Ground(w.cellCount), c, 7.9, 0, createRng(4));
+    for (const x of small.terrainDeltas) expect(Math.abs(x)).toBeLessThanOrEqual(60);
+  });
+
+  it('o degrau anda com o relevo do jogo: aplicado e sem passar do teto de altitude', () => {
+    const core = new SimulationCore(() => undefined, () => 0);
+    core.handle({ type: 'newWorld', seedText: 'terra', n: 64 });
+    core.handle({ type: 'disasterFrequency', level: 0 });
+    const w = core.world!;
+    const c = steepSpot(w);
+    const before = w.elevation.slice();
+    core.handle({ type: 'disaster', kind: DisasterKind.Quake, point: cellPoint(w, c), strength: 9.5 });
+    let raised = 0;
+    for (let x = 0; x < w.cellCount; x++) { if (w.elevation[x]! > before[x]! + 400) raised++; expect(w.elevation[x]!).toBeLessThanOrEqual(MAX_ELEVATION); }
+    expect(raised).toBeGreaterThan(0);
+  });
 });

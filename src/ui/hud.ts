@@ -1,4 +1,4 @@
-import { SPEEDS, speedLabel, type Speed } from '../core/time';
+import { nextSpeed, SPEEDS, speedLabel, type Speed } from '../core/time';
 import { pixelIcon } from './pixel-icons';
 import { MAX_BRUSH, MIN_BRUSH } from '../input/tools';
 import { DEFAULT_FREQUENCY, FREQUENCIES, type DisasterKind } from '../world/disasters/types';
@@ -122,6 +122,11 @@ export class Hud {
     this.dateText = el('span', 'hud-date');
     this.speedBadge = el('span', 'hud-speed-badge');
     chip.append(this.dateText, this.speedBadge);
+    // B8 (mescla aprovada no M2, feita no M8): tocar no ano pausa e volta; tocar no selo passa para a próxima velocidade.
+    this.dateText.addEventListener('click', () => cb.onTogglePause());
+    this.speedBadge.addEventListener('click', () => { if (this.speed === 0) cb.onTogglePause(); else cb.onSpeed(nextSpeed(this.speed)); });
+    this.dateText.title = 'Tocar: pausar ou seguir';
+    this.speedBadge.title = 'Tocar: próxima velocidade';
 
     const north = btn('hud-north', 'Norte para cima', () => cb.onNorthUp());
     north.title = 'Norte para cima';

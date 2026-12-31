@@ -22,6 +22,13 @@ export function speedLabel(speed: Speed): string {
   return speed === 'max' ? 'Máx' : `${speed}×`;
 }
 
+/** Tocar no selo da velocidade (B8, opção 2 da mescla): a próxima, 1× → 2× → 5× → 20× → Máx → 1×; pausado volta a 1×. */
+export function nextSpeed(speed: Speed): Speed {
+  if (speed === 0 || speed === 'max') return 1;
+  const i = SPEEDS.indexOf(speed);
+  return SPEEDS[i + 1] ?? 1;
+}
+
 /** Reduzir a velocidade com rocha caindo: o botão muda na hora e o tempo espera o impacto (T8, opção 3). Pausar e acelerar valem na hora. */
 export function holdsSpeedChange(current: Speed, requested: Speed, fallingUntil: number, tick: number): boolean {
   if (requested === 0 || current === 0 || fallingUntil <= tick) return false;

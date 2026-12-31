@@ -244,6 +244,16 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   simulação (neve que se acumula, folha que cai), noite pelo dia do jogo ou com luzes de verdade. **Motivo:** (a) e (d): o ajuste de cor
   é o que se vê nos vídeos, tem custo quase zero e sai com um botão.
 
+- **B5, degrau do terremoto** (mescla do M2): sobe 300 · 450 · 750 · 900 m e desce 150 · 150 · 300 · 300 m em M 8 · 8,5 · 9 · 9,5, pelo
+  eixo da própria fenda. **Mudanças em relação à mescla:** (1) o degrau fica **só na placa do epicentro**: do outro lado da fronteira o
+  motor das placas consome e refaz a crosta, e o lado que descia sumia em 14% dos pontos depois de 3 recomposições (o teste F2 recusou);
+  (2) rampa curta de 1,5 célula de cada lado da linha e queda a zero na borda do estrago, para não virar paredão. **Alternativa:** valer
+  dos dois lados da fronteira e afrouxar o teste (descartada: regra de não afrouxar). **Motivo:** (d).
+- **B8, avisos e ano:** feito o que muda o jeito de jogar e custa pouco: avisos embaixo da etiqueta (o mais novo em cima), **tocar no ano
+  pausa e volta**, **tocar no selo passa para a próxima velocidade** (1× → 2× → 5× → 20× → Máx → 1×). **Fica de fora:** a fileira de
+  velocidades sempre à mostra, arrastar no ano e o toque longo (os botões já estão no menu Tempo). **Motivo:** (d); a faixa de cima fica
+  limpa como nos vídeos.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
@@ -294,7 +304,8 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | M7 o que fica (chão queimado) | 3 | não ficou bom | mancha quase preta de borda dura; corrigido (o ruído ia de −1 a 1 e o carvão cobria ~65%: agora ~15%; borda pontilhada) |
 | M7 o que fica | 4 | não ficou bom | contorno de bloco da grade e placas pretas; corrigido (ruído grande na borda nos dois sentidos, carvão em salpicos) |
 | M7 o que fica | 5 | **sem diferença grosseira** | menores para o M8: beira reta onde encosta na aldeia, tom um pouco saturado, chuvisco na beira |
+| M8 noite e estações | 1 | não ficou bom (inverno e noite) | inverno: copas verdes, chão menta, rio azul; noite: rio e trigo claros demais |
+| M8 noite e estações | 2 | **sem diferença grosseira** | menores: laranja um pouco vivo; madeira saturada no inverno; sem halo em volta do fogo à noite |
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).
-| Noite e estações (M8) | 2 | rodada 1: no inverno as copas continuavam verdes, o chão ficava menta e o rio azul; à noite o rio e o trigo ficavam claros. Rodada 2 passou. Menores: laranja um pouco vivo, madeira saturada no inverno, sem halo em volta do fogo à noite |

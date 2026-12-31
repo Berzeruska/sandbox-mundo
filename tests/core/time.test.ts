@@ -77,3 +77,11 @@ describe('ritmo da maquete (opção 5)', () => {
     expect(run(5, MAQUETE_PACE)).toBe(run(5, 1));
   });
 });
+
+describe('nextSpeed (B8: tocar no selo da velocidade)', () => {
+  it('passa 1× → 2× → 5× → 20× → Máx → 1×, e pausado volta a 1×', async () => {
+    const { nextSpeed } = await import('../../src/core/time');
+    expect([1, 2, 5, 20, 'max'].map((s) => nextSpeed(s as 1))).toEqual([2, 5, 20, 'max', 1]);
+    expect(nextSpeed(0)).toBe(1);
+  });
+});

@@ -259,6 +259,28 @@ export function slides(world: WorldState, zone: readonly number[], closeness: re
   return out;
 }
 
+/**
+ * Degrau permanente do terremoto grande (B5, mescla aprovada no M2, feita no M8): de M 8 para cima um lado da falha sobe e o outro
+ * desce, em múltiplos de 150 m (cai num degrau do relevo), com piso de 150 m e teto de 900 m. Sobe / desce (m) por faixa de magnitude.
+ */
+export const STEP_TABLE: readonly (readonly [number, number, number])[] = [
+  [8, 300, 150],
+  [8.5, 450, 150],
+  [9, 750, 300],
+  [9.5, 900, 300],
+];
+/** Até onde (fração da distância ao centro do estrago) o degrau vale inteiro; daí para fora vai a zero, sem paredão na borda. */
+export const STEP_FULL = 0.3;
+/** Largura (células) da rampa de cada lado da linha da falha. */
+export const STEP_RAMP = 1.5;
+
+/** Quanto sobe e quanto desce (m) num terremoto de magnitude `m` (zero abaixo de M 8). */
+export function faultStep(m: number): { up: number; down: number } {
+  let row: readonly [number, number, number] | null = null;
+  for (const r of STEP_TABLE) if (m >= r[0]) row = r;
+  return row ? { up: row[1], down: row[2] } : { up: 0, down: 0 };
+}
+
 export interface QuakeDamage {
   /** Células e intensidade (1 no epicentro) da área do estrago. */
   zone: number[];
@@ -316,9 +338,36 @@ export function quakeDamage(world: WorldState, ground: Ground, center: number, m
       }
     });
   }
+  // Degrau (B5): o lado da falha vem do eixo da própria fenda (sem sorteio a mais).
+  const step = faultStep(m);
+  if (step.up > 0 && crack.size >= 3) {
+    const { p, e, n } = frame(world, center);
+    let sxx = 0, sxy = 0, syy = 0;
+    for (const c of crack.keys()) {
+      const dx = (pos[c * 3] as number) - p[0], dy = (pos[c * 3 + 1] as number) - p[1], dz = (pos[c * 3 + 2] as number) - p[2];
+      const x = dx * e[0] + dy * e[1] + dz * e[2], y = dx * n[0] + dy * n[1] + dz * n[2];
+      sxx += x * x; sxy += x * y; syy += y * y;
+    }
+    const a = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+    const nx = -Math.sin(a), ny = Math.cos(a);
+    zone.forEach((c, k) => {
+      const dx = (pos[c * 3] as number) - p[0], dy = (pos[c * 3 + 1] as number) - p[1], dz = (pos[c * 3 + 2] as number) - p[2];
+      const side = (dx * e[0] + dy * e[1] + dz * e[2]) * nx + (dx * n[0] + dy * n[1] + dz * n[2]) * ny;
+      // Só na placa do epicentro: do outro lado da fronteira o motor das placas consome e refaz a crosta, e o degrau sumia.
+      if (side === 0 || world.plate[c] !== world.plate[center]) return;
+      // Rampa curta dos dois lados da linha da falha e caindo a zero na borda do estrago (sem paredão de uma célula).
+      const across = Math.min(1, Math.abs(side) / (STEP_RAMP * ang));
+      const near = Math.min(1, (closeness[k] as number) / STEP_FULL) * across;
+      terrainCells.push(c);
+      terrainDeltas.push((side > 0 ? step.up : -step.down) * near);
+    });
+  }
   for (const [c, w] of crack) {
     if (world.isWater(c) || world.ice[c]) continue;
     ground.setState(c, CellState.Crack, tick, CRACK_YEARS, TICKS_PER_YEAR, w);
   }
-  return { zone, crack, slides: slideList, terrainCells, terrainDeltas };
+  // Uma entrada por célula (deslizamento e degrau na mesma célula somam).
+  const merged = new Map<number, number>();
+  terrainCells.forEach((c, k) => merged.set(c, (merged.get(c) ?? 0) + (terrainDeltas[k] as number)));
+  return { zone, crack, slides: slideList, terrainCells: [...merged.keys()], terrainDeltas: [...merged.values()] };
 }

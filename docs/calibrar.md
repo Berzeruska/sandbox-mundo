@@ -166,3 +166,11 @@ Em `src/data/war.ts`, a doutrina "batalha profunda" (só com tanques, planície 
 | `bump(m, 9.5, 1.8)` / `bump(m, 0.5, 1.8)` | mês do pico do outono e do inverno no norte, e quantos meses cada um dura para cada lado | pico livre / 1–3 |
 | latitudes 20°–35° (outono) e 38°–50° (neve) | a partir de onde há outono e neve | 10°–60° |
 | `grade()` no shader | as cores: laranja/marrom do outono, branco-acinzentado da neve, azul-escuro da noite | à vista |
+
+## Degrau do terremoto (M8, B5) — `src/world/disasters/quake-damage.ts`
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `STEP_TABLE` | quanto um lado da falha sobe e o outro desce (m) a partir de M 8 · 8,5 · 9 · 9,5 | múltiplos de 150; sobe ≤ 900 |
+| `STEP_FULL` | fração do raio do estrago em que o degrau vale inteiro (daí para fora cai a zero) | 0,2–0,6 |
+| `STEP_RAMP` | largura (células) da rampa de cada lado da linha da falha | 1–3 |
