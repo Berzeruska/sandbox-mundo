@@ -99,6 +99,12 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 - **Dunas:** no deserto quente, cristas tortas e ligadas, de tamanhos variados, que sobem devagar e caem de repente (sotavento) e
   se quebram em lombas; cobrem ~60% do deserto em manchas largas. **Alternativa:** faixas iguais (a folha antiga). **Motivo:** ordem, item 8.
 - **Poeira do terremoto:** camadas de poeira marrom-clara meio transparentes que saem rasteiras e o vento leva (era bolinha opaca).
+- **Bichos do mar:** desenhados em código pixel a pixel (`src/pixel/sea-art.ts`), meio debaixo d'água (dorso com a cor dele, o resto
+  tingido), com os 10 quadros dos de terra (o morto boia de barriga para cima). **Alternativa:** a folha antiga, vista de cima (não tinha quadros).
+- **Jazidas e petróleo:** pedras da cor do minério (veio, pintas, bloco ou crosta) e poça preta com brilho, pintadas no chão
+  (`src/pixel/deposits.ts`); o petróleo escondido não aparece. **Alternativa:** só na camada "Ver recursos" (a ordem pede na superfície).
+- **Terremoto:** a fenda passa pela crista da curva lisa das células rachadas (fina, serrilhada) e nada fica de pé nela; a poeira sai
+  das fendas durante o tremor. **Tsunami:** a faixa da onda da simulação vira uma fileira cerrada de trechos de parede (40 px de altura).
 - Números em `RELIEF` (`src/data/visual.ts`).
 
 ### 4. O impacto age nos bichos que se veem

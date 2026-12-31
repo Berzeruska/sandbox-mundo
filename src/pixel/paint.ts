@@ -1,5 +1,6 @@
 import { Biome } from '../world/biomes';
 import { RELIEF } from '../data/visual';
+import { paintDeposit } from './deposits';
 import { duneFields, duneToneFrom, ridge, ridgeWeight, shadeFromGrad } from './relief';
 import { CellState } from '../world/disasters/ground';
 import { DETAIL } from './chart';
@@ -575,6 +576,17 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
     }
   }
   if (t <= 2) decorate(rgba, size, t, ox, oz, face, biomeOf);
+  // Jazidas visíveis (item 8): pedras da cor do minério ou a poça de petróleo, pintadas no chão do pedaço.
+  const tex = (x: number, y: number): number => { const i = Math.floor(x / t), j = Math.floor(y / t); return i < 0 || j < 0 || i >= size || j >= size ? -1 : j * size + i; };
+  const setPx = (x: number, y: number, r: number, gg: number, b: number): void => { const q = tex(x, y); if (q < 0 || biomeOf[q] === 255) return; rgba[q * 4] = r; rgba[q * 4 + 1] = gg; rgba[q * 4 + 2] = b; };
+  const getPx = (x: number, y: number): [number, number, number] | null => { const q = tex(x, y); return q < 0 || biomeOf[q] === 255 ? null : [rgba[q * 4] as number, rgba[q * 4 + 1] as number, rgba[q * 4 + 2] as number]; };
+  for (let j = 0; j < win.size; j++) for (let i = 0; i < win.size; i++) {
+    const c = win.cell[j * win.size + i] as number, code = w.deposit[c] as number;
+    if (!code || (win.h[j * win.size + i] as number) <= 0) continue;
+    const X = (win.x0 + i) * DETAIL + 2, Z = (win.z0 + j) * DETAIL + 2;
+    if (X < ox - 3 || Z < oz - 3 || X > ox + CHUNK + 3 || Z > oz + CHUNK + 3) continue;
+    paintDeposit(code, (X - ox) * ART, (Z - oz) * ART, c, setPx, getPx);
+  }
   const marks = marksNear(w, face, ox, oz);
   // Plantas: desenhos de pé soltos, em todos os níveis (a página as põe em pé na tela e faz a sombra de todas juntas).
   // Primeiro as grandes: de longe, a página desenha só elas (capim e flor somem antes, já do tamanho de menos de um pixel).
