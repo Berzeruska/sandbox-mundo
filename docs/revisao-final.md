@@ -208,6 +208,12 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 - **Aquecimento:** carbono das épocas industriais em diante, que sai devagar do ar; até `maxWarming` °C somado ao clima (o mesmo caminho
   do frio do impacto, ao contrário), com a Crônica a cada meio grau. **Alternativa:** aquecimento sem limite. **Motivo:** (d) e não
   derreter o mundo de vez num jogo de 1000 anos.
+- **Jazida escondida conta** (o petróleo que o M4 só mostra ao cavar): o país da época industrial prospecta. **Motivo:** (d); exigir a
+  jazida revelada amarrava a época à mineração do M4 e travava os países.
+- **Bombardeio com 1 cratera por vez e chance 0,25/ano** (era 3 e 0,35): na captura, uma aldeia de país atacado por anos ficou com
+  ~12 crateras grandes, um queijo suíço. **Motivo:** (d) e leitura; a guerra aérea ainda deixa marca que fica.
+- **O chão queimado mudou para todos os incêndios** (o carvão cobria ~65% por engano de faixa do ruído). **Motivo:** o revisor do M7; o
+  fogo do M2/Fase 1 continua igual nas chamas.
 - **Reconstrução:** os povos dos dois lados crescem mais rápido por 30 anos depois da paz (pela riqueza da economia).
 - **Energia (usinas)** do 02-marcos fica só como a queima de carvão/petróleo (carbono); usinas desenhadas (represa, vento, sol) não entram.
   **Motivo:** (d) e tempo; anotado para depois em "não ficou bom / não feito".
@@ -257,6 +263,13 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Guerra | 2 | há diferenças grosseiras | cratera cortando a vala; clarão em bloco; soldados de corpo inteiro em cima da vala; corrigidos |
 | Guerra | 3 | há diferenças grosseiras | fileira de soldados igual (parecia enfeite); corrigido (espaço desigual, poses, cor apagada na vala) |
 | Guerra | 4 | **sem diferença grosseira** | menores para o M8: mais poses na vala, cano ligando ao clarão, rosto um pouco maior |
+| M7 tanque, avião, bomba | 1 | não ficou bom (os três) | tanque sem camuflagem, cano claro, lagarta clara; avião sem sombra, insígnia saturada, chapado; bomba sem bola de fogo e fumaça escura; corrigidos |
+| M7 tanque, avião | 2 | **sem diferença grosseira** | menores: torre achatada, contorno do avião grosso |
+| M7 bomba e o que fica | 2 | não ficou bom | fumaça escura, estilhaços pretos demais, bola de fogo seca; chão queimado preto liso; corrigidos (fumaça clara e bege, estilhaços esparsos, anel de fumaça, manchas oliva) |
+| M7 bomba | 3 | **sem diferença grosseira** | menores: topo das bolhas de fumaça mais claro aos 4 s |
+| M7 o que fica (chão queimado) | 3 | não ficou bom | mancha quase preta de borda dura; corrigido (o ruído ia de −1 a 1 e o carvão cobria ~65%: agora ~15%; borda pontilhada) |
+| M7 o que fica | 4 | não ficou bom | contorno de bloco da grade e placas pretas; corrigido (ruído grande na borda nos dois sentidos, carvão em salpicos) |
+| M7 o que fica | 5 | **sem diferença grosseira** | menores para o M8: beira reta onde encosta na aldeia, tom um pouco saturado, chuvisco na beira |
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).

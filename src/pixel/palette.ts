@@ -41,7 +41,8 @@ export const FOAM = tones('#8fcfdc', '#a6dbe4');
 export const SEA_ICE = tones('#c9dfe8', '#d3e7ee', '#c4dbe5');
 
 /** Terra queimada e cinza (o fogo do M2 deixa o chão assim até a vegetação voltar). */
-export const BURNED = tones('#4a4237', '#433c32', '#50473b');
+// Queimado: marrom-acinzentado de valor médio (o preto fica para o carvão em pontos, `paint.ts`).
+export const BURNED = tones('#585042', '#51493c', '#5f5647');
 export const ASH = tones('#6d6a62', '#66635c', '#747169');
 /** Terra revirada da destruição (vídeos de guerra). */
 export const DIRT = tones('#4c4229', '#544a2f', '#463d26');

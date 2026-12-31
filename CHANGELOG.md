@@ -2,6 +2,18 @@
 
 ## [Não lançado]
 
+## [7.0] — aguardando a aprovação do usuário — Marco 7: tecnologia militar (branch `marco-7`, tag `marco-7-pronto`)
+- **Épocas militares por país:** antiga → pólvora → industrial → mecanizada → aérea → atômica, pela pesquisa (gente × inovação ×
+  intelecto) e por um recurso estratégico (enxofre/nitrato/ferro, carvão/ferro, petróleo, petróleo + bauxita/cobre, urânio), no território
+  ou comprado de um parceiro de troca. O recurso que falta vira objetivo de guerra.
+- **Na guerra:** pólvora mais mortal; trincheira da época industrial; tanques tiram o bônus da trincheira e dão a doutrina "batalha
+  profunda"; aviões bombardeiam povos (mortos, crateras grandes, fogo na mata); dois países atômicos não brigam (dissuasão).
+- **Energia e ambiente:** carvão e petróleo juntam carbono, que aquece o clima até +2,5 °C (Crônica a cada meio grau).
+- **Reconstrução:** os povos crescem mais rápido por 30 anos depois da paz.
+- **Desenho:** tanque de lado com camuflagem, avião visto de cima com sombra, bomba com bola de fogo e fumaça clara; no globo, tanque e
+  avião pequenos ao lado do número do exército.
+- Medição: `docs/medicao-m7.txt`.
+
 ## [6.0] — aguardando a aprovação do usuário — Marco 6: guerra (branch `marco-6`, tag `marco-6-pronto`)
 - **Guerra entre países:** tensão pela fronteira, pelo temperamento do líder e pela fome; declaração, exército mobilizado com general e
   doutrina (emboscada, massa, montanha, terra arrasada, a todo custo), marcha, batalha pela força (soldados × moral × suprimento × terreno

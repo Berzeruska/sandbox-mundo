@@ -94,6 +94,8 @@ const CRACK = [hex('#231c15'), hex('#2b231a'), hex('#1d1712')];
 const RIVER_BANK = [hex('#5d7a3c'), hex('#567236'), hex('#648243')];
 const RIVER_MUD = [hex('#6b6a45'), hex('#625f3e')];
 const CHAR = [hex('#2f2a24'), hex('#29251f'), hex('#35302a')];
+/** Terra queimada mais clara, oliva e marrom (as manchas de dentro do queimado). */
+const SCORCH_OLIVE = [hex('#5c5a3a'), hex('#655a3c'), hex('#575234')], SCORCH_GREY = [hex('#5e5a50'), hex('#57534a')];
 const EMBER = [hex('#c2401c'), hex('#e0662a'), hex('#a8341a')];
 /** Água parada do pântano: verde-escura, mais funda no meio. */
 const BOG = [hex('#3e6259'), hex('#436858'), hex('#3a5c52')], BOG_EDGE = [hex('#4c5a3c'), hex('#526040'), hex('#475537')];
@@ -397,14 +399,31 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   else if (H.kind === 2 && biome !== Biome.Ice && land < 9 + r3 * 3 + vnoise(ax * 0.04, az * 0.04, 613) * 8) list = land < 1.5 ? RIVER_MUD : RIVER_BANK;
   else if (land < 2.2 && H.kind !== 0 && biome !== Biome.Ice) list = biome === Biome.Swamp ? MUD : BEACH;
   const state = H.states ? stateAt(win, H.wx, H.wz, ax, az, face) : (win.state[q] as number);
-  const st = stateTones(groundStateKind(state));
+  let st = stateTones(groundStateKind(state));
+  // Borda do queimado irregular e pontilhada (revisor do M7): perto da divisa, um ruído grande e um sorteio por bloco de 2 px decidem
+  // se o pixel é do queimado ou do chão de fora (nos dois sentidos), para ele se misturar à grama em vez de parecer recortado em bloco.
+  if ((st === BURNED || st === ASH || (!st && state !== CellState.Village && state !== CellState.Field && state !== CellState.Trench)) && H.states) {
+    // Ruído grande (contorno orgânico, sem canto de bloco) mais o sorteio por bloco de 2 px (pontilhado na beira).
+    const jx = vnoise(ax * 0.03, az * 0.03, 97 + face) * 1.4 + (h3(ax >> 1, az >> 1, 93) - 0.5) * 0.9;
+    const jz = vnoise(ax * 0.03, az * 0.03, 99 + face) * 1.4 + (h3(ax >> 1, az >> 1, 95) - 0.5) * 0.9;
+    const other = stateAt(win, H.wx + jx, H.wz + jz, ax, az, face), ok = groundStateKind(other);
+    // Nos dois sentidos: o queimado da beira vira chão de fora, e o chão de fora da beira vira queimado.
+    if (st && ok !== 'burned' && ok !== 'ash') st = stateTones(ok);
+    else if (!st && (ok === 'burned' || ok === 'ash')) st = stateTones(ok);
+  }
   // A cratera de perto é a marca do impacto (`crater.ts`), pintada por cima: o estado da célula do relevo não vira mancha.
   if (st) {
     list = st; out.biome = NO_DECO;
     // Chão queimado: manchas de carvão e de cinza em blocos de 2 px; brasa vermelha solta onde ainda queima.
     if (st === BURNED || st === ASH) {
       const v = vnoise(ax * 0.06, az * 0.06, 83 + face) + (h3(ax >> 1, az >> 1, 87) - 0.5) * 0.12;
-      if (v < 0.32) list = CHAR; else if (v > 0.7) list = st === ASH ? BURNED : ASH;
+      // Carvão só nas manchas mais fundas; no queimado, manchas de terra oliva e capim seco no meio (não uma mancha preta lisa).
+      // (o ruído vai de -1 a 1: o carvão fica em ~15% do queimado, a terra oliva em boa parte do resto.)
+      // Carvão em salpicos (ruído miúdo, blocos de 2 px), não em placas; o preto forte fica para o fundo das crateras.
+      const speck = vnoise(ax * 0.3, az * 0.3, 85 + face);
+      if (speck < -0.62) list = CHAR;
+      else if (v > 0.7) list = st === ASH ? BURNED : SCORCH_GREY;
+      else if (st === BURNED && v > 0.05 && h3(ax >> 1, az >> 1, 91) < 0.7) list = SCORCH_OLIVE;
       if (state === CellState.Burning && h3(ax >> 1, az >> 1, 89) < 0.05) list = EMBER;
     }
   }

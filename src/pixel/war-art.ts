@@ -243,4 +243,6 @@ export function warArt(): WarArt {
 
 /** Índice no banco do desenho da trincheira (ângulo, estágio) e do soldado (cor, quadro). */
 export function trenchIndex(k: number, stage: number): number { return (((k % TRENCH_ANGLES) + TRENCH_ANGLES) % TRENCH_ANGLES) * TRENCH_STAGES + Math.max(0, Math.min(TRENCH_STAGES - 1, stage)); }
+/** O avião na cor do país (o mesmo passo de cor dos soldados). */
+export function planeIndex(hue: number): number { return Math.round(hue / (360 / SOLDIER_HUES)) % SOLDIER_HUES; }
 export function soldierIndex(hue: number, frame: number): number { return (Math.round(hue / (360 / SOLDIER_HUES)) % SOLDIER_HUES) * SOLDIER_FRAMES + frame; }

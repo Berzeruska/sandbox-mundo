@@ -3,6 +3,23 @@
 Prévia mais recente: https://berzeruska.github.io/sandbox-mundo/previa/atual/ — cada marco também em `/previa/marco-N/`.
 Cada item: o que fazer · o que deve aparecer · o que é defeito.
 
+## M7 — tecnologia militar (`/previa/marco-7/`)
+1. **Épocas.** Mundo novo, tempo Máx, uns 500–1300 anos. Crônica, tipo "época militar". · "… entrou na época pólvora / industrial /
+   mecanizada / aérea"; cada país no seu tempo, os sem recurso (nem parceiro de troca) ficam atrás. · Defeito: todos juntos no mesmo
+   ano, ou nenhum passa da pólvora em 1500 anos.
+2. **Trincheira só da industrial.** Guerra antes da época industrial. · Sem vala; depois dela, a vala do M6. · Defeito: vala na época antiga.
+3. **Tanques.** Guerra de país mecanizado, de perto. · Tanque de lado (camuflagem bege e marrom, cano comprido) na frente das fileiras,
+   lagarta andando na marcha, clarão do cano na luta. No globo, um tanquinho ao lado do número. · Defeito: tanque na água ou sem exército.
+4. **Aviões e bombas.** Guerra de país aéreo, de perto. · Aviões passando de baixo para cima sobre a batalha, com sombra; Crônica
+   "aviões de … bombardearam …: N mortos"; bola de fogo, fumaça clara, crateras grandes que ficam e mata pegando fogo em volta.
+   · Defeito: "Algo deu errado", avião cortado atrás das casas, cratera que some.
+5. **Dissuasão.** Dois países atômicos vizinhos. · Crônica: "chegaram à beira da guerra, mas as armas atômicas dos dois seguraram"; não
+   há guerra entre eles. · Defeito: guerra entre dois atômicos.
+6. **Aquecimento.** Depois de séculos de industriais. · Crônica: "esquentaram o mundo: +0,5 °C…", gelo recuando aos poucos; para em
+   +2,5 °C. · Defeito: aquecimento sem fim ou o mundo inteiro mudando de bioma de uma vez.
+7. **Reconstrução.** Depois de uma paz. · Os povos dos dois lados voltam a crescer rápido por uns 30 anos (aba Países / número do povo).
+8. **Medir desempenho** (menu Config). · As metas de sempre. · Defeito: alguma acima da meta.
+
 ## M6 — guerra (`/previa/marco-6/`)
 1. **A guerra vem.** Mundo novo, tempo Máx, até uns 2–3 países vizinhos (uns 500–800 anos). · Aviso "⚔️ … declarou guerra" e a linha na
    Crônica. · Defeito: países vizinhos por 1500 anos sem nenhuma guerra, ou guerra o tempo todo.

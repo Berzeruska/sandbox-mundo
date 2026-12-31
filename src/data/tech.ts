@@ -40,9 +40,9 @@ export const TECH = {
   tankPower: 0.6,
   tankVsTrench: 0.35,
   /** Bombardeio: chance por ano de guerra de um país aéreo bombardear um povo inimigo; gente que morre; crateras grandes; tamanho delas. */
-  bombChance: 0.35,
+  bombChance: 0.25,
   bombKill: 0.12,
-  bombCraters: 3,
+  bombCraters: 1,
   bombSize: 3,
   /** Carbono do mundo para cada grau de aquecimento; aquecimento máximo (°C); quanto o carbono some sozinho por ano (fração). */
   carbonPerDegree: 4e6,

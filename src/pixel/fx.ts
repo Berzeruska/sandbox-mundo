@@ -385,13 +385,13 @@ export class PixelFx {
       const alpha = Math.min(1, k / 0.5) * (1 - u) * (0.62 + h3(b.seed, i, 10) * 0.3) * (k < 10 ? 1 : 1 - Math.min(0.3, (k - 10) / 30));
       const drift = k * (1 + h3(b.seed, i, 11));
       // Bomba: fumaça clara e bege em bolhas de tons variados (o vídeo do tanque); impacto: a escura do meteoro.
-      const tone = b.kind === 'bomb' ? (i % 3 === 0 ? FX.dustHaze : i % 5 === 1 ? FX.hazeDark : FX.haze) : (k < 6 && i % 2 === 0) || i % 4 === 1 ? FX.hazeDark : FX.haze;
+      const tone = b.kind === 'bomb' ? (i % 3 === 0 ? FX.dustHaze : FX.haze) : (k < 6 && i % 2 === 0) || i % 4 === 1 ? FX.hazeDark : FX.haze;
       this.soft(this.rects[tone + size] as AtlasRect,
         sx + (Math.cos(a) * d + wx * drift) * s, sy + (Math.sin(a) * d * 0.6 + wy * drift - e * 22 - 4) * s, alpha);
     }
     // Jatos de terra: muitas colunas largas de torrões que sobem alto e caem em leque.
     if (age < I.jetSeconds) {
-      const jets = Math.round(I.jets * Math.min(2, P));
+      const jets = Math.round(I.jets * Math.min(2, P) * (b.kind === 'bomb' ? 0.3 : 1));
       for (let j = 0; j < jets; j++) {
         const ang = h3(b.seed, j, 41) * 6.283, base = (3 + h3(b.seed, j, 42) * 14) * P, lean = (h3(b.seed, j, 43) - 0.5) * 0.9;
         const bx = sx + Math.cos(ang) * base * s, by = sy + Math.sin(ang) * base * 0.55 * s;
@@ -400,25 +400,27 @@ export class PixelFx {
           if (lift < 0) continue;
           const side = (h3(b.seed, q, 46) - 0.5) * 6;
           const white = c % 5 === 4;
-          const rect = this.rects[white ? FX.spark : FX.chip + Math.min(CHIP_SIZES.length - 1, Math.floor(h3(b.seed, q, 45) * 4))] as AtlasRect;
+          const rect = this.rects[white ? FX.spark : FX.chip + (b.kind === 'bomb' ? 0 : Math.min(CHIP_SIZES.length - 1, Math.floor(h3(b.seed, q, 45) * 4)))] as AtlasRect;
           this.put(rect, bx + (lift * lean + side) * s, by, s, lift, 1, true);
         }
       }
     }
     // Torrões que ficam boiando dentro da fumaça, descendo devagar (como no vídeo).
-    if (age > 0.8 && age < 12) for (let i = 0; i < 40; i++) {
+    if (age > 0.8 && age < 12) for (let i = 0; i < (b.kind === 'bomb' ? 10 : 40); i++) {
       const a = h3(b.seed, i, 51) * 6.283, d = (6 + h3(b.seed, i, 52) * 50) * P, k = age - 0.8;
       const fall = Math.max(0, 40 * (1 - h3(b.seed, i, 53)) - k * 4);
       this.soft(this.rects[FX.chip + (i % 3)] as AtlasRect, sx + (Math.cos(a) * d + wx * k * 0.6) * s, sy + (Math.sin(a) * d * 0.55 - fall + wy * k * 0.6) * s, Math.min(1, (12 - age) / 3) * 0.9);
     }
     // Estilhaços escuros e muitos pontos brancos voando para fora, em leque largo.
+    const bomb = b.kind === 'bomb';
     if (age < DEBRIS_SECONDS * 2.4) {
-      for (let i = 0; i < 160; i++) {
+      // Bomba: estilhaços esparsos e pequenos (pontinhos), não a nuvem de torrões do meteoro.
+      for (let i = 0; i < (bomb ? 50 : 160); i++) {
         const a = h3(b.seed, i, 1) * 6.283, v = (20 + h3(b.seed, i, 2) * 80) * P, up = 30 + h3(b.seed, i, 3) * 70;
         const lift = up * age - 45 * age * age;
         if (lift < -2) continue;
         const white = i % 5 < 2;
-        const rect = this.rects[white ? FX.spark : i % 5 === 2 ? FX.ember : FX.chip + (i % 3)] as AtlasRect;
+        const rect = this.rects[white ? FX.spark : i % 5 === 2 ? FX.ember : FX.chip + (bomb ? 0 : i % 3)] as AtlasRect;
         this.put(rect, sx + Math.cos(a) * v * age * s, sy + Math.sin(a) * v * 0.55 * age * s, s, Math.max(0, lift), 1, true);
       }
     }
@@ -428,6 +430,11 @@ export class PixelFx {
       for (let i = 0; i < 6; i++) {
         const a = h3(b.seed, i, 61) * 6.283, d = (6 + h3(b.seed, i, 62) * 10) * P * grow;
         this.soft(this.rects[FX.glow + Math.min(HAZE_SIZES.length - 1, 2 + (i % 3))] as AtlasRect, sx + Math.cos(a) * d * s, sy + (Math.sin(a) * d * 0.6 - 10 * grow) * s, grow * 0.9);
+      }
+      // Anel de fumaça clara colado na borda: o laranja passa aos poucos para a fumaça.
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * 6.283 + h3(b.seed, i, 63), d = (16 + h3(b.seed, i, 64) * 8) * P * Math.min(1, u * 4);
+        this.soft(this.rects[(i % 3 === 0 ? FX.dustHaze : FX.haze) + Math.min(HAZE_SIZES.length - 1, 2 + (i % 2))] as AtlasRect, sx + Math.cos(a) * d * s, sy + (Math.sin(a) * d * 0.6 - 8) * s, Math.min(1, u * 5) * 0.75);
       }
       const k = Math.max(0, Math.min(FLASH_SIZES.length - 1, Math.round(grow * (FLASH_SIZES.length - 1))));
       this.flashes.push(this.rects[FX.flash + k] as AtlasRect, sx, sy - Math.round(8 * grow * s), u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3);

@@ -7,7 +7,7 @@
 import { WAR, type AtlasRect } from './atlas';
 import { h3 } from './raster';
 import { SPRITE_FLOATS, type SpriteList } from './renderer';
-import { soldierIndex, SOLDIER_HUES, TRENCH_ANGLES, trenchIndex } from './war-art';
+import { soldierIndex, planeIndex, SOLDIER_HUES, TRENCH_ANGLES, trenchIndex } from './war-art';
 import type { ViewCamera } from '../render/view-camera';
 
 export interface ArmyView {
@@ -175,10 +175,10 @@ export class PixelArmies {
         for (let k = 0; k < PLANES; k++) {
           const t = (clock / PASS_SECONDS + h3(a.id, k, 535)) % 1, x = base.x + Math.round(((k - 0.5) * 60 + (h3(a.id, k, 537) - 0.5) * 40) * s);
           const y = base.y + Math.round((1 - t * 2) * 260 * s), hue = a.hue < 0 ? 0 : a.hue;
-          // A sombra no chão, deslocada pela luz, translúcida (na camada da névoa, por cima das casas); o avião 46 pixels de arte acima, na frente de tudo.
-          push(haze, x + Math.round(10 * s), y + Math.round(8 * s), this.rects[WAR.plane + SOLDIER_HUES] as AtlasRect, false, 0, 0, 0.4);
+          // A sombra no chão, deslocada pela luz, translúcida (na camada da névoa, por cima das casas); o avião 12 pixels de arte acima e 8 ao lado, na frente de tudo.
+          push(haze, x + Math.round(8 * s), y, this.rects[WAR.plane + SOLDIER_HUES] as AtlasRect, false, 0, 0, 0.4);
           // (o pé do avião fica abaixo do da sombra, com a altura somada, para ele ir por cima dela na ordem do pé.)
-          push(air, x, y + Math.round(9 * s), this.rects[WAR.plane + (hue % SOLDIER_HUES)] as AtlasRect, false, 55, s);
+          push(air, x, y + Math.round(1 * s), this.rects[WAR.plane + planeIndex(hue)] as AtlasRect, false, 13, s);
         }
       }
       // Caídos na batalha: na frente da linha, fixos pelo id.

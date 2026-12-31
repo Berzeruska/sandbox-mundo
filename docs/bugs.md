@@ -450,3 +450,8 @@ Formato: data — como reproduzir — causa — correção — commit.
   (2) cavar revelava jazida (inclusive no mar) e a cor da célula muda com a jazida, sem pedido de repintura.
 - **Correção:** o núcleo recolhe as marcas logo depois do passo dos povos e repinta as células de jazida mudada
   (`People.repaint`); só se cava em terra.
+
+## Tela "Algo deu errado" com aviões (achado no M7, 2026-12-31, antes da prévia; corrigido)
+- **Como reproduzir:** mundo com país da época aérea em guerra, de perto, até um país com cor (matiz) fracionária mandar avião.
+- **Causa:** o desenho do avião era escolhido por `hue % 12`, com o matiz em graus (0–360, com fração): índice errado, desenho inexistente.
+- **Correção:** `planeIndex` (o mesmo passo de cor dos soldados) e teste `tests/pixel/war-art.test.ts` com matizes fracionários.
