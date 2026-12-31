@@ -406,7 +406,11 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
     const row = Math.floor(az / 11), rh = 8 + Math.floor(h3(row, 3, 701) * 6), v = az - row * 11;
     const off = h3(row, 1, 701) * 20, bx = ax + off, w = 12 + Math.floor(h3(row, 5, 701) * 10), col = Math.floor(bx / w), u = bx - col * w;
     const gone = h3(col, row, 703) < 0.3 || v >= rh, tall = h3(col, row, 705) < 0.35;
-    if (!gone) { list = u === 0 || v === 0 ? RUIN_JOINT : (u === 1 || v === 1) && tall ? RUIN_LIT : v === rh - 1 || u === w - 1 ? [RUIN[0] as Rgb] : tall ? RUIN.slice(2) : RUIN.slice(0, 3); out.biome = NO_DECO; }
+    // Canto de cada bloco cortado em diagonal (pedra gasta) e tom próprio por bloco: nada de grade.
+    const cut = u + v < 3 || (w - u) + (rh - v) < 4 + Math.floor(h3(col, row, 707) * 4);
+    const tone = RUIN[Math.floor(h3(col, row, 709) * 4)] as Rgb;
+    if (!gone && !cut) { list = u === 0 || v === 0 ? RUIN_JOINT : (u === 1 || v === 1) ? RUIN_LIT : v === rh - 1 || u === w - 1 ? [RUIN[0] as Rgb] : tall ? [tone, RUIN_LIT[0] as Rgb] : [tone]; out.biome = NO_DECO; }
+    else if (h3(ax >> 1, az >> 1, 711) < 0.12) list = RUIN_JOINT;
   } else if (state === CellState.Blight) {
     list = vnoise(ax * 0.08, az * 0.08, 705) + (h3(ax >> 1, az >> 1, 707) - 0.5) * 0.3 > 0.25 ? BLIGHT_DARK : BLIGHT; out.biome = NO_DECO;
   } else if (state === CellState.Tracks) {
