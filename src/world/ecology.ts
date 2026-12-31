@@ -626,6 +626,10 @@ export class Ecology {
 
   /** As placas andaram ou o clima mudou muito: as capacidades de todos os blocos são refeitas na vez de cada um; aqui só o que não pode esperar. */
   blockPopulation(species: number, block: number): number { return this.pop[species * this.blocks + block] as number; }
+  /** Bloco vizinho na direção `d` (0–3). */
+  neighbor(block: number, d: number): number { return this.neighbors[block * 4 + d] as number; }
+  /** A capacidade do bloco precisa ser refeita (os povos cortaram mata ou lavraram). */
+  touch(block: number): void { this.stale[block] = 1; }
 }
 
 /** "Em risco": total do mundo abaixo desta parte do maior total que a espécie já teve; sai do risco acima da segunda. */

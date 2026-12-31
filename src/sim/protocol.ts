@@ -70,6 +70,8 @@ export type ToWorker =
   | { type: 'life'; op: 'place'; species: number; point: Vec3; count: number }
   | { type: 'life'; op: 'kill'; species: number; point: Vec3; radius: number }
   | { type: 'life'; op: 'trait'; species: number; trait: number; value: number }
+  /** Povos (M4): deus põe um bando, tira gente no raio, ou concede o próximo estágio ao povo tocado. */
+  | { type: 'people'; op: 'place' | 'kill' | 'grant'; point: Vec3; radius: number }
   /** Onde a espécie vive: os blocos com mais indivíduos, para os ícones no globo (E9b). */
   | { type: 'lifeMap'; species: number }
   /** Teste de memória compartilhada (correção 2): o worker escreve SHARED_PROBE_VALUE no buffer. */
@@ -148,11 +150,19 @@ export type FromWorker =
   | { type: 'life'; year: number; totals: Float32Array; events: LifeEvent[]; mythics: Float32Array; traits: Float32Array }
   /** LIFE_MAP_FLOATS números por bloco: x, y, z do meio do bloco e quantos indivíduos. */
   | { type: 'lifeMap'; species: number; points: Float32Array }
+  /**
+   * Povos (M4), uma vez por ano: PEOPLE_FLOATS números por povoado (id, x, y, z, gente, estágio, fogo, país, rebanho, campos),
+   * os países (id, nome, matiz, id da capital) e os avisos do ano.
+   */
+  | { type: 'people'; year: number; total: number; settlements: Float32Array; nations: { id: number; name: string; hue: number; capital: number }[]; events: PeopleNews[] }
   | { type: 'sharedProbe'; ok: boolean };
 
 export const STORM_FLOATS = 7;
 export const LIFE_MYTHIC_FLOATS = 5;
 export const LIFE_MAP_FLOATS = 4;
+export const PEOPLE_FLOATS = 10;
+/** Aviso dos povos (fogo, aldeia, país, epidemia…), com o ponto para a câmera. */
+export interface PeopleNews { kind: string; point: Vec3; year: number; note: string }
 /** Quantos blocos, no máximo, viram ícone no globo. */
 export const LIFE_MAP_BLOCKS = 140;
 /** Aviso da ecologia, com o ponto do planeta para a câmera ir até lá. */

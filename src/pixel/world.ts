@@ -6,6 +6,7 @@ import { craterPart, CRATER_SHAPES, MARK_FIELDS } from './crater';
 import type { CoarseWorld } from './fields';
 import { PixelFx } from './fx';
 import { PixelHerds } from './herds';
+import { PixelVillages } from './villages';
 import { h3 } from './raster';
 import { PixelRenderer, SPRITE_FLOATS, type ChunkDraw, type GpuChunk, type SpriteList } from './renderer';
 import type { FromPixelWorker, ToPixelWorker } from './worker';
@@ -53,6 +54,8 @@ export class PixelWorld {
   renderer: PixelRenderer;
   private atlasData: ReturnType<typeof buildAtlas>;
   readonly animals: PixelHerds;
+  /** Aldeias e bandos (M4). */
+  readonly villages: PixelVillages;
   /** Fogo, fumaça e explosão em pixel chegam na T6; até lá os desastres de perto são os do globo. */
   /** Fogo, fumaça e explosões da vista de perto (T6). */
   readonly fx: PixelFx;
@@ -88,6 +91,7 @@ export class PixelWorld {
     this.rects = atlas.rects;
     this.renderer.setAtlas(atlas);
     this.animals = new PixelHerds(this.rects);
+    this.villages = new PixelVillages(this.rects);
     this.fx = new PixelFx(this.rects);
     const onMessage = (e: MessageEvent<FromPixelWorker>): void => {
       const m = e.data;
@@ -335,7 +339,7 @@ export class PixelWorld {
     const a = this.alpha(cam);
     if (a <= 0) return;
     const F = cam.frame();
-    if (F.s >= 0.3) this.animals.update(time, paused, cam, this.wind);
+    if (F.s >= 0.3) { this.animals.update(time, paused, cam, this.wind); this.villages.update(time, cam, this.animals.sprites); }
     else { this.animals.sprites.count = 0; this.animals.shadows.count = 0; }
     this.fx.update(time, paused, cam, this.wind);
     this.craterDecals(cam);

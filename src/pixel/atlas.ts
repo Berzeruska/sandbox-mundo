@@ -3,6 +3,7 @@ import { animalArt, FRAMES, hasLandArt, type Frame } from './animals';
 import { fxArt } from './fx-art';
 import { craterArt, CRATER_PARTS, CRATER_SHAPES } from './crater';
 import { PLANT_COUNT, plantBank, shadowArt } from './paint';
+import { peopleArt } from './people-art';
 import { Img } from './raster';
 
 /**
@@ -27,6 +28,11 @@ export const CRATER_BASE = FX_BASE + FX_ART.list.length;
 export function craterSprite(size: number, shape: number, part: number): number {
   return CRATER_BASE + ((Math.max(1, Math.min(4, size)) - 1) * CRATER_SHAPES + shape) * CRATER_PARTS + part;
 }
+
+/** Povos (M4): gente, cabanas, tendas, fogueira, estandartes, cerca e lenha, depois das crateras. */
+export const PEOPLE_BASE = CRATER_BASE + 4 * CRATER_SHAPES * CRATER_PARTS;
+const PEOPLE_ART = peopleArt();
+export const PEOPLE = { person: PEOPLE_BASE + PEOPLE_ART.person, hut: PEOPLE_BASE + PEOPLE_ART.hut, tent: PEOPLE_BASE + PEOPLE_ART.tent, fire: PEOPLE_BASE + PEOPLE_ART.fire, banner: PEOPLE_BASE + PEOPLE_ART.banner, fence: PEOPLE_BASE + PEOPLE_ART.fence, fenceSide: PEOPLE_BASE + PEOPLE_ART.fenceSide, gate: PEOPLE_BASE + PEOPLE_ART.gate, logs: PEOPLE_BASE + PEOPLE_ART.logs } as const;
 
 export function animalSprite(species: number, frame: number, baby: boolean): number {
   return ANIMAL_BASE + (species * FRAMES.length + frame) * 2 + (baby ? 1 : 0);
@@ -73,6 +79,7 @@ export function buildAtlas(): Atlas {
   for (let s = 0; s < SPECIES_COUNT; s++) for (let f = 0; f < FRAMES.length; f++) for (const baby of [false, true]) imgs.push(hasLandArt(s) ? animalArt(s, FRAMES[f] as Frame, baby) : null);
   imgs.push(stain(), bar(), ...FX_ART.list);
   for (let z = 1; z <= 4; z++) for (let k = 0; k < CRATER_SHAPES; k++) for (let p = 0; p < CRATER_PARTS; p++) imgs.push(craterArt(z, k, p));
+  imgs.push(...PEOPLE_ART.list);
   // Prateleiras, do mais alto para o mais baixo; tudo começa em múltiplo de 4 (os níveis menores caem certinho).
   const order = imgs.map((img, i) => ({ img, i })).filter((e) => e.img).sort((a, b) => (b.img as Img).h - (a.img as Img).h);
   const W = 1024, up = (v: number): number => Math.ceil(v / 4) * 4;

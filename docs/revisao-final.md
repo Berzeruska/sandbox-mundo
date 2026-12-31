@@ -126,6 +126,28 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 - **A Cor vai embora sozinha** (30 anos) e **Azathoth fecha** (12): os contos acabam assim. Os outros só saem pelo poder de deus.
 - **O que depende de gente** (loucura, cultos, pactos, cidades) ficou como gancho na tabela da especificação (M4/M5).
 
+## Fase 3 (M4, humanos e economia) — especificação em `docs/M4-especificacao.md`
+- **Povos por povoado, não por pessoa:** cada bando/aldeia é um registro (gente, comida, estágio, campos, metal, país), passo por ano
+  (`src/world/people.ts`). **Alternativa:** pessoas individuais. **Motivo:** (d) e a meta de desempenho (12 mil anos no teste longo).
+- **Unidades da comida:** a ecologia conta bichos em unidades grandes (um bloco tem poucas); a caça humana converte por `meatFeeds`.
+  **Motivo:** (d), não mexer na ecologia já calibrada do M3.
+- **Começo:** 6 bandos sem fogo nos melhores lugares, longe uns dos outros (0,4 de face). **Alternativa:** um foco só (a "saída da África").
+  **Motivo:** (c) com (d): poucos focos espalham mais rápido e o mundo fica ocupado em séculos, não milênios.
+- **Fogo (a "Piromania"):** de incêndio perto (raio, lava, meteoro, dragão) ou, raro, sozinho; só quem tem fogo assenta (02-marcos).
+- **Um povo por bloco (8 × 8 células)**, aldeia cheia manda gente fundar outra a até 4 blocos; sem lugar, espera 20 anos.
+  **Motivo:** sem isso o teste longo chegava a 900 povos em blocos repetidos e ficava 4× mais lento.
+- **Países:** a chefia funda; aldeias até 9 blocos da capital entram, no máximo 10 por país (o resto funda outro). Nomes de sílabas
+  sorteadas (o sistema de nomes de verdade é do M5). **Motivo:** "países bem distribuídos" da ordem.
+- **Desenho da aldeia:** pelo vídeo — cabana de palha vista de cima com parede de toras e janela acesa, terreiro de terra batida
+  (3 × 3 células), paliçada retangular com porteira, estandarte junto da fogueira, lotes de trigo retos fora da cerca, gente andando
+  e em volta do fogo. Bicho selvagem não entra na aldeia nem na lavoura. **Alternativa:** cidade em blocos. **Motivo:** (a).
+- **Desmatamento:** a aldeia derruba poucas células de mata madura por vez (as mais fechadas); a mata volta devagar.
+  **Alternativa:** cortar um pouco de tudo todo ano. **Motivo:** desempenho (repintura) e fica mais parecido com clareiras de verdade (c).
+- **Jazidas:** todas começam escondidas; cavar revela (até petróleo, que ninguém usa antes do M7). Petróleo e urânio não dão metal.
+- **Ritmo:** troca, política, mineração, corte e marcas no chão a cada 5 anos (cada povo no seu ano). **Motivo:** desempenho.
+- **Povos andam com as placas:** a recomposição leva a aldeia, os campos e as trilhas junto com a crosta.
+- **Ganchos dos míticos que dependem de gente** (cultos, loucura, pactos) ficam para o M5 (ideologia/crônica).
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
@@ -159,6 +181,7 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Míticos | 2 | **+ Cthulhu, Shoggoth, Cor, Yog-Sothoth** | kraken caranguejo; baleia cápsula com mastro; Abissais jarros; Coisas Antigas cactos e bloco cinza; Mi-Go camarão de guarda-chuva |
 | Míticos | 3 | **+ kraken, Mi-Go** | baleia fora d'água com gargalo; Abissais 80% fora d'água, sem mãos; Coisas Antigas ainda cacto, ruína em grade |
 | Míticos | 4 | **todos os 12 sem diferença grosseira** | (menores: cabeça da baleia reta; fundo submerso dos Abissais em bulbos; corpo das Coisas Antigas em fuso, cristas horizontais) |
+| Aldeia | 1 | diferenças grosseiras | trigo em manchas dentro da aldeia; sem chão batido; paliçada fina; bichos dentro; centro sem marca |
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).

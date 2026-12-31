@@ -3,6 +3,7 @@ import { CRATER_ART } from '../data/visual';
 import { maxSpeedQuota } from '../core/geologic-time';
 import { CellState } from '../world/disasters/ground';
 import { Ecology, type EcologyYear } from '../world/ecology';
+import { People, type PeopleEvent } from '../world/people';
 import { Clock, holdsSpeedChange, MAQUETE_PACE, TICKS_PER_YEAR, type Speed } from '../core/time';
 import { applyBrush, applyTerrainDeltas, RAISE_RATE } from '../input/tools';
 import { buildColors, colorCacheBytes, forgetResourceHalo, NO_LAYERS, tintStress, withRing, type Layers } from '../render/colors';
@@ -20,7 +21,7 @@ import { CubeSphere, type Vec3 } from '../world/cubesphere';
 import { archipelagoReached } from '../world/generation';
 import type { WorldKind, WorldState } from '../world/state';
 import { emptyWork, type WorkCounters } from '../ui/benchmark';
-import { LIFE_MAP_BLOCKS, LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, makePatches, STORM_FLOATS, transferables, type FromWorker, type Patch, type ToWorker } from './protocol';
+import { LIFE_MAP_BLOCKS, LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, makePatches, PEOPLE_FLOATS, STORM_FLOATS, transferables, type FromWorker, type Patch, type ToWorker } from './protocol';
 
 /** De quantos em quantos anos a camada "Ver tensão" é repintada (a tensão sobe devagar). */
 const STRESS_REFRESH_YEARS = 2;
@@ -167,6 +168,7 @@ export class SimulationCore {
   disasters: Disasters | null = null;
   /** Ecologia em números (M3): anda no relógio, depois dos desastres. */
   ecology: Ecology | null = null;
+  people: People | null = null;
   private disasterFrequency = DEFAULT_FREQUENCY;
   private stressBuf = new Float32Array(0);
   /** Células com aparência nova esperando a repintura do fim do laço. */
@@ -269,6 +271,9 @@ export class SimulationCore {
       case 'life':
         this.lifeCommand(msg);
         break;
+      case 'people':
+        this.peopleCommand(msg);
+        break;
       case 'lifeMap':
         this.lifeMap(msg.species);
         break;
@@ -352,12 +357,15 @@ export class SimulationCore {
     this.disasters = new Disasters(world);
     this.disasters.frequency = this.disasterFrequency;
     this.ecology = null;
+    this.people = null;
     // Cones dos vulcões do começo (R7): fazem parte do mundo que nasce (antes das cores e do motor).
     for (const t of this.disasters.takeInitialTerrain()) applyTerrainDeltas(world, t.cells, t.deltas);
     this.colors = new Uint8Array(world.cellCount * 4);
     buildColors(world, this.colors, undefined, this.layers, this.disasters.ground);
     // A vida nasce com o mundo pronto (relevo dos vulcões e biomas já no lugar).
     this.ecology = new Ecology(world, this.disasters.ground);
+    // Os povos (M4) nascem com a vida: poucos bandos nos melhores lugares.
+    this.people = new People(world, this.ecology, this.disasters.ground);
     this.cellRef = new Int32Array(world.cellCount);
     for (let c = 0; c < world.cellCount; c++) this.cellRef[c] = c;
     stagesMs[current] = this.now() - mark;
@@ -543,6 +551,8 @@ export class SimulationCore {
     for (const c of o.marked) this.pendingPaint.add(c);
     if (patches.length) this.send(deposits ? { type: 'patch', patches, brushMs: -1, deposits } : { type: 'patch', patches, brushMs: -1 });
     for (const e of o.events) {
+      // Fogo de raio, de lava ou de meteoro ensina o fogo a quem está perto (a "Piromania", M4).
+      if (this.people && (e.kind === DisasterKind.Fire || e.kind === DisasterKind.Volcano || e.kind === DisasterKind.Meteor)) this.people.noteFires([world.grid.pointToCellOf(e.point)]);
       if (e.impactTick !== undefined) e.fallDone = this.clock.backlog / Math.max(1, e.impactTick - e.tick);
     }
     // Depois do remendo com a cratera: a tela recebe os dois juntos e o impacto cai no mesmo quadro.
@@ -663,10 +673,13 @@ export class SimulationCore {
     if (oldPlate && oldRef && this.disasters) {
       const n = world.cellCount;
       const cellRef = this.cellRef;
-      this.disasters.remap(
+      const moved = this.disasters.remap(
         (c) => (oldPlate[c] as number) * n + (oldRef[c] as number),
         (c) => (world.plate[c] as number) * n + (cellRef[c] as number),
+        this.people?.cells() ?? [],
       );
+      // Os povos vão junto com o chão deles (M4): a aldeia, os campos e as trilhas andam com a placa.
+      this.people?.remap(moved);
     }
     this.ecology?.worldMoved();
     this.shown = { angles: r.angles, speeds: r.motion.map((m) => m.speed), drift: r.drift };
@@ -840,7 +853,7 @@ export class SimulationCore {
   memoryBytes(): number {
     const caches = this.grid ? climateCacheBytes(this.grid) + colorCacheBytes(this.grid) : 0;
     const ground = this.disasters?.ground.bytes ?? 0;
-    return typedBytes(this.world) + typedBytes(this.grid) + caches + this.colors.byteLength + this.cellRef.byteLength + this.geology.bytes + ground + (this.ecology?.bytes ?? 0);
+    return typedBytes(this.world) + typedBytes(this.grid) + caches + this.colors.byteLength + this.cellRef.byteLength + this.geology.bytes + ground + (this.ecology?.bytes ?? 0) + (this.people?.settlements.length ?? 0) * 200;
   }
 
   /** Avança o relógio pelo tempo real `dt` (segundos). Chamado pelo laço do worker. */
@@ -927,8 +940,33 @@ export class SimulationCore {
           for (const s of year.strikes) this.applyDisasters(this.disasters.trigger(s.kind as DisasterKind, [pos[s.cell * 3] as number, pos[s.cell * 3 + 1] as number, pos[s.cell * 3 + 2] as number], tick, s.power));
         }
         this.postLife(year);
+        if (this.people) {
+          this.people.noteFires(year.fires);
+          this.postPeople(this.people.step(this.ecology.year));
+        }
       }
     }
+  }
+
+  /** Poder de deus sobre os povos. */
+  private peopleCommand(msg: Extract<ToWorker, { type: 'people' }>): void {
+    const pp = this.people, world = this.world;
+    if (!pp || !world) return;
+    const cell = world.grid.pointToCellOf(msg.point), year = this.ecology?.year ?? 0;
+    if (msg.op === 'place') pp.found(cell, 30, year);
+    else if (msg.op === 'grant') pp.grant(cell, year);
+    else pp.smite(world.grid.cellsInCap(msg.point[0], msg.point[1], msg.point[2], msg.radius));
+    this.postPeople([]);
+  }
+
+  /** Fim do ano dos povos: povoados, países e avisos para a tela. */
+  private postPeople(events: PeopleEvent[]): void {
+    const pp = this.people, world = this.world;
+    if (!pp || !world) return;
+    const pos = world.grid.positions, point = (c: number): Vec3 => [pos[c * 3] as number, pos[c * 3 + 1] as number, pos[c * 3 + 2] as number];
+    const list = pp.settlements, out = new Float32Array(list.length * PEOPLE_FLOATS);
+    list.forEach((s, i) => { const p = point(s.cell); out.set([s.id, p[0], p[1], p[2], s.pop, s.stage, s.fire ? 1 : 0, s.nation, s.herd, s.fields.length], i * PEOPLE_FLOATS); });
+    this.send({ type: 'people', year: pp.year, total: pp.total, settlements: out, nations: pp.nations.map((n) => ({ id: n.id, name: n.name, hue: n.hue, capital: n.capital })), events: events.map((e) => ({ kind: e.kind, point: point(e.cell), year: e.year, note: e.note })) });
   }
 
   /** Poder de deus sobre as criaturas: vale no passo em que chega, como os desastres do jogador. */

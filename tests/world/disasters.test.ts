@@ -182,10 +182,17 @@ describe('desastres (T8): tsunamis', () => {
     core.handle({ type: 'plateRate', rate: 0 });
     core.handle({ type: 'speed', speed: 20 });
     while (core.clock.tick < 150 * TICKS_PER_YEAR) core.advance(0.25);
-    expect(d.active.size).toBe(0);
+    // Nada do tsunami sobra. O que ainda está ativo é dos povos (M4): campo, trilha, terreiro, ou mata derrubada em volta de uma aldeia.
+    const people = core.people!, near = new Set<number>();
+    for (const s of people.settlements) for (const c of people.ring(s.cell, 3)) near.add(c);
+    const PEOPLE_STATES: number[] = [CellState.Field, CellState.Road, CellState.Village];
+    for (const c of d.active) expect(PEOPLE_STATES.includes(d.state[c]!) || near.has(c), `célula ${c} ativa sem povo (estado ${d.state[c]})`).toBe(true);
+    for (const c of flooded) expect(d.state[c] === CellState.Mud).toBe(false);
+    // A cor volta à do mundo sem desastre (numa célula da enchente onde os povos não mexeram).
+    const back = flooded.find((c) => !d.state[c] && !near.has(c)) ?? c0;
     const clean = new Uint8Array(world.cellCount * 4);
-    writeCellColor(world, c0, clean);
-    expect([...core.colors.subarray(c0 * 4, c0 * 4 + 4)]).toEqual([...clean.subarray(c0 * 4, c0 * 4 + 4)]);
+    writeCellColor(world, back, clean);
+    expect([...core.colors.subarray(back * 4, back * 4 + 4)]).toEqual([...clean.subarray(back * 4, back * 4 + 4)]);
   });
 });
 

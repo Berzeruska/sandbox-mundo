@@ -56,6 +56,8 @@ export class CellWindow {
   readonly crack: Float32Array;
   /** 1 nas células de deslizamento. */
   readonly slide: Float32Array;
+  /** Trilha e chão batido dos povos (M4): 1 na célula, a curva lisa dá o caminho. */
+  readonly road: Float32Array;
   readonly fine: number;
   rivers: RiverSeg[] = [];
 
@@ -64,7 +66,7 @@ export class CellWindow {
     const n = w.n, k = size * size;
     this.fine = n * DETAIL;
     this.cell = new Int32Array(k); this.h = new Float32Array(k); this.biome = new Uint8Array(k); this.cover = new Float32Array(k);
-    this.state = new Uint8Array(k); this.ice = new Uint8Array(k); this.temp = new Int8Array(k); this.lake = new Float32Array(k); this.crack = new Float32Array(k); this.slide = new Float32Array(k);
+    this.state = new Uint8Array(k); this.ice = new Uint8Array(k); this.temp = new Int8Array(k); this.lake = new Float32Array(k); this.crack = new Float32Array(k); this.slide = new Float32Array(k); this.road = new Float32Array(k);
     for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
       const c = coarseIndex(n, face, x0 + i, n - 1 - (z0 + j)), q = j * size + i;
       this.cell[q] = c;
@@ -77,6 +79,7 @@ export class CellWindow {
       this.lake[q] = hydro && hydro.lake[c] && !w.ice[c] ? 1 : 0;
       this.crack[q] = w.state[c] === CellState.Crack ? 1 : 0;
       this.slide[q] = w.state[c] === CellState.Slide ? 1 : 0;
+      this.road[q] = w.state[c] === CellState.Road || w.state[c] === CellState.Village ? 1 : 0;
     }
     if (withRivers) this.rivers = riverSegments(this);
   }
@@ -324,6 +327,8 @@ export interface PlantPick { kind: PlantKind; state: PlantStateName; variant: nu
 export function pickPlant(face: number, gx: number, gz: number, biome: number, cover: number, state: number, temp: number, cluster: number): PlantPick | null {
   const list = FLORA[biome];
   if (!list) return null;
+  // Campo, trilha e terreiro dos povos (M4): sem árvore, mato nem pedra.
+  if (state === CellState.Field || state === CellState.Road || state === CellState.Village) return null;
   const r = h3(gx, gz, 401 + face);
   let edge = 0;
   for (const it of list) {

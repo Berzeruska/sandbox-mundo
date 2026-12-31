@@ -434,3 +434,10 @@ Formato: data — como reproduzir — causa — correção — commit.
 - **Como reproduzir:** captura `div2` (bioma 13, pântano) em escala 1,5: a divisa floresta/pântano é uma reta longa.
 - **Causa:** a ondulação (`CellWindow.warp`) tem que ser zero na aresta da face, porque a janela de células de um pedaço não tem as células da face vizinha.
 - **Correção:** pendente (janela que atravesse a aresta). Contorno: ondulação some só no último ~1 célula.
+
+## Marcas no chão deslocadas perto da aresta da face do cubo (achado no M4, 2026-12-31; aberto)
+- **Como reproduzir:** pôr um povo em `?seed=terra` na célula 62490 (face 0, y = 244 de 256), conceder até a chefia, andar 80 anos e
+  olhar de perto: o terreiro e os campos (estados do chão) aparecem ~3 células ao norte das casas. No meio da face (célula 91272) fica certo.
+- **Causa provável:** a janela de células do pintor (`CellWindow`) perto da aresta da face; o estado da célula vem da janela, as casas vêm do
+  ponto da célula (`planeOf`, conferido certo no jogo). Também pode afetar cratera, ruína e outras marcas perto da aresta.
+- **Correção:** pendente (contornado: nada; o efeito é só visual e só perto da aresta).

@@ -6,14 +6,15 @@ import { STALL_KEEP, StallLog } from './ui/stalls';
 import { PaintGate, TAP_HOLD_MS } from './input/paint-gate';
 import { KeyControls } from './input/keys';
 import { DisasterFx } from './render/disaster-fx';
-import { isToast, lifeEntry, toEntry } from './ui/disaster-log';
+import { isToast, lifeEntry, peopleEntry, toEntry } from './ui/disaster-log';
 import { DisasterToasts } from './ui/disaster-panel';
 import { CellState, STATE_NAMES } from './world/disasters/ground';
 import { droughtHeat } from './world/disasters/drought';
 import { MAX_DUST, MAX_STORMS } from './render/shaders';
 import { DEFAULT_FREQUENCY, DisasterKind, FREQUENCIES, type DisasterEvent } from './world/disasters/types';
-import { LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, STORM_FLOATS, type LifeEvent } from './sim/protocol';
+import { LIFE_MAP_FLOATS, LIFE_MYTHIC_FLOATS, PEOPLE_FLOATS, STORM_FLOATS, type FromWorker, type LifeEvent } from './sim/protocol';
 import type { AnimalHandle, MythicView } from './pixel/herds';
+import type { VillageView } from './pixel/villages';
 import { speciesIcon } from './ui/species-icon';
 import { SPECIES, type SpeciesInfo } from './world/species';
 import { feltRadius } from './world/disasters/quakes';
@@ -34,7 +35,7 @@ import { ViewCamera } from './render/view-camera';
 import { Overlay } from './render/overlay';
 import { SimClient } from './sim/client';
 import { applyPatch, type Patch, type PlateMotionInfo, type WorldInfo } from './sim/protocol';
-import { Hud } from './ui/hud';
+import { HUMAN, Hud } from './ui/hud';
 import { BiomeLegend, DepositTip, ResourceLegend } from './ui/resource-legend';
 import { BIOME_LAYER_COLORS, NO_LAYERS, STRESS_COLORS, type Layers } from './render/colors';
 import { depositLabel, isHiddenOil } from './world/resources';
@@ -387,6 +388,7 @@ export class App {
       },
       onStorms: (storms) => this.onStorms(storms),
       onLife: (life) => this.onLife(life),
+      onPeople: (people) => this.onPeople(people),
       onLifeMap: (species, points) => {
         const waiter = this.lifeMapWaiter;
         if (waiter) { this.lifeMapWaiter = null; waiter(points); return; }
@@ -736,6 +738,16 @@ export class App {
     if (!tool.startsWith('life') || !this.info) return false;
     const p = this.camera.pick(sx, sy);
     if (!p) return true;
+    if (species === HUMAN) {
+      // Humanos (M4): pôr um bando, tirar gente no pincel, ou conceder o próximo estágio ao povo tocado.
+      const radius = Math.max(1, this.brushSize) * (Math.PI / 2 / this.info.n);
+      if (tool === 'lifePlace') this.sim.life({ type: 'people', op: 'place', point: p, radius });
+      else if (tool === 'lifeKill') this.sim.life({ type: 'people', op: 'kill', point: p, radius });
+      else if (tool === 'lifeTraits') this.sim.life({ type: 'people', op: 'grant', point: p, radius });
+      this.maqueteAskedAt = -Infinity;
+      this.requestDraw();
+      return true;
+    }
     if (tool === 'lifePlace' && species >= 0) {
       const sp = SPECIES[species] as SpeciesInfo;
       this.sim.life({ type: 'life', op: 'place', species, point: p, count: sp.mythic ? 1 : Math.round((sp.group[0] + sp.group[1]) / 2) });
@@ -775,8 +787,75 @@ export class App {
       const base = Math.max(18, Math.min(34, cam.cellPixels() * 6));
       for (let o = 0; o + LIFE_MAP_FLOATS <= map.length; o += LIFE_MAP_FLOATS) put(species, map[o] as number, map[o + 1] as number, map[o + 2] as number, base * (0.8 + 0.4 * Math.min(1, (map[o + 3] as number) / 20)));
     }
+    this.drawPeopleOnGlobe(g);
     const m = this.life?.mythics;
     if (m) for (let o = 0; o + LIFE_MYTHIC_FLOATS <= m.length; o += LIFE_MYTHIC_FLOATS) put(m[o + 1] as number, m[o + 2] as number, m[o + 3] as number, m[o + 4] as number, 44);
+  }
+
+  /** Povos (M4), uma vez por ano: o número do cartão, as aldeias na vista de perto e os avisos que contam a história. */
+  people: Extract<FromWorker, { type: 'people' }> | null = null;
+  private peopleNews = new Map<string, number>();
+  private onPeople(m: Extract<FromWorker, { type: 'people' }>): void {
+    this.people = m;
+    this.hud.setPeople(m.total);
+    for (const e of m.events) {
+      // Só o que muda a história vira aviso (o resto vai para a crônica no M5): o fogo, as primeiras aldeias e lavouras, os países.
+      const seen = this.peopleNews.get(e.kind) ?? 0;
+      const show = e.kind === 'fogo' || e.kind === 'pais' || ((e.kind === 'aldeia' || e.kind === 'lavoura') && seen < 3) || (e.kind === 'jazida' && e.note.includes('petróleo'));
+      this.peopleNews.set(e.kind, seen + 1);
+      if (show) this.toasts.show(peopleEntry(e.kind, e.note, e.year, e.point, this.lifeToastId++));
+    }
+    this.requestDraw();
+  }
+
+  /**
+   * Povos no globo (M4): o território de cada país é uma mancha da cor dele em volta das aldeias (as manchas vizinhas se juntam), e cada
+   * povo é um ponto (bando pequeno e claro; aldeia; chefia maior com borda). De longe, "povoados bem pequenos no mapa".
+   */
+  private drawPeopleOnGlobe(g: CanvasRenderingContext2D): void {
+    const m = this.people;
+    if (!m || !m.settlements.length) return;
+    const cam = this.camera, d = m.settlements, hue = new Map<number, number>();
+    for (const n of m.nations) hue.set(n.id, n.hue);
+    const cell = Math.max(1.5, cam.cellPixels());
+    g.save();
+    g.globalAlpha = 0.28;
+    for (let o = 0; o + PEOPLE_FLOATS <= d.length; o += PEOPLE_FLOATS) {
+      const h = hue.get(d[o + 7] as number);
+      if (h === undefined) continue;
+      const s = cam.worldToScreen([d[o + 1] as number, d[o + 2] as number, d[o + 3] as number]);
+      if (!s.visible) continue;
+      g.fillStyle = `hsl(${h} 70% 50%)`;
+      g.beginPath(); g.arc(s.x, s.y, cell * 9, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    for (let o = 0; o + PEOPLE_FLOATS <= d.length; o += PEOPLE_FLOATS) {
+      const s = cam.worldToScreen([d[o + 1] as number, d[o + 2] as number, d[o + 3] as number]);
+      if (!s.visible) continue;
+      const stage = d[o + 5] as number, h = hue.get(d[o + 7] as number), r = Math.max(2, Math.min(7, cell * (1 + stage * 0.6)));
+      g.fillStyle = stage === 0 ? '#e8d8b0' : h === undefined ? '#d0a060' : `hsl(${h} 75% 62%)`;
+      g.strokeStyle = '#2a1e14'; g.lineWidth = stage >= 2 ? 1.5 : 1;
+      g.fillRect(Math.round(s.x - r), Math.round(s.y - r), Math.round(r * 2), Math.round(r * 2));
+      g.strokeRect(Math.round(s.x - r) + 0.5, Math.round(s.y - r) + 0.5, Math.round(r * 2) - 1, Math.round(r * 2) - 1);
+    }
+    g.restore();
+  }
+
+  /** As aldeias no plano da maquete (só as perto do centro da câmera). */
+  private placeVillages(): void {
+    const m = this.people, out: VillageView[] = [];
+    if (m) {
+      const hue = new Map<number, number>();
+      for (const n of m.nations) hue.set(n.id, n.hue);
+      const c = this.camera.centerPoint(), d = m.settlements;
+      for (let o = 0; o + PEOPLE_FLOATS <= d.length; o += PEOPLE_FLOATS) {
+        const x = d[o + 1] as number, y = d[o + 2] as number, z = d[o + 3] as number;
+        if (x * (c[0] as number) + y * (c[1] as number) + z * (c[2] as number) < 0.97) continue;
+        const p = this.camera.planeOf([x, y, z]);
+        if (p) out.push({ id: d[o] as number, x: p.x, z: p.z, pop: d[o + 4] as number, stage: d[o + 5] as number, fire: (d[o + 6] as number) > 0, hue: hue.get(d[o + 7] as number) ?? -1 });
+      }
+    }
+    this.maquete?.villages.set(out);
   }
 
   /** Os míticos no plano da maquete, a partir do ponto do planeta que a simulação deu. */
@@ -1156,6 +1235,7 @@ export class App {
     const drew = this.needsDraw || near;
     if (near && this.maquete) {
       this.placeMythics();
+      this.placeVillages();
       this.updateFollow();
       // O globo por baixo só enquanto falta pedaço ou na passagem.
       if (!this.maquete.covers(this.camera)) {

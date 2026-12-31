@@ -246,8 +246,8 @@ export class Disasters {
    * As placas andaram (recomposição): o chão e os vulcões vão junto com a crosta. `oldKey`/`newKey`:
    * identidade (placa, ponto de referência) de cada célula antes e depois.
    */
-  remap(oldKey: (c: number) => number, newKey: (c: number) => number): void {
-    const moved = this.ground.remap(oldKey, newKey, this.world.cellCount, [...this.craters.map((k) => k.cell), ...this.marks.map((k) => k.cell)]);
+  remap(oldKey: (c: number) => number, newKey: (c: number) => number, extra: readonly number[] = []): Map<number, number> {
+    const moved = this.ground.remap(oldKey, newKey, this.world.cellCount, [...this.craters.map((k) => k.cell), ...this.marks.map((k) => k.cell), ...extra]);
     this.volcanoes = this.volcanoes.filter((v) => {
       const to = moved.get(v.cell);
       if (to === undefined) return false;
@@ -270,6 +270,7 @@ export class Disasters {
     for (const p of this.processes) p.remap?.(moved);
     // O gelo para voltar ao clima não anda: o modo do gelo fica no lugar, não vai com a placa (achado
     // da revisão E13, 2026-10-19: andando, a volta caía em outra célula e o gelo apagado ficava).
+    return moved;
   }
 
   /** Fronteiras novas (depois de cada recomposição): refaz os trechos, a tensão continua. */

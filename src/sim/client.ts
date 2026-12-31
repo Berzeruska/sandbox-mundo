@@ -35,6 +35,8 @@ export interface SimEvents {
   /** Vida, uma vez por ano de jogo (M3). */
   onLife?(life: Extract<FromWorker, { type: 'life' }>): void;
   onLifeMap?(species: number, points: Float32Array): void;
+  /** Povos, uma vez por ano (M4). */
+  onPeople?(people: Extract<FromWorker, { type: 'people' }>): void;
 }
 
 /**
@@ -129,7 +131,7 @@ export class SimClient {
 
   /** Provoca um desastre no ponto (T8–T11). */
   /** Poder de deus sobre as criaturas, ou pedido do mapa de uma espécie (M3). */
-  life(cmd: Extract<ToWorker, { type: 'life' | 'lifeMap' }>): void {
+  life(cmd: Extract<ToWorker, { type: 'life' | 'lifeMap' | 'people' }>): void {
     this.send(cmd);
   }
 
@@ -237,6 +239,9 @@ export class SimClient {
         break;
       case 'lifeMap':
         this.events.onLifeMap?.(msg.species, msg.points);
+        break;
+      case 'people':
+        this.events.onPeople?.(msg);
         break;
       case 'sharedProbe':
         this.sharedProbe = msg.ok && !!this.sharedBuffer && Atomics.load(new Int32Array(this.sharedBuffer), 0) === SHARED_PROBE_VALUE;

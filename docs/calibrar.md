@@ -40,6 +40,28 @@ valor, então quase sempre continuam passando.
 | `azathothStrikes` / `azathothRadius` / `azathothYears` | desastres por ano, raio (blocos) e anos até o caos fechar | 1–3 / 1–4 / 5–30 |
 | `MYTHIC_ATTACK`, `MYTHIC_POWER`, `MYTHIC_VANISH` (`src/pixel/herds.ts`) | de quanto em quanto tempo (s) o mítico ataca e usa o poder na tela, e quanto dura sumir | 5–20 / 8–30 / 1–6 |
 
+## Povos (M4) — `src/data/people.ts`
+
+Gente em pessoas; comida em "anos de uma pessoa". Todos ficam no mesmo arquivo, com a faixa escrita ao lado.
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `startBands` / `bandSize` / `startSpacing` | bandos no começo, gente de cada um, distância mínima entre eles (em larguras de face) | 3–12 / 20–60 / 0,2–0,8 |
+| `growth` / `starve` | crescimento por ano com fartura; morte por ano na fome total | 0,005–0,03 / 0,1–0,4 |
+| `gather` / `gatherShare` | gente que a vegetação do bloco sustenta; parte máxima da comida vinda da coleta | 20–150 / 0,4–0,9 |
+| `hunt` / `fireHunt` / `meatFeeds` / `fish` | caça por pessoa, bônus do fogo, gente que uma unidade de carne alimenta, pesca por pessoa na costa | 0,1–0,6 / 1–3 / 2–10 / 0–0,6 |
+| `fireChance` / `fireReach` | chance por ano de descobrir o fogo sozinho; raio (blocos) em que um incêndio ensina o fogo | 0–0,01 / 1–4 |
+| `settleYears` / `farmAfter` | anos de fartura com fogo para assentar; anos parada para começar a lavrar | 3–30 / 5–60 |
+| `farmYield` / `farmGrow` / `farmMax` | gente por campo (vezes a fertilidade do bioma), campos novos por ano, campos no máximo | 4–20 / 0,1–2 / 4–40 |
+| `splitAt` / `splitShare` / `splitReach` / `bandSplit` | gente para mandar fundar outra aldeia, parte que sai, distância, divisão do bando | 120–600 / 0,15–0,5 / 2–8 / 1,3–3 |
+| `disease` / `crowdFrom` / `plagueChance` / `plague` | doença por aglomeração sem água boa; epidemia (chance e parte que morre) | 0–0,002 / 50–400 / 0–0,02 / 0,1–0,5 |
+| `wood` | células de mata madura derrubadas por pessoa por ano (desmatamento; as mais fechadas primeiro) | 0–0,02 |
+| `mine` / `dig` | metal por ano de uma jazida revelada; chance de cavar e revelar uma escondida | 0,5–5 / 0–0,05 |
+| `tradeReach` | distância máxima de troca (blocos) | 3–12 |
+| `chiefAt` / `nationReach` / `nationMax` | gente para virar chefia; alcance e tamanho máximo do país (países bem distribuídos) | 150–800 / 4–20 / 4–30 |
+| `tameYears` / `herdYield` | anos de contato até domesticar; gente que o rebanho sustenta | 10–120 / 10–80 |
+| `FARM` (`src/world/people.ts`) | quanto cada bioma rende lavrado (pradaria 1, mata temperada 0,9 … deserto 0,1) | 0–1 |
+
 ## Simulação que já existe (marcos 1 a 3)
 
 | Número | Muda o quê | Onde | Faixa segura |

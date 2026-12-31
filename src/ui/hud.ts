@@ -20,7 +20,10 @@ import {
   type MenuState,
 } from './menu-state';
 
-import { SPECIES, type SpeciesInfo } from '../world/species';
+import { SPECIES, SPECIES_COUNT, type SpeciesInfo } from '../world/species';
+
+/** Índice do tile "Humanos" no cartão Vida (depois das espécies). */
+export const HUMAN = SPECIES_COUNT;
 import { TRAIT_RANGE, TRAITS } from '../world/ecology';
 import { speciesIcon } from './species-icon';
 
@@ -308,11 +311,28 @@ export class Hud {
     for (const e of this.root.querySelectorAll<HTMLElement>('.hud-species-count')) e.textContent = countLabel(totals[Number(e.dataset.species)] ?? 0);
   }
 
-  private speciesName(): string { return this.lifeSpecies >= 0 ? (SPECIES[this.lifeSpecies] as SpeciesInfo).name : ''; }
+  private speciesName(): string { return this.lifeSpecies === HUMAN ? 'Humanos' : this.lifeSpecies >= 0 ? (SPECIES[this.lifeSpecies] as SpeciesInfo).name : ''; }
+
+  /** Gente no mundo (M4): o número do tile "Humanos". */
+  private peopleTotal = 0;
+  setPeople(total: number): void {
+    this.peopleTotal = total;
+    for (const e of this.root.querySelectorAll<HTMLElement>('.hud-species-count.human')) e.textContent = countLabel(total);
+  }
 
   /** Grade das espécies: o ícone é o próprio modelo; tocar escolhe (e mostra no globo onde ela vive). */
   private speciesGrid(): HTMLElement {
     const wrap = el('div', 'hud-species');
+    // Humanos primeiro (M4): pôr um bando, tirar gente, conceder o próximo estágio a um povo.
+    const hb = btn('hud-species-tile', 'Humanos', () => {
+      this.lifeSpecies = this.lifeSpecies === HUMAN ? -1 : HUMAN;
+      this.cb.onLifeSpecies?.(this.lifeSpecies);
+      this.render();
+    });
+    hb.classList.toggle('on', this.lifeSpecies === HUMAN);
+    const hc = el('small', 'hud-species-count human', countLabel(this.peopleTotal));
+    hb.append(speciesIcon(HUMAN), el('span', '', 'Humanos'), hc);
+    wrap.append(hb);
     SPECIES.forEach((sp, i) => {
       const b = btn('hud-species-tile', sp.name, () => {
         this.lifeSpecies = this.lifeSpecies === i ? -1 : i;
@@ -409,9 +429,9 @@ export class Hud {
       card.append(name);
     } else if (item.id === 'lifeTraits') {
       name.textContent = this.lifeSpecies >= 0 ? this.speciesName() : 'Mudar';
-      name.append(el('small', '', this.lifeSpecies >= 0 ? 'vale para a espécie inteira' : 'escolha a espécie no menu Vida'));
+      name.append(el('small', '', this.lifeSpecies === HUMAN ? 'toque num povo: concede o próximo estágio' : this.lifeSpecies >= 0 ? 'vale para a espécie inteira' : 'escolha a espécie no menu Vida'));
       card.append(name);
-      if (this.lifeSpecies >= 0) card.append(this.traitSliders());
+      if (this.lifeSpecies >= 0 && this.lifeSpecies !== HUMAN) card.append(this.traitSliders());
     } else if (item.id === 'disasterFreq') {
       name.textContent = 'Desastres';
       name.append(el('small', '', 'frequência'));

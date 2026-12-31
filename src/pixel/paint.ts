@@ -83,6 +83,8 @@ function stateTones(kind: ReturnType<typeof groundStateKind>): readonly Rgb[] | 
 }
 const MUD = [hex('#6a5a3e'), hex('#615237'), hex('#706043')];
 const RUIN = [hex('#5d6259'), hex('#767b70'), hex('#868b7f'), hex('#9da293')], RUIN_JOINT = [hex('#3a3d38')], RUIN_LIT = [hex('#aeb3a4')];
+// Povos (M4): trigo maduro dourado (como o campo do vídeo), terra lavrada e a trilha de terra batida.
+const WHEAT = [hex('#d8b448'), hex('#e2c25a'), hex('#c9a23c')], WHEAT_DARK = [hex('#a8822c'), hex('#b8922f')], WHEAT_LIT = [hex('#f0d878')], TILLED = [hex('#7a5a36'), hex('#6c4e2e')], PATH = [hex('#b49a6a'), hex('#a88e60'), hex('#bea676')], PATH_EDGE = [hex('#9a8a5a'), hex('#8e8a52')];
 const BLIGHT = [hex('#9a9b98'), hex('#8e908d'), hex('#a5a6a2')], BLIGHT_DARK = [hex('#7c7e7c'), hex('#737573')], TRACK = [hex('#4f4535'), hex('#463d2f')];
 const ICE_BLUE = [hex('#b3cadb'), hex('#a8c1d4'), hex('#bcd1e0')], CREVASSE = [hex('#55779a'), hex('#4a6c8f')];
 const MUD_WET = [hex('#4f4430'), hex('#554a35')];
@@ -335,6 +337,13 @@ function coastTop(win: CellWindow, q: number): number {
   return m;
 }
 const BW = new Float32Array(2), CL = new Float32Array(2);
+/** A janela tem campo lavrado? (só então cada pixel olha o lote dele.) */
+const FIELD_WINDOWS = new WeakMap<CellWindow, boolean>();
+function hasFields(win: CellWindow): boolean {
+  let v = FIELD_WINDOWS.get(win);
+  if (v === undefined) { v = win.state.includes(CellState.Field); FIELD_WINDOWS.set(win, v); }
+  return v;
+}
 function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number, avg: boolean, out: GroundPx): void {
   const hv = hash32(ax, az, 77 + face);
   const r0 = (hv & 255) / 256, r1 = ((hv >>> 8) & 255) / 256 - 0.5, r2 = ((hv >>> 16) & 255) / 256 - 0.5, r3 = (hv >>> 24) / 256;
@@ -417,6 +426,27 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
     const gx = Math.floor(ax / 40), gz = Math.floor(az / 40), cx = gx * 40 + 20 + (h3(gx, gz, 709) - 0.5) * 12, cz = gz * 40 + 20 + (h3(gx, gz, 711) - 0.5) * 12;
     const d = ((ax - cx) / 13) ** 2 + ((az - cz) / 8) ** 2;
     if (h3(gx, gz, 713) < 0.6 && d < 1) list = d < 0.6 ? TRACK : DIRT;
+  }
+  // Campo lavrado (como o vídeo): lotes retangulares alinhados à tela, de trigo em fileiras retas, separados por uma trilha de terra.
+  // O lote é do campo se o meio dele cai numa célula lavrada (a borda não segue a forma torta da célula).
+  if (hasFields(win)) {
+    const PX = 60, PZ = 46, gx = Math.floor(ax / PX), gz = Math.floor(az / PZ), u = ax - gx * PX, v = az - gz * PZ;
+    const cx = gx * PX + PX / 2, cz = gz * PZ + PZ / 2, qc = win.at(H.wx + (cx - ax) / 64, H.wz + (cz - az) / 64);
+    if (win.state[qc] === CellState.Field) {
+      out.biome = NO_DECO;
+      if (u < 3 || v < 3) list = u < 2 || v < 2 ? PATH : TILLED;
+      else list = (u + (h3(gx, gz, 731) < 0.5 ? 0 : 2)) % 4 === 0 ? WHEAT_DARK : r0 < 0.1 ? WHEAT_LIT : h3(gx, gz, 733) < 0.25 ? TILLED : WHEAT;
+    } else if (state === CellState.Field) { list = biomeTones(biome); out.biome = biome; }
+  }
+  // Trilha entre aldeias: terra batida seguindo a curva lisa das células marcadas, com a beira de capim pisado.
+  if (state === CellState.Road) {
+    const rd = win.bspline(win.road, H.wx, H.wz) + vnoise(ax * 0.05, az * 0.05, 541) * 0.12;
+    if (rd > 0.8) { list = PATH; out.biome = NO_DECO; } else if (rd > 0.74 && r0 < 0.6) { list = PATH_EDGE; out.biome = NO_DECO; }
+  }
+  // Terreiro da aldeia (como no vídeo): clareira de terra batida com tufos de capim pisado, sem mato.
+  if (state === CellState.Village) {
+    const v = vnoise(ax * 0.035, az * 0.035, 547) + (r0 - 0.5) * 0.25;
+    list = v > 0.4 ? biomeTones(biome) : v > 0.3 ? PATH_EDGE : PATH; out.biome = NO_DECO;
   }
   // Rachadura do terremoto: fenda estreita e serrilhada com terra jogada nas beiras; o resto da célula fica com o chão dela (era um bloco de terra).
   if (state === CellState.Crack) {
@@ -655,6 +685,8 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
     if (st === CellState.Surge || st === CellState.Flooded || st === CellState.Wave) mask[j * G + i] = 3;
     else if (land < -4 && L.nearestKind(X, Z) === 0) mask[j * G + i] = 2;
     else if (land < 2) mask[j * G + i] = 1;
+    // Bicho selvagem não entra na aldeia nem na lavoura (M4).
+    else if (st === CellState.Village || st === CellState.Field) mask[j * G + i] = 1;
   }
   // Fogo rasteiro no capim da célula que queima (as chamas das plantas grandes já vieram acima).
   const flames = fire;
