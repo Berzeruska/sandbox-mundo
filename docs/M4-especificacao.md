@@ -1,3 +1,5 @@
+> **SUPERADO (pedido do usuário, 2026-12-31, `docs/pedido-2026-12-31.md`):** os vídeos deixaram de ser referência e foram para a lixeira. Tudo neste arquivo que manda seguir, comparar ou revisar contra os vídeos não vale mais. O padrão visual novo virá dos sprites aprovados pelo usuário (`~/Downloads/sprites-jogo/` → `assets/sprites/`).
+
 # Marco 4 — Humanos e economia básica (modo contínuo; ordem final, fase 3)
 
 Especificação curta, escrita antes do código. Base: `docs/02-marcos.md` (Marco 4), `docs/04-ecologia.md` (domesticação),

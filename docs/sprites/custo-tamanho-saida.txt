@@ -1,0 +1,83 @@
+ATLAS HOJE: 1024x4096, 2219 desenhos, 21.00 MB nos 3 níveis, montagem 343 ms (2ª vez 133 ms)
+  plantas: 486 desenhos, 287.7 mil px de arte
+  bichos: 760 desenhos, 1298.6 mil px de arte
+  povos: 185 desenhos, 40.6 mil px de arte
+  guerra: 124 desenhos, 898.8 mil px de arte
+  pessoa (parada): imagem 8x13, conteúdo 8x12
+  cabana 0: imagem 54x56, conteúdo 48x47
+  cabana 1: imagem 60x56, conteúdo 54x47
+  cabana 2: imagem 54x56, conteúdo 48x47
+  cabana 3: imagem 60x56, conteúdo 54x47
+  tenda: imagem 22x22, conteúdo 22x21
+  soldado: imagem 10x13, conteúdo 8x12
+  tanque: imagem 50x20, conteúdo 49x17
+  cervo adulto parado: imagem 14x11, conteúdo 14x11
+  planta mais alta do banco: imagem 56x145, conteúdo 56x145
+  alturas das plantas: máx 145, plantas com h≥30: 75
+HUMANO BASE (32x32):
+  east.png         conteúdo 10x30, 211 px cheios
+  north-east.png   conteúdo 14x30, 293 px cheios
+  north-west.png   conteúdo 13x30, 281 px cheios
+  north.png        conteúdo 16x29, 314 px cheios
+  south-east.png   conteúdo 15x30, 307 px cheios
+  south-west.png   conteúdo 15x30, 316 px cheios
+  south.png        conteúdo 17x30, 338 px cheios
+  west.png         conteúdo 10x30, 219 px cheios
+CAIXAS: base 30 px de altura, 17 de largura máx; caixa cheia 9→10,10, 18→20,20, 30→32,32; recortada 9→7,10, 18→12,19, 30→18,31
+ATLAS DE GENTE (só gente; quadros = poses por direção, 8 direções; variações = roupa×cor×era×arma pré-pintadas):
+altura  quadros variações  imagens   atlas(1024 x H)  MB GPU (3 níveis)  montagem no Node
+   9 px      4       40     1280   1024 x    128        0.7   2 ms (cópia)
+   9 px      4      200     6400   1024 x   1024        5.3   9 ms (cópia)
+   9 px      4     1000    32000   1024 x   4096       21.0   27 ms (cópia)
+   9 px     12       40     3840   1024 x    512        2.6   3 ms (cópia)
+   9 px     12      200    19200   1024 x   2048       10.5   16 ms (cópia)
+   9 px     12     1000    96000   1024 x  16384       84.0   79 ms (cópia)
+  18 px      4       40     1280   1024 x    512        2.6   2 ms (cópia)
+  18 px      4      200     6400   1024 x   2048       10.5   9 ms (cópia)
+  18 px      4     1000    32000   1024 x  16384       84.0   60 ms (cópia)
+  18 px     12       40     3840   1024 x   2048       10.5   5 ms (cópia)
+  18 px     12      200    19200   1024 x   8192       42.0   39 ms (cópia)
+  18 px     12     1000    96000   1024 x  32768      168.0 (passa de 16384: não cabe numa textura)   165 ms (cópia)
+  30 px      4       40     1280   1024 x   1024        5.3   3 ms (cópia)
+  30 px      4      200     6400   1024 x   4096       21.0   17 ms (cópia)
+  30 px      4     1000    32000   1024 x  32768      168.0 (passa de 16384: não cabe numa textura)   101 ms (cópia)
+  30 px     12       40     3840   1024 x   4096       21.0   10 ms (cópia)
+  30 px     12      200    19200   1024 x  16384       84.0   62 ms (cópia)
+  30 px     12     1000    96000   1024 x  65536      336.0 (passa de 16384: não cabe numa textura)   -
+DESENHO (tela de medida 1785402 px; fragmentos = área da caixa × zoom²):
+  9 px, zoom 8.00, 200 pessoas: caixa 0.90 M frag = 0.50× a tela; cheios 0.18× a tela; pessoa com 72 px de tela; cabem 399 caixas sem sobrepor
+  9 px, zoom 8.00, 1000 pessoas: caixa 4.48 M frag = 2.51× a tela; cheios 0.92× a tela; pessoa com 72 px de tela; cabem 399 caixas sem sobrepor
+  9 px, zoom 8.00, 3000 pessoas: caixa 13.44 M frag = 7.53× a tela; cheios 2.76× a tela; pessoa com 72 px de tela; cabem 399 caixas sem sobrepor
+  9 px, zoom 4.00, 200 pessoas: caixa 0.22 M frag = 0.13× a tela; cheios 0.05× a tela; pessoa com 36 px de tela; cabem 1594 caixas sem sobrepor
+  9 px, zoom 4.00, 1000 pessoas: caixa 1.12 M frag = 0.63× a tela; cheios 0.23× a tela; pessoa com 36 px de tela; cabem 1594 caixas sem sobrepor
+  9 px, zoom 4.00, 3000 pessoas: caixa 3.36 M frag = 1.88× a tela; cheios 0.69× a tela; pessoa com 36 px de tela; cabem 1594 caixas sem sobrepor
+  9 px, zoom 8.00, 200 pessoas: caixa 0.90 M frag = 0.50× a tela; cheios 0.18× a tela; pessoa com 72 px de tela; cabem 399 caixas sem sobrepor
+  9 px, zoom 8.00, 1000 pessoas: caixa 4.48 M frag = 2.51× a tela; cheios 0.92× a tela; pessoa com 72 px de tela; cabem 399 caixas sem sobrepor
+  9 px, zoom 8.00, 3000 pessoas: caixa 13.44 M frag = 7.53× a tela; cheios 2.76× a tela; pessoa com 72 px de tela; cabem 399 caixas sem sobrepor
+  9 px, zoom 2.40, 200 pessoas: caixa 0.08 M frag = 0.05× a tela; cheios 0.02× a tela; pessoa com 22 px de tela; cabem 4428 caixas sem sobrepor
+  9 px, zoom 2.40, 1000 pessoas: caixa 0.40 M frag = 0.23× a tela; cheios 0.08× a tela; pessoa com 22 px de tela; cabem 4428 caixas sem sobrepor
+  9 px, zoom 2.40, 3000 pessoas: caixa 1.21 M frag = 0.68× a tela; cheios 0.25× a tela; pessoa com 22 px de tela; cabem 4428 caixas sem sobrepor
+  18 px, zoom 8.00, 200 pessoas: caixa 2.92 M frag = 1.63× a tela; cheios 0.74× a tela; pessoa com 144 px de tela; cabem 122 caixas sem sobrepor
+  18 px, zoom 8.00, 1000 pessoas: caixa 14.59 M frag = 8.17× a tela; cheios 3.68× a tela; pessoa com 144 px de tela; cabem 122 caixas sem sobrepor
+  18 px, zoom 8.00, 3000 pessoas: caixa 43.78 M frag = 24.52× a tela; cheios 11.03× a tela; pessoa com 144 px de tela; cabem 122 caixas sem sobrepor
+  18 px, zoom 4.00, 200 pessoas: caixa 0.73 M frag = 0.41× a tela; cheios 0.18× a tela; pessoa com 72 px de tela; cabem 489 caixas sem sobrepor
+  18 px, zoom 4.00, 1000 pessoas: caixa 3.65 M frag = 2.04× a tela; cheios 0.92× a tela; pessoa com 72 px de tela; cabem 489 caixas sem sobrepor
+  18 px, zoom 4.00, 3000 pessoas: caixa 10.94 M frag = 6.13× a tela; cheios 2.76× a tela; pessoa com 72 px de tela; cabem 489 caixas sem sobrepor
+  18 px, zoom 4.00, 200 pessoas: caixa 0.73 M frag = 0.41× a tela; cheios 0.18× a tela; pessoa com 72 px de tela; cabem 489 caixas sem sobrepor
+  18 px, zoom 4.00, 1000 pessoas: caixa 3.65 M frag = 2.04× a tela; cheios 0.92× a tela; pessoa com 72 px de tela; cabem 489 caixas sem sobrepor
+  18 px, zoom 4.00, 3000 pessoas: caixa 10.94 M frag = 6.13× a tela; cheios 2.76× a tela; pessoa com 72 px de tela; cabem 489 caixas sem sobrepor
+  18 px, zoom 2.40, 200 pessoas: caixa 0.26 M frag = 0.15× a tela; cheios 0.07× a tela; pessoa com 43 px de tela; cabem 1359 caixas sem sobrepor
+  18 px, zoom 2.40, 1000 pessoas: caixa 1.31 M frag = 0.74× a tela; cheios 0.33× a tela; pessoa com 43 px de tela; cabem 1359 caixas sem sobrepor
+  18 px, zoom 2.40, 3000 pessoas: caixa 3.94 M frag = 2.21× a tela; cheios 0.99× a tela; pessoa com 43 px de tela; cabem 1359 caixas sem sobrepor
+  30 px, zoom 8.00, 200 pessoas: caixa 7.14 M frag = 4.00× a tela; cheios 2.04× a tela; pessoa com 240 px de tela; cabem 50 caixas sem sobrepor
+  30 px, zoom 8.00, 1000 pessoas: caixa 35.71 M frag = 20.00× a tela; cheios 10.21× a tela; pessoa com 240 px de tela; cabem 50 caixas sem sobrepor
+  30 px, zoom 8.00, 3000 pessoas: caixa 107.14 M frag = 60.01× a tela; cheios 30.64× a tela; pessoa com 240 px de tela; cabem 50 caixas sem sobrepor
+  30 px, zoom 4.00, 200 pessoas: caixa 1.79 M frag = 1.00× a tela; cheios 0.51× a tela; pessoa com 120 px de tela; cabem 200 caixas sem sobrepor
+  30 px, zoom 4.00, 1000 pessoas: caixa 8.93 M frag = 5.00× a tela; cheios 2.55× a tela; pessoa com 120 px de tela; cabem 200 caixas sem sobrepor
+  30 px, zoom 4.00, 3000 pessoas: caixa 26.78 M frag = 15.00× a tela; cheios 7.66× a tela; pessoa com 120 px de tela; cabem 200 caixas sem sobrepor
+  30 px, zoom 2.40, 200 pessoas: caixa 0.64 M frag = 0.36× a tela; cheios 0.18× a tela; pessoa com 72 px de tela; cabem 555 caixas sem sobrepor
+  30 px, zoom 2.40, 1000 pessoas: caixa 3.21 M frag = 1.80× a tela; cheios 0.92× a tela; pessoa com 72 px de tela; cabem 555 caixas sem sobrepor
+  30 px, zoom 2.40, 3000 pessoas: caixa 9.64 M frag = 5.40× a tela; cheios 2.76× a tela; pessoa com 72 px de tela; cabem 555 caixas sem sobrepor
+  30 px, zoom 2.40, 200 pessoas: caixa 0.64 M frag = 0.36× a tela; cheios 0.18× a tela; pessoa com 72 px de tela; cabem 555 caixas sem sobrepor
+  30 px, zoom 2.40, 1000 pessoas: caixa 3.21 M frag = 1.80× a tela; cheios 0.92× a tela; pessoa com 72 px de tela; cabem 555 caixas sem sobrepor
+  30 px, zoom 2.40, 3000 pessoas: caixa 9.64 M frag = 5.40× a tela; cheios 2.76× a tela; pessoa com 72 px de tela; cabem 555 caixas sem sobrepor

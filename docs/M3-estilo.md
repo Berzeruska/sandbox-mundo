@@ -1,3 +1,7 @@
+> **SUPERADO (pedido do usuário, 2026-12-31, `docs/pedido-2026-12-31.md`):** os vídeos deixaram de ser referência e foram para a lixeira. Tudo neste arquivo que manda seguir, comparar ou revisar contra os vídeos não vale mais. O padrão visual novo virá dos sprites aprovados pelo usuário (`~/Downloads/sprites-jogo/` → `assets/sprites/`).
+
+> **CORREÇÃO (usuário, 2026-12-31, item 7 corrigido em `docs/pedido-2026-12-31.md`):** [proposta] contorno preto fino em tudo, como o do humano base gerado no PixelLab, sem misturar com desenho sem contorno. Isso derruba a regra "Sem contorno preto" abaixo; se ficar feio ou pesado no piloto, troca-se ali. O padrão de vista, luz, proporção, paleta e tamanho de pixel passa a ser o humano base aprovado.
+
 # M3 — Estilo pixel 2D (decisão do usuário, 2026-12-30)
 
 O 3D de perto acabou. Do chão até o globo, o jogo é **pixel 2D**, com a aparência dos vídeos de referência do usuário
@@ -17,7 +21,7 @@ nada é recortado dos vídeos.
 ## 2. Pixel
 - **Um só tamanho de pixel para tudo na cena.** Chão, plantas, bichos, fumaça e fogo usam a mesma grade de pixel de arte. O zoom aumenta todos juntos.
 - De perto, **1 pixel de arte = 4 a 8 pixels de tela**. Sem suavização: as bordas dos pixels ficam duras.
-- **Sem contorno preto.** A forma sai do contraste de tons, como nos vídeos.
+- ~~**Sem contorno preto.**~~ (derrubado em 2026-12-31, ver a correção no topo) A forma sai do contraste de tons, como nos vídeos.
 
 ## 3. Tamanhos (pixels de arte)
 | O que | Tamanho |

@@ -1,3 +1,5 @@
+> **ENCERRADA em 2026-12-31.** O modo contínuo acabou e todas as regras do `CLAUDE.md` voltaram a valer (inclusive 1, 9, 14 e as paradas da 11). O pedido em vigor é `docs/pedido-2026-12-31.md`. Os vídeos citados aqui deixaram de ser referência (foram para a lixeira). Este arquivo fica só como histórico.
+
 # ORDEM FINAL (usuário, 2026-12-30)
 
 Mensagem do usuário guardada na íntegra. Enquanto ela valer, o Claude Code trabalha em modo contínuo:

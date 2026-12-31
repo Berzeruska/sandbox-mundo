@@ -1465,3 +1465,101 @@ determinismo. A simulação não mudou.
 - **Decisão:** a interface usa a fonte **Jersey 10** (SIL Open Font License 1.1), arquivo `public/fonts/Jersey10.ttf` (~78 KB) com a licença ao lado (`OFL-Jersey10.txt`). Não é pacote npm: é um arquivo servido junto do jogo. `size-adjust: 128%` a põe no tamanho que a interface já usava.
 - **Motivo:** a ordem pede fonte em pixel de licença livre com os acentos do português; a Jersey 10 tem latim completo e dígitos claros.
 - **Alternativas descartadas:** Pixelify Sans (usada primeiro: o 5 parecia S e o Z parecia 2, o revisor reprovou), VT323 (de terminal, larga), Press Start 2P (larga demais), Silkscreen (só caixa alta).
+
+## 2026-12-31 — Mudança de rumo (pedido do usuário, `docs/pedido-2026-12-31.md`)
+Substitui a `docs/ORDEM-FINAL.md` (encerrada) e qualquer pedido anterior que a contradiga. O jogo só volta a ser construído quando
+as mecânicas e os sprites estiverem aprovados pelo usuário. O código do `marco-8` fica como está até a etapa G: **nada foi apagado
+do código**; o que segue é o que deixou de valer como decisão.
+
+**O que mudou**
+- **Modo contínuo acabou.** Voltam todas as regras do `CLAUDE.md`, inclusive 1, 9, 14 e as paradas da 11. Aviso tirado do topo do `CLAUDE.md`.
+- **Branch `rumo-novo`**, saído do `marco-8` (`d5acaeb`, tag `marco-8-pronto`). O `main` não recebe nada. Os PRs #5 (M3) e #6 (M4–M8) ficam abertos, sem merge.
+- **Equipe de agentes** em `.claude/agents/` (mecanicista, programador, artista, interface, testador, crítico); a sessão principal coordena e não decide design.
+- **Histórico** em `docs/resumo/historico.md`: uma linha por coisa criada, mudada ou descartada; consultado antes de cada tarefa.
+- **Ordem nova:** A limpeza/equipe/histórico → B mecânicas (aprovadas uma a uma) → C escolha da IA de sprites e piloto → D lista de sprites →
+  E sprites gerados e aprovados + testes de 200 mil pessoas e Terra real (branch descartável) → F o usuário desenha o menu → G construir.
+- **Sprites:** todo ser, construção, veículo, arma, planta e ícone ganha sprite novo, padronizado; o desenho por código sai conforme os novos
+  entram. A IA geradora ainda não foi escolhida (não escolher, instalar nem gastar). Aprovadas = as imagens que o usuário põe em `~/Downloads/sprites-jogo/`.
+- **Ferramenta de receber imagens** em `scripts/sprites/` (Python 3 + Pillow, já instalado no sistema, como o `scripts/pixel/folha.py`).
+  Decisão técnica do coordenador: Pillow lê PNG, JPEG e WebP de qualquer IA sem dependência nova no `package.json`; alternativa descartada:
+  decodificador PNG próprio em TypeScript (só PNG, mais código para manter).
+- **Decisões do usuário no item 8 do pedido** (motor fica; Terra real como mundo padrão; globo limpo; animais em número fixo e bem menor;
+  pessoas simuladas uma a uma com teto de 200 mil e só postas por deus; país com coesão; governo e economia separados; guerra fria abaixo de
+  25% de diferença; religiões reais; 7 eras com teto do mundo; cidades por era; megacorporação; golpe, revolução, guerra e paz pelo deus;
+  míticos refeitos a partir dos contos; sanidade). Os itens com [proposta] ainda podem mudar.
+
+**O que foi revertido (como decisão; o código só muda na etapa G)**
+- **Os vídeos como referência visual** (2026-12-30, bloco pixel 2D e ORDEM-FINAL): os três vídeos de `~/Vídeos` e os quadros extraídos deles
+  foram para a lixeira. Os docs que mandavam segui-los estão marcados como SUPERADO (`M3-estilo`, `02-marcos`, `M4`, `M6`, `M7`, `M8`, `revisao-final`).
+- **As decisões que o Claude Code tomou sozinho no modo contínuo** (`docs/revisao-final.md`) deixam de ser definitivas: valem só até o
+  usuário decidir. Em especial, contrariadas pelo pedido: começo com 6 bandos; povos e política por povoado e por país (não por pessoa);
+  globo com pontos, manchas de país, número de exército, setas e frente; regimes e as 4 classes do M5; eras militares do M7 no lugar das 7 eras;
+  número de bichos; mecânica e visual dos 12 míticos (reprovados), inclusive "Dagon e os Abissais" e "Coisas Antigas" num sprite só.
+- **Desenho por código** como forma final dos sprites (bloco pixel 2D, 2026-12-30): passa a ser provisório.
+
+## 2026-12-31 — Correção do item 7, sprites (usuário; texto em `docs/pedido-2026-12-31.md`, fim)
+Onde discordar do pedido da mudança de rumo, vale esta.
+- **Quem gera:** o usuário gera as bases fora daqui, em PixelLab, Gemini e GPT; cada família de seres numa IA só. O humano base sai no PixelLab;
+  as outras famílias ainda sem IA. O Claude não acessa essas IAs, não cria conta, não instala e não gasta nada. (Muda o "a IA ainda não foi escolhida" do item 7.)
+- **Padrão:** o sprite de referência passa a ser o **humano base sem era**, não mais o cervo. Aprovado, ele define vista, luz, proporção, paleta e tamanho de pixel.
+- **Contorno:** [proposta] contorno preto fino em tudo, como o do humano base, sem misturar com desenho sem contorno. **Derruba o "sem contorno
+  preto" de `docs/M3-estilo.md`** (bloco pixel 2D, 2026-12-30). Se ficar feio ou pesado no piloto, troca-se ali.
+- **Desenho por nós:** liberado só para **variação de base aprovada** (roupa, cor, arma, era). Base nova continua proibida. [proposta] O artista pode
+  limpar defeito pequeno da base, mostrando antes e depois. Toda variação e limpeza passam pelo usuário antes de entrar no jogo.
+- **Entrega:** `~/Downloads/sprites-jogo/<ser>/`, uma pasta por ser ([proposta] a primeira `humano-base/`). Copiar para o projeto por tipo; nunca apagar
+  nem alterar os originais. Pasta vazia: avisar, não inventar.
+- **Ferramenta:** fundo transparente ou rosa liso, sem borda rosa; várias direções com a mesma altura e linha do pé; humano base em quadro 32×32,
+  8 direções, ~30 px de altura; avisar e mostrar antes e depois quando não couber na grade ou na paleta (nada consertado escondido).
+- **Piloto:** (a) humano base em 3 tamanhos (original ~30 px, 2× o atual, atual ~9), com custo de desempenho e efeito na escala (pinheiro ~34 px,
+  cabana ~37 px hoje) → **parada**; (b) pessoa da Idade Média feita sobre o humano base → **parada**; (c) cervo, Dagon, casa medieval e tanque conforme as bases chegarem.
+  Substitui o piloto "primeiro o cervo" e os 3 tamanhos "atual, 2× e 3×" do item 7.
+- Nenhum sprite entra no jogo ainda.
+
+## 2026-12-31 — Humano base aprovado e lugar novo das imagens (usuário)
+- **Humano base APROVADO pelo usuário:** homem comum, sem era, 32×32, 8 direções, parado, gerado no PixelLab (vista "low top-down",
+  contorno preto fino). Original: `~/Downloads/Ordinary_adult_man_neutral_base.zip` (sha256 `fa62c21d…7aae`, não tocado).
+  Cópia do zip em `assets/sprites/originais/`, extraído em `assets/sprites/pessoas/humano-base/` (`Idle/rotations/*.png` e `metadata.json`).
+  Altura do conteúdo: 30 px (29 px na direção norte). Ainda **não entra no jogo**: falta o passo 7a do piloto (escolha do tamanho).
+- **Lugar das imagens (substitui o item 5 da correção do item 7):** as imagens do jogo ficam direto em `~/Downloads`, em zip ou soltas; o usuário
+  não cria pastas nem extrai. O coordenador copia cada zip para o projeto, extrai lá e organiza por tipo e por ser. Nada em `~/Downloads`
+  é apagado, movido ou alterado. Zip parecido: conferir por dentro (o aprovado é o homem de 32×32; o de 48×48 é versão antiga e não entra).
+  **Estar em Downloads não quer dizer aprovado:** a mulher base só vale quando o usuário disser. Arquivo não reconhecido: perguntar, não usar.
+
+## 2026-12-31 — Mulher base aprovada; GIF aceito como entrega (usuário)
+- **Mulher base APROVADA pelo usuário:** 32×32, 8 direções, parada, PixelLab, rabo de cavalo. Original: `~/Downloads/Idle_rotations_8dir.gif`
+  (sha256 `6258aeda…5ce5a`, não tocado); cópia em `assets/sprites/originais/mulher-base/`; quadros separados, sem mudar cor, em
+  `assets/sprites/pessoas/mulher-base/rotations/*.png`. Conferida pelo conteúdo (rabo de cavalo), não pelo nome: o GIF do homem tem o mesmo nome.
+- **GIF vale como entrega**, além de zip e PNG: cada quadro é uma direção, na ordem sul, sudeste, leste, nordeste, norte, noroeste, oeste, sudoeste (não é animação).
+  O GIF muda de leve alguns tons (o usuário citou o preto como 0,1,0 ou 1,1,0; medido no GIF da mulher: 0,1,0, 0,0,1 e 0,1,1): a ferramenta junta essas cores quase iguais na paleta comum.
+- [proposta] **Limpeza pequena:** de frente, a franja cobre um olho; deixar os dois olhos visíveis, no padrão do homem, sem mudar o resto,
+  com antes e depois para o usuário aprovar.
+- A mulher vai ao lado do homem na folha dos 3 tamanhos (passo 7a). Nada entra no jogo ainda.
+
+## 2026-12-31 — Caça e guerra (decisões do usuário para o mecanicista)
+[proposta] = sugestão do orientador; o resto é decisão do usuário.
+- **Princípio:** o centro do jogo são os humanos e a guerra; os bichos compõem a fauna e o equilíbrio.
+- **Caça e briga de bicho, simples:** chega perto, encosta, animação curta de balançar, o alvo sofre dano e morre. Sem caçada elaborada.
+  Nenhum bicho de pescoço quebrado: corpo ligado em todo quadro (comer, atacar, morrer). Mecânica em `docs/mecanicas/caca.md`.
+- **Guerra elaborada:** não usa o "balança e bate"; as mortes vêm da arma (faca, tiro, explosão). **Um tiro que acerta mata.**
+  [proposta] nem todo tiro acerta (distância, cobertura, trincheira, moral, treino); [proposta] antes da pólvora, a mesma lógica com lança, espada e arco.
+- **Era Contemporânea:** os humanos descobrem explosivos, avião, bombardeio, antiaéreo e bomba nuclear e usam **por conta própria**; duas nações
+  que se odeiam podem decidir sozinhas se bombardear; o antiaéreo derruba avião; a bomba nuclear segue rara, em desespero, com inverno nuclear.
+  Isso derruba a dissuasão do modo contínuo ("dois atômicos não brigam, a bomba não é usada", M7).
+- **Futuro:** drone = bolinha preta que voa até o alvo e explode ao encostar.
+- **Guerra fria** (força parecida): sem guerra aberta, mas com espionagem e ataques pequenos que não a fazem explodir. [proposta] cada ataque sobe a tensão; repetidos demais, a guerra pode estourar.
+- **Forte contra fraco:** o forte pode atacar o fraco; os outros reclamam, mas quase nunca entram por ele. Quanto maior o país, mais evita a
+  destruição grotesca e prefere o golpe limitado. [proposta] o que segura é o medo do troco; [proposta] custo indireto: perde comércio e aliados, e rivais armam a vítima.
+- Entrega pedida: `docs/mecanicas/guerra-decisao.md` (decidir atacar, alvo, defesa e troco, restos no chão, moral e política, números, exemplos
+  Huang × Planalto e Huang × rival igual, sprites por arma e era, contradições). Só documento.
+
+## 2026-12-31 — Cervo base aprovado (usuário)
+- **Cervo base APROVADO pelo usuário:** 48×48, 8 direções, parado, PixelLab, mesma ordem de quadros da mulher (S, SE, L, NE, N, NO, O, SO).
+  Original: `~/Downloads/Idle_rotations_8dir(1).gif` (sha256 `323f692b…295e`, não tocado; conferido pelo conteúdo, os nomes dos GIFs são quase iguais).
+  Cópia em `assets/sprites/originais/cervo-base/`; quadros separados, sem mudar cor nem tamanho, em `assets/sprites/bichos/cervo-base/rotations/*.png`.
+  Altura do conteúdo: 42 a 44 px.
+- **Não redimensionar o cervo sozinho:** a proporção com o homem (30 px) já está certa; se a escala mudar, muda para todos juntos.
+  (Substitui, para o cervo, a ideia de um tamanho-alvo próprio por tipo na ferramenta.)
+- [proposta] **Limpeza pequena:** de lado, as patas de trás estão ~4 px acima das da frente → as quatro na mesma linha do chão; tirar os pixels
+  cinza soltos da borda; nada mais; antes e depois para o usuário aprovar.
+- **Corpo uma peça só** em todas as direções e, ao animar, em todo quadro, com o pescoço ligado.
+- Vai na folha dos 3 tamanhos ao lado do homem e da mulher. Nada entra no jogo ainda.

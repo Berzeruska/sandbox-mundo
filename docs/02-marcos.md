@@ -80,6 +80,8 @@ florestas só em montanhas e lugares isolados. A física é do clima (T7); o M3 
 reagirem. O comportamento das civilizações nesses extremos vai para o M5/M6
 (`docs/05-civilizacao-politica.md`, `docs/06-guerra.md`).
 
+> **SUPERADO em 2026-12-31 (`docs/pedido-2026-12-31.md`):** os vídeos citados abaixo deixaram de ser referência e foram para a lixeira; o padrão visual passa a vir dos sprites aprovados pelo usuário. O pixel 2D continua.
+
 **Direção visual nova (usuário, 2026-12-30): o jogo inteiro é pixel 2D**, como nos três vídeos de referência do
 usuário (fora do repositório; não se sobem vídeos nem quadros deles, e nada é recortado deles: todo desenho é feito
 em código). O vídeo do globo e da vila é a base do chão, das plantas, dos bichos, da água, da luz e do zoom; os dois

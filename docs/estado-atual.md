@@ -1,6 +1,24 @@
 # Estado atual do projeto
 
-Atualizado em: **2026-12-31**, branch `marco-8` (saiu da tag `marco-7-pronto`). **Modo contínuo terminado: M3 → M8 prontos, esperando o teste do usuário.** **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
+Atualizado em: **2026-12-31**, branch **`rumo-novo`** (saiu do `marco-8`, `d5acaeb`). **Mudança de rumo** (`docs/pedido-2026-12-31.md`):
+o jogo só volta a ser construído quando as mecânicas e os sprites estiverem aprovados pelo usuário. O `main` não recebe nada; PRs #5 e #6 abertos, sem merge.
+Modo contínuo encerrado; todas as regras do `CLAUDE.md` valem. Equipe em `.claude/agents/`; histórico em `docs/resumo/historico.md`.
+
+## Etapa atual: A pronta, B em andamento, piloto de sprites no passo 7a
+- [x] **A** limpeza (vídeos e quadros na lixeira, docs superados marcados, ORDEM-FINAL encerrada), equipe, histórico (linhas 1 a 142).
+- [x] Inventário das mecânicas `docs/resumo/mecanicas.md` + `contradicoes.md` (crítico: passa com correções, corrigido). **Aguardando o usuário.**
+- [ ] Guerra `docs/mecanicas/guerra.md` + `guerra-decisao.md` + resumo `docs/resumo/guerra.md`: 2ª rodada do crítico em andamento. Depois, aprovação do usuário.
+- [ ] Caça `docs/mecanicas/caca.md` + resumo: crítico em andamento.
+- [ ] Ferramenta que recebe as imagens (`scripts/sprites/`, Python + Pillow): em construção; depois o testador.
+- Sprites aprovados pelo usuário (não estão no jogo): humano base, mulher base, cervo base, em `assets/sprites/` (originais em `assets/sprites/originais/`).
+  Limpezas propostas (olho da mulher; patas e pixels soltos do cervo) esperam a ferramenta e o artista, com antes e depois.
+- Custo e escala dos tamanhos: `docs/sprites/custo-tamanho.md` (pessoa de hoje 12 px; cabana 48–54 px).
+- **Próximo:** testador na ferramenta → folha do passo 7a (homem, mulher e cervo em 3 tamanhos sobre o chão do jogo) → relatório → **parada** para o usuário escolher o tamanho.
+- Cota: em 2026-12-31 o usuário pediu um agente por vez (cota do plano a 93%, reinicia às 17h10).
+
+---
+
+# Histórico do estado anterior (modo contínuo, até `d5acaeb`)
 Jogo: **https://berzeruska.github.io/sandbox-mundo/** · Prévia: **https://berzeruska.github.io/sandbox-mundo/previa/atual/**
 
 ## MODO CONTÍNUO (ordem final do usuário, 2026-12-30): `docs/ORDEM-FINAL.md`

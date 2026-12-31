@@ -1,3 +1,5 @@
+> **SUPERADO (pedido do usuário, 2026-12-31, `docs/pedido-2026-12-31.md`):** os vídeos deixaram de ser referência e foram para a lixeira. Tudo neste arquivo que manda seguir, comparar ou revisar contra os vídeos não vale mais. O padrão visual novo virá dos sprites aprovados pelo usuário (`~/Downloads/sprites-jogo/` → `assets/sprites/`).
+
 # Revisão final: decisões tomadas pelo Claude Code no modo contínuo
 
 Ordem do usuário de 2026-12-30 (`docs/ORDEM-FINAL.md`): o Claude Code decide o que estava aberto, pela ordem

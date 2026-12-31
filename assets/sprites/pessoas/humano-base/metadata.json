@@ -1,0 +1,36 @@
+{
+  "group_id": "fc5b68ec-0449-4e97-acb4-d6ccfb30ed69",
+  "states": [
+    {
+      "character": {
+        "id": "072e8d59-3a68-4ddd-877c-ae9a9adcab09",
+        "name": "Idle",
+        "prompt": "Ordinary adult man, neutral base character for a game. Average build, small head, not chibi. Standing still and straight, both feet flat on the ground, legs together, arms relaxed at the sides, empty hands, neutral face. Short dark brown hair, medium skin tone. Plain light blue-gray t-shirt and dark gray shorts, barefoot. No era, no armor, no weapon, no hat, no accessories, no logo. Pixel art, crisp hard pixels, thin black outline, 3 to 4 tones per color, muted natural colors, light from the top left. Full body, single character, no ground, no shadow.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-31T15:48:23.173981+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-31T15:52:28.407163"
+}

@@ -1,6 +1,3 @@
-> **Modo contínuo ativo: leia docs/ORDEM-FINAL.md e docs/estado-atual.md e continue de onde parou.**
-> (Ordem do usuário, 2026-12-30: suspende até o fim as regras 1, 9, 14 e as paradas da 11.)
-
 # CLAUDE.md — instruções para o Claude Code neste repositório
 
 Este arquivo é lido automaticamente pelo Claude Code ao abrir a pasta.
@@ -18,6 +15,8 @@ Ele governa COMO trabalhar. O QUE construir está em `docs/`.
   projeto (decisão do usuário, 2026-10-17): sem meta nem teste nele.
 
 ## Ordem de leitura antes de qualquer trabalho
+00. `docs/pedido-2026-12-31.md` — pedido em vigor (mudança de rumo; o jogo só volta a ser construído com mecânicas e sprites aprovados).
+000. `docs/resumo/historico.md` — antes de qualquer tarefa: se já foi tentado, revertido ou reprovado, pare e conte ao usuário.
 0. `docs/estado-atual.md` — onde paramos, o que está pendente.
 1. `docs/02-marcos.md` — em qual marco estamos e o que falta.
 2. A especificação do marco atual (ex.: `docs/M1-especificacao.md`).
@@ -80,6 +79,18 @@ Ele governa COMO trabalhar. O QUE construir está em `docs/`.
     leve (pré-renderizar, enganar a luz, desenhar em lote, trocar detalhe pela distância), sem tirar nada
     do que se vê ou do que funciona. Quando uma meta de desempenho não fechar, **esgote as técnicas antes**
     de propor baixar a qualidade; a decisão de baixar é do usuário.
+
+## Equipe (pedido do usuário, 2026-12-31)
+- A sessão principal é o **coordenador**: divide, junta, faz commit e push, cuida de `docs/resumo/historico.md` e traz as decisões ao usuário. Não decide design.
+- Agentes em `.claude/agents/`: `mecanicista` (só `docs/`), `programador` (simulação, funções, ferramentas), `artista` (sprites aprovados),
+  `interface` (menu e entrada), `testador` (tenta quebrar, só relata), `critico` (só leitura; reprova o feio, falso ou sem graça).
+- Ninguém aprova o próprio trabalho. A palavra final de imagem e mecânica é do usuário. Paradas obrigatórias em cada sistema:
+  mecânica aprovada, imagem aprovada, teste jogado pelo usuário. Se o limite de uso apertar, rodar menos agentes juntos, não baixar a qualidade.
+- Em paralelo só quando não mexem nos mesmos arquivos; se mexerem, worktree separada.
+- Toda tarefa termina com a sua linha em `docs/resumo/historico.md`, no mesmo commit.
+- Sprites (correção do item 7, 2026-12-31): as **bases** são geradas pelo usuário fora daqui (PixelLab, Gemini, GPT); não acessar, instalar
+  nem pagar essas IAs. **Base nova por nós é proibida**; liberado só criar **variação de base aprovada** (roupa, cor, arma, era) e limpar
+  defeito pequeno mostrando antes e depois. Toda variação e limpeza passa pelo usuário antes de entrar no jogo.
 
 ## Git e GitHub
 - Branch `main` sempre jogável. Trabalho de cada marco em `marco-N` (ex.: `marco-1`).
