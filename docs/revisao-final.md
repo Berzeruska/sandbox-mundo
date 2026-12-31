@@ -91,6 +91,16 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   destaque amarelo, cantos retos. Layout, funções e tamanhos de toque iguais. **Alternativa:** reaproveitar o painel verde-escuro do vídeo
   (a ordem pede laranja e amarelo medieval). **Motivo:** ordem, item 9.
 
+### 8. Cenas no jogo (em andamento)
+- **Serra:** sombra de relevo em pixel (luz do noroeste, 3 tons em blocos de 2 px) com ruído de crista, que forma linhas ligadas e
+  ramificadas em vez de cones soltos; a crista que passa da linha da neve (2.700 m) fica branca com sombra azulada. Some aos poucos nas
+  16 células finas antes da aresta da face do cubo (o ruído é da face; sem isso sai emenda). **Alternativa:** desenhar picos como
+  sprites (era o que a folha fazia: cones soltos, que a ordem recusou). **Motivo:** ordem, item 8; mundo real visto de cima.
+- **Dunas:** no deserto quente, cristas tortas e ligadas, de tamanhos variados, que sobem devagar e caem de repente (sotavento) e
+  se quebram em lombas; cobrem ~60% do deserto em manchas largas. **Alternativa:** faixas iguais (a folha antiga). **Motivo:** ordem, item 8.
+- **Poeira do terremoto:** camadas de poeira marrom-clara meio transparentes que saem rasteiras e o vento leva (era bolinha opaca).
+- Números em `RELIEF` (`src/data/visual.ts`).
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|

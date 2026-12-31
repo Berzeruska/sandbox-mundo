@@ -44,3 +44,22 @@ export const FX_TUNING = {
     jetSeconds: 1.8,
   },
 } as const;
+
+/**
+ * Relevo pintado na vista de perto (ordem final, item 8): serra e dunas. Luz do noroeste, 3 tons em blocos de 2 px.
+ * Mexe em `src/pixel/relief.ts`. Faixas seguras entre colchetes.
+ */
+export const RELIEF = {
+  /** Altura (m) em que a serra começa a aparecer e em que ela está inteira. [400–1500] e [1200–2600] */
+  ridgeFrom: 900, ridgeFull: 2000,
+  /** Tamanho das cristas, em células finas por onda: a maior liga a serra, as outras dão os contrafortes. [18–60], [8–24], [4–10] */
+  ridgeWaves: [34, 13, 6],
+  /** Quanto cada crista pesa. Somar ~1,75 mantém o contraste. */
+  ridgeWeights: [1, 0.5, 0.25],
+  /** Altura (m) da linha da neve na serra (a crista passa dela antes do vale). [2200–3600] */
+  snowLine: 2700,
+  /** Força da sombra: quanto a encosta escura escurece e a clara clareia (fração da cor). [0,1–0,35] */
+  shadeDark: 0.22, shadeLight: 0.12,
+  /** Dunas no deserto quente: onda em células finas e quanto do deserto tem campo de dunas (0 a 1). [7–20], [0,3–0,9] */
+  duneWave: 19, duneCover: 0.6,
+} as const;

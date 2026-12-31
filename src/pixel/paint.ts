@@ -1,4 +1,6 @@
 import { Biome } from '../world/biomes';
+import { RELIEF } from '../data/visual';
+import { dune, ridge, ridgeWeight, shadeStep } from './relief';
 import { CellState } from '../world/disasters/ground';
 import { DETAIL } from './chart';
 import type { Hydro } from './rivers';
@@ -338,7 +340,23 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
     if (biome === Biome.Swamp && v > 0.36) list = v > 0.42 ? BOG : BOG_EDGE;
     else if (biome === Biome.SnowyPeak && vnoise(ax * 0.04 + face * 37, az * 0.04, 79) + r1 * 0.06 > 0.5) list = ROCKY;
   }
+  // Relevo (item 8): serra ligada nas terras altas e dunas no deserto quente, como sombra em 3 tons; a crista alta da serra leva neve.
+  let step = 0, snow = false;
+  if (!st && list !== BEACH && list !== RIVER_BANK && list !== RIVER_MUD && list !== MUD) {
+    // O ruído é da face: perto da aresta do cubo o relevo some aos poucos, e as duas faces se encontram no mesmo chão liso, sem emenda.
+    const edge = Math.min(H.wx, H.wz, win.fine - H.wx, win.fine - H.wz), fade = Math.max(0, Math.min(1, (edge - 1) / 16));
+    const hm = win.bilinear(win.h, H.wx, H.wz), m = ridgeWeight(hm) * fade, dith = h3(ax >> 1, az >> 1, 97 + face);
+    if (m > 0.01) {
+      const e = (x: number, z: number): number => ridge(x, z, face) * m * 1.6;
+      step = shadeStep(e, H.wx, H.wz, 1, dith);
+      if (biome !== Biome.Ice && hm + (ridge(H.wx, H.wz, face) * fade - 0.9) * 900 + (dith - 0.5) * 60 > RELIEF.snowLine) { list = SNOW; snow = true; }
+    } else if (biome === Biome.HotDesert && fade > 0) step = shadeStep((x, z) => dune(x, z, face) * fade, H.wx, H.wz, 0.55, dith);
+  }
   put(out, avg ? meanOf(list) : pick(list, r0, H.low));
+  if (step !== 0) {
+    const k = step > 0 ? 1 + RELIEF.shadeLight : step === -1 ? 1 - RELIEF.shadeDark * 0.55 : 1 - RELIEF.shadeDark;
+    out.r = Math.min(255, out.r * k * (snow && step < 0 ? 0.9 : 1)); out.g = Math.min(255, out.g * k * (snow && step < 0 ? 0.94 : 1)); out.b = Math.min(255, out.b * k);
+  }
 }
 
 function meanOf(list: readonly Rgb[]): Rgb {
