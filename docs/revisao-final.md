@@ -212,6 +212,7 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Aldeia | 3 | diferenças grosseiras | relevo do morro mordendo trigo e terreiro (era o chão pintado pela célula distorcida); lote solto; campo em escada |
 | Aldeia | 4 | diferenças grosseiras | campo em escada; pedras e mato sobre o trigo; pontilhado verde no lote |
 | Aldeia | 5 | **sem diferença grosseira** | menores (ficam para o M8): divisórias dos lotes fortes demais, listras do trigo regulares, lavoura grande perto da aldeia |
+| Crônica (painel) | 1 | **sem diferença grosseira** | menores feitos: ordem por ano, grupos "Estado" e "Satisfação das classes", campo de ano sem setinhas; fonte pequena (11 px) fica para o M8 |
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).

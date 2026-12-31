@@ -135,7 +135,9 @@ export class ChroniclePanel {
         b.append(l, w);
         return b;
       };
-      bars.append(bar(`legitimidade ${n.legitimacy}`, n.legitimacy / 100), bar(`polarização ${Math.round(n.polarization * 100)}`, n.polarization));
+      const group = (t: string): HTMLDivElement => { const g = document.createElement('div'); g.className = 'nation-group'; g.textContent = t; return g; };
+      bars.append(group('Estado'), bar(`legitimidade ${n.legitimacy}`, n.legitimacy / 100), bar(`polarização ${Math.round(n.polarization * 100)}`, n.polarization));
+      bars.append(group('Satisfação das classes'));
       n.classes.forEach((v, k) => bars.append(bar(`${CL[k] ?? ''} ${Math.round(v * 100)}`, v)));
       row.append(name, info, bars);
       this.nationsBox.append(row);

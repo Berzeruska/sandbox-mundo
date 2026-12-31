@@ -894,3 +894,7 @@ body {
 .nation-bar { display: grid; grid-template-columns: 1fr; font-size: 11px; opacity: 0.9; }
 .nation-bar .track { height: 5px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; overflow: hidden; }
 .nation-bar .fill { display: block; height: 100%; background: #c8701e; }
+.nation-group { grid-column: 1 / -1; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.65; margin-top: 2px; }
+/* Campo de ano sem as setinhas do navegador (destoam do estilo em pixel). */
+.chronicle-year { -moz-appearance: textfield; appearance: textfield; }
+.chronicle-year::-webkit-inner-spin-button, .chronicle-year::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
