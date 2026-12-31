@@ -3,6 +3,20 @@
 Prévia mais recente: https://berzeruska.github.io/sandbox-mundo/previa/atual/ — cada marco também em `/previa/marco-N/`.
 Cada item: o que fazer · o que deve aparecer · o que é defeito.
 
+## M5 — política e mente, Crônica, nomes, genética (`/previa/marco-5/`)
+1. **Crônica.** Menu Mundo → "Crônica" (📜). · Painel com as abas Eventos e Países, busca, tipo e "do ano / até o ano". Logo no começo, "Piromania"
+   quando o primeiro bando domina o fogo. · Defeito: painel vazio depois de 100 anos, ou texto cortado.
+2. **Tocar leva ao lugar.** Toque numa linha da Crônica. · A câmera voa até o lugar do evento. · Defeito: nada acontece ou vai para o lugar errado.
+3. **Países.** 20× por ~1 min, aba Países. · Cada país com título do regime e o nome da capital ("Reino de Tebas"), tradição dos nomes, líder com a
+   filosofia, chefe do exército, barras de legitimidade, polarização e das 4 classes. · Defeito: nomes repetidos ou inventados sem sentido, barras paradas.
+4. **Política viva.** Deixe correr 1000+ anos e busque "golpe", "revolução", "reforma", "Sócrates". · Aparecem alguns (não toda década); os regimes
+   mudam ao longo do tempo (chefia → senhorios → reino → monarquia → república/partido único/constitucional). · Defeito: nunca muda nada, ou golpe todo ano.
+5. **Concessão divina.** Humanos → "Mudar" sobre um povo de um país. · O regime do país sobe (aparece na Crônica). · Defeito: nada muda.
+6. **Pele das pessoas.** Aproxime em aldeias de povos diferentes. · Tons de pele variados, mais parecidos dentro do mesmo povo; a cor não tem
+   ligação com quem governa melhor. · Defeito: todos iguais em todo o mundo.
+7. **Década.** Na Crônica, tipo "resumo da década". · Linhas "Década de N: 3 aldeias fundadas, 2 trilhas abertas…". · Defeito: centenas de linhas miúdas.
+8. **Medir desempenho.** · As mesmas metas do M4. · Defeito: qualquer meta fora.
+
 ## M4 — humanos e economia (`/previa/marco-4/`)
 1. **Começo.** Abra um mundo novo e abra o cartão Vida. · "Humanos" é o primeiro tile, com o total (~180 pessoas em 6 bandos). No globo, 6 pontinhos em
    terra boa, longe uns dos outros. · Defeito: bando no mar, no gelo ou todos juntos.

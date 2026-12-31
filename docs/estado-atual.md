@@ -8,13 +8,13 @@ Passar por tudo (Fase 1 visual → Lovecraft → M4 → M5 → M6 → M7 → M8)
 Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shots.mjs` (capturas; aceita `cell` fixo e `pre`),
 `scripts/firefox/burst.mjs` (explosão em sequência). Compositor sem tela e `vite --port 5199` precisam estar de pé (LEIAME de `scripts/firefox`).
 
-### Fase 4, M5 política e mente — em andamento — `docs/M5-especificacao.md`
+### Fase 4, M5 política e mente — pronto (tag `marco-5-pronto`) — `docs/M5-especificacao.md`
 - [x] Política por país (`src/world/polity.ts`, tabela `src/data/politics.ts`): regimes da chefia ao estado moderno, economia, 6 eixos,
   4 classes, legitimidade, líder e chefe do exército com traços e filosofia (IA por utilidade), golpe, revolução, reforma, restauração,
   Sócrates; concessão divina sobe o regime.
 - [x] Nomes por tradição (`src/data/names/`), Crônica (`src/world/chronicle.ts`) com painel no menu Mundo (busca, tipo, ano, tocar leva
   ao lugar; aba Países), genética de população (`src/world/genetics.ts`) com a cor das pessoas desenhadas.
-- [ ] Revisor visual do painel; prévia, tag `marco-5-pronto`; depois `marco-6`.
+- [x] Revisor visual do painel (rodada 1, sem diferença grosseira); medição `docs/medicao-m5.txt`; prévia `/previa/marco-5/`.
 
 ### Fase 3, M4 humanos e economia — **pronto** (tag `marco-4-pronto`, prévia `/previa/marco-4/`) — `docs/M4-especificacao.md`
 - [x] Povos (`src/world/people.ts`, números em `src/data/people.ts`, faixas em `docs/calibrar.md`): bandos nômades → fogo (Piromania) →

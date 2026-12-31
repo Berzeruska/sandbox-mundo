@@ -2,6 +2,17 @@
 
 ## [Não lançado]
 
+## [5.0] — aguardando a aprovação do usuário — Marco 5: política e mente, Crônica, nomes, genética (branch `marco-5`, tag `marco-5-pronto`)
+- **Política por país:** chefia → senhorios → reino → monarquia → república, monarquia constitucional, partido único ou ditadura; economia,
+  6 eixos de ideologia, 4 classes com satisfação, legitimidade e polarização; líder e chefe do exército com traços, filosofia e idade.
+- **Mente do líder:** decide por utilidade (imposto, exército, liberdade, fundar aldeia, reformar), com um pouco de acaso; golpe, revolução,
+  reforma e restauração pela tabela de regras; o "Sócrates" aparece quando a elite cultural é forte. Deus concede o próximo regime.
+- **Nomes:** 10 tradições com listas históricas reais e gerador por sílabas; o país leva o título do regime e o nome da capital.
+- **Crônica:** painel no menu Mundo, com busca, tipo, ano, toque que leva ao lugar e a aba Países; o miúdo vai no resumo da década.
+- **Genética:** banco de alelos por povo (pele em 2 genes, capacidades e doença recessiva independentes da cor), deriva, efeito fundador e
+  mistura pela troca; as pessoas desenhadas sorteiam a pele do povo.
+- Medição: `docs/medicao-m5.txt` (60 fps; GPU ≤ 7,7 ms na 2ª rodada; recomposição ≤ 885 ms; ~114 MB).
+
 ## [4.0] — aguardando a aprovação do usuário — Marco 4: humanos e economia (branch `marco-4`, tag `marco-4-pronto`)
 - **Povos:** o mundo começa com 6 bandos nômades sem fogo. Um incêndio por perto (raio, lava, meteoro, dragão) ensina o fogo; quem tem
   fogo assenta em aldeia, lavra, doma rebanho, vira chefia e funda país. Caça tira bicho da ecologia, pesca, coleta, fome, doença e
