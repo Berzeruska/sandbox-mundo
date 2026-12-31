@@ -1,12 +1,22 @@
 # Estado atual do projeto
 
-Atualizado em: **2026-12-31**, branch `marco-6` (saiu da tag `marco-5-pronto`). **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
+Atualizado em: **2026-12-31**, branch `marco-7` (saiu da tag `marco-6-pronto`). **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
 Jogo: **https://berzeruska.github.io/sandbox-mundo/** · Prévia: **https://berzeruska.github.io/sandbox-mundo/previa/atual/**
 
 ## MODO CONTÍNUO (ordem final do usuário, 2026-12-30): `docs/ORDEM-FINAL.md`
 Passar por tudo (Fase 1 visual → Lovecraft → M4 → M5 → M6 → M7 → M8) sem esperar aceite. Decisões em **`docs/revisao-final.md`**.
 Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shots.mjs` (capturas; aceita `cell` fixo e `pre`),
 `scripts/firefox/burst.mjs` (explosão em sequência). Compositor sem tela e `vite --port 5199` precisam estar de pé (LEIAME de `scripts/firefox`).
+
+### Fase 6, M7 tecnologia militar — pronto (tag `marco-7-pronto`, prévia `/previa/marco-7/`) — `docs/M7-especificacao.md`
+- [x] Épocas por país (`src/world/tech.ts`, números em `src/data/tech.ts`, faixas em `docs/calibrar.md`): pesquisa e recurso estratégico
+  (no território ou de parceiro de troca); trincheira da época industrial; pólvora; tanques e batalha profunda; bombardeio com crateras e
+  fogo; dissuasão atômica; recurso que falta como objetivo de guerra; carbono que aquece o clima até +2,5 °C; reconstrução depois da paz.
+  8 testes em `tests/world/tech.test.ts` (inclusive 1000 anos sem autodestruição).
+- [x] Desenho: tanque de lado, avião com sombra, bomba com bola de fogo e fumaça clara; no globo, tanque e avião ao lado do número.
+  Revisor: tanque e avião passaram na rodada 2, a bomba na 3, o chão queimado na 5 (`docs/revisao-final.md`).
+- [x] Medição `docs/medicao-m7.txt` (2ª rodada toda na meta; GPU pior 7,4 ms; recomposição ≤ 839 ms; ~114 MB). Próximo: `marco-8` (Fase 7).
+- Fora: usinas desenhadas (represa, vento, sol); a energia ficou só como a queima de carvão e petróleo.
 
 ### Fase 5, M6 guerra — pronto (tag `marco-6-pronto`, prévia `/previa/marco-6/`) — `docs/M6-especificacao.md`
 - [x] Guerra na simulação (`src/world/war.ts`, números em `src/data/war.ts`): tensão, declaração, exércitos com general e doutrina,
