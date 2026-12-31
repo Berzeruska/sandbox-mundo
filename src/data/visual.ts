@@ -63,5 +63,5 @@ export const RELIEF = {
   /** Quanto a inclinação da serra vira sombra (maior: mais encosta escura e clara). [1–5] */
   ridgeGain: 3,
   /** Dunas no deserto quente: onda em células finas e quanto do deserto tem campo de dunas (0 a 1). [7–20], [0,3–0,9] */
-  duneWave: 12, duneCover: 0.6,
+  duneWave: 10, duneCover: 0.75,
 } as const;

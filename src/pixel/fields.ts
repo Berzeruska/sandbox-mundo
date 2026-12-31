@@ -54,6 +54,8 @@ export class CellWindow {
   readonly lake: Float32Array;
   /** 1 nas células rachadas pelo terremoto: o bilinear disso dá a linha do meio da faixa rachada, onde a fenda passa. */
   readonly crack: Float32Array;
+  /** 1 nas células de deslizamento. */
+  readonly slide: Float32Array;
   readonly fine: number;
   rivers: RiverSeg[] = [];
 
@@ -62,7 +64,7 @@ export class CellWindow {
     const n = w.n, k = size * size;
     this.fine = n * DETAIL;
     this.cell = new Int32Array(k); this.h = new Float32Array(k); this.biome = new Uint8Array(k); this.cover = new Float32Array(k);
-    this.state = new Uint8Array(k); this.ice = new Uint8Array(k); this.temp = new Int8Array(k); this.lake = new Float32Array(k); this.crack = new Float32Array(k);
+    this.state = new Uint8Array(k); this.ice = new Uint8Array(k); this.temp = new Int8Array(k); this.lake = new Float32Array(k); this.crack = new Float32Array(k); this.slide = new Float32Array(k);
     for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
       const c = coarseIndex(n, face, x0 + i, n - 1 - (z0 + j)), q = j * size + i;
       this.cell[q] = c;
@@ -74,6 +76,7 @@ export class CellWindow {
       this.temp[q] = w.temp[c] as number;
       this.lake[q] = hydro && hydro.lake[c] && !w.ice[c] ? 1 : 0;
       this.crack[q] = w.state[c] === CellState.Crack ? 1 : 0;
+      this.slide[q] = w.state[c] === CellState.Slide ? 1 : 0;
     }
     if (withRivers) this.rivers = riverSegments(this);
   }

@@ -81,7 +81,7 @@ function stateTones(kind: ReturnType<typeof groundStateKind>): readonly Rgb[] | 
   }
 }
 const MUD = [hex('#6a5a3e'), hex('#615237'), hex('#706043')];
-const ICE_BLUE = [hex('#cddfe9'), hex('#c2d6e3'), hex('#d6e6ee')], CREVASSE = [hex('#6c8bab'), hex('#5f7f9f')];
+const ICE_BLUE = [hex('#b3cadb'), hex('#a8c1d4'), hex('#bcd1e0')], CREVASSE = [hex('#55779a'), hex('#4a6c8f')];
 const MUD_WET = [hex('#4f4430'), hex('#554a35')];
 /** Fenda do terremoto: quase preta, com a beira um pouco mais clara. */
 const CRACK = [hex('#231c15'), hex('#2b231a'), hex('#1d1712')];
@@ -204,7 +204,7 @@ class Lattice {
         const h = win.bspline(win.h, x, z), m = ridgeWeight(h) * fade;
         fr[q] = fade;
         const r = m > 0.01 || h > RELIEF.snowLine - 1800 ? ridge(x, z, win.face) : 0;
-        rel[q] = r * m * 1.6; crest[q] = r * fade + (1 - fade); hm[q] = h;
+        rel[q] = r * m * 1.6; crest[q] = r * fade + 0.7 * (1 - fade); hm[q] = h;
       }
       const gx = this.gx = new Float32Array(N), gz = this.gz = new Float32Array(N);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -383,13 +383,17 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   // Rachadura do terremoto: fenda estreita e serrilhada com terra jogada nas beiras; o resto da célula fica com o chão dela (era um bloco de terra).
   if (state === CellState.Crack) {
     // A fenda corre pelo meio da faixa de células rachadas (o bilinear do "é rachada" passa de 0,8 só ali), serrilhada por um ruído curto.
-    const ind = win.bilinear(win.crack, H.wx + vnoise(ax * 0.03, az * 0.03, 521) * 0.8 + vnoise(ax * 0.12, az * 0.12, 523) * 0.2, H.wz + vnoise(ax * 0.03, az * 0.03, 525) * 0.8 + vnoise(ax * 0.12, az * 0.12, 527) * 0.2);
-    if (ind > 0.84) list = CRACK; else if (ind > 0.74 && r0 > 0.35) list = DIRT; else { list = biomeTones(biome); out.biome = biome; }
+    // Fenda fina: a crista da curva lisa (spline) do "é rachada" — onde ela é alta e quase plana —, serrilhada por um ruído curto.
+    const jx = H.wx + vnoise(ax * 0.03, az * 0.03, 521) * 0.6 + vnoise(ax * 0.12, az * 0.12, 523) * 0.2, jz = H.wz + vnoise(ax * 0.03, az * 0.03, 525) * 0.6 + vnoise(ax * 0.12, az * 0.12, 527) * 0.2;
+    const ind = win.bspline(win.crack, jx, jz), e = 0.35;
+    const g = Math.hypot(win.bspline(win.crack, jx + e, jz) - win.bspline(win.crack, jx - e, jz), win.bspline(win.crack, jx, jz + e) - win.bspline(win.crack, jx, jz - e)) / (2 * e);
+    if (ind > 0.32 && g < 0.05) list = CRACK; else if (ind > 0.32 && g < 0.09 && r0 > 0.4) list = DIRT; else { list = biomeTones(biome); out.biome = biome; }
   }
   // Deslizamento: terra solta em línguas e manchas, com o chão aparecendo entre elas (era um bloco de terra chapado).
   else if (state === CellState.Slide) {
-    const v = vnoise(ax * 0.012 + face * 29, az * 0.012, 509) + 0.35 * vnoise(ax * 0.05, az * 0.05, 511) + r1 * 0.08;
-    if (v < -0.15) { list = biomeTones(biome); out.biome = biome; } else if (v > 0.35) list = ROCKY;
+    // A borda sai da curva lisa do "é deslizamento" com ruído: nada de canto de célula.
+    const sl = win.bspline(win.slide, H.wx, H.wz) + vnoise(ax * 0.02, az * 0.02, 509) * 0.25 + vnoise(ax * 0.08, az * 0.08, 511) * 0.1;
+    if (sl < 0.55) { list = biomeTones(biome); out.biome = biome; } else if (vnoise(ax * 0.05, az * 0.05, 513) > 0.3) list = ROCKY;
   }
   // Lama que o tsunami ou a enchente deixou: barro molhado com manchas mais claras e poças, não uma mancha chapada.
   else if (st === MUD) {
@@ -400,13 +404,13 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   else if (!st && biome === Biome.Ice && land > 3) {
     const band = vnoise(ax * 0.004 + face * 17, az * 0.016, 515) + r1 * 0.05;
     const crev = Math.abs(vnoise(ax * 0.012 + face * 17, az * 0.003, 517) + 0.15 * vnoise(ax * 0.05, az * 0.05, 519));
-    if (crev < 0.018) list = CREVASSE; else if (band > 0.28) list = ICE_BLUE;
+    if (crev < 0.03) list = CREVASSE; else if (band > 0.15) list = ICE_BLUE;
   }
   else if (!st && (biome === Biome.Swamp || biome === Biome.SnowyPeak)) {
     // Pântano: poças de água parada com borda de lama; pico nevado: pedra aparecendo no meio da neve. Manchas largas (ruído de baixa frequência).
     const v = vnoise(ax * 0.018 + face * 37, az * 0.018, 71 + biome) + vnoise(ax * 0.07, az * 0.07, 73) * 0.25 + r1 * 0.04;
     if (biome === Biome.Swamp && v > 0.36) list = v > 0.42 ? BOG : BOG_EDGE;
-    else if (biome === Biome.SnowyPeak && vnoise(ax * 0.04 + face * 37, az * 0.04, 79) + r1 * 0.06 > 0.5) list = ROCKY;
+    else if (biome === Biome.SnowyPeak && vnoise(ax * 0.04 + face * 37, az * 0.04, 79) > 0.55) list = ROCKY;
   }
   // Relevo (item 8): serra ligada nas terras altas e dunas no deserto quente, como sombra em 3 tons; a crista alta da serra leva neve.
   let step = 0, snow = false;
@@ -420,8 +424,10 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
       // Neve só na crista: o vale fica de pedra mesmo nas células de gelo da serra, e a neve desce em línguas pela crista.
       const iced = biome === Biome.Ice || biome === Biome.SnowyPeak, hm = bil(hmA, q0, n, tu, tv);
       // O bônus da célula de gelo some junto da aresta da face (lá a divisa de bioma é reta; a neve não segue essa reta).
-      const score = hm + (bil(crest, q0, n, tu, tv) - 1) * 1800 + (dith - 0.5) * 80 + (iced ? 700 * bil(frA, q0, n, tu, tv) : 0);
-      if (score > RELIEF.snowLine) { list = SNOW; snow = true; }
+      // O bônus do gelo é pequeno: o gelo da simulação segue as faixas de latitude e desenhava listras retas.
+      const score = hm + (bil(crest, q0, n, tu, tv) - 1) * 1800 + (dith - 0.5) * 80 + (iced ? 300 * bil(frA, q0, n, tu, tv) : 0);
+      // Neve de crista só onde a serra está inteira: antes dela vem a faixa de pedra, e a mata não encosta na neve.
+      if (score > RELIEF.snowLine && ridgeWeight(hm) > 0.55) { list = SNOW; snow = true; }
       else if (iced && ridgeWeight(hm) > 0.3) { list = ROCKY; out.biome = Biome.Mountain; }
     } else if (D && biome === Biome.HotDesert) {
       const k = q0 * 3, kn = (q0 + n) * 3;
@@ -578,6 +584,8 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
   for (const p of list) {
     if (p.x < ox || p.x >= ox + CHUNK || p.z < oz || p.z >= oz + CHUNK) continue;
     if (marks.length && inCrater(marks, ART, p.x, p.z)) continue;
+    // Chão rasgado pelo terremoto: nada fica de pé dentro da faixa rachada.
+    if (win.state[win.at(Math.floor(p.x), Math.floor(p.z))] === CellState.Crack) continue;
     const id = plantIndex(p.kind, p.state, p.variant);
     // Planta em chamas: o fogo sobe pela copa (2 chamas na altura da planta) e o desenho é o da planta seca e escura.
     if (win.state[win.at(Math.floor(p.x), Math.floor(p.z))] === CellState.Burning) {
@@ -626,9 +634,10 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
   // Tsunami (item 8): a faixa da onda que a simulação passa pelo mar vira uma parede d'água alta, de muitas colunas lado a lado (tipo 3).
   for (let j = 0; j < win.size; j++) for (let i = 0; i < win.size; i++) {
     if (win.state[j * win.size + i] !== CellState.Wave) continue;
-    const c = win.cell[j * win.size + i] as number, X = (win.x0 + i) * DETAIL, Z = (win.z0 + j) * DETAIL;
-    for (let k = 0; k < 3; k++) {
-      const x = X + (k + 0.5) * (DETAIL / 3) + (h3(c, k, 6) - 0.5) * 0.3, z = Z + 1.6 + h3(c, k, 7) * 0.8;
+    const X = (win.x0 + i) * DETAIL, Z = (win.z0 + j) * DETAIL;
+    for (let k = 0; k < 8; k++) {
+      // Uma fileira só e cerrada, que passa meia célula de cada lado: as células vizinhas da faixa viram uma parede só.
+      const x = X - 1 + (k + 0.5) * ((DETAIL + 2) / 8), z = Z + 2;
       if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z, 0, 3);
     }
   }

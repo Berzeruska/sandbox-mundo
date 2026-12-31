@@ -130,7 +130,9 @@ export class PixelFx {
       if (pass === 0 && i % 3 !== 0) continue;
       const ang = h3(seed, i, 1) * 6.283, q = Math.sqrt(h3(seed, i, 2)), lim = rim(ang);
       const run = (t * 25 * s * (0.6 + h3(seed, i, 3))) % (0.25 * R);
-      let x = cx + Math.cos(ang) * q * lim + dx * run, y = cy + (Math.sin(ang) * q * lim + dy * run) * 0.8 - h3(seed, i, 5) * R * 0.05;
+      // Alongada no vento: a cauda (contra o vento) estica em rastros; a frente fica curta e densa.
+      const ox = Math.cos(ang) * q * lim, oy = Math.sin(ang) * q * lim, al = ox * dx + oy * dy, tail = al < 0 ? 1.6 : 1;
+      let x = cx + ox + dx * (al * (tail - 1)) + dx * run, y = cy + (oy + dy * (al * (tail - 1)) + dy * run) * 0.8 - h3(seed, i, 5) * R * 0.05;
       // Densa junto da frente, rala na cauda.
       const toward = (Math.cos(ang - head) * q + 1) / 2, alpha = (0.55 + 0.45 * toward) * a * Math.min(1, (1 - q) * 5);
       const k = Math.max(2, kCore - Math.floor(h3(seed, i, 4) * 2));
@@ -149,8 +151,8 @@ export class PixelFx {
         const kk = k * 31 + d * 7 + tier, roll = Math.sin(t * 1.3 + k * 0.6 + tier) * tall * 0.1;
         const size = Math.max(2, kFront - Math.floor(h3(seed, kk, 6) * 2) - (tier === 2 ? 1 : 0));
         const lift = tier * tall * (0.35 + 0.25 * fall) * (0.7 + 0.6 * h3(seed, kk, 8));
-        const r = this.rects[(tier === 0 ? FX.sandDark : FX.sandHaze) + size] as AtlasRect;
-        this.soft(r, ex - dx * d * bFront * 0.35 + (h3(seed, kk, 7) - 0.5) * bFront * 0.5, ey - dy * d * bFront * 0.35 - lift - roll, (tier === 0 ? 0.8 : 0.95) * a * fall);
+        const r = this.rects[FX.sandHaze + size] as AtlasRect;
+        this.soft(r, ex - dx * d * bFront * 0.35 + (h3(seed, kk, 7) - 0.5) * bFront * 0.5, ey - dy * d * bFront * 0.35 - lift - roll, 0.92 * a * fall);
       }
     }
   }
@@ -299,16 +301,10 @@ export class PixelFx {
         }
       } else if (b.kind === 'dust') {
         // Poeira do terremoto (item 8): camadas de poeira marrom-clara, meio transparentes, que sobem rasteiras ao longo do chão e o vento leva.
-        // Duas linhas de poeira saindo ao longo da falha (uma reta torta que passa pelo epicentro), mais uma nuvem no meio.
-        const fa = b.seed * 2.39;
-        for (let i = 0; i < 14 * Math.min(3, b.power); i++) {
-          const along = (h3(b.seed, i, 1) - 0.5) * 2, d = along * 26 * b.power, u = Math.min(1, age / QUAKE_SECONDS);
-          const born = Math.abs(along) * 0.9 + h3(b.seed, i, 4) * 0.3;
-          if (age < born) continue;
-          const k = Math.min(1, (age - born) / 0.5), side = (h3(b.seed, i, 2) - 0.5) * 18 * (0.4 + u);
-          const px = Math.cos(fa) * d - Math.sin(fa) * side + vnoise(d * 0.03, b.seed, 7) * 14, pz = (Math.sin(fa) * d + Math.cos(fa) * side) * 0.6;
-          const size = Math.min(HAZE_SIZES.length - 1, 2 + Math.floor(h3(b.seed, i, 3) * 2 + u * 2));
-          this.soft(this.rects[FX.dustHaze + size] as AtlasRect, sx + (px + wx * age * 0.6) * s, sy + (pz - k * (8 + u * 22) + wy * age * 0.6) * s, k * (1 - u * u) * 0.95);
+        // A poeira sai das fendas (tipo 4 nas chamas dos pedaços); aqui só um sopro baixo no epicentro.
+        for (let i = 0; i < 6; i++) {
+          const u = Math.min(1, age / QUAKE_SECONDS), k = Math.min(1, age * 2);
+          this.soft(this.rects[FX.dustHaze + 2 + (i % 3)] as AtlasRect, sx + (h3(b.seed, i, 1) - 0.5) * 30 * s, sy - k * (6 + u * 14) * s, k * (1 - u) * 0.6);
         }
       } else if (b.kind === 'bolt') {
         this.put(this.rects[FX.bolt + (b.seed & 1)] as AtlasRect, sx, sy, s, 0, age < BOLT_SECONDS * 0.6 ? 1 : 0.5, true);

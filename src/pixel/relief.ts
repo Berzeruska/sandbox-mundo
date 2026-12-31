@@ -54,7 +54,7 @@ export function duneFields(X: number, Z: number, face: number, out: Float32Array
   const field = smooth(1 - RELIEF.duneCover - 0.1, 1 - RELIEF.duneCover + 0.15, cover);
   out[o] = vnoise(X * 0.018, Z * 0.018, 941 + f) * 12 + vnoise(X * 0.06, Z * 0.06, 943 + f) * 2.5;
   out[o + 1] = field <= 0 ? 0 : field * smooth(-0.1, 0.35, vnoise(X * 0.02, Z * 0.02, 937 + f)) * clamp01(0.55 + 0.7 * vnoise(X * 0.025 - Z * 0.04, Z * 0.025 + X * 0.02, 950 + f));
-  out[o + 2] = field <= 0 ? 0 : field * clamp01(0.6 + 0.7 * vnoise(X * 0.035 - Z * 0.06, Z * 0.035 + X * 0.03, 947 + f));
+  out[o + 2] = field <= 0 ? 0 : field * clamp01(0.75 + 0.6 * vnoise(X * 0.035 - Z * 0.06, Z * 0.035 + X * 0.03, 947 + f));
 }
 
 function tone(s: number, along: number, dither: number): number {
@@ -68,11 +68,12 @@ function tone(s: number, along: number, dither: number): number {
 /** Tom da duna a partir das partes lisas (interpoladas) e do ponto: a fase fina é por pixel, e a crista sai nítida. A grande cobre a pequena. */
 export function duneToneFrom(X: number, Z: number, warp: number, bigAlong: number, smallAlong: number, dither: number): number {
   const base = X * 0.85 + Z * 0.35 + warp;
+  // A família grande corre noutra direção (a cristas se cruzam e formam rede, como no campo de dunas de verdade).
   if (bigAlong > 0.2 + dither * 0.08) {
-    const p = base / (RELIEF.duneWave * 1.9) + 0.37, s = p - Math.floor(p), t = tone(s, bigAlong, dither);
-    if (t !== 0 || s > 0.4) return t;
+    const p = (X * 0.45 - Z * 0.8 + warp * 1.3) / (RELIEF.duneWave * 1.9) + 0.37, s = p - Math.floor(p), t = tone(s, bigAlong, dither);
+    if (t !== 0 || s > 0.45) return t;
   }
-  if (smallAlong < 0.18 + dither * 0.08) return 0;
+  if (smallAlong < 0.06 + dither * 0.06) return 0;
   const p = base / RELIEF.duneWave, s = p - Math.floor(p);
   return tone(s, smallAlong * 0.8, dither);
 }
