@@ -214,7 +214,8 @@ export function writeCellColor(world: WorldState, i: number, out: Uint8Array, la
   if (h <= 0 && !world.ice[i]) k = 1.08 - 0.12 * Math.min(1, -h / 5000);
   // Em terra, altura e degraus contam do nível de base do mar: com o mar subindo ou descendo (gelo,
   // inverno de impacto) só a costa muda, e não o relevo do mundo inteiro de uma vez (E6).
-  else k = (world.ice[i] ? 0.94 : 0.88) + 0.2 * Math.min(1, Math.max(0, world.heightAboveBase(i)) / 6000);
+  // Planície quase na cor de perto (ordem final, item 6: sem salto de cor ao aproximar); a altura clareia um pouco.
+  else k = (world.ice[i] ? 0.94 : 0.97) + 0.1 * Math.min(1, Math.max(0, world.heightAboveBase(i)) / 6000);
   if (h > 0) k *= hillshade(world, i);
   let r = Math.min(255, (base[0] as number) * k);
   let g = Math.min(255, (base[1] as number) * k);

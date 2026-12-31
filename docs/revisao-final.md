@@ -69,6 +69,9 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   (medido no vídeo, igual de longe e de perto: o mar de perto escureceu de #236da2 para #0e2d5d, clareando só na costa); o espaço é #040c1a; o gelo
   em terra parte sempre do branco. **Alternativa:** manter as cores fortes antigas e só suavizar (o salto de cor ao aproximar continuaria).
   **Motivo:** (a) cores medidas nos quadros do vídeo; "sem salto de cor no zoom".
+- **Ficou (revisão 1):** luz do globo quase por igual (o lado de lá escurece ~25%, antes ~60%); planície sem escurecer; florestas no oliva do
+  vídeo. **Ficou também:** os degraus do relevo (RL) e o contorno das divisas de perto. **Alternativa:** tirar (o revisor pediu). **Motivo:** (b)
+  os degraus são pedido do usuário registrado em `docs/decisoes.md`; o contorno some de longe.
 
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
@@ -84,3 +87,4 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Fogo | 1 | diferenças grosseiras | luz e chamas borradas; fumaça lisa; some cedo; borda do queimado lisa |
 | Explosão | 4 | **sem diferença grosseira** | (menor: torrões chapados — feito) |
 | Fogo | 2 | **sem diferença grosseira** | (menores: pontilhado regular, brasa dura pouco) |
+| Globo | 1 | diferenças grosseiras | terra escura, florestas quase pretas, lado escuro; granulado e curvas de nível |

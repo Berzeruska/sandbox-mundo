@@ -29,22 +29,22 @@ export interface BiomeInfo {
 
 /** Paleta única e consultável, indexada pelo código do bioma. */
 export const BIOME_INFO: readonly BiomeInfo[] = [
-  // Cores do globo (ordem final, item 6): a média do chão da vista de perto (`src/pixel/palette.ts`), as florestas um pouco mais
-  // escuras pelas copas, e o mar #0e2d5d do vídeo; assim nada muda de cor ao aproximar.
+  // Cores do globo (ordem final, item 6): a média do chão da vista de perto (`src/pixel/palette.ts`), as florestas no oliva claro do
+  // globo do vídeo (#6c764b a #83895a), e o mar #0e2d5d do vídeo; assim nada muda de cor ao aproximar.
   { name: 'Oceano profundo', color: [14, 45, 93], detail: 0.03 },
   { name: 'Oceano raso', color: [24, 64, 116], detail: 0.04 },
   { name: 'Praia', color: [222, 199, 140], detail: 0.05 },
   { name: 'Gelo', color: [236, 244, 250], detail: 0.08 },
   { name: 'Tundra', color: [139, 145, 119], detail: 0.07 },
-  { name: 'Taiga', color: [64, 88, 62], detail: 0.12 },
-  { name: 'Floresta temperada', color: [72, 100, 60], detail: 0.12 },
+  { name: 'Taiga', color: [92, 104, 74], detail: 0.12 },
+  { name: 'Floresta temperada', color: [104, 118, 76], detail: 0.12 },
   { name: 'Campo', color: [110, 132, 78], detail: 0.06 },
   { name: 'Estepe', color: [162, 158, 108], detail: 0.06 },
   { name: 'Deserto quente', color: [218, 196, 147], detail: 0.06 },
   { name: 'Deserto frio', color: [184, 172, 147], detail: 0.06 },
   { name: 'Savana', color: [189, 176, 120], detail: 0.07 },
-  { name: 'Floresta tropical', color: [56, 80, 48], detail: 0.12 },
-  { name: 'Pântano', color: [72, 88, 64], detail: 0.1 },
+  { name: 'Floresta tropical', color: [90, 108, 64], detail: 0.12 },
+  { name: 'Pântano', color: [92, 102, 74], detail: 0.1 },
   { name: 'Montanha', color: [137, 130, 115], detail: 0.12 },
   { name: 'Pico nevado', color: [222, 226, 232], detail: 0.05 },
 ];

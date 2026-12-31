@@ -708,7 +708,8 @@ ${motion ? `  int pl = -1;
 
   // Luz suave: lado iluminado e sombra sem ficar preto; um toque de atmosfera na borda.
   float diffuse = max(dot(nView, uLight), 0.0);
-  vec3 col = base * mix(0.38 + 0.72 * diffuse, 1.0, uFlat);
+  // Como no vídeo: o globo quase todo iluminado por igual; o lado de lá escurece pouco (no máximo ~25%).
+  vec3 col = base * mix(0.78 + 0.24 * diffuse, 1.0, uFlat);
   float rim = pow(1.0 - nView.z, 3.0);
   col = mix(col, vec3(0.35, 0.6, 1.0), rim * 0.35 * (1.0 - uFlat));
   outColor = vec4(col, 1.0);
