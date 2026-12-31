@@ -51,7 +51,8 @@ vec3 grade(vec3 c, float k, float sprite) {
   float warm = max(smoothstep(0.93, 0.99, c.r) * step(c.b, 0.75), smoothstep(0.66, 0.5, c.g / max(c.r, 0.01)) * smoothstep(0.55, 0.7, c.r));
   float lum = dot(c, vec3(0.3, 0.59, 0.11));
   float green = clamp((c.g - max(c.r, c.b)) * 10.0, 0.0, 1.0);
-  vec3 fall = mix(vec3(lum * 1.45, lum * 0.95, lum * 0.5), vec3(lum * 1.2, lum * 0.7, lum * 0.42), k);
+  // Laranja apagado puxado para o marrom (o do vídeo é menos vivo).
+  vec3 fall = mix(vec3(lum * 1.32, lum * 0.95, lum * 0.56), vec3(lum * 1.12, lum * 0.74, lum * 0.5), k);
   c = mix(c, fall, green * uGrade.x * (0.6 + 0.4 * k) * mix(0.55, 1.0, sprite));
   // Neve: todo o chão que não é água fica quase branco-acinzentado; as copas ficam claras, mas o escuro (tronco, sombra,
   // pinheiro fechado) continua lendo; a água fica azul-petróleo apagada.

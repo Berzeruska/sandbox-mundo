@@ -8,7 +8,8 @@ import { gridImg } from './sprite-grid';
  * esquerda), clarão branco e amarelo com anel laranja, chama em 3 quadros, poeira de terra, cascalho, brasa, a rocha do meteoro e o raio.
  * O sumiço é por pontilhado (o desenho de sprite descarta pixels), nunca por meio-tom.
  */
-const SMOKE = ['#56564a', '#696e61', '#869287'].map(hex);
+// Do escuro ao claro; o quarto tom é o topo das bolhas, onde bate a luz (pequena do revisor do M7).
+const SMOKE = ['#56564a', '#696e61', '#869287', '#a7b0a4'].map(hex);
 const DUST = ['#8a7c5c', '#a29372', '#bcae8a'].map(hex);
 /** Fumaça dos vídeos de guerra: cinza-esverdeada, mais escura logo depois do estouro. */
 const FLASH_TONES = ['#fffdf2', '#fff1a0', '#ffc94a', '#f0782a'].map(hex);
@@ -34,7 +35,7 @@ function puff(d: number, tones: readonly Rgb[], seed: number): Img {
     const lump = Math.min(q, ((nx + 0.45) ** 2 + (ny - 0.2) ** 2) * 1.9, ((nx - 0.4) ** 2 + (ny - 0.25) ** 2) * 1.9);
     if (lump > 1 + vnoise(x * 0.55, y * 0.55, seed) * 0.35) continue;
     const l = -0.55 * nx - 0.8 * ny + vnoise(x * 0.4, y * 0.4, seed + 5) * 0.3;
-    img.set(x, y, tones[l > 0.35 ? 2 : l > -0.3 ? 1 : 0] as Rgb);
+    img.set(x, y, tones[l > 0.75 && tones.length > 3 ? 3 : l > 0.35 ? 2 : l > -0.3 ? 1 : 0] as Rgb);
   }
   img.ax = Math.floor(r); img.ay = d - 1;
   return img;
