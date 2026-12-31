@@ -124,7 +124,7 @@ function cthulhu(p: Pose): Img {
 // ——— Dagon e os Abissais: "vasto, como Polifemo... braços escamosos" (*Dagon*); os de Innsmouth: cinza-esverdeados, barriga branca,
 // olhos saltados que não fecham, guelras no pescoço, mãos e pés de membrana (*A Sombra sobre Innsmouth*). O grande no meio, três em volta.
 function dagon(p: Pose): Img {
-  const img = new Img(80, 66), G = tones('#2a3a33', '#3c564b', '#58796a', '#84a38f'), B = hex('#cfd8c6'), EYE = hex('#e8e6b0'), PUP = hex('#0c100c');
+  const img = new Img(84, 66), G = tones('#2a3a33', '#3c564b', '#58796a', '#84a38f'), B = hex('#cfd8c6'), EYE = hex('#e8e6b0'), PUP = hex('#0c100c');
   const y = 22 + bob(p), cx = 40;
   const fishman = (x: number, yy: number, s: number, ph: number, raise: boolean, big: boolean): void => {
     // Corpo curvado e escamoso, barriga clara.
@@ -147,8 +147,8 @@ function dagon(p: Pose): Img {
     if (big) for (const hx of [x - 7 * s, x + 7 * s]) for (let k = -1; k <= 1; k++) img.set(hx + k * s, yy + (raise ? -3 : 10) * s, G[3] as Rgb);
   };
   fishman(cx, y, 2.2, p.k, p.attack || p.power, true);
-  const small: [number, number][] = [[12, 38], [66, 36], [26, 48]];
-  small.forEach(([x, yy], i) => fishman(x + (p.walk ? [0, 1, 0, -1][(p.k + i) % 4] as number : 0), yy + bob(p), 1.15, p.k + i, p.attack && i === 1, false));
+  const small: [number, number][] = [[11, 32], [69, 30], [24, 42]];
+  small.forEach(([x, yy], i) => fishman(x + (p.walk ? [0, 1, 0, -1][(p.k + i) % 4] as number : 0), yy + bob(p), 1.6, p.k + i, (p.attack && i === 1) || i === 2, true));
   waterline(img, 52, 4, 76, p.k);
   if (p.power) for (let k = 0; k < 14; k++) { const x = 8 + h3(k, 1, 3) * 64, yy = 54 + h3(k, 2, 3) * 8; img.set(x, yy, hex('#c2d6e0')); img.set(x + 1, yy, hex('#8fb2c6')); }
   if (p.gone) vanish(img, 0.55, WATER);
@@ -194,12 +194,12 @@ function elder(p: Pose): Img {
   const one = (x: number, base: number, s: number, ph: number, open: boolean): void => {
     // Asas: dobradas, como um leque fechado nas costas; abertas, leque de membrana com nervuras.
     for (const sd of [-1, 1]) {
-      const n = open ? 5 : 3, len = open ? 9 * s : 6 * s;
+      const n = open ? 5 : 3, len = open ? 9 * s : 9 * s;
       for (let r = 0; r < n; r++) {
-        const ang = -Math.PI / 2 + sd * (open ? 0.35 + r * 0.28 : 0.15 + r * 0.08);
+        const ang = open ? -Math.PI / 2 + sd * (0.35 + r * 0.28) : Math.PI / 2 - sd * (2.75 - r * 0.12);
         const tip: [number, number] = [x + sd * 2 * s + Math.cos(ang) * len, base - 11 * s + Math.sin(ang) * len];
         if (r > 0) { // membrana entre duas nervuras
-          const pa = -Math.PI / 2 + sd * (open ? 0.35 + (r - 1) * 0.28 : 0.15 + (r - 1) * 0.08);
+          const pa = open ? -Math.PI / 2 + sd * (0.35 + (r - 1) * 0.28) : Math.PI / 2 - sd * (2.75 - (r - 1) * 0.12);
           for (let k = 0; k <= len; k++) for (let q = 0; q <= 4; q++) { const t = q / 4, an = pa + (ang - pa) * t; img.set(x + sd * 2 * s + Math.cos(an) * k, base - 11 * s + Math.sin(an) * k, M[1 + ((k + q) % 2)] as Rgb); }
         }
         limb(img, [[x + sd * 2 * s, base - 11 * s], tip], 0.5 * s, 0.4 * s, [M[0] as Rgb, M[0] as Rgb, M[3] as Rgb]);
@@ -210,7 +210,7 @@ function elder(p: Pose): Img {
     for (let k = -1; k <= 1; k++) for (let yy = base - 14 * s; yy < base - 2 * s; yy++) img.set(x + k * 1.6 * s, yy, G[0] as Rgb);
     // Pescoço e estrela de cinco pontas (com o olho vermelho no meio).
     limb(img, [[x, base - 15 * s], [x + Math.sin(ph) * s, base - 18 * s]], 0.8 * s, 0.7 * s, G);
-    for (let a = 0; a < 5; a++) { const an = (a / 5) * Math.PI * 2 + ph * 0.2; limb(img, [[x + Math.sin(ph) * s, base - 19 * s], [x + Math.sin(ph) * s + Math.cos(an) * 3 * s, base - 19 * s + Math.sin(an) * 2.4 * s]], 0.8 * s, 0.4 * s, G); }
+    for (let a = 0; a < 5; a++) { const an = (a / 5) * Math.PI * 2 + ph * 0.2; limb(img, [[x + Math.sin(ph) * s, base - 19 * s], [x + Math.sin(ph) * s + Math.cos(an) * 3.6 * s, base - 19 * s + Math.sin(an) * 2.8 * s]], 0.9 * s, 0.4 * s, tones('#8a6a3a', '#b88e4c', '#dcb46a')); }
     img.set(x + Math.sin(ph) * s, base - 19 * s, hex('#c8463a'));
     // Tentáculos-pés.
     for (let t = 0; t < 5; t++) limb(img, curl(x - 2 * s + t * s, base - 1 * s, Math.PI / 2 + (t - 2) * 0.35, 3, 1.2 * s, 0.6, ph + t), 0.7 * s, 0.4 * s, G);
@@ -231,10 +231,11 @@ function migo(p: Pose): Img {
   const one = (x: number, y: number, s: number, ph: number): void => {
     const flap = Math.sin(ph * 1.6) > 0 ? 1 : -1;
     // Asas de membrana (um par grande, nas costas).
-    for (const sd of [-1, 1]) for (let yy = 0; yy < 8 * s; yy++) for (let xx = 0; xx < 9 * s; xx++) {
-      const u = xx / (9 * s), v = yy / (8 * s);
-      if (v > 1 - u * 0.8 || v < (flap > 0 ? 0 : 0.2) * u) continue;
-      img.set(x + sd * (2 * s + xx), y - 1 * s - yy * (flap > 0 ? 1 : 0.5), (xx + yy) % 4 === 0 ? hex('#7a6070') : mix(hex('#9c7a8c'), hex('#5f4a5c'), u));
+    // Duas asas de membrana separadas, abertas para os lados (com nervuras), que batem.
+    for (const sd of [-1, 1]) {
+      const root: [number, number] = [x + sd * 3 * s, y - 1 * s], tip: [number, number] = [x + sd * 12 * s, y - (flap > 0 ? 7 : 1) * s], low: [number, number] = [x + sd * 9 * s, y + 3 * s];
+      for (let k = 0; k <= 12; k++) for (let q = 0; q <= 12; q++) { const a = k / 12, b = (q / 12) * (1 - a); img.set(root[0] + (tip[0] - root[0]) * a + (low[0] - root[0]) * b, root[1] + (tip[1] - root[1]) * a + (low[1] - root[1]) * b, q % 4 === 0 ? hex('#5f4a5c') : mix(hex('#a888a0'), hex('#6a5468'), a)); }
+      limb(img, [root, tip], 0.5 * s, 0.3 * s, [hex('#4a3848'), hex('#4a3848'), hex('#7a6070')]);
     }
     // Corpo de crustáceo em placas: segmentos com junta escura entre eles.
     for (let seg = 0; seg < 4; seg++) { ell(img, x, y + (seg * 2.6 - 2) * s, (3.2 - seg * 0.35) * s, 1.6 * s, P); for (let k = -3; k <= 3; k++) img.set(x + k * s * 0.8, y + (seg * 2.6 - 0.6) * s, J); }
@@ -244,8 +245,8 @@ function migo(p: Pose): Img {
       limb(img, [[hx, hy], [kx, ky]], 0.5 * s, 0.4 * s, P); limb(img, [[kx, ky], [fx, fy]], 0.4 * s, 0.3 * s, P); img.set(kx, ky, J);
     }
     // Cabeça: elipsoide grande, com dobras (como um cérebro) e antenas curtas em volta.
-    const hc: Rgb = p.power ? (h3(ph | 0, x | 0, 31) < 0.5 ? hex('#7fd0ff') : hex('#ffd46a')) : hex('#d9b6a0');
-    const hx = x + 0.5 * s, hy = y - 6 * s, rx = 3.4 * s, ry = 2.6 * s;
+    const hc: Rgb = p.power ? (h3(ph | 0, x | 0, 31) < 0.5 ? hex('#7fd0ff') : hex('#ffd46a')) : hex('#b8a8c8');
+    const hx = x + 0.5 * s, hy = y - 6.5 * s, rx = 3.8 * s, ry = 3 * s;
     ell(img, hx, hy, rx, ry, [mix(hc, hex('#000000'), 0.45), mix(hc, hex('#000000'), 0.22), hc, mix(hc, hex('#ffffff'), 0.4)]);
     for (let a = 0; a < 3; a++) for (let t = -1; t <= 1; t += 0.25) img.set(hx + t * rx * 0.8, hy - ry * 0.5 + a * ry * 0.5 + Math.sin(t * 6 + a) * 0.6, mix(hc, hex('#000000'), 0.4));
     for (let a = 0; a < 10; a++) { const an = (a / 10) * Math.PI * 2; img.set(hx + Math.cos(an) * (rx + 1), hy + Math.sin(an) * (ry + 1), hex('#f0d8c8')); }
@@ -404,65 +405,75 @@ function dragon(p: Pose): Img {
   return finish(img, cx, base, '#1a0606');
 }
 
-// ——— Kraken (novo desenho): "abaixo dos trovões do mar raso, muito fundo... dorme o kraken" (Tennyson, *The Kraken*). Manto enorme
-// sob a água e braços que sempre rompem a superfície em arcos; no ataque, os braços sobem e agarram.
+// ——— Kraken (novo desenho): "abaixo dos trovões do mar raso, muito fundo... dorme o kraken" (Tennyson, *The Kraken*). Uma lula colossal:
+// o manto em ponta sai da água com o olho enorme, e os braços — afinando, com ventosas — rompem a superfície em alturas diferentes e se enrolam.
 function kraken(p: Pose): Img {
-  const img = new Img(100, 70), K = tones('#3e1426', '#5a1e36', '#7c2c48', '#a2465e'), S = hex('#e8c8c8');
-  const cx = 50, y = 46 + bob(p);
-  // Braços de fora d'água: quatro arcos sempre à mostra (sobem mais no ataque e no poder), com ventosas claras.
-  const up = p.attack ? 1.6 : p.power ? 1.3 : 1;
-  for (let a = 0; a < 4; a++) {
-    const side = a < 2 ? -1 : 1, i = a % 2, base = cx + side * (14 + i * 10), h = (12 + i * 5) * up, wob = Math.sin(p.k * 1.3 + a) * 2;
-    const pts: [number, number][] = [];
-    for (let t = 0; t <= 12; t++) { const u = t / 12; pts.push([base + side * u * 9 + Math.sin(u * 3 + a) * 1.5, y - 2 - Math.sin(u * Math.PI) * h + (u > 0.8 ? (u - 0.8) * 12 : 0) + wob * u]); }
-    limb(img, pts, 2.6, 1, K);
-    for (let t = 2; t < pts.length - 1; t += 2) { const q = pts[t] as [number, number]; img.set(q[0] - side, q[1] + 1, S); }
+  const img = new Img(104, 76), K = tones('#3e1426', '#5a1e36', '#7c2c48', '#a2465e'), S = hex('#f0d0d0');
+  const cx = 52, y = 52 + bob(p), up = p.attack ? 1.5 : p.power ? 1.25 : 1;
+  // Oito braços de alturas e curvas diferentes, afinando até a ponta enrolada, com ventosas claras do lado de dentro.
+  const arms: [number, number, number][] = [[-30, 14, -1], [-20, 22, -1], [-11, 17, 1], [-38, 9, 1], [26, 20, 1], [36, 12, -1], [16, 15, -1], [44, 8, 1]];
+  arms.forEach(([dx, h, curlDir], a) => {
+    const base = cx + dx, pts: [number, number][] = [], H = h * up, wob = Math.sin(p.k * 1.3 + a) * 2;
+    for (let t = 0; t <= 14; t++) { const u = t / 14; pts.push([base + Math.sin(u * 2.2 + a) * 3 + wob * u, y - 1 - u * H]); }
+    // Ponta enrolada.
+    let [x, yy] = pts[pts.length - 1] as [number, number];
+    for (let t = 0; t < 7; t++) { const an = -Math.PI / 2 + curlDir * t * 0.75; x += Math.cos(an) * 1.4; yy += Math.sin(an) * 1.4; pts.push([x, yy]); }
+    limb(img, pts, 2.8, 0.5, K);
+    for (let t = 2; t < 13; t += 2) { const q = pts[t] as [number, number]; img.set(q[0] + curlDir, q[1], S); }
+  });
+  // Manto em ponta, de pé, saindo da água; olho enorme amarelo de pupila escura; barbatana na ponta.
+  for (let yy = y - 26; yy <= y + 2; yy++) {
+    const t = (yy - (y - 26)) / 28, half = 3 + t * 11;
+    for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) { const l = (cx - x) / half - (1 - t) * 0.3; img.set(x, yy, K[l > 0.45 ? 3 : l > 0 ? 2 : l > -0.5 ? 1 : 0] as Rgb); }
   }
-  // Manto: o lombo enorme à flor d'água, olho amarelo.
-  ell(img, cx, y, 22, 11, K);
-  for (let k = 0; k < 7; k++) img.set(cx - 12 + k * 4, y - 6 + (k % 2), K[3] as Rgb);
-  img.set(cx + 11, y - 3, hex('#f0d24a')); img.set(cx + 12, y - 3, hex('#f0d24a')); img.set(cx + 12, y - 2, hex('#101010'));
-  // Braços de baixo, sob a água, saindo para os lados.
-  for (let a = 0; a < 4; a++) { const side = a < 2 ? -1 : 1; limb(img, curl(cx + side * 16, y + 4, (side < 0 ? Math.PI : 0) + side * (a % 2 ? 0.3 : -0.1), 10, 2.4, 0.9, a + p.k * 0.8), 2.2, 0.6, K); }
-  waterline(img, y - 1, 2, 98, p.k);
-  if (p.power) for (let k = 0; k < 30; k++) { const an = k * 0.4, r = 28 + (k % 3) * 4; img.set(cx + Math.cos(an) * r, y + 4 + Math.sin(an) * r * 0.3, k % 2 ? FOAM : FOAM2); }
+  for (const s of [-1, 1]) for (let k = 0; k < 6; k++) img.set(cx + s * (3 + k * 0.6), y - 26 + k, K[2] as Rgb);
+  for (let a = -3; a <= 3; a++) for (let b = -2; b <= 2; b++) if ((a * a) / 9 + (b * b) / 4 <= 1) img.set(cx + 4 + a, y - 8 + b, hex('#f0d24a'));
+  for (let b = -1; b <= 1; b++) img.set(cx + 5, y - 8 + b, hex('#101010'));
+  img.set(cx + 3, y - 9, hex('#fffbe0'));
+  waterline(img, y + 1, 2, 102, p.k);
+  if (p.power) for (let k = 0; k < 30; k++) { const an = k * 0.4, r = 28 + (k % 3) * 4; img.set(cx + Math.cos(an) * r, y + 5 + Math.sin(an) * r * 0.25, k % 2 ? FOAM : FOAM2); }
   if (p.gone) vanish(img, 0.55, WATER);
   return finish(img, cx, img.h - 1, '#1a0610');
 }
 
-// ——— Baleia branca (novo desenho): o cachalote branco de *Moby Dick* — "testa enrugada como neve", corcova branca, o corpo marcado de
-// cicatrizes e arpões velhos cravados. Meio fora d'água; no parado, o esguicho; no ataque, a cabeça sobe e a boca abre; no poder, a cauda
-// bate e levanta espuma.
+// ——— Baleia branca (novo desenho): o cachalote branco de *Moby Dick* — cabeça enorme e quadrada, "testa enrugada como neve", corcova
+// branca, cicatrizes e arpões velhos cravados com as cordas penduradas. Meio afundada: só o dorso e a cabeça ficam fora d'água.
+// No parado, o esguicho; no ataque, a cabeça sobe e a mandíbula estreita abre; no poder, a cauda bate e levanta espuma.
 function whiteWhale(p: Pose): Img {
-  const img = new Img(100, 50), Wt = tones('#9aa6ae', '#c2ccd2', '#dfe6ea', '#f6f9fa');
-  const y = 32 + bob(p), x0 = 20, len = 64, lift = p.attack ? -4 : 0;
+  const img = new Img(100, 46), Wt = tones('#9aa6ae', '#c2ccd2', '#dfe6ea', '#f6f9fa');
+  const y = 30 + bob(p), x0 = 20, len = 64, lift = p.attack ? -4 : 0;
   for (let u = 0; u < len; u++) {
     const t = u / (len - 1);
-    // Dorso curvo: sobe até a corcova (40%), desce e volta a subir na testa; frente redonda.
-    const back = 7 + Math.sin(Math.min(1, t / 0.45) * Math.PI / 2) * 2.5 + (t > 0.45 && t < 0.6 ? Math.sin(((t - 0.45) / 0.15) * Math.PI) * 2 : 0);
-    let top = t < 0.12 ? back * (0.35 + t / 0.12 * 0.65) : back, bot = t < 0.12 ? 5 * (0.4 + t / 0.12 * 0.6) : 5.5;
-    if (t > 0.9) { const k = (t - 0.9) / 0.1; top = back * Math.sqrt(1 - k * k * 0.8); bot = 5.5 * Math.sqrt(1 - k * k); }
-    const cy = y + (t > 0.7 ? lift * (t - 0.7) / 0.3 : 0);
-    for (let v = -Math.ceil(top); v <= Math.ceil(bot); v++) {
-      if (v < -top || v > bot) continue;
+    // Dorso: corcova a 40% e a cabeça alta e quadrada no último terço.
+    let top = 4 + Math.sin(Math.min(1, t / 0.4) * Math.PI / 2) * 2 + (t > 0.36 && t < 0.48 ? Math.sin(((t - 0.36) / 0.12) * Math.PI) * 2 : 0);
+    if (t > 0.62) top = 8;
+    if (t < 0.1) top *= 0.4 + t / 0.1 * 0.6;
+    if (t > 0.97) top = 6;
+    const bot = 7, cy = y + (t > 0.62 ? lift * (t - 0.62) / 0.38 : 0);
+    for (let v = -Math.ceil(top); v <= bot; v++) {
       const l = v < 0 ? -v / top : -v / bot;
       img.set(x0 + u, cy + v, Wt[l > 0.55 ? 3 : l > 0.1 ? 2 : l > -0.5 ? 1 : 0] as Rgb);
     }
   }
-  // Rugas da testa e cicatrizes.
-  for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) img.set(x0 + len - 11 + i, y - 6 + k * 2 + lift, Wt[1] as Rgb);
-  for (let k = 0; k < 7; k++) { const sx = x0 + 10 + h3(k, 1, 71) * 40, sy = y - 3 + h3(k, 2, 71) * 5; for (let i = 0; i < 4; i++) img.set(sx + i, sy + (i % 2), hex('#8a8f92')); }
-  // Arpões velhos: hastes curtas e inclinadas, cravadas, com a corda pendendo.
-  for (const [hx, hy] of [[x0 + 22, y - 9], [x0 + 36, y - 8]] as const) { for (let i = 0; i < 4; i++) img.set(hx - i * 0.7, hy - i, hex('#6e5434')); img.set(hx + 1, hy + 1, hex('#5a5a5a')); for (let i = 0; i < 4; i++) img.set(hx - 3 - i, hy - 2 + i * 0.6, hex('#a89870')); }
-  img.set(x0 + len - 7, y - 1 + lift, hex('#101418'));
-  if (p.attack) for (let i = 0; i < 12; i++) { img.set(x0 + len - 14 + i, y + 4, hex('#2a0e10')); if (i % 2) img.set(x0 + len - 14 + i, y + 3, FOAM); }
-  // Esguicho no parado (inclinado para a frente, como o do cachalote).
-  if (f0(p)) for (let k = 0; k < 9; k++) img.set(x0 + len - 4 + k * 0.4, y - 10 - k, k > 5 ? FOAM2 : FOAM);
+  // Rugas da testa, cicatrizes, olho pequeno atrás da boca e a mandíbula estreita (linha escura embaixo da cabeça).
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 5; i++) img.set(x0 + len - 12 + i, y - 6 + k * 2 + lift, Wt[1] as Rgb);
+  for (let k = 0; k < 6; k++) { const sx = x0 + 8 + h3(k, 1, 71) * 36, sy = y - 3 + h3(k, 2, 71) * 2; for (let i = 0; i < 4; i++) img.set(sx + i, sy + (i % 2), hex('#8a8f92')); }
+  img.set(x0 + len - 18, y + lift * 0.3, hex('#101418'));
+  const jawOpen = p.attack ? 3 : 0;
+  for (let i = 0; i < 18; i++) img.set(x0 + len - 20 + i, y + 2 + jawOpen * (i / 18) + lift * 0.5, hex('#5a646a'));
+  if (p.attack) for (let i = 2; i < 18; i += 2) img.set(x0 + len - 20 + i, y + 1 + lift * 0.5, FOAM);
+  // Arpões: curtos, tortos, cravados no dorso, com a corda pendurada.
+  for (const [hx, hy, bend] of [[x0 + 20, y - 5, 1], [x0 + 30, y - 8, -1], [x0 + 40, y - 6, 1]] as const) {
+    for (let i = 0; i < 5; i++) img.set(hx - i * 0.5 + (i > 2 ? bend : 0), hy - i, hex('#5e4a30'));
+    for (let i = 0; i < 6; i++) img.set(hx - 2 - i * 0.5, hy - 3 + i, hex('#b0a078'));
+  }
+  if (f0(p)) for (let k = 0; k < 9; k++) img.set(x0 + len - 3 + k * 0.4, y - 10 - k, k > 5 ? FOAM2 : FOAM);
   const ty = y + (p.power ? -8 : p.walk ? [2, 0, -2, 0][p.k] as number : 0);
   limb(img, [[x0, y], [x0 - 8, ty]], 3, 1.6, Wt);
-  for (const s of [-1, 1]) limb(img, [[x0 - 8, ty], [x0 - 14, ty + s * 7]], 2, 0.8, Wt);
+  for (const s of [-1, 1]) limb(img, [[x0 - 8, ty], [x0 - 14, ty + s * 6]], 2, 0.8, Wt);
   if (p.power) for (let k = 0; k < 20; k++) img.set(x0 - 18 + h3(k, 1, 73) * 16, ty - 4 - h3(k, 2, 73) * 10, k % 2 ? FOAM : FOAM2);
-  waterline(img, y + 3, x0 - 16, x0 + len + 2, p.k);
+  // Linha d'água na altura do meio: a barriga e os flancos ficam debaixo.
+  waterline(img, y - 1, x0 - 16, x0 + len + 2, p.k);
   if (p.gone) vanish(img, 0.55, WATER);
   return finish(img, x0 + len / 2, img.h - 1, '#3a4248');
 }

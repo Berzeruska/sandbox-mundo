@@ -402,10 +402,11 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   // Míticos (fase 2): a cidade de pedra das Coisas Antigas (blocos enormes, juntas escuras, alguns caídos), o descampado cinza da Cor
   // (chão sem cor, quebradiço) e os rastros da cria de Yog-Sothoth (covas ovais enormes, em fila).
   if (state === CellState.Ruin) {
-    const row = Math.floor(az / 9), bx = ax + (h3(row, 1, 701) * 14 | 0), col = Math.floor(bx / 14), u = bx - col * 14, v = az - row * 9;
-    const gone = h3(col, row, 703) < 0.18;
-    list = gone ? list : u === 0 || v === 0 ? RUIN_JOINT : u === 1 || v === 1 ? RUIN_LIT : v === 8 || u === 13 ? [RUIN[0] as Rgb] : RUIN;
-    out.biome = NO_DECO;
+    // Blocos ciclópicos desiguais: fileiras de altura variada, blocos de largura variada, uns caídos (chão aparece) e uns mais altos (claros).
+    const row = Math.floor(az / 11), rh = 8 + Math.floor(h3(row, 3, 701) * 6), v = az - row * 11;
+    const off = h3(row, 1, 701) * 20, bx = ax + off, w = 12 + Math.floor(h3(row, 5, 701) * 10), col = Math.floor(bx / w), u = bx - col * w;
+    const gone = h3(col, row, 703) < 0.3 || v >= rh, tall = h3(col, row, 705) < 0.35;
+    if (!gone) { list = u === 0 || v === 0 ? RUIN_JOINT : (u === 1 || v === 1) && tall ? RUIN_LIT : v === rh - 1 || u === w - 1 ? [RUIN[0] as Rgb] : tall ? RUIN.slice(2) : RUIN.slice(0, 3); out.biome = NO_DECO; }
   } else if (state === CellState.Blight) {
     list = vnoise(ax * 0.08, az * 0.08, 705) + (h3(ax >> 1, az >> 1, 707) - 0.5) * 0.3 > 0.25 ? BLIGHT_DARK : BLIGHT; out.biome = NO_DECO;
   } else if (state === CellState.Tracks) {
