@@ -1,12 +1,25 @@
 # Estado atual do projeto
 
-Atualizado em: **2026-12-31**, branch `marco-7` (saiu da tag `marco-6-pronto`). **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
+Atualizado em: **2026-12-31**, branch `marco-8` (saiu da tag `marco-7-pronto`). **Modo contínuo terminado: M3 → M8 prontos, esperando o teste do usuário.** **M2 no `main` com a tag `v2.0`. M3 com o PR aberto e sem merge.**
 Jogo: **https://berzeruska.github.io/sandbox-mundo/** · Prévia: **https://berzeruska.github.io/sandbox-mundo/previa/atual/**
 
 ## MODO CONTÍNUO (ordem final do usuário, 2026-12-30): `docs/ORDEM-FINAL.md`
 Passar por tudo (Fase 1 visual → Lovecraft → M4 → M5 → M6 → M7 → M8) sem esperar aceite. Decisões em **`docs/revisao-final.md`**.
 Ferramentas: `scripts/pixel/bichos.ts` (folha dos bichos), `scripts/firefox/shots.mjs` (capturas; aceita `cell` fixo e `pre`),
 `scripts/firefox/burst.mjs` (explosão em sequência). Compositor sem tela e `vite --port 5199` precisam estar de pé (LEIAME de `scripts/firefox`).
+
+### Fase 7, M8 acabamento — pronto (tag `marco-8-pronto`, prévia `/previa/marco-8/`) — `docs/M8-especificacao.md`
+- [x] Modo econômico (`src/render/eco.ts`); lua e sol (`src/render/sky.ts`).
+- [x] Som sintetizado (`src/audio/sound.ts`, botão "Som" no menu Mundo).
+- [x] Noite e estações de perto (`src/pixel/seasons.ts` e o ajuste `grade` em `src/pixel/renderer.ts`; botão "Noite e estações").
+  Revisor: passou na rodada 2.
+- [x] B5 degrau do terremoto (`faultStep` em `src/world/disasters/quake-damage.ts`); B8 toques no ano e no selo, avisos embaixo da etiqueta.
+- [x] Formas do relevo de perto (`FORMATION` em `src/pixel/fields.ts`, desenhos em `src/pixel/plants.ts`). Revisor: passou na rodada 3.
+- [x] Pequenas: topo da fumaça mais claro, outono menos vivo.
+- [x] Medição `docs/medicao-m8.txt` (2ª rodada toda na meta: nenhum quadro > 50 ms, GPU pior 7,9 ms, recomposição ≤ 938 ms, ~114 MB);
+  `docs/teste-1000-anos.txt` (3 sementes, nenhuma extinção); `docs/comparacao-desempenho.md`.
+- **Entrega final** (resumo, o que não ficou bom, decisões, testes, lista, prévia e PR): topo de `docs/revisao-final.md`.
+- Pendente (do usuário): testar pela `docs/lista-de-teste.md` e decidir os merges (M3 → M8) no `main`.
 
 ### Fase 6, M7 tecnologia militar — pronto (tag `marco-7-pronto`, prévia `/previa/marco-7/`) — `docs/M7-especificacao.md`
 - [x] Épocas por país (`src/world/tech.ts`, números em `src/data/tech.ts`, faixas em `docs/calibrar.md`): pesquisa e recurso estratégico

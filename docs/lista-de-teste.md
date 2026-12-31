@@ -3,6 +3,32 @@
 Prévia mais recente: https://berzeruska.github.io/sandbox-mundo/previa/atual/ — cada marco também em `/previa/marco-N/`.
 Cada item: o que fazer · o que deve aparecer · o que é defeito.
 
+## Ordem sugerida
+Comece pelo M8 (o mais novo, que já tem tudo dos anteriores) e desça até o M4. Em cada marco, o último item é o "Medir desempenho".
+
+## M8 — acabamento (`/previa/marco-8/`)
+1. **Som.** Abra o jogo e toque uma vez na tela. Chegue perto de uma mata e de uma guerra; jogue um meteoro e um raio. · Vento baixo de
+   perto; estalo do fogo; tiros e ronco de tanque perto de uma batalha; estrondo no impacto e trovão no raio; mais baixo longe do centro.
+   Menu Mundo → "Som" desliga e liga. · Defeito: nenhum som depois do toque, som que não para, ou estalo alto e chato.
+2. **Noite.** Fique uns 4 minutos de perto numa aldeia. · Em algum momento tudo fica azul-escuro aos poucos, com as janelas e a fogueira
+   acesas; depois amanhece. · Defeito: escuro de uma vez, tela preta, janelas apagadas.
+3. **Outono e inverno.** Aldeia longe do equador (mais de 40°), tempo 5×, de perto, por um ano. · Set–nov (no norte): copas laranja e
+   marrons; dez–fev: chão, campos e copas brancos de neve e o rio azul-petróleo; perto do equador nada muda. No sul, ao contrário. Menu
+   Mundo → "Noite e estações" desliga tudo. · Defeito: neve no equador, neve no verão, cor piscando.
+4. **Lua e sol.** De longe, olhe o espaço. · O sol amarelo com raios num canto; a lua cinza dando a volta no globo e sumindo atrás dele.
+   · Defeito: lua na frente do globo quando devia estar atrás.
+5. **Modo econômico.** Pause e não toque em nada por uns 5 s, de perto. · O fogo e a fumaça continuam, mais devagar; ao tocar, volta ao
+   normal. · Defeito: a tela congela de vez.
+6. **Toques no ano e na velocidade.** Toque no ano (canto de cima). · Pausa; outro toque volta. Toque no selo laranja ao lado: 1× → 2× →
+   5× → 20× → Máx → 1×. · Defeito: nada acontece, ou o toque passa para o mapa.
+7. **Avisos.** Jogue um desastre grande. · O aviso aparece embaixo da etiqueta "PRÉVIA", o mais novo em cima; tocar leva até lá.
+8. **Degrau do terremoto.** Terremoto de força 9 ou mais numa fronteira de placa. · Um lado da fenda fica mais alto e o outro mais baixo,
+   e continua assim depois de as placas andarem. Abaixo de 8, sem degrau. · Defeito: paredão reto enorme, ou o degrau sumindo.
+9. **Formas do relevo.** De perto num deserto, estepe ou cerrado (procure "campos" delas; a maior parte não tem), e onde há calcário (menu
+   Jazidas). · Mesas e morros de paredão em camadas com o topo plano, pilares finos, dolinas como funis verdes; o bicho de trás some atrás
+   da mesa. · Defeito: forma no meio da água ou da aldeia, mesas grudadas, bicho por cima da mesa.
+10. **Medir desempenho** (menu Config). · As metas de sempre. · Defeito: alguma acima da meta.
+
 ## M7 — tecnologia militar (`/previa/marco-7/`)
 1. **Épocas.** Mundo novo, tempo Máx, uns 500–1300 anos. Crônica, tipo "época militar". · "… entrou na época pólvora / industrial /
    mecanizada / aérea"; cada país no seu tempo, os sem recurso (nem parceiro de troca) ficam atrás. · Defeito: todos juntos no mesmo

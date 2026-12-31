@@ -2,6 +2,18 @@
 
 ## [Não lançado]
 
+## [8.0] — aguardando a aprovação do usuário — Marco 8: acabamento (branch `marco-8`, tag `marco-8-pronto`)
+- **Som** sintetizado no navegador (sem arquivo nem pacote): vento de perto, fogo, tiros e tanques na guerra, estrondo de impacto, bomba,
+  vulcão e terremoto, trovão; mais alto perto do centro da tela; botão "Som" no menu Mundo; toca depois do primeiro toque.
+- **Noite e estações de perto:** outono (copas laranja e marrons) e inverno com neve pelo mês do jogo e pela latitude; noite num ciclo de
+  4 minutos com as janelas e o fogo acesos; botão "Noite e estações".
+- **Lua e sol** no espaço em volta do globo; **modo econômico** (parado, a vista de perto desenha 12 quadros por segundo).
+- **Degrau do terremoto** (M ≥ 8: um lado da falha sobe e o outro desce, para sempre). **Toques:** no ano pausa e volta, no selo troca a
+  velocidade; avisos embaixo da etiqueta.
+- **Formas do relevo de perto:** pilares de arenito, morros testemunho e mesas nos desertos, estepes e cerrados; dolinas no calcário.
+- Pequenos: topo da fumaça mais claro, outono menos vivo.
+- Medição: `docs/medicao-m8.txt`; teste de 1000 anos: `docs/teste-1000-anos.txt`; comparação: `docs/comparacao-desempenho.md`.
+
 ## [7.0] — aguardando a aprovação do usuário — Marco 7: tecnologia militar (branch `marco-7`, tag `marco-7-pronto`)
 - **Épocas militares por país:** antiga → pólvora → industrial → mecanizada → aérea → atômica, pela pesquisa (gente × inovação ×
   intelecto) e por um recurso estratégico (enxofre/nitrato/ferro, carvão/ferro, petróleo, petróleo + bauxita/cobre, urânio), no território

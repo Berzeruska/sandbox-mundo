@@ -26,3 +26,9 @@ mudar o mundo gerado é grande demais para o modo contínuo), cavernas por dentr
 ## Pronto quando
 Cada tarefa com teste da lógica pura, revisor visual nas visuais, `npm run check`, medição na meta, prévia `/previa/marco-8/`, tag
 `marco-8-pronto`; no fim, o teste de 1000 anos e a comparação de desempenho de todos os marcos.
+
+## Situação (2026-12-31)
+1. [x] Modo econômico. 2. [x] Lua e sol. 3. [x] Som (botão no menu **Mundo**, junto de Nuvens; **sem controle de volume**: o volume
+fica no `SOUND.master`, `docs/calibrar.md`). 4. [x] Noite e estações (botão no menu Mundo). 5. [x] B5 e B8 (B8 sem a fileira de
+velocidades, o arrastar e o toque longo). 6. [x] Formas do relevo. 7. [~] Menores: fumaça e outono feitos; os outros em "não ficou bom"
+(`docs/revisao-final.md`, entrega final, item 2).

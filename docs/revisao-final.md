@@ -4,6 +4,57 @@ Ordem do usuário de 2026-12-30 (`docs/ORDEM-FINAL.md`): o Claude Code decide o 
 (a) vídeos do usuário, (b) `docs/`, (c) mundo real, (d) o mais simples de desfazer. Cada entrada: **o que ficou**,
 **alternativa** e **motivo**. As que mais mudam o jogo estão marcadas com ★.
 
+## Entrega final (itens da ordem final)
+
+### 1. Resumo por marco
+- **Fase 1 / M3 (visual):** a vista de perto em pixel art no estilo dos vídeos (chão, rios, relevo, plantas, bichos, mar), a passagem
+  globo ↔ perto, meteoro e crateras; os míticos (Fase 2, `docs/M3-miticos.md`). Tag/PR do M3 aberto.
+- **M4 — humanos e economia:** bandos nômades → fogo → aldeia → lavoura → chefia e país; caça, pesca, coleta, rebanho, fome, doença;
+  desmatamento; jazidas escondidas que o povo revela; trilhas de troca; os povos andam com as placas.
+- **M5 — política e mente:** regimes da chefia ao estado moderno, golpe, revolução e reforma; nomes por tradição; a Crônica (painel com
+  busca); genética de população com a cor das pessoas.
+- **M6 — guerra:** tensão, exércitos com general e doutrina, marcha, batalha, cerco e conquista, trincheira, crateras de artilharia, paz.
+- **M7 — tecnologia militar:** épocas por pesquisa e recurso estratégico (também importado), pólvora, tanques, aviões que bombardeiam,
+  dissuasão atômica, aquecimento pelo carbono, reconstrução.
+- **M8 — acabamento:** som sintetizado, noite e estações de perto, lua e sol, modo econômico, degrau do terremoto (B5), toques no ano e na
+  velocidade (B8), formas do relevo de perto (pilares, morros testemunho, mesas, dolinas).
+
+### 2. O que não ficou bom ou não foi feito
+- **Não ficou bom (revisor, 6 rodadas):** a tempestade de areia (o corpo ainda lê como nuvem parada); a fenda do terremoto sem a última
+  revisão; a divisa de bioma que cai na aresta entre duas faces do cubo continua reta.
+- **Pequenas dos revisores, deixadas:** torre do tanque achatada, contorno grosso do avião, sem halo quente em volta do fogo à noite,
+  madeira saturada no inverno, beira reta do queimado contra a aldeia, pilar às vezes colado na parede de uma mesa.
+- **Não feito:** usinas desenhadas (represa, vento, sol: a energia é só a queima de carvão e petróleo); no B8, a fileira de velocidades
+  sempre à mostra, arrastar no ano e o toque longo; B7 (ponto quente), formato dos continentes e ilhas, cavernas por dentro; o timbre do
+  som não foi ouvido por mim (só medi que sai sinal); o controle de volume do som no menu (o volume está no `SOUND.master`).
+- **Fora de escopo (ordem):** multiplayer, publicação em loja, câmera em primeira pessoa.
+
+### 3. As decisões que mais mudam o jogo
+1. Povos, países e política **por povoado e por país**, não por pessoa (M4/M5): é o que deixa o mundo inteiro rodar a 60 fps.
+2. **Começo com 6 bandos sem fogo**, e o fogo só de incêndio perto (a "Piromania"): ninguém assenta sem ele.
+3. **A guerra tem custo** (gente, comida, mortos que não voltam; paz por moral baixa ou guerra longa) e a **conquista passa do teto de
+   10 aldeias** (impérios crescem na guerra).
+4. **Época militar pede recurso**, que pode vir de **parceiro de troca**; o que falta vira **objetivo de guerra**; dois atômicos **não
+   brigam** (a bomba não é usada).
+5. **Aquecimento pelo carbono** até +2,5 °C, somado ao clima de verdade (o gelo recua).
+6. **Noite num ciclo de 4 minutos de tempo real** e estações pelo mês do jogo: só cor, sem mudar a simulação.
+7. **Degrau do terremoto** só na placa do epicentro (do outro lado o motor das placas o desfazia).
+8. ★ A cratera do meteoro não vira lago de perto; ★ a cor do bioma no globo é a média do chão de perto (Fase 1).
+
+### 4. Teste de 1000 anos e desempenho
+- `docs/teste-1000-anos.txt`: o jogo inteiro por 1000 anos em 3 sementes. **Nenhuma espécie extinta (26 de 26 nas três)**; a gente cresce
+  e assenta (terra: 230 povos, 47 mil pessoas, 20 países; mundo: 156 / 31 mil / 13; 7: 189 / 37 mil / 16); as eras andam (até a mecanizada
+  na "terra") e o aquecimento fica entre 0,3 e 1,0 °C. O mundo não para.
+- `docs/comparacao-desempenho.md`: M3 → M8 lado a lado. M8: 60 fps em todos os cenários, nenhum quadro > 50 ms, GPU pior 7,9 ms,
+  recomposição pior 938 ms, ~114 MB. A recomposição é o número mais perto do teto.
+
+### 5. Lista de teste
+`docs/lista-de-teste.md`, em ordem (M8 primeiro, depois M7 → M4): o que fazer, o que deve aparecer, o que é defeito.
+
+### 6. Prévia e PR
+Prévia: https://berzeruska.github.io/sandbox-mundo/previa/atual/ (o M8 também em `/previa/marco-8/`). PR do `marco-8` para o `main`,
+aberto e sem merge (o `main` só recebe depois do teste do usuário).
+
 ## Vídeos (mapa por conteúdo; os nomes mudaram)
 Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe):
 | Nome da ordem | Arquivo hoje | Conteúdo |

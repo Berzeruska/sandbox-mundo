@@ -1,0 +1,43 @@
+Teste de 1000 anos do jogo inteiro (SimulationCore: placas, clima, desastres no padrão, bichos, povos, política, guerra e tecnologia), N = 128, 20×. Gerado em 2026-12-31 com o código do marco-8 (scratchpad thousand.ts). Critério da ordem final: nenhuma extinção em massa e o mundo não para.
+
+== semente terra
+ano    0 · terra 30.1% · espécies vivas 26/26 · povos 6 · gente 180 · países 0 · eras {} · aquecimento 0.00 °C
+ano  100 · terra 30.1% · espécies vivas 26/26 · povos 19 · gente 718 · países 0 · eras {} · aquecimento 0.00 °C
+ano  200 · terra 30.2% · espécies vivas 26/26 · povos 43 · gente 2564 · países 0 · eras {} · aquecimento 0.00 °C
+ano  300 · terra 30.2% · espécies vivas 26/26 · povos 92 · gente 9015 · países 3 · eras {"0":3} · aquecimento 0.00 °C
+ano  400 · terra 30.2% · espécies vivas 26/26 · povos 126 · gente 19026 · países 8 · eras {"0":8} · aquecimento 0.00 °C
+ano  500 · terra 30.2% · espécies vivas 26/26 · povos 134 · gente 23573 · países 12 · eras {"0":11,"1":1} · aquecimento 0.00 °C
+ano  600 · terra 30.6% · espécies vivas 26/26 · povos 188 · gente 27081 · países 12 · eras {"0":6,"1":6} · aquecimento 0.00 °C
+ano  700 · terra 30.7% · espécies vivas 26/26 · povos 227 · gente 42414 · países 18 · eras {"0":10,"1":8} · aquecimento 0.00 °C
+ano  800 · terra 30.7% · espécies vivas 26/26 · povos 229 · gente 47024 · países 20 · eras {"0":8,"1":8,"2":4} · aquecimento 0.12 °C
+ano  900 · terra 30.7% · espécies vivas 26/26 · povos 229 · gente 45693 · países 20 · eras {"0":6,"1":8,"2":6} · aquecimento 0.45 °C
+ano 1000 · terra 30.7% · espécies vivas 26/26 · povos 230 · gente 47507 · países 20 · eras {"0":3,"1":7,"2":8,"3":2} · aquecimento 1.00 °C
+extintas nenhuma
+
+== semente mundo
+ano    0 · terra 30.1% · espécies vivas 26/26 · povos 5 · gente 150 · países 0 · eras {} · aquecimento 0.00 °C
+ano  100 · terra 30.2% · espécies vivas 26/26 · povos 12 · gente 734 · países 0 · eras {} · aquecimento 0.00 °C
+ano  200 · terra 30.2% · espécies vivas 26/26 · povos 39 · gente 2915 · países 1 · eras {"0":1} · aquecimento 0.00 °C
+ano  300 · terra 30.3% · espécies vivas 26/26 · povos 69 · gente 8194 · países 4 · eras {"0":4} · aquecimento 0.00 °C
+ano  400 · terra 30.4% · espécies vivas 26/26 · povos 91 · gente 13741 · países 7 · eras {"0":7} · aquecimento 0.00 °C
+ano  500 · terra 30.4% · espécies vivas 26/26 · povos 94 · gente 15582 · países 7 · eras {"0":7} · aquecimento 0.00 °C
+ano  600 · terra 30.4% · espécies vivas 26/26 · povos 95 · gente 16160 · países 7 · eras {"0":4,"1":3} · aquecimento 0.00 °C
+ano  700 · terra 31.2% · espécies vivas 26/26 · povos 143 · gente 25457 · países 10 · eras {"0":7,"1":3} · aquecimento 0.00 °C
+ano  800 · terra 31.2% · espécies vivas 26/26 · povos 155 · gente 30158 · países 12 · eras {"0":9,"1":1,"2":2} · aquecimento 0.04 °C
+ano  900 · terra 31.3% · espécies vivas 26/26 · povos 156 · gente 29793 · países 13 · eras {"0":9,"1":2,"2":2} · aquecimento 0.15 °C
+ano 1000 · terra 31.3% · espécies vivas 26/26 · povos 156 · gente 31024 · países 13 · eras {"0":9,"1":1,"2":3} · aquecimento 0.29 °C
+extintas nenhuma
+
+== semente 7
+ano    0 · terra 30.1% · espécies vivas 26/26 · povos 6 · gente 180 · países 0 · eras {} · aquecimento 0.00 °C
+ano  100 · terra 30.2% · espécies vivas 26/26 · povos 17 · gente 720 · países 0 · eras {} · aquecimento 0.00 °C
+ano  200 · terra 30.2% · espécies vivas 26/26 · povos 44 · gente 3014 · países 0 · eras {} · aquecimento 0.00 °C
+ano  300 · terra 30.3% · espécies vivas 26/26 · povos 98 · gente 11614 · países 5 · eras {"0":5} · aquecimento 0.00 °C
+ano  400 · terra 30.3% · espécies vivas 26/26 · povos 114 · gente 17958 · países 7 · eras {"0":7} · aquecimento 0.00 °C
+ano  500 · terra 30.3% · espécies vivas 26/26 · povos 114 · gente 18781 · países 9 · eras {"0":8,"1":1} · aquecimento 0.00 °C
+ano  600 · terra 30.8% · espécies vivas 26/26 · povos 132 · gente 17397 · países 10 · eras {"0":7,"1":3} · aquecimento 0.00 °C
+ano  700 · terra 30.8% · espécies vivas 26/26 · povos 167 · gente 27572 · países 10 · eras {"0":6,"1":3,"2":1} · aquecimento 0.01 °C
+ano  800 · terra 30.8% · espécies vivas 26/26 · povos 185 · gente 34030 · países 15 · eras {"0":10,"1":4,"2":1} · aquecimento 0.07 °C
+ano  900 · terra 30.9% · espécies vivas 26/26 · povos 188 · gente 36002 · países 16 · eras {"0":10,"1":4,"2":2} · aquecimento 0.14 °C
+ano 1000 · terra 31.0% · espécies vivas 26/26 · povos 189 · gente 36571 · países 16 · eras {"0":9,"1":3,"2":4} · aquecimento 0.28 °C
+extintas nenhuma
