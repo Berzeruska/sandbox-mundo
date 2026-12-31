@@ -16,11 +16,11 @@ Tudo com revisor separado (captura do jogo × quadro do vídeo), até 6 rodadas;
   furacão em espiral, tsunami como parede, poeira do terremoto, fenda fina. **Não ficou bom (6 rodadas):** tempestade de areia (corpo ainda
   lê como nuvem parada) e a fenda (melhorou depois da 6ª rodada, sem nova revisão).
 
-### Fase 2, míticos (último bloco do M3) — em andamento — `docs/M3-miticos.md`
+### Fase 2, míticos (último bloco do M3) — feita (2026-12-31) — `docs/M3-miticos.md`
 - [x] 12 míticos com 10 quadros em pixel (`src/pixel/mythic-art.ts`), no cartão Vida, desenhados de perto com andar, atacar, poder e sumir.
 - [x] Poderes na ecologia (`stepMythics`; números em `src/data/mythics.ts`), marcas no chão (ruína, descampado cinza, rastros), 11 testes.
-- [ ] Revisor visual dos míticos (rodada 1 em andamento).
-- [ ] Prévia, tag `marco-3-pronto`; depois `marco-4` a partir dela.
+- [x] Revisor visual dos míticos: 4 rodadas, os 12 sem diferença grosseira (tabela em `docs/revisao-final.md`).
+- [x] Prévia `/previa/marco-3/`, tag `marco-3-pronto`; o `marco-4` sai dela.
 
 ## Bloco "pixel 2D" (decisão do usuário, 2026-12-30): **T1 a T6 e T8 feitas; a T7 espera o usuário validar a folha da T3**
 O 3D de perto acabou: do chão até o globo o jogo passa a ser pixel 2D, com a aparência dos vídeos de referência do usuário

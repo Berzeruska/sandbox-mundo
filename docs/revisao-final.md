@@ -155,6 +155,10 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Cenas + mar | 4 | diferenças grosseiras | neve no lago; dunas em terraço; onda em dois retângulos; fenda em bolsões; bichos do mar sem contorno, rabo em martelo |
 | Cenas + mar | 5 | **serra, dunas e mar sem diferença grosseira**; areia, tsunami e terremoto grosseiros | areia sem direção; onda com pontas retas e crista em serra; fenda com poças e buraco de 250 px |
 | Areia, tsunami, terremoto, penhasco | 6 | **tsunami e penhasco sem diferença grosseira**; areia e terremoto grosseiros | areia: tufos redondos sem estrias de vento; fenda: degraus de 90° e laços. Depois da rodada 6 a fenda virou árvore sem laços, ligada pelas diagonais (sem nova revisão) |
+| Míticos | 1 | **dragão, Nyarlathotep, Azathoth sem diferença grosseira**; os outros 9 grosseiros | kraken domo sem braços; baleia submarino; Cthulhu asas enormes; Dagon boneco de neve; Shoggoth pedra; Coisas Antigas cactos; Mi-Go lula; Cor confete; Yog balões |
+| Míticos | 2 | **+ Cthulhu, Shoggoth, Cor, Yog-Sothoth** | kraken caranguejo; baleia cápsula com mastro; Abissais jarros; Coisas Antigas cactos e bloco cinza; Mi-Go camarão de guarda-chuva |
+| Míticos | 3 | **+ kraken, Mi-Go** | baleia fora d'água com gargalo; Abissais 80% fora d'água, sem mãos; Coisas Antigas ainda cacto, ruína em grade |
+| Míticos | 4 | **todos os 12 sem diferença grosseira** | (menores: cabeça da baleia reta; fundo submerso dos Abissais em bulbos; corpo das Coisas Antigas em fuso, cristas horizontais) |
 
 **Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
 do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).
