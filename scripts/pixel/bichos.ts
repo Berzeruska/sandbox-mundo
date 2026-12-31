@@ -5,8 +5,9 @@ import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { BEAST_FRAMES, beastFrame as landFrame, BEAST_IDS as LAND_IDS } from '../../src/pixel/beasts';
 import { hasSea, seaFrame } from '../../src/pixel/sea-art';
-const BEAST_IDS = [...LAND_IDS, 'cardume', 'baleia', 'cachalote', 'tubarao', 'lula', 'lulaGigante'];
-const beastFrame = (id: string, f: (typeof BEAST_FRAMES)[number], baby: boolean) => (hasSea(id) ? seaFrame(id, f, baby) : landFrame(id, f, baby));
+import { hasMythic, mythicFrame } from '../../src/pixel/mythic-art';
+const BEAST_IDS = [...LAND_IDS, 'cardume', 'baleia', 'cachalote', 'tubarao', 'lula', 'lulaGigante', 'dragao', 'kraken', 'baleiaBranca', 'cthulhu', 'dagon', 'shoggoth', 'coisasAntigas', 'migo', 'cor', 'nyarlathotep', 'yogSothoth', 'azathoth'];
+const beastFrame = (id: string, f: (typeof BEAST_FRAMES)[number], baby: boolean) => (hasMythic(id) ? mythicFrame(id, f) : hasSea(id) ? seaFrame(id, f, baby) : landFrame(id, f, baby));
 import type { Img } from '../../src/pixel/raster';
 
 const out = process.argv[2] ?? 'bichos.png', K = Number(process.argv[3] ?? 6);

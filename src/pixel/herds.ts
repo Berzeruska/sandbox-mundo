@@ -33,7 +33,21 @@ export function shockOutcome(d: number, power: number): 'die' | 'flee' | null {
 const GRID = 33;
 const SPEED: Partial<Record<string, number>> = { elefante: 0.7, lebre: 1.1, jacare: 0.35, urso: 0.55, aguia: 2.4 };
 const GRAZERS = new Set(['rena', 'lebre', 'cervo', 'alce', 'bisao', 'antilope', 'zebra', 'elefante', 'capivara', 'camelo', 'cabra', 'javali', 'macaco', 'urso']);
-const SWIM = new Set(['cardume', 'baleia', 'cachalote', 'tubarao', 'lula', 'lulaGigante', 'kraken', 'baleiaBranca']);
+const SWIM = new Set(['cardume', 'baleia', 'cachalote', 'tubarao', 'lula', 'lulaGigante', 'kraken', 'baleiaBranca', 'cthulhu', 'dagon']);
+/** Mítico na tela: anda até o lugar novo que a simulação deu, de vez em quando ataca ou usa o poder, e some devagar quando deus tira. */
+interface MythicShown { id: number; species: number; x: number; z: number; tx: number; tz: number; face: number; phase: number; seen: number; gone: number }
+/** Quanto tempo (s) dura sumir, e de quanto em quanto tempo vem o ataque e o poder (com duração). */
+export const MYTHIC_VANISH = 3, MYTHIC_ATTACK: readonly [number, number] = [9, 1.1], MYTHIC_POWER: readonly [number, number] = [15, 1.8];
+
+/** Quadro do mítico pelo tempo (função pura, para o teste): sumindo, poder, ataque, andando ou parado. */
+export function mythicFrameAt(t: number, walking: boolean, phase: number, gone: boolean, seed: number): number {
+  if (gone) return FRAME.dead;
+  const pa = (t + seed * 3.1) % MYTHIC_POWER[0], at = (t + seed * 5.3) % MYTHIC_ATTACK[0];
+  if (pa < MYTHIC_POWER[1]) return FRAME.eat;
+  if (!walking && at < MYTHIC_ATTACK[1]) return FRAME.attack;
+  if (walking) return FRAME.walk1 + (Math.floor(((phase / (2 * Math.PI)) % 1 + 1) % 1 * 4) % 4);
+  return FRAME.idle;
+}
 export const BODY_SECONDS = 26, FADE_SECONDS = 4, GROW_SECONDS = 8;
 const SYNC_SECONDS = 1.4, MAX_LAND = 18, MAX_SEA = 5, SCHOOL = 9;
 const SIZE_TRAIT = 0, SPEED_TRAIT = 3, TRAIT_COUNT = 5;
@@ -67,6 +81,7 @@ export class PixelHerds {
   private lifeBlocks = 0;
   private traits: Float32Array = new Float32Array(0);
   mythics: MythicView[] = [];
+  private shown = new Map<number, MythicShown>();
   readonly sprites: SpriteList = { data: new Float32Array(SPRITE_FLOATS * 1024), count: 0 };
   readonly shadows: SpriteList = { data: new Float32Array(SPRITE_FLOATS * 1024), count: 0 };
   private p = { x: 0, y: 0 };
@@ -189,6 +204,36 @@ export class PixelHerds {
     list.count++;
   }
 
+  /** Os míticos que deus pôs: andam (devagar, pesados) até onde a ecologia os levou; ao ser tirados, somem no lugar. */
+  private drawMythics(clock: number, dt: number, cam: ViewCamera): void {
+    const live = new Set<number>();
+    for (const m of this.mythics) {
+      live.add(m.id);
+      let v = this.shown.get(m.id);
+      if (!v) { v = { id: m.id, species: m.species, x: m.x, z: m.z, tx: m.x, tz: m.z, face: 1, phase: 0, seen: clock, gone: -1 }; this.shown.set(m.id, v); }
+      v.tx = m.x; v.tz = m.z; v.gone = -1;
+    }
+    const F = cam.frame(), s = F.s;
+    for (const v of this.shown.values()) {
+      if (!live.has(v.id) && v.gone < 0) v.gone = clock;
+      if (v.gone >= 0 && clock - v.gone > MYTHIC_VANISH) { this.shown.delete(v.id); continue; }
+      const dx = v.tx - v.x, dz = v.tz - v.z, d = Math.hypot(dx, dz), walking = v.gone < 0 && d > 0.3;
+      // Longe demais (a câmera pulou ou o ano andou muito): aparece direto lá.
+      if (d > 40) { v.x = v.tx; v.z = v.tz; }
+      else if (walking && dt > 0) { const step = Math.min(d, dt * 1.4); v.x += (dx / d) * step; v.z += (dz / d) * step; v.phase += dt * 4; }
+      cam.chartToScreen(v.x, v.z, this.p);
+      const sx = Math.round(this.p.x), sy = Math.round(this.p.y);
+      if (sx < -200 || sy < -200 || sx > cam.width + 200 || sy > cam.height + 200) continue;
+      if (walking) { cam.chartToScreen(v.x + dx / Math.max(d, 1e-3), v.z + dz / Math.max(d, 1e-3), this.p); if (Math.abs(this.p.x - sx) > 0.5) v.face = this.p.x > sx ? 1 : -1; }
+      const frame = mythicFrameAt(clock - v.seen, walking, v.phase, v.gone >= 0, v.id);
+      const r = this.rects[animalSprite(v.species, frame, false)] as AtlasRect;
+      const fade = v.gone >= 0 ? Math.max(0, 1 - (clock - v.gone) / MYTHIC_VANISH) : Math.min(1, (clock - v.seen) / 1.5);
+      const name = (SPECIES[v.species] as SpeciesInfo).id;
+      if (!SWIM.has(name) && name !== 'cor' && name !== 'azathoth') this.push(this.shadows, sx + Math.round(s), sy, this.rects[BAR] as AtlasRect, false, fade, Math.max(2, r.w - 6), 1, r.ax - 3, 0);
+      this.push(this.sprites, sx, sy - (name === 'migo' || name === 'yogSothoth' ? 14 * s : 0), r, v.face < 0, fade);
+    }
+  }
+
   update(time: number, paused: boolean, cam: ViewCamera, wind: readonly [number, number, number]): void {
     const dt = paused ? 0 : Math.min(0.1, Math.max(0, time - this.last));
     if (paused) this.frozenFor += Math.max(0, time - this.last);
@@ -282,6 +327,7 @@ export class PixelHerds {
       }
       if (removed) h.members = h.members.filter((m) => m.died !== -1);
     }
+    this.drawMythics(clock, dt, cam);
     this.count = total;
   }
 }

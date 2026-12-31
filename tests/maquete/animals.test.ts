@@ -37,6 +37,7 @@ describe('modelos dos animais', () => {
   });
   it('a classe mítica não nasce sozinha em bioma nenhum', () => {
     for (const list of Object.values(FAUNA)) for (const entry of list ?? []) expect(MYTHIC.has(entry[0])).toBe(false);
-    expect([...MYTHIC].sort()).toEqual(['baleiaBranca', 'dragao', 'kraken']);
+    // Os três de 2026-11-05 e os nove dos contos da ordem final (`docs/M3-miticos.md`).
+    expect([...MYTHIC].sort()).toEqual(['azathoth', 'baleiaBranca', 'coisasAntigas', 'cor', 'cthulhu', 'dagon', 'dragao', 'kraken', 'migo', 'nyarlathotep', 'shoggoth', 'yogSothoth']);
   });
 });

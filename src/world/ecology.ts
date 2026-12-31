@@ -3,6 +3,9 @@ import { Biome } from './biomes';
 import { CellState, type Ground } from './disasters/ground';
 import { isSeaSpecies, PLANT_CAPACITY, SPECIES, SPECIES_COUNT, type SpeciesInfo } from './species';
 import type { WorldState } from './state';
+import { TICKS_PER_YEAR } from '../core/time';
+import { MYTHIC_POWERS as MP } from '../data/mythics';
+import { depositSize, depositType, packDeposit, Resource, RESOURCE_INFO, type DepositSize } from './resources';
 
 /**
  * Ecologia em números (`docs/M3-especificacao.md`): de longe o mundo guarda quantos indivíduos de cada espécie há em cada bloco de 8×8 células (o tamanho de um pedaço da maquete), e a biomassa de planta do bloco.
@@ -40,10 +43,13 @@ export const TRAITS = ['tamanho', 'fome', 'agressividade', 'velocidade', 'fertil
 export type Trait = (typeof TRAITS)[number];
 export const TRAIT_RANGE: readonly [number, number] = [0.5, 2];
 
-export type EcologyEventKind = 'risco' | 'ultimo' | 'extinta' | 'recuperada';
-export interface EcologyEvent { kind: EcologyEventKind; species: number; cell: number; year: number }
-export interface Mythic { id: number; species: number; cell: number; fed: number; born: number }
-export interface EcologyYear { events: EcologyEvent[]; fires: number[] }
+export type EcologyEventKind = 'risco' | 'ultimo' | 'extinta' | 'recuperada' | 'mitico';
+/** `note`: o que o mítico fez (só no tipo 'mitico'). */
+export interface EcologyEvent { kind: EcologyEventKind; species: number; cell: number; year: number; note?: string }
+/** `size`: o shoggoth cresce; `dir`: para onde a cria de Yog-Sothoth anda (0–3); `gone`: o mítico foi embora sozinho (a Cor, Azathoth). */
+export interface Mythic { id: number; species: number; cell: number; fed: number; born: number; size?: number; dir?: number }
+/** `strikes`: desastres que os míticos causam (tipo de `DisasterKind`, célula, força); o núcleo aplica como os do jogador. */
+export interface EcologyYear { events: EcologyEvent[]; fires: number[]; strikes: { kind: number; cell: number; power: number }[] }
 
 /** Quanto cada estado do chão tira dos bichos da célula quando chega (fração que morre) e quanto foge para os vizinhos. */
 const HIT: Partial<Record<number, readonly [number, number]>> = {
@@ -354,8 +360,8 @@ export class Ecology {
   }
 
   private closeYear(year: number): EcologyYear {
-    const out: EcologyYear = { events: [], fires: [] };
-    this.stepMythics(out);
+    const out: EcologyYear = { events: [], fires: [], strikes: [] };
+    this.stepMythics(out, year);
     this.sumTotals();
     for (let s = 0; s < SPECIES_COUNT; s++) {
       const sp = SPECIES[s] as SpeciesInfo;
@@ -452,31 +458,161 @@ export class Ecology {
    * Míticos, uma vez por ano: andam para o bloco vizinho com mais presa, comem muito e não se reproduzem. Não envelhecem: só morrem pelo poder de deus ou num desastre que arrasa a célula.
    * O dragão às vezes põe fogo onde caça; a baleia branca ataca também os grandes do mar.
    */
-  private stepMythics(out: EcologyYear): void {
-    const B = this.blocks;
+  private stepMythics(out: EcologyYear, year: number): void {
+    const B = this.blocks, gone = new Set<number>();
     for (const m of this.mythics) {
-      const sp = SPECIES[m.species] as SpeciesInfo, prey = this.preyOf[m.species] as number[];
+      const sp = SPECIES[m.species] as SpeciesInfo, prey = this.preyOf[m.species] as number[], id = sp.id;
       const meatAt = (b: number): number => { let t = 0; for (const q of prey) t += (SPECIES[q] as SpeciesInfo).meat * (this.pop[q * B + b] as number); return t; };
       const here = this.blockOf(m.cell), sea = sp.biomes.length > 0;
-      const fits = (b: number): boolean => { const c = this.centerCell(b), water = (this.world.elevation[c] as number) <= this.world.seaLevel; return sea ? water && !(this.world.ice[c] as number) : true; };
-      // Território: anda pelo mundo, sempre para onde há mais caça; com fome, anda mesmo sem ver caça.
-      let best = here, bestMeat = meatAt(here) * 1.15;
-      for (let d = 0; d < 4; d++) {
-        const q = this.neighbors[here * 4 + d] as number;
-        if (!fits(q)) continue;
-        const v = meatAt(q) + (m.fed < 0.5 ? this.rng.next() * 2 : 0);
-        if (v > bestMeat) { best = q; bestMeat = v; }
+      const fits = (b: number): boolean => { const c = this.centerCell(b), water = (this.world.elevation[c] as number) <= this.world.seaLevel; return sea ? water && !(this.world.ice[c] as number) : !water; };
+      // Andar: quem não caça fica (a Cor, Azathoth) ou tem jeito próprio (Nyarlathotep vaga; a cria de Yog-Sothoth segue reto).
+      let best = here;
+      if (id === 'nyarlathotep') {
+        const d = Math.floor(this.rng.next() * 4), q = this.neighbors[here * 4 + d] as number;
+        if (fits(q)) best = q;
+      } else if (id === 'yogSothoth') {
+        m.dir ??= Math.floor(this.rng.next() * 4);
+        let q = this.neighbors[here * 4 + m.dir] as number;
+        if (!fits(q)) { m.dir = (m.dir + 1 + Math.floor(this.rng.next() * 3)) % 4; q = this.neighbors[here * 4 + m.dir] as number; }
+        if (fits(q)) best = q;
+      } else if (id !== 'cor' && id !== 'azathoth') {
+        // Território: anda pelo mundo, sempre para onde há mais caça; com fome, anda mesmo sem ver caça. As Coisas Antigas preferem o frio.
+        let bestMeat = meatAt(here) * 1.15 + this.coldBonus(m.species, here);
+        for (let d = 0; d < 4; d++) {
+          const q = this.neighbors[here * 4 + d] as number;
+          if (!fits(q)) continue;
+          const v = meatAt(q) + this.coldBonus(m.species, q) + (m.fed < 0.5 ? this.rng.next() * 2 : 0);
+          if (v > bestMeat) { best = q; bestMeat = v; }
+        }
       }
       if (best !== here) m.cell = this.centerCell(best);
-      const appetite = m.species === 26 ? 12 : 20;
+      const size = m.size ?? 1, appetite = id === 'dragao' ? 12 : id === 'shoggoth' ? MP.shoggothAppetite * size : 20;
       let got = 0;
-      const avail = meatAt(best);
+      const avail = prey.length ? meatAt(best) : 0;
       if (avail > 0) {
-        const share = Math.min(0.6, appetite / avail);
-        for (const q of prey) { const i = q * B + best, gone = (this.pop[i] as number) * share; this.pop[i] = (this.pop[i] as number) - gone; got += gone * (SPECIES[q] as SpeciesInfo).meat; }
+        const share = Math.min(id === 'shoggoth' ? 0.9 : 0.6, appetite / avail);
+        for (const q of prey) { const i = q * B + best, eaten = (this.pop[i] as number) * share; this.pop[i] = (this.pop[i] as number) - eaten; got += eaten * (SPECIES[q] as SpeciesInfo).meat; }
       }
-      m.fed = Math.min(1, got / appetite);
-      if (m.species === 26 && got > 0 && this.rng.next() < 0.25) out.fires.push(m.cell);
+      m.fed = prey.length ? Math.min(1, got / appetite) : 1;
+      if (id === 'dragao' && got > 0 && this.rng.next() < 0.25) out.fires.push(m.cell);
+      this.power(m, id, here, best, got, year, out, gone);
+    }
+    if (gone.size) this.mythics = this.mythics.filter((m) => !gone.has(m.id));
+  }
+
+  /** Quanto o frio atrai as Coisas Antigas (as outras: nada). */
+  private coldBonus(species: number, b: number): number {
+    if ((SPECIES[species] as SpeciesInfo).id !== 'coisasAntigas') return 0;
+    const c = this.centerCell(b);
+    return (this.world.ice[c] as number) || (this.world.temperature[c] as number) < 0 ? 50 : 0;
+  }
+
+  /** Células do bloco (8 × 8 na mesma face). */
+  private cellsOf(b: number): number[] {
+    const n = this.world.params.n, per = this.nb * this.nb, face = Math.floor(b / per), rest = b - face * per, bx = rest % this.nb, by = Math.floor(rest / this.nb), out: number[] = [];
+    for (let y = 0; y < BLOCK; y++) for (let x = 0; x < BLOCK; x++) out.push(face * n * n + (by * BLOCK + y) * n + bx * BLOCK + x);
+    return out;
+  }
+
+  /** Muda uma parte da população de um bloco para outro (bichos que fogem ou seguem). `which`: quem entra na conta. */
+  private moveLife(from: number, to: number, share: number, which: (s: number) => boolean): void {
+    const B = this.blocks;
+    for (let s = 0; s < NUMBERED; s++) {
+      if (!which(s)) continue;
+      const i = s * B + from, k = (this.pop[i] as number) * share;
+      this.pop[i] = (this.pop[i] as number) - k;
+      if (to >= 0) this.pop[s * B + to] = (this.pop[s * B + to] as number) + k;
+    }
+  }
+
+  private mark(c: number, state: Exclude<CellState, 0>, years: number, year: number): void {
+    if (!this.ground) return;
+    this.ground.setState(c, state, year * TICKS_PER_YEAR, years, TICKS_PER_YEAR);
+    this.ground.cover[c] = 0;
+    this.stale[this.blockOf(c)] = 1;
+  }
+
+  /** O poder de cada mítico, uma vez por ano, tirado do conto (`docs/M3-miticos.md`). */
+  private power(m: Mythic, id: string, from: number, b: number, got: number, year: number, out: EcologyYear, gone: Set<number>): void {
+    const r = this.rng, B = this.blocks, sea = (s: number): boolean => this.sea[s] === 1, land = (s: number): boolean => this.sea[s] === 0;
+    const say = (note: string): void => { out.events.push({ kind: 'mitico', species: m.species, cell: m.cell, year, note }); };
+    const age = year - m.born;
+    switch (id) {
+      case 'cthulhu':
+        // Se ergue da cidade afundada: o mar se agita até a costa e a vida do mar foge.
+        if (r.next() < MP.cthulhuRise) {
+          out.strikes.push({ kind: 1, cell: m.cell, power: 1 });
+          this.moveLife(b, this.neighbors[b * 4 + Math.floor(r.next() * 4)] as number, MP.cthulhuFlee, sea);
+          say('ergueu-se das profundezas');
+        }
+        break;
+      case 'dagon': {
+        // Peixe em fartura; os bichos de terra da costa vizinha fogem dos Abissais.
+        const fish = SPECIES.findIndex((q) => q.id === 'cardume');
+        if (fish >= 0) { const i = fish * B + b, cap = Math.max(1, this.cap[i] as number); this.pop[i] = Math.min(cap * 1.5, Math.max(1, this.pop[i] as number) * MP.dagonFish); }
+        for (let d = 0; d < 4; d++) {
+          const q = this.neighbors[b * 4 + d] as number, c = this.centerCell(q);
+          if ((this.world.elevation[c] as number) > this.world.seaLevel) this.moveLife(q, this.neighbors[q * 4 + d] as number, MP.dagonShore, land);
+        }
+        break;
+      }
+      case 'shoggoth':
+        // Cresce com o que devora.
+        m.size = Math.min(MP.shoggothMax, (m.size ?? 1) + got * MP.shoggothGrow);
+        break;
+      case 'coisasAntigas': {
+        // Constroem no frio: ruína ciclópica onde estão, que fica para sempre.
+        const c = m.cell;
+        if (((this.world.ice[c] as number) || (this.world.temperature[c] as number) < 0) && r.next() < MP.elderBuild) {
+          const cells = this.cellsOf(b), pick = cells[Math.floor(r.next() * cells.length)] as number;
+          if ((this.world.elevation[pick] as number) > this.world.seaLevel && this.ground && this.ground.state[pick] !== CellState.Ruin) { this.mark(pick, CellState.Ruin, 100000, year); if (r.next() < 0.2) say('ergueram uma cidade de pedra'); }
+        }
+        break;
+      }
+      case 'migo': {
+        // Mineram nas colinas: revelam jazidas de metal e as gastam; levam bichos pequenos voando.
+        let left = MP.migoReveal;
+        for (const c of this.cellsOf(b)) {
+          const code = this.world.deposit[c] as number, t = depositType(code);
+          if (!left || t === Resource.None || (RESOURCE_INFO[t]?.group ?? '') !== 'metais') continue;
+          let size = depositSize(code);
+          if (r.next() < MP.migoDeplete) size = (size - 1) as DepositSize;
+          this.world.deposit[c] = size < 0 ? 0 : packDeposit(t, size, true);
+          left--;
+        }
+        this.moveLife(b, -1, MP.migoTake, (s) => land(s) && (SPECIES[s] as SpeciesInfo).meat < 1);
+        break;
+      }
+      case 'cor': {
+        // Suga a vida do lugar e deixa o descampado cinza; depois de uns anos sobe para o céu.
+        this.moveLife(b, -1, MP.colourDrain, () => true);
+        this.plant[b] = (this.plant[b] as number) * (1 - MP.colourDrain);
+        const cells = this.cellsOf(b);
+        for (let k = 0; k < MP.colourBlight; k++) { const c = cells[Math.floor(r.next() * cells.length)] as number; if ((this.world.elevation[c] as number) > this.world.seaLevel) this.mark(c, CellState.Blight, 60 + r.next() * 60, year); }
+        if (age >= MP.colourYears) { gone.add(m.id); say('subiu para o céu e foi embora'); }
+        break;
+      }
+      case 'nyarlathotep':
+        // Os bichos o seguem e largam o lugar de onde ele sai.
+        if (from !== b) this.moveLife(from, b, MP.nyarlathotepFollow, land);
+        break;
+      case 'yogSothoth':
+        // A cria invisível esmaga os grandes e deixa os rastros enormes.
+        this.moveLife(b, -1, MP.yogCrush, (s) => land(s) && (SPECIES[s] as SpeciesInfo).meat >= 1);
+        if ((this.world.elevation[m.cell] as number) > this.world.seaLevel) this.mark(m.cell, CellState.Tracks, 20, year);
+        break;
+      case 'azathoth': {
+        // Caos: desastres sorteados em volta, por alguns anos; depois o caos se fecha.
+        const kinds = [0, 2, 4, 5, 7, 8, 3];
+        for (let k = 0; k < MP.azathothStrikes; k++) {
+          let q = b;
+          for (let s = Math.floor(r.next() * (MP.azathothRadius + 1)); s > 0; s--) q = this.neighbors[q * 4 + Math.floor(r.next() * 4)] as number;
+          const cells = this.cellsOf(q);
+          out.strikes.push({ kind: kinds[Math.floor(r.next() * kinds.length)] as number, cell: cells[Math.floor(r.next() * cells.length)] as number, power: 0.6 + r.next() * 0.6 });
+        }
+        if (age >= MP.azathothYears) { gone.add(m.id); say('o caos se fechou'); }
+        break;
+      }
     }
   }
 

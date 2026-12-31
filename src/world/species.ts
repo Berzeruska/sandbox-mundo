@@ -4,7 +4,7 @@ import { Biome } from './biomes';
  * Espécies do M3 (`docs/04-ecologia.md` e a tabela de `docs/M3-especificacao.md`). A ordem é a mesma dos modelos da maquete: o número da espécie vale nos dois lados.
  * Só dados: quem vive onde, quem come quem e em que quantidade. A dinâmica está em `ecology.ts`.
  */
-export const SPECIES_IDS = ['rena', 'loboArtico', 'lebre', 'cervo', 'alce', 'javali', 'lobo', 'urso', 'bisao', 'antilope', 'zebra', 'elefante', 'leao', 'capivara', 'macaco', 'onca', 'jacare', 'camelo', 'cabra', 'aguia', 'cardume', 'baleia', 'cachalote', 'tubarao', 'lula', 'lulaGigante', 'dragao', 'kraken', 'baleiaBranca'] as const;
+export const SPECIES_IDS = ['rena', 'loboArtico', 'lebre', 'cervo', 'alce', 'javali', 'lobo', 'urso', 'bisao', 'antilope', 'zebra', 'elefante', 'leao', 'capivara', 'macaco', 'onca', 'jacare', 'camelo', 'cabra', 'aguia', 'cardume', 'baleia', 'cachalote', 'tubarao', 'lula', 'lulaGigante', 'dragao', 'kraken', 'baleiaBranca', 'cthulhu', 'dagon', 'shoggoth', 'coisasAntigas', 'migo', 'cor', 'nyarlathotep', 'yogSothoth', 'azathoth'] as const;
 export type SpeciesId = (typeof SPECIES_IDS)[number];
 export const SPECIES_COUNT = SPECIES_IDS.length;
 
@@ -67,6 +67,16 @@ export const SPECIES: readonly SpeciesInfo[] = [
   { ...s('dragao', 'Dragão', [], 'carne', ['elefante', 'bisao', 'alce', 'zebra', 'cervo', 'rena', 'camelo', 'antilope'], [1, 1], 0, 0, 0, false, 'bravo'), mythic: true },
   { ...s('kraken', 'Kraken', DEEP, 'carne', ['cachalote', 'lulaGigante', 'tubarao', 'baleia'], [1, 1], 0, 0, 0, false, 'bravo'), mythic: true },
   { ...s('baleiaBranca', 'Baleia branca colossal', DEEP, 'carne', ['lulaGigante', 'lula', 'tubarao', 'cachalote'], [1, 1], 0, 0, 0, false, 'bravo'), mythic: true },
+  // Míticos dos contos (fase 2 da ordem final; `docs/M3-miticos.md`): só deus os põe; os poderes estão em `ecology.ts` (stepMythics).
+  { ...s('cthulhu', 'Cthulhu', DEEP, 'carne', ['baleia', 'cachalote', 'tubarao', 'lulaGigante', 'cardume'], [1, 1], 0, 0, 0, false, 'bravo'), mythic: true },
+  { ...s('dagon', 'Dagon e os Abissais', SEA, 'carne', ['tubarao', 'lula', 'cardume'], [1, 1], 0, 0, 0, false, 'bravo'), mythic: true },
+  { ...s('shoggoth', 'Shoggoth', [], 'carne', ['elefante', 'bisao', 'alce', 'zebra', 'cervo', 'rena', 'camelo', 'antilope', 'javali', 'urso', 'lobo', 'leao', 'cabra', 'lebre', 'capivara', 'macaco', 'onca', 'jacare', 'loboArtico'], [1, 1], 0, 0, 0, false, 'bravo'), mythic: true },
+  { ...s('coisasAntigas', 'Coisas Antigas', [], 'carne', ['rena', 'loboArtico', 'lebre', 'cabra'], [1, 1], 0, 0, 0, false, 'manso'), mythic: true },
+  { ...s('migo', 'Mi-Go', [], 'carne', ['cabra', 'cervo', 'lebre', 'javali', 'antilope'], [1, 1], 0, 0, 0, false, 'arisco'), mythic: true },
+  { ...s('cor', 'A Cor que Caiu do Espaço', [], 'carne', [], [1, 1], 0, 0, 0, false, 'manso'), mythic: true },
+  { ...s('nyarlathotep', 'Nyarlathotep', [], 'carne', [], [1, 1], 0, 0, 0, false, 'manso'), mythic: true },
+  { ...s('yogSothoth', 'Yog-Sothoth', [], 'carne', ['bisao', 'cervo', 'alce', 'elefante', 'zebra', 'antilope', 'javali'], [1, 1], 0, 0, 0, false, 'bravo'), mythic: true },
+  { ...s('azathoth', 'Azathoth', [], 'carne', [], [1, 1], 0, 0, 0, false, 'manso'), mythic: true },
 ];
 
 export function speciesIndex(id: SpeciesId): number { return SPECIES_IDS.indexOf(id); }

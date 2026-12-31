@@ -46,9 +46,9 @@ export function toEntry(e: DisasterEvent): LogEntry {
 }
 
 /** Avisos da vida (`docs/04-ecologia.md`): espécie em risco, último indivíduo (tocar leva a câmera até ele), extinção e recuperação. */
-export const LIFE_ICONS: Record<string, string> = { risco: '⚠️', ultimo: '🕯️', extinta: '✝️', recuperada: '🌱' };
-export function lifeEntry(kind: 'risco' | 'ultimo' | 'extinta' | 'recuperada', name: string, year: number, point: Vec3, id: number): LogEntry {
-  const label = kind === 'risco' ? `${name}: espécie em risco` : kind === 'ultimo' ? `${name}: último indivíduo (toque para ir até ele)` : kind === 'extinta' ? `${name}: extinta` : `${name}: saiu do risco`;
+export const LIFE_ICONS: Record<string, string> = { risco: '⚠️', ultimo: '🕯️', extinta: '✝️', recuperada: '🌱', mitico: '👁️' };
+export function lifeEntry(kind: 'risco' | 'ultimo' | 'extinta' | 'recuperada' | 'mitico', name: string, year: number, point: Vec3, id: number, note = ''): LogEntry {
+  const label = kind === 'mitico' ? `${name}: ${note}` : kind === 'risco' ? `${name}: espécie em risco` : kind === 'ultimo' ? `${name}: último indivíduo (toque para ir até ele)` : kind === 'extinta' ? `${name}: extinta` : `${name}: saiu do risco`;
   return { id, kind: -1 as DisasterKind, year: year + 1, label, point, notable: true, manual: false, icon: LIFE_ICONS[kind] as string };
 }
 

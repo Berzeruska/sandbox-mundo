@@ -799,7 +799,7 @@ export class App {
     // O mapa da espécie escolhida acompanha o ano.
     if (this.hud.lifeSpecies >= 0) this.sim.life({ type: 'lifeMap', species: this.hud.lifeSpecies });
     this.requestDraw();
-    for (const e of m.events) this.toasts.show(lifeEntry(e.kind, (SPECIES[e.species] as SpeciesInfo).name, e.year, e.point, this.lifeToastId++));
+    for (const e of m.events) this.toasts.show(lifeEntry(e.kind, (SPECIES[e.species] as SpeciesInfo).name, e.year, e.point, this.lifeToastId++, e.note ?? ''));
   }
 
   /**

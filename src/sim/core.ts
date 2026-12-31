@@ -923,6 +923,8 @@ export class SimulationCore {
         if (this.disasters && this.world) {
           const pos = this.world.grid.positions;
           for (const c of year.fires) this.applyDisasters(this.disasters.trigger(DisasterKind.Fire, [pos[c * 3] as number, pos[c * 3 + 1] as number, pos[c * 3 + 2] as number], tick, 1));
+          // Os poderes dos míticos (Cthulhu, Azathoth) entram como desastres comuns.
+          for (const s of year.strikes) this.applyDisasters(this.disasters.trigger(s.kind as DisasterKind, [pos[s.cell * 3] as number, pos[s.cell * 3 + 1] as number, pos[s.cell * 3 + 2] as number], tick, s.power));
         }
         this.postLife(year);
       }
@@ -936,7 +938,7 @@ export class SimulationCore {
     if (msg.op === 'trait') eco.setTrait(msg.species, msg.trait, msg.value);
     else if (msg.op === 'place') eco.place(msg.species, world.grid.pointToCellOf(msg.point), msg.count);
     else eco.kill(world.grid.cellsInCap(msg.point[0], msg.point[1], msg.point[2], msg.radius), msg.species);
-    this.postLife({ events: [], fires: [] });
+    this.postLife({ events: [], fires: [], strikes: [] });
   }
 
   /** Onde a espécie vive: os blocos com mais indivíduos (só leitura). */
@@ -958,7 +960,7 @@ export class SimulationCore {
     const point = (cell: number): Vec3 => [world.grid.positions[cell * 3] as number, world.grid.positions[cell * 3 + 1] as number, world.grid.positions[cell * 3 + 2] as number];
     const mythics = new Float32Array(eco.mythics.length * LIFE_MYTHIC_FLOATS);
     eco.mythics.forEach((m, i) => { const p = point(m.cell); mythics.set([m.id, m.species, p[0], p[1], p[2]], i * LIFE_MYTHIC_FLOATS); });
-    this.send({ type: 'life', year: eco.year, totals: Float32Array.from(eco.totals), events: year.events.map((e) => ({ kind: e.kind, species: e.species, point: point(e.cell), year: e.year })), mythics, traits: eco.traits.slice() });
+    this.send({ type: 'life', year: eco.year, totals: Float32Array.from(eco.totals), events: year.events.map((e) => ({ kind: e.kind, species: e.species, point: point(e.cell), year: e.year, ...(e.note ? { note: e.note } : {}) })), mythics, traits: eco.traits.slice() });
   }
 
   /** Ângulo atual de cada placa (para o desenho), a partir da composição mostrada. */

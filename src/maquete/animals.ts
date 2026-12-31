@@ -12,9 +12,9 @@ export const POSES = ['idle', 'walk1', 'walk2', 'eat', 'dead'] as const;
 export type Pose = (typeof POSES)[number];
 export const ANIMALS = SPECIES_IDS;
 export type Animal = (typeof ANIMALS)[number];
-export const SWIMMERS: ReadonlySet<Animal> = new Set(['cardume', 'baleia', 'cachalote', 'tubarao', 'lula', 'lulaGigante', 'kraken', 'baleiaBranca']);
+export const SWIMMERS: ReadonlySet<Animal> = new Set(['cardume', 'baleia', 'cachalote', 'tubarao', 'lula', 'lulaGigante', 'kraken', 'baleiaBranca', 'cthulhu', 'dagon']);
 /** Classe mítica (`docs/04-ecologia.md`): só deus as põe no mundo; nenhuma nasce sozinha. */
-export const MYTHIC: ReadonlySet<Animal> = new Set(['dragao', 'kraken', 'baleiaBranca']);
+export const MYTHIC: ReadonlySet<Animal> = new Set(['dragao', 'kraken', 'baleiaBranca', 'cthulhu', 'dagon', 'shoggoth', 'coisasAntigas', 'migo', 'cor', 'nyarlathotep', 'yogSothoth', 'azathoth']);
 
 const shade = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
 
@@ -588,6 +588,8 @@ function build(a: Animal, pose: Pose): Float32Array {
       }
       data = k.m.build(); break;
     }
+    // Míticos dos contos (fase 2): no modelo antigo (só ícone de reserva) usam o casco do dragão ou do kraken; o desenho é o de pixel.
+    default: return build(SWIMMERS.has(a) ? 'kraken' : 'dragao', pose);
   }
   rigs.set(a, rigOut);
   if (SWIMMERS.has(a)) {

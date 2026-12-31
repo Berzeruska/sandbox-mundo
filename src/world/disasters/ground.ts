@@ -36,6 +36,10 @@ export const CellState = {
   Ejecta: 19,
   /** Areia que a tempestade de areia deixa por cima da vegetação (C12). */
   Sand: 20,
+  /** Míticos (fase 2): ruína ciclópica das Coisas Antigas (para sempre), descampado cinza da Cor, rastros da cria de Yog-Sothoth. */
+  Ruin: 21,
+  Blight: 22,
+  Tracks: 23,
 } as const;
 export type CellState = (typeof CellState)[keyof typeof CellState];
 
@@ -61,6 +65,9 @@ export const STATE_NAMES: Record<number, string> = {
   [CellState.Impact]: 'fundo da cratera',
   [CellState.Ejecta]: 'entulho do meteoro',
   [CellState.Sand]: 'areia da tempestade',
+  [CellState.Ruin]: 'ruína ciclópica',
+  [CellState.Blight]: 'descampado cinza',
+  [CellState.Tracks]: 'rastros esmagados',
 };
 
 /**
@@ -87,7 +94,7 @@ const REGROW_TABLE = new Float32Array(32);
 for (const [b, y] of Object.entries(REGROW_YEARS)) REGROW_TABLE[Number(b)] = y as number;
 
 /** Estados em que a vegetação não volta (o chão ainda queima, é rocha, está salgado ou na seca). */
-const NO_REGROW: ReadonlySet<number> = new Set([CellState.Burning, CellState.Lava, CellState.Basalt, CellState.Mud, CellState.Heat, CellState.Lake, CellState.Surge, CellState.Meltwater, CellState.Outwash, CellState.Impact, CellState.Ejecta]);
+const NO_REGROW: ReadonlySet<number> = new Set([CellState.Burning, CellState.Lava, CellState.Basalt, CellState.Mud, CellState.Heat, CellState.Lake, CellState.Surge, CellState.Meltwater, CellState.Outwash, CellState.Impact, CellState.Ejecta, CellState.Ruin, CellState.Blight]);
 const NO_REGROW_TABLE = new Uint8Array(32);
 for (const s of NO_REGROW) NO_REGROW_TABLE[s] = 1;
 /** Solo fértil (o que a enchente deixa): a vegetação volta 2× mais rápido. */
@@ -112,7 +119,7 @@ const NEXT_STATE: Readonly<Partial<Record<number, readonly [Exclude<CellState, 0
  * se a célula ficar coberta de gelo (achados da revisão E13, 2026-10-19: ficavam escondidos lá).
  */
 const LAND_ONLY_TABLE = new Uint8Array(32);
-for (const s of [CellState.Burning, CellState.Burned, CellState.Heat, CellState.Sand, CellState.Fertile, CellState.Mud, CellState.Ash, CellState.Slide, CellState.Crack, CellState.Outwash, CellState.Flooded, CellState.Lake]) LAND_ONLY_TABLE[s] = 1;
+for (const s of [CellState.Burning, CellState.Burned, CellState.Heat, CellState.Sand, CellState.Fertile, CellState.Mud, CellState.Ash, CellState.Slide, CellState.Crack, CellState.Outwash, CellState.Flooded, CellState.Lake, CellState.Ruin, CellState.Blight, CellState.Tracks]) LAND_ONLY_TABLE[s] = 1;
 const NOT_ON_ICE_TABLE = new Uint8Array(32);
 for (const s of [CellState.Burning, CellState.Burned, CellState.Heat, CellState.Sand, CellState.Ash]) NOT_ON_ICE_TABLE[s] = 1;
 /** Estados que só a lava cobre (um alagamento não apaga um derrame de basalto). */

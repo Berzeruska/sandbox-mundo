@@ -82,6 +82,8 @@ function stateTones(kind: ReturnType<typeof groundStateKind>): readonly Rgb[] | 
   }
 }
 const MUD = [hex('#6a5a3e'), hex('#615237'), hex('#706043')];
+const RUIN = [hex('#5d6259'), hex('#767b70'), hex('#868b7f'), hex('#9da293')], RUIN_JOINT = [hex('#3a3d38')], RUIN_LIT = [hex('#aeb3a4')];
+const BLIGHT = [hex('#9a9b98'), hex('#8e908d'), hex('#a5a6a2')], BLIGHT_DARK = [hex('#7c7e7c'), hex('#737573')], TRACK = [hex('#4f4535'), hex('#463d2f')];
 const ICE_BLUE = [hex('#b3cadb'), hex('#a8c1d4'), hex('#bcd1e0')], CREVASSE = [hex('#55779a'), hex('#4a6c8f')];
 const MUD_WET = [hex('#4f4430'), hex('#554a35')];
 /** Fenda do terremoto: quase preta, com a beira um pouco mais clara. */
@@ -396,6 +398,20 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
       if (v < 0.32) list = CHAR; else if (v > 0.7) list = st === ASH ? BURNED : ASH;
       if (state === CellState.Burning && h3(ax >> 1, az >> 1, 89) < 0.05) list = EMBER;
     }
+  }
+  // Míticos (fase 2): a cidade de pedra das Coisas Antigas (blocos enormes, juntas escuras, alguns caídos), o descampado cinza da Cor
+  // (chão sem cor, quebradiço) e os rastros da cria de Yog-Sothoth (covas ovais enormes, em fila).
+  if (state === CellState.Ruin) {
+    const row = Math.floor(az / 9), bx = ax + (h3(row, 1, 701) * 14 | 0), col = Math.floor(bx / 14), u = bx - col * 14, v = az - row * 9;
+    const gone = h3(col, row, 703) < 0.18;
+    list = gone ? list : u === 0 || v === 0 ? RUIN_JOINT : u === 1 || v === 1 ? RUIN_LIT : v === 8 || u === 13 ? [RUIN[0] as Rgb] : RUIN;
+    out.biome = NO_DECO;
+  } else if (state === CellState.Blight) {
+    list = vnoise(ax * 0.08, az * 0.08, 705) + (h3(ax >> 1, az >> 1, 707) - 0.5) * 0.3 > 0.25 ? BLIGHT_DARK : BLIGHT; out.biome = NO_DECO;
+  } else if (state === CellState.Tracks) {
+    const gx = Math.floor(ax / 40), gz = Math.floor(az / 40), cx = gx * 40 + 20 + (h3(gx, gz, 709) - 0.5) * 12, cz = gz * 40 + 20 + (h3(gx, gz, 711) - 0.5) * 12;
+    const d = ((ax - cx) / 13) ** 2 + ((az - cz) / 8) ** 2;
+    if (h3(gx, gz, 713) < 0.6 && d < 1) list = d < 0.6 ? TRACK : DIRT;
   }
   // Rachadura do terremoto: fenda estreita e serrilhada com terra jogada nas beiras; o resto da célula fica com o chão dela (era um bloco de terra).
   if (state === CellState.Crack) {

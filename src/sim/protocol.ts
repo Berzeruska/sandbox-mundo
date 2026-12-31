@@ -156,7 +156,7 @@ export const LIFE_MAP_FLOATS = 4;
 /** Quantos blocos, no máximo, viram ícone no globo. */
 export const LIFE_MAP_BLOCKS = 140;
 /** Aviso da ecologia, com o ponto do planeta para a câmera ir até lá. */
-export interface LifeEvent { kind: 'risco' | 'ultimo' | 'extinta' | 'recuperada'; species: number; point: Vec3; year: number }
+export interface LifeEvent { kind: 'risco' | 'ultimo' | 'extinta' | 'recuperada' | 'mitico'; species: number; point: Vec3; year: number; note?: string }
 
 /** Empacota os retângulos alterados (cada um no seu próprio buffer, para transferir). */
 export function makePatches(colors: Uint8Array, n: number, rects: readonly DirtyRect[]): Patch[] {
