@@ -59,6 +59,11 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   4 quadros desenhados em grade; luz laranja meio transparente em volta, que pulsa; fumaça em camadas. A árvore queimada fica seca e escura
   (desenho "queimada", já existia). **Alternativa:** chama solta no chão, sem luz (antes). **Motivo:** ordem, item 5.
 
+- **Ficou (revisão 1 do fogo):** a luz do fogo é um pontilhado laranja de pixel duro no chão (por baixo das plantas), não névoa; chão queimado
+  com manchas de carvão e cinza e brasas vermelhas onde ainda queima; a área recém-queimada solta brasa e fumaça fina.
+- **Ficou (explosão, revisões 2 e 3):** o clarão vai por último na camada de cima (nada laranja o cobre) e some em 0,22 s; sem brilho borrado;
+  fumaça cinza-oliva escura no miolo; torrões boiando dentro dela.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
@@ -67,3 +72,7 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Bichos | 3 | diferenças grosseiras | só a taiga: bicho cortado pela copa → xadrez por cima (feito) |
 | Bichos | 4 | **sem diferença grosseira** | — |
 | Cratera / explosão | 1 | diferenças grosseiras | miolo azul, terra em xadrez, clarão laranja opaco, escala pequena, jatos ralos, fumaça inicial escura |
+| Cratera | 2 | **sem diferença grosseira** | (menores: borda mais lobada, poça maior anos depois) |
+| Explosão | 2 | diferenças grosseiras | clarão laranja no meio; fumaça rala depois de 4 s |
+| Explosão | 3 | diferenças grosseiras | brilho borrado em 0,15 s; fumaça clara e fria |
+| Fogo | 1 | diferenças grosseiras | luz e chamas borradas; fumaça lisa; some cedo; borda do queimado lisa |

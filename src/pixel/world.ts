@@ -348,7 +348,18 @@ export class PixelWorld {
   private craterDecals(cam: ViewCamera): void {
     const L = this.decals, m = this.lastWorld?.marks, F = cam.frame();
     L.count = 0;
-    if (!m || !m.length || F.t > 0.05) return;
+    if (m && m.length && F.t <= 0.05) this.markDecals(cam, m);
+    // A luz do fogo no chão vem por último (por cima das crateras, por baixo das plantas).
+    const G = this.fx.lights;
+    if (G.count) {
+      if ((L.count + G.count) * SPRITE_FLOATS > L.data.length) { const d = new Float32Array((L.count + G.count) * SPRITE_FLOATS * 2); d.set(L.data); (L as { data: Float32Array }).data = d; }
+      L.data.set(G.data.subarray(0, G.count * SPRITE_FLOATS), L.count * SPRITE_FLOATS);
+      L.count += G.count;
+    }
+  }
+
+  private markDecals(cam: ViewCamera, m: Int32Array): void {
+    const L = this.decals;
     const n = this.n, nn = n * n;
     const spots: number[] = [];
     for (let i = 0; i + MARK_FIELDS <= m.length; i += MARK_FIELDS) {

@@ -78,6 +78,8 @@ function stateTones(kind: ReturnType<typeof groundStateKind>): readonly Rgb[] | 
   }
 }
 const MUD = [hex('#6a5a3e'), hex('#615237'), hex('#706043')];
+const CHAR = [hex('#2f2a24'), hex('#29251f'), hex('#35302a')];
+const EMBER = [hex('#c2401c'), hex('#e0662a'), hex('#a8341a')];
 /** Água parada do pântano: verde-escura, mais funda no meio. */
 const BOG = [hex('#3e6259'), hex('#436858'), hex('#3a5c52')], BOG_EDGE = [hex('#4c5a3c'), hex('#526040'), hex('#475537')];
 const ROCKY = GROUND[Biome.Mountain] as readonly Rgb[];
@@ -256,7 +258,15 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   const state = H.states ? stateAt(win, H.wx, H.wz, ax, az, face) : (win.state[q] as number);
   const st = stateTones(groundStateKind(state));
   // A cratera de perto é a marca do impacto (`crater.ts`), pintada por cima: o estado da célula do relevo não vira mancha.
-  if (st) { list = st; out.biome = NO_DECO; }
+  if (st) {
+    list = st; out.biome = NO_DECO;
+    // Chão queimado: manchas de carvão e de cinza em blocos de 2 px; brasa vermelha solta onde ainda queima.
+    if (st === BURNED || st === ASH) {
+      const v = vnoise(ax * 0.06, az * 0.06, 83 + face) + (h3(ax >> 1, az >> 1, 87) - 0.5) * 0.12;
+      if (v < 0.32) list = CHAR; else if (v > 0.7) list = st === ASH ? BURNED : ASH;
+      if (state === CellState.Burning && h3(ax >> 1, az >> 1, 89) < 0.05) list = EMBER;
+    }
+  }
   else if (biome === Biome.Swamp || biome === Biome.SnowyPeak) {
     // Pântano: poças de água parada com borda de lama; pico nevado: pedra aparecendo no meio da neve. Manchas largas (ruído de baixa frequência).
     const v = vnoise(ax * 0.018 + face * 37, az * 0.018, 71 + biome) + vnoise(ax * 0.07, az * 0.07, 73) * 0.25 + r1 * 0.04;
@@ -423,6 +433,12 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
       const x = X + 0.4 + h3(c, k, 1) * 3.2, z = Z + 0.4 + h3(c, k, 2) * 3.2;
       if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z, 0, 0);
     }
+  }
+  // Área recém-queimada: brasa e fumaça fina subindo (tamanho 2), uma por célula.
+  for (let j = 0; j < win.size; j++) for (let i = 0; i < win.size; i++) {
+    if (win.state[j * win.size + i] !== CellState.Burned) continue;
+    const c = win.cell[j * win.size + i] as number, x = (win.x0 + i) * DETAIL + 0.5 + h3(c, 5, 1) * 3, z = (win.z0 + j) * DETAIL + 0.5 + h3(c, 5, 2) * 3;
+    if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z, 0, 2);
   }
   return { level, size, rgba, plants, mask, flames: new Float32Array(flames) };
 }

@@ -12,8 +12,8 @@ const SMOKE = ['#56564a', '#696e61', '#869287'].map(hex);
 const DUST = ['#8a7c5c', '#a29372', '#bcae8a'].map(hex);
 /** Fumaça dos vídeos de guerra: cinza-esverdeada, mais escura logo depois do estouro. */
 const FLASH_TONES = ['#fffdf2', '#fff1a0', '#ffc94a', '#f0782a'].map(hex);
-const HAZE = ['#7a7e74', '#90958a', '#a9ada0'].map(hex);
-const HAZE_DARK = ['#55574f', '#666960', '#7a7d72'].map(hex);
+const HAZE = ['#5f5b4e', '#736e60', '#8a8576'].map(hex);
+const HAZE_DARK = ['#3e3b32', '#4b473c', '#5a5648'].map(hex);
 const GLOW = ['#e0602a', '#f39a3c', '#ffd27a'].map(hex);
 
 export const PUFF_SIZES = [5, 8, 12, 17, 24, 32] as const;
@@ -110,7 +110,7 @@ export const CHIP_SIZES = [2, 3, 4, 5] as const;
  */
 function haze(d: number, tones: readonly Rgb[], seed: number, strength = 1): Img {
   const img = new Img(d, d), r = d / 2;
-  const steps = [0.22, 0.38, 0.55, 0.7].map((a) => Math.round(a * 255 * strength));
+  const steps = [0.22, 0.38, 0.55, 0.7].map((a) => Math.min(255, Math.round(a * 255 * strength)));
   for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
     const bx = x >> 1, by = y >> 1;
     const nx = (bx * 2 + 1 - r) / r, ny = (by * 2 + 1 - r) / r;
@@ -124,6 +124,18 @@ function haze(d: number, tones: readonly Rgb[], seed: number, strength = 1): Img
   return img;
 }
 
+/** Luz do fogo no chão: pontilhado duro de pixel de arte, mais cheio perto (xadrez) e ralo longe (1 em 4). */
+function light(r: number): Img {
+  const d = r * 2 + 1, img = new Img(d, d), near = hex('#d98a3a'), far = hex('#b8652a');
+  for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
+    const q = Math.hypot((x - r) / r, (y - r) / (r * 0.6));
+    if (q > 1) continue;
+    if (q < 0.45 ? x % 2 === 0 && y % 2 === 0 : x % 3 === 0 && y % 3 === 0 && (x + y) % 2 === 0) img.set(x, y, q < 0.45 ? near : far);
+  }
+  img.ax = r; img.ay = r;
+  return img;
+}
+
 /** Torrão de terra quadrado, escuro, com 1 pixel mais claro no canto de cima. */
 function chip(w: number): Img {
   const img = new Img(w, w), a = hex('#2e251b'), b = hex('#4a3c2a'), c = hex('#5f5038');
@@ -132,7 +144,7 @@ function chip(w: number): Img {
   return img;
 }
 
-export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number; haze: number; hazeDark: number; blaze: number; glow: number; chip: number; spark: number }
+export interface FxArt { list: Img[]; puff: number; dust: number; flash: number; flame: number; debris: number; ember: number; rock: number; bolt: number; haze: number; hazeDark: number; blaze: number; light: number; glow: number; chip: number; spark: number }
 
 /** Todos os desenhos de efeito, na ordem dos índices (a partir de 0; o atlas soma a base). */
 export function fxArt(): FxArt {
@@ -148,10 +160,11 @@ export function fxArt(): FxArt {
     ember: at([dot(1, 1, hex('#ffb02e'))]),
     rock: at([rock()]),
     bolt: at([bolt(361), bolt(362)]),
-    haze: at(HAZE_SIZES.map((d, i) => haze(d, HAZE, 380 + i))),
-    hazeDark: at(HAZE_SIZES.map((d, i) => haze(d, HAZE_DARK, 390 + i, 1.15))),
+    haze: at(HAZE_SIZES.map((d, i) => haze(d, HAZE, 380 + i, 1.2))),
+    hazeDark: at(HAZE_SIZES.map((d, i) => haze(d, HAZE_DARK, 390 + i, 1.3))),
     glow: at(HAZE_SIZES.map((d, i) => haze(d, GLOW, 400 + i, 1.3))),
     chip: at(CHIP_SIZES.map(chip)),
+    light: at([light(9), light(16)]),
     spark: at([dot(1, 1, hex('#f4f1e8'))]),
     list,
   };

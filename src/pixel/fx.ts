@@ -16,7 +16,7 @@ import { SPRITE_FLOATS, type SpriteList } from './renderer';
  * Só desenho: nada aqui muda a simulação. Cada partícula é uma conta do tempo desde o começo do efeito, com sorteio fixo por índice
  * (`h3`): não há estado por partícula, e pausar congela tudo no lugar.
  */
-const CLOUD_SECONDS = FX_TUNING.impact.smokeSeconds + 2, FLASH_SECONDS = 0.35, DEBRIS_SECONDS = 1.3, VENT_SECONDS = 9, QUAKE_SECONDS = 3.2, BOLT_SECONDS = 0.35, FIRE_TOUCH_SECONDS = 1.6;
+const CLOUD_SECONDS = FX_TUNING.impact.smokeSeconds + 2, FLASH_SECONDS = 0.22, DEBRIS_SECONDS = 1.3, VENT_SECONDS = 9, QUAKE_SECONDS = 3.2, BOLT_SECONDS = 0.35, FIRE_TOUCH_SECONDS = 1.6;
 const MAX_FLAMES = 600;
 
 interface Burst { kind: 'impact' | 'vent' | 'dust' | 'bolt' | 'spark'; point: readonly number[]; t0: number; until: number; seed: number; power: number }
@@ -26,6 +26,10 @@ export class PixelFx {
   readonly sprites: SpriteList = { data: new Float32Array(SPRITE_FLOATS * 2048), count: 0 };
   /** Fumaça difusa, desenhada por cima de tudo com transparência. */
   readonly haze: SpriteList = { data: new Float32Array(SPRITE_FLOATS * 2048), count: 0 };
+  /** Luz do fogo no chão (desenhada junto das marcas de cratera). */
+  readonly lights: SpriteList = { data: new Float32Array(SPRITE_FLOATS * 1024), count: 0 };
+  /** Clarões do quadro, para irem por último na camada de cima. */
+  private flashes: (AtlasRect | number)[] = [];
   private flames = new Map<number, { cells: Float32Array; place: Place }>();
   private bursts: Burst[] = [];
   private rocks: Rock[] = [];
@@ -97,7 +101,7 @@ export class PixelFx {
     this.last = time;
     const t = time - this.frozenFor;
     this.clock = t;
-    this.sprites.count = 0; this.haze.count = 0;
+    this.sprites.count = 0; this.haze.count = 0; this.lights.count = 0;
     this.bursts = this.bursts.filter((b) => t < b.until + 0.5);
     const F = cam.frame(), s = F.s, W = cam.width, H = cam.height;
     // Vento na tela (para onde a fumaça vai), em pixels de arte por segundo.
@@ -109,14 +113,20 @@ export class PixelFx {
     let n = 0;
     for (const { cells, place: p } of this.flames.values()) {
       for (let k = 0; k + 3 < cells.length && n < MAX_FLAMES; k += 4) {
-        const lx = cells[k] as number, lz = cells[k + 1] as number, lift = cells[k + 2] as number, big = cells[k + 3] === 1;
+        const lx = cells[k] as number, lz = cells[k + 1] as number, lift = cells[k + 2] as number, big = cells[k + 3] === 1, smolder = cells[k + 3] === 2;
         cam.chartToScreen(p[0] + p[2] * lx + p[3] * lz, p[1] - p[3] * lx + p[2] * lz, this.p);
         const sx = this.p.x, sy = this.p.y;
         if (!on(sx, sy, 200 * s)) continue;
         n++;
         const h = h3(Math.round(lx * 7), Math.round(lz * 7 + lift), 9), f = Math.floor(t * 8 + h * 4) % 4;
-        // Luz: mancha laranja meio transparente em volta, que pulsa um pouco.
-        if (k % 8 === 0 || big) this.soft(this.rects[FX.glow + (big ? 3 : 2)] as AtlasRect, sx, sy - (lift + 3) * s, 0.22 + 0.06 * Math.sin(t * 7 + h * 6));
+        if (smolder) {
+          // Brasa que pisca e fumaça fina, rala, que o vento leva.
+          if (Math.sin(t * 3 + h * 40) > 0.3) this.put(this.rects[FX.ember] as AtlasRect, sx, sy, s, 0, 1, false);
+          if (h < 0.35) this.smokeColumn(sx, sy, s, t, h * 97, 2, 0.8, wx, wy, 0.35);
+          continue;
+        }
+        // Luz: pontilhado laranja no chão em volta (pixel duro, por baixo das plantas), só nas chamas grandes e em uma de cada quatro pequenas.
+        if ((big && k % 8 === 0) || k % 32 === 0) this.ground(this.rects[FX.light + (big ? 1 : 0)] as AtlasRect, sx, sy);
         this.put(this.rects[(big ? FX.blaze : FX.flame) + f] as AtlasRect, sx, sy, s, lift, 1, false, h > 0.5);
         if (k % 12 === 0 || (big && k % 8 === 0)) this.smokeColumn(sx, sy - lift * s, s, t, h * 97, 4, big ? 1.3 : 1, wx, wy, 0.55);
       }
@@ -162,9 +172,11 @@ export class PixelFx {
         this.put(this.rects[FX.bolt + (b.seed & 1)] as AtlasRect, sx, sy, s, 0, age < BOLT_SECONDS * 0.6 ? 1 : 0.5, true);
         this.put(this.rects[FX.flash] as AtlasRect, sx, sy, s, 0, 1 - age / BOLT_SECONDS, true);
       } else {
-        for (let i = 0; i < 6; i++) this.put(this.rects[FX.flame + ((Math.floor(t * 9) + i) % 3)] as AtlasRect, sx + (h3(b.seed, i, 1) - 0.5) * 14 * s, sy + (h3(b.seed, i, 2) - 0.5) * 8 * s, s, 0, 1, false);
+        for (let i = 0; i < 6; i++) this.put(this.rects[FX.flame + ((Math.floor(t * 9) + i) % 4)] as AtlasRect, sx + (h3(b.seed, i, 1) - 0.5) * 14 * s, sy + (h3(b.seed, i, 2) - 0.5) * 8 * s, s, 0, 1, false);
       }
     }
+    for (let i = 0; i + 3 < this.flashes.length; i += 4) this.soft(this.flashes[i] as AtlasRect, this.flashes[i + 1] as number, this.flashes[i + 2] as number, this.flashes[i + 3] as number);
+    this.flashes.length = 0;
   }
 
   /** Coluna de fumaça: camadas meio transparentes que nascem em cima da chama, sobem, crescem, vão com o vento e se desfazem. */
@@ -175,8 +187,17 @@ export class PixelFx {
       const rise = u * 52 * power, jitter = (h3(Math.round(seed), i, 5) - 0.5) * 6;
       const size = Math.min(HAZE_SIZES.length - 1, Math.floor(u * (power > 1 ? 5.5 : 3.5)));
       const a = fade * (u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88) * 0.8;
-      this.soft(this.rects[(u < 0.3 ? FX.hazeDark : FX.haze) + size] as AtlasRect, sx + (wx * u * period + jitter) * s, sy + (wy * u * period - rise - 6) * s, a);
+      this.soft(this.rects[(u < 0.5 ? FX.hazeDark : FX.haze) + size] as AtlasRect, sx + (wx * u * period + jitter) * s, sy + (wy * u * period - rise - 6) * s, a);
     }
+  }
+
+  /** Desenho de chão (luz do fogo): vai com as marcas de cratera, por baixo das plantas. */
+  private ground(r: AtlasRect, sx: number, sy: number): void {
+    const L = this.lights;
+    if ((L.count + 1) * SPRITE_FLOATS > L.data.length) return;
+    const d = L.data, o = L.count * SPRITE_FLOATS;
+    d[o] = Math.round(sx); d[o + 1] = Math.round(sy); d[o + 2] = r.x; d[o + 3] = r.y; d[o + 4] = r.w; d[o + 5] = r.h; d[o + 6] = r.ax; d[o + 7] = r.ay; d[o + 8] = 0; d[o + 9] = 1;
+    L.count++;
   }
 
   /** Fumaça difusa: vai para a lista de cima (meio transparente, na ordem em que vem). `sx, sy` é o meio da mancha na tela. */
@@ -202,17 +223,14 @@ export class PixelFx {
       const born = 0.05 + h3(b.seed, i, 6) * 2.2;
       if (age < born) continue;
       const k = age - born, u = Math.min(1, k / I.smokeSeconds), e = 1 - Math.exp(-k / 3.5);
-      const a = h3(b.seed, i, 7) * 6.283, d = (4 + Math.sqrt(h3(b.seed, i, 8)) * I.smokeSpread * P) * e;
+      // Metade das camadas fica no miolo (nuvem densa por cima da cratera), metade se abre longe.
+      const a = h3(b.seed, i, 7) * 6.283, d = (4 + Math.sqrt(h3(b.seed, i, 8)) * I.smokeSpread * P * (i % 2 ? 1 : 0.4)) * e;
       const size = Math.min(HAZE_SIZES.length - 1, Math.floor(1 + h3(b.seed, i, 9) * 2 + e * 3.4));
-      const alpha = Math.min(1, k / 0.5) * (1 - u) * (0.42 + h3(b.seed, i, 10) * 0.3);
+      // Densa nos primeiros ~10 s (as camadas somam ~0,7 no miolo), depois vai afinando.
+      const alpha = Math.min(1, k / 0.5) * (1 - u) * (0.62 + h3(b.seed, i, 10) * 0.3) * (k < 10 ? 1 : 1 - Math.min(0.3, (k - 10) / 30));
       const drift = k * (1 + h3(b.seed, i, 11));
-      this.soft(this.rects[(k < 1.5 && i % 3 === 0 ? FX.hazeDark : FX.haze) + size] as AtlasRect,
+      this.soft(this.rects[((k < 6 && i % 2 === 0) || i % 4 === 1 ? FX.hazeDark : FX.haze) + size] as AtlasRect,
         sx + (Math.cos(a) * d + wx * drift) * s, sy + (Math.sin(a) * d * 0.6 + wy * drift - e * 22 - 4) * s, alpha);
-    }
-    // Brasa laranja só nos primeiros instantes, já misturada com a fumaça.
-    if (age < 0.6) for (let i = 0; i < 8; i++) {
-      const a = h3(b.seed, i, 31) * 6.283, d = (6 + h3(b.seed, i, 32) * 20) * P * Math.min(1, age / 0.2);
-      this.soft(this.rects[FX.glow + 1 + (i % 3)] as AtlasRect, sx + Math.cos(a) * d * s, sy + (Math.sin(a) * d * 0.6 - 10) * s, (1 - age / 0.6) * 0.3);
     }
     // Jatos de terra: muitas colunas largas de torrões que sobem alto e caem em leque.
     if (age < I.jetSeconds) {
@@ -230,6 +248,12 @@ export class PixelFx {
         }
       }
     }
+    // Torrões que ficam boiando dentro da fumaça, descendo devagar (como no vídeo).
+    if (age > 0.8 && age < 12) for (let i = 0; i < 40; i++) {
+      const a = h3(b.seed, i, 51) * 6.283, d = (6 + h3(b.seed, i, 52) * 50) * P, k = age - 0.8;
+      const fall = Math.max(0, 40 * (1 - h3(b.seed, i, 53)) - k * 4);
+      this.soft(this.rects[FX.chip + (i % 3)] as AtlasRect, sx + (Math.cos(a) * d + wx * k * 0.6) * s, sy + (Math.sin(a) * d * 0.55 - fall + wy * k * 0.6) * s, Math.min(1, (12 - age) / 3) * 0.9);
+    }
     // Estilhaços escuros e muitos pontos brancos voando para fora, em leque largo.
     if (age < DEBRIS_SECONDS * 2.4) {
       for (let i = 0; i < 160; i++) {
@@ -245,7 +269,9 @@ export class PixelFx {
     if (age < FLASH_SECONDS) {
       const u = age / FLASH_SECONDS, grow = u < 0.25 ? u / 0.25 : 1 - (u - 0.25) / 0.75;
       const k = Math.max(0, Math.min(FLASH_SIZES.length - 1, Math.round(grow * (FLASH_SIZES.length - 1) * Math.min(1.4, P))));
-      this.put(this.rects[FX.flash + k] as AtlasRect, sx, sy, s, 0, u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4, true);
+      // Na camada de cima, por último: nada laranja por cima do miolo branco.
+      const r = this.rects[FX.flash + k] as AtlasRect;
+      this.flashes.push(r, sx, sy, u < 0.5 ? 1 : 1 - (u - 0.5) / 0.5);
     }
   }
 

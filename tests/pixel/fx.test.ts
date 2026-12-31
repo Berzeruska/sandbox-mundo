@@ -42,7 +42,8 @@ describe('efeitos da vista de perto (T6)', () => {
     const keyOf = (k: number): number => (rects[k] as { x: number }).x * 100000 + (rects[k] as { y: number }).y;
     const flashes = new Set([0, 1, 2, 3].map((k) => keyOf(FX.flash + k)));
     const at = (L: { data: Float32Array }, i: number): number => (L.data[i * SPRITE_FLOATS + 2] as number) * 100000 + (L.data[i * SPRITE_FLOATS + 3] as number);
-    expect(Array.from({ length: fx.sprites.count }, (_, i) => flashes.has(at(fx.sprites, i))).some(Boolean)).toBe(true);
+    // O clarão vai na camada de cima (meio transparente ao sumir), por último.
+    expect(Array.from({ length: fx.haze.count }, (_, i) => flashes.has(at(fx.haze, i))).some(Boolean)).toBe(true);
     const puffs = new Set(Array.from({ length: 6 }, (_, k) => keyOf(FX.puff + k)));
     const opaquePuff = (): boolean => Array.from({ length: fx.sprites.count }, (_, i) => puffs.has(at(fx.sprites, i))).some(Boolean);
     const greys = new Set(Array.from({ length: 6 }, (_, k) => [keyOf(FX.haze + k), keyOf(FX.hazeDark + k)]).flat());
