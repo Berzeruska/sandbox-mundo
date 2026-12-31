@@ -24,5 +24,5 @@ export const MYTHIC_POWERS = {
   /** Yog-Sothoth: parte dos bichos grandes esmagados em cada bloco por onde a cria passa. 0,2–0,9. */
   yogCrush: 0.6,
   /** Azathoth: desastres por ano na região, raio (blocos) e anos até sumir. */
-  azathothStrikes: 2, azathothRadius: 2, azathothYears: 12,
+  azathothStrikes: 1, azathothRadius: 2, azathothYears: 12,
 } as const;

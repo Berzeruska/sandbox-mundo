@@ -220,7 +220,7 @@ export class PixelHerds {
       const dx = v.tx - v.x, dz = v.tz - v.z, d = Math.hypot(dx, dz), walking = v.gone < 0 && d > 0.3;
       // Longe demais (a câmera pulou ou o ano andou muito): aparece direto lá.
       if (d > 40) { v.x = v.tx; v.z = v.tz; }
-      else if (walking && dt > 0) { const step = Math.min(d, dt * 1.4); v.x += (dx / d) * step; v.z += (dz / d) * step; v.phase += dt * 4; }
+      else if (walking && dt > 0) { const step = Math.min(d, dt * Math.max(1.4, d * 0.4)); v.x += (dx / d) * step; v.z += (dz / d) * step; v.phase += dt * 4; }
       cam.chartToScreen(v.x, v.z, this.p);
       const sx = Math.round(this.p.x), sy = Math.round(this.p.y);
       if (sx < -200 || sy < -200 || sx > cam.width + 200 || sy > cam.height + 200) continue;

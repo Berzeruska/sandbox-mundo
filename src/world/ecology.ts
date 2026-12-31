@@ -603,7 +603,8 @@ export class Ecology {
         break;
       case 'azathoth': {
         // Caos: desastres sorteados em volta, por alguns anos; depois o caos se fecha.
-        const kinds = [0, 2, 4, 5, 7, 8, 3];
+        // Sem vulcão: a lava cobria a região inteira em poucos anos (o caos é passageiro, não um deserto de basalto).
+        const kinds = [0, 4, 5, 7, 8, 3];
         for (let k = 0; k < MP.azathothStrikes; k++) {
           let q = b;
           for (let s = Math.floor(r.next() * (MP.azathothRadius + 1)); s > 0; s--) q = this.neighbors[q * 4 + Math.floor(r.next() * 4)] as number;
