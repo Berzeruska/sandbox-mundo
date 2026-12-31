@@ -115,19 +115,25 @@ export class CellWindow {
     if (!this.cracks) {
       const m = new Map<number, number[]>(), deg = new Uint8Array(S * S);
       const is = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < S && j < S && this.crack[j * S + i] === 1;
-      const segs: [number, number][] = [];
-      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      // Árvore sem laços: liga primeiro pelas diagonais (a fenda segue a direção geral, sem escada de 90°) e só depois pelos lados,
+      // quando as duas células ainda não estão ligadas (o que sobra vira ramo curto).
+      const segs: [number, number][] = [], root = new Int32Array(S * S).map((_, i) => i);
+      const find = (x: number): number => { while (root[x] !== x) { root[x] = root[root[x] as number] as number; x = root[x] as number; } return x; };
+      for (const diag of [true, false]) for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
         if (!is(i, j)) continue;
-        if (is(i + 1, j)) segs.push([j * S + i, j * S + i + 1]);
-        if (is(i, j + 1)) segs.push([j * S + i, (j + 1) * S + i]);
-        if (is(i + 1, j + 1) && !is(i + 1, j) && !is(i, j + 1)) segs.push([j * S + i, (j + 1) * S + i + 1]);
-        if (is(i - 1, j + 1) && !is(i - 1, j) && !is(i, j + 1)) segs.push([j * S + i, (j + 1) * S + i - 1]);
+        for (const [di, dj] of diag ? [[1, 1], [-1, 1]] : [[1, 0], [0, 1]]) {
+          const a = j * S + i, b = (j + (dj as number)) * S + i + (di as number);
+          if (!is(i + (di as number), j + (dj as number))) continue;
+          const ra = find(a), rb = find(b);
+          if (ra === rb) continue;
+          root[ra] = rb; segs.push([a, b]);
+        }
       }
       for (const [a, b] of segs) { deg[a] = (deg[a] as number) + 1; deg[b] = (deg[b] as number) + 1; }
       const cx = (q: number): number => (this.x0 + (q % S) + 0.5) * DETAIL, cz = (q: number): number => (this.z0 + Math.floor(q / S) + 0.5) * DETAIL;
       for (const [a, b] of segs) {
         const ax = cx(a), az = cz(a), bx = cx(b), bz = cz(b), ca = this.cell[a] as number, cb = this.cell[b] as number;
-        const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz), k = (h3(ca + cb, 3, 41) - 0.5) * 0.35 * l;
+        const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz), k = (h3(ca + cb, 3, 41) - 0.5) * 0.6 * l;
         const mx = (ax + bx) / 2 - (dz / l) * k, mz = (az + bz) / 2 + (dx / l) * k;
         // [x1, z1, x2, z2, largura1, largura2] em dois pedaços (cotovelo no meio).
         const wa = deg[a] === 1 ? 0 : 1, wb = deg[b] === 1 ? 0 : 1;

@@ -132,3 +132,15 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
 | Divisas e rios | 2 | diferenças grosseiras | espinho de água na foz; rio curto reto como canal |
 | Interface | 1 | diferenças grosseiras | dígitos ambíguos na fonte (5/S, 2/Z) → Jersey 10 |
 | Divisas e rios | 3 | diferenças grosseiras | rio curto reto no div4 (o resto passou) |
+| Interface | 2 | **sem diferença grosseira** | — |
+| Divisas e rios | 4 | **sem diferença grosseira** | (menores) |
+| Furacão | 1 | diferenças grosseiras | braços finos e soltos, sem olho |
+| Furacão | 2 | **sem diferença grosseira** | — |
+| Cenas (serra, dunas, areia, tsunami, terremoto) | 1–2 | diferenças grosseiras | serra em degraus, dunas em impressão digital, areia rala, onda em bolinhas, poeira em salsicha |
+| Cenas | 3 | diferenças grosseiras | neve em listras de latitude; dunas soltas; areia redonda; onda em blocos; fenda larga com árvores |
+| Cenas + mar | 4 | diferenças grosseiras | neve no lago; dunas em terraço; onda em dois retângulos; fenda em bolsões; bichos do mar sem contorno, rabo em martelo |
+| Cenas + mar | 5 | **serra, dunas e mar sem diferença grosseira**; areia, tsunami e terremoto grosseiros | areia sem direção; onda com pontas retas e crista em serra; fenda com poças e buraco de 250 px |
+| Areia, tsunami, terremoto, penhasco | 6 | **tsunami e penhasco sem diferença grosseira**; areia e terremoto grosseiros | areia: tufos redondos sem estrias de vento; fenda: degraus de 90° e laços. Depois da rodada 6 a fenda virou árvore sem laços, ligada pelas diagonais (sem nova revisão) |
+
+**Não ficou bom (6 rodadas esgotadas):** a tempestade de areia (tem volume e rastro, mas o corpo ainda lê como nuvem parada) e a fenda
+do terremoto (melhorou depois da 6ª rodada: contínua, fina, sem laços; ainda sem nova revisão).
