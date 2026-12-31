@@ -1,0 +1,81 @@
+Relatório de receber.py — mulher-base (tipo mulher-base)
+
+  assets/sprites/originais/mulher-base/Idle_rotations_8dir.gif: 8 quadros; cada quadro é uma direção (sul, sudeste, leste, nordeste, norte, noroeste, oeste, sudoeste)
+== sul (assets/sprites/originais/mulher-base/Idle_rotations_8dir.gif quadro 1)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 736 px de fundo, 288 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== sudeste (assets/sprites/originais/mulher-base/Idle_rotations_8dir.gif quadro 2)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 754 px de fundo, 270 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== leste (assets/sprites/originais/mulher-base/Idle_rotations_8dir.gif quadro 3)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 825 px de fundo, 199 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== nordeste (assets/sprites/originais/mulher-base/Idle_rotations_8dir.gif quadro 4)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 772 px de fundo, 252 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== norte (assets/sprites/originais/mulher-base/Idle_rotations_8dir.gif quadro 5)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 740 px de fundo, 284 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== noroeste (assets/sprites/originais/mulher-base/Idle_rotations_8dir.gif quadro 6)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 791 px de fundo, 233 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== oeste (assets/sprites/originais/mulher-base/Idle_rotations_8dir.gif quadro 7)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 817 px de fundo, 207 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== sudoeste (assets/sprites/originais/mulher-base/Idle_rotations_8dir.gif quadro 8)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 750 px de fundo, 274 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+
+  2b. cores quase iguais (até 3 por canal) juntadas: 3
+  3. paleta sul (paleta-provisoria.hex, 64 cores): 15 cores → 12; ΔE médio 8.87, máximo 19.83; contorno #000100
+     cores perdidas (ΔE > 8): 8 cores, 126 px (44%); as maiores: #9fb3c0 → #c6cebf (ΔE 18.4, 37 px); #f5ba8b → #d8b97a (ΔE 13.8, 31 px); #d5885b → #c47b42 (ΔE 8.4, 19 px); #758693 → #7c7264 (ΔE 19.8, 19 px); #52626f → #295260 (ΔE 11.2, 14 px); #bc643e → #a56241 (ΔE 11.2, 2 px); #6f7e89 → #7c7264 (ΔE 17.9, 2 px); #647480 → #295260 (ΔE 17.3, 2 px)
+  3. paleta sudeste (paleta-provisoria.hex, 64 cores): 15 cores → 12; ΔE médio 8.73, máximo 19.83; contorno #000100
+     cores perdidas (ΔE > 8): 7 cores, 110 px (41%); as maiores: #9fb3c0 → #c6cebf (ΔE 18.4, 33 px); #f5ba8b → #d8b97a (ΔE 13.8, 27 px); #758693 → #7c7264 (ΔE 19.8, 19 px); #d5885b → #c47b42 (ΔE 8.4, 16 px); #52626f → #295260 (ΔE 11.2, 9 px); #6f7e89 → #7c7264 (ΔE 17.9, 4 px); #bc643e → #a56241 (ΔE 11.2, 2 px)
+  3. paleta leste (paleta-provisoria.hex, 64 cores): 16 cores → 11; ΔE médio 7.4, máximo 19.83; contorno #000100
+     cores perdidas (ΔE > 8): 9 cores, 64 px (32%); as maiores: #f5ba8b → #d8b97a (ΔE 13.8, 25 px); #9fb3c0 → #c6cebf (ΔE 18.4, 14 px); #d5885b → #c47b42 (ΔE 8.4, 9 px); #758693 → #7c7264 (ΔE 19.8, 7 px); #647480 → #295260 (ΔE 17.3, 3 px); #6f7e89 → #7c7264 (ΔE 17.9, 2 px); #52626f → #295260 (ΔE 11.2, 2 px); #bc643e → #a56241 (ΔE 11.2, 1 px)
+  3. paleta nordeste (paleta-provisoria.hex, 64 cores): 18 cores → 12; ΔE médio 7.68, máximo 19.83; contorno #000100
+     cores perdidas (ΔE > 8): 10 cores, 86 px (34%); as maiores: #758693 → #7c7264 (ΔE 19.8, 30 px); #d5885b → #c47b42 (ΔE 8.4, 18 px); #f5ba8b → #d8b97a (ΔE 13.8, 14 px); #647480 → #295260 (ΔE 17.3, 7 px); #52626f → #295260 (ΔE 11.2, 6 px); #9fb3c0 → #c6cebf (ΔE 18.4, 5 px); #6f7e89 → #7c7264 (ΔE 17.9, 2 px); #515154 → #585544 (ΔE 12.5, 2 px)
+  3. paleta norte (paleta-provisoria.hex, 64 cores): 13 cores → 10; ΔE médio 7.71, máximo 19.83; contorno #000100
+     cores perdidas (ΔE > 8): 6 cores, 96 px (34%); as maiores: #758693 → #7c7264 (ΔE 19.8, 38 px); #f5ba8b → #d8b97a (ΔE 13.8, 18 px); #d5885b → #c47b42 (ΔE 8.4, 16 px); #52626f → #295260 (ΔE 11.2, 14 px); #9fb3c0 → #c6cebf (ΔE 18.4, 8 px); #647480 → #295260 (ΔE 17.3, 2 px)
+  3. paleta noroeste (paleta-provisoria.hex, 64 cores): 14 cores → 11; ΔE médio 7.56, máximo 19.83; contorno #000100
+     cores perdidas (ΔE > 8): 6 cores, 76 px (33%); as maiores: #758693 → #7c7264 (ΔE 19.8, 28 px); #d5885b → #c47b42 (ΔE 8.4, 16 px); #f5ba8b → #d8b97a (ΔE 13.8, 13 px); #52626f → #295260 (ΔE 11.2, 8 px); #9fb3c0 → #c6cebf (ΔE 18.4, 6 px); #647480 → #295260 (ΔE 17.3, 5 px)
+  3. paleta oeste (paleta-provisoria.hex, 64 cores): 17 cores → 12; ΔE médio 7.88, máximo 19.83; contorno #000100
+     cores perdidas (ΔE > 8): 8 cores, 72 px (35%); as maiores: #f5ba8b → #d8b97a (ΔE 13.8, 25 px); #9fb3c0 → #c6cebf (ΔE 18.4, 19 px); #d5885b → #c47b42 (ΔE 8.4, 10 px); #758693 → #7c7264 (ΔE 19.8, 10 px); #647480 → #295260 (ΔE 17.3, 3 px); #6f7e89 → #7c7264 (ΔE 17.9, 2 px); #52626f → #295260 (ΔE 11.2, 2 px); #bc643e → #a56241 (ΔE 11.2, 1 px)
+  3. paleta sudoeste (paleta-provisoria.hex, 64 cores): 19 cores → 13; ΔE médio 8.61, máximo 19.83; contorno #000100
+     cores perdidas (ΔE > 8): 10 cores, 112 px (41%); as maiores: #9fb3c0 → #c6cebf (ΔE 18.4, 33 px); #f5ba8b → #d8b97a (ΔE 13.8, 28 px); #758693 → #7c7264 (ΔE 19.8, 19 px); #d5885b → #c47b42 (ΔE 8.4, 15 px); #52626f → #295260 (ΔE 11.2, 9 px); #6f7e89 → #7c7264 (ΔE 17.9, 3 px); #bc643e → #a56241 (ΔE 11.2, 2 px); #ffcd98 → #d8b97a (ΔE 12.6, 1 px)
+
+  4. escala opcao7 (×1, pixel do ser = meio pixel do chão, igual para todos os seres): sul 14×29, sudeste 13×29, leste 11×29, nordeste 12×29, norte 14×29, noroeste 10×29, oeste 11×29, sudoeste 13×29
+  5. pé opcao7: tela 32×32, base de todas na linha 30 (o ponto mais baixo de cada pose), centradas
+  4. escala 18 (×0.6, igual para todos os seres): sul 8×17, sudeste 8×17, leste 6×17, nordeste 7×17, norte 8×17, noroeste 6×17, oeste 6×17, sudoeste 8×17
+  5. pé 18: tela 20×20, base de todas na linha 18 (o ponto mais baixo de cada pose), centradas
+  4. escala 12 (×0.4, igual para todos os seres): sul 6×12, sudeste 5×12, leste 5×12, nordeste 5×12, norte 6×12, noroeste 4×12, oeste 5×12, sudoeste 5×12
+  5. pé 12: tela 13×13, base de todas na linha 12 (o ponto mais baixo de cada pose), centradas
+  6. folha: docs/sprites/folha-7a/mulher-base/folha.png (2354×2830); chão real do jogo (Grassland), feito por scripts/sprites/chao.ts com o paintChunk do jogo
+
+AVISOS (18):
+  - sul: 8 cores longe da paleta (ΔE > 8, 44% dos pixels); a maior #9fb3c0 → #c6cebf (ΔE 18.4)
+  - sul: contorno preservado fora da paleta (a paleta não tem preto perto): #391918
+  - sudeste: 7 cores longe da paleta (ΔE > 8, 41% dos pixels); a maior #9fb3c0 → #c6cebf (ΔE 18.4)
+  - sudeste: contorno preservado fora da paleta (a paleta não tem preto perto): #391918
+  - leste: 9 cores longe da paleta (ΔE > 8, 32% dos pixels); a maior #f5ba8b → #d8b97a (ΔE 13.8)
+  - leste: contorno preservado fora da paleta (a paleta não tem preto perto): #391918
+  - nordeste: 10 cores longe da paleta (ΔE > 8, 34% dos pixels); a maior #758693 → #7c7264 (ΔE 19.8)
+  - nordeste: contorno preservado fora da paleta (a paleta não tem preto perto): #391918
+  - norte: 6 cores longe da paleta (ΔE > 8, 34% dos pixels); a maior #758693 → #7c7264 (ΔE 19.8)
+  - norte: contorno preservado fora da paleta (a paleta não tem preto perto): #391918
+  - noroeste: 6 cores longe da paleta (ΔE > 8, 33% dos pixels); a maior #758693 → #7c7264 (ΔE 19.8)
+  - noroeste: contorno preservado fora da paleta (a paleta não tem preto perto): #391918
+  - oeste: 8 cores longe da paleta (ΔE > 8, 35% dos pixels); a maior #f5ba8b → #d8b97a (ΔE 13.8)
+  - oeste: contorno preservado fora da paleta (a paleta não tem preto perto): #391918, #1c1f29
+  - sudoeste: 10 cores longe da paleta (ΔE > 8, 41% dos pixels); a maior #9fb3c0 → #c6cebf (ΔE 18.4)
+  - sudoeste: contorno preservado fora da paleta (a paleta não tem preto perto): #391918
+  - escala 18: redução forte (×0.59); o contorno da silhueta foi refeito com 1 px, detalhes de dentro podem sumir
+  - escala 12: redução forte (×0.41); o contorno da silhueta foi refeito com 1 px, detalhes de dentro podem sumir

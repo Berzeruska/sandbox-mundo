@@ -4,17 +4,17 @@ Atualizado em: **2026-12-31**, branch **`rumo-novo`** (saiu do `marco-8`, `d5aca
 o jogo só volta a ser construído quando as mecânicas e os sprites estiverem aprovados pelo usuário. O `main` não recebe nada; PRs #5 e #6 abertos, sem merge.
 Modo contínuo encerrado; todas as regras do `CLAUDE.md` valem. Equipe em `.claude/agents/`; histórico em `docs/resumo/historico.md`.
 
-## Etapa atual: A pronta, B em andamento, piloto de sprites no passo 7a
-- [x] **A** limpeza (vídeos e quadros na lixeira, docs superados marcados, ORDEM-FINAL encerrada), equipe, histórico (linhas 1 a 142).
-- [x] Inventário das mecânicas `docs/resumo/mecanicas.md` + `contradicoes.md` (crítico: passa com correções, corrigido). **Aguardando o usuário.**
-- [ ] Guerra `docs/mecanicas/guerra.md` + `guerra-decisao.md` + resumo `docs/resumo/guerra.md`: 2ª rodada do crítico em andamento. Depois, aprovação do usuário.
-- [ ] Caça `docs/mecanicas/caca.md` + resumo: crítico em andamento.
-- [ ] Ferramenta que recebe as imagens (`scripts/sprites/`, Python + Pillow): em construção; depois o testador.
-- Sprites aprovados pelo usuário (não estão no jogo): humano base, mulher base, cervo base, em `assets/sprites/` (originais em `assets/sprites/originais/`).
-  Limpezas propostas (olho da mulher; patas e pixels soltos do cervo) esperam a ferramenta e o artista, com antes e depois.
-- Custo e escala dos tamanhos: `docs/sprites/custo-tamanho.md` (pessoa de hoje 12 px; cabana 48–54 px).
-- **Próximo:** testador na ferramenta → folha do passo 7a (homem, mulher e cervo em 3 tamanhos sobre o chão do jogo) → relatório → **parada** para o usuário escolher o tamanho.
-- Cota: em 2026-12-31 o usuário pediu um agente por vez (cota do plano a 93%, reinicia às 17h10).
+## Etapa atual: fatia jogável (ordem de 2026-12-31) — passo (a) pronto, (b) a seguir
+Ordem: (a) ferramenta + folha dos 3 tamanhos → (b) teste das 200 mil pessoas (branch descartável, sem visual) → (c) mecanicista ajusta guerra
+e caça e escreve o que a fatia precisa → (d) `docs/fatia-especificacao.md` + crítico → **PARADA** → (e) construir a fatia → (f) próxima camada só depois de "diverte".
+- [x] A: limpeza, equipe, histórico (linhas 1 a 146).
+- [x] Inventário `docs/resumo/mecanicas.md` + `contradicoes.md` (crítico: passa com correções, corrigido). Aguardando o usuário.
+- [x] Ferramenta `scripts/sprites/` (54 testes; testador: 11 defeitos fechados; abertos N1 mensagem diz 4 milhões e o limite é 4,7; N2 imagem de ~2000 px leva ~25 s e 1,1 GB; N3 paleta vazia dá traceback).
+- [x] Folha do 7a: `docs/sprites/folha-7a/folha-conjunto.png` (opção 7, 18 e 12) e a opção 7 em `docs/sprites/custo-tamanho.md`. **Aguardando o usuário escolher.**
+- [ ] (b) Teste das 200 mil pessoas.
+- [ ] (c) Guerra e caça: corrigir pelos pareceres (`docs/resumo/parecer-critico-guerra-2.md`, `parecer-critico-caca.md`) e pelas respostas do usuário.
+- Bases aprovadas (fora do jogo): homem, mulher e cervo em `assets/sprites/`. Limpezas propostas (olho da mulher; patas e pixels do cervo) esperam o artista.
+- Cota: um agente por vez.
 
 ---
 

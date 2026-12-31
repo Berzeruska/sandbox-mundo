@@ -1,0 +1,73 @@
+{
+  "_leia": [
+    "Escalas e verificação de tamanho dos sprites, em PIXELS DE ARTE (1 pixel de arte = 1 pixel do sprite; o jogo amplia 4 a 8 vezes de perto).",
+    "escalas: o fator ÚNICO aplicado a TODOS os seres juntos (homem, mulher, cervo...). A folha mostra cada escala lado a lado, na mesma câmera.",
+    "  A proporção entre os seres vem das bases aprovadas (o cervo de 48x48 já está na proporção certa com o homem de 30 px): a ferramenta não",
+    "  redimensiona um ser sozinho (pedido do usuário, 2026-12-31).",
+    "  Forma: número (fator; 1 pixel do ser = 1 pixel do chão) ou {\"fator\": f, \"meio_pixel\": true} (opção 7: o ser fica com o fator, mas",
+    "  cada pixel dele tem METADE do lado do pixel do chão, 2 para 1 na mesma grade).",
+    "  opcao7 = base original (homem 30 px de arte) em meio pixel = 15 px de chão. '18' = homem com 18 px de chão (0.6). '12' = a pessoa",
+    "  de hoje (12 px com contorno, src/pixel/people-art.ts) (0.4). A opção 7 quebra a regra 'um só tamanho de pixel' do M3-estilo.md:",
+    "  só vale se o usuário confirmar.",
+    "referencias: barras de escala na folha, do mundo de HOJE (não mudam com a escala): pinheiro ~34 px de altura; cabana 48 a 54 px de largura",
+    "  (medido no código; o usuário tinha falado em ~37).",
+    "tipos: por ser, só para VERIFICAR e para a folha:",
+    "  altura_esperada: altura do conteúdo na escala original; se um ser novo fugir mais de 10%, a ferramenta AVISA (não corrige).",
+    "    Exceção: imagem sem grade de pixel (resolução qualquer, ex. 1024x1024) é levada a esta altura antes das escalas, com aviso.",
+    "  quadro: [l, a] do quadro nativo (corta folhas de direções; quadro desse tamanho é tratado como pixel art já 1:1).",
+    "  bioma: chão real do jogo usado na folha (nome de src/world/biomes.ts)."
+  ],
+  "escalas": {
+    "opcao7": {
+      "fator": 1.0,
+      "meio_pixel": true
+    },
+    "18": 0.6,
+    "12": 0.4
+  },
+  "referencias": {
+    "pinheiro_altura": 34,
+    "cabana_largura": 48
+  },
+  "tipos": {
+    "humano-base": {
+      "_nota": "aprovado (PixelLab, 32x32, 8 direções). O norte tem 29 px; vai para o mesmo pé.",
+      "altura_esperada": 30,
+      "quadro": [
+        32,
+        32
+      ],
+      "bioma": "Grassland"
+    },
+    "mulher-base": {
+      "_nota": "aprovada (PixelLab, GIF 32x32 de 8 quadros).",
+      "altura_esperada": 29,
+      "quadro": [
+        32,
+        32
+      ],
+      "bioma": "Grassland"
+    },
+    "cervo-base": {
+      "_nota": "aprovado (PixelLab, GIF 48x48 de 8 quadros), ~42-44 px de altura.",
+      "altura_esperada": 43,
+      "quadro": [
+        48,
+        48
+      ],
+      "bioma": "TemperateForest"
+    },
+    "dagon": {
+      "_nota": "provisório: sem base ainda.",
+      "bioma": "Beach"
+    },
+    "casa-medieval": {
+      "_nota": "provisório: sem base ainda.",
+      "bioma": "Grassland"
+    },
+    "tanque": {
+      "_nota": "provisório: sem base ainda.",
+      "bioma": "Steppe"
+    }
+  }
+}

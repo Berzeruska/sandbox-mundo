@@ -79,6 +79,21 @@ A pessoa mede 1,75 m. Os tamanhos estão em pixels de arte **[conta]**.
 5. **Pixel misto: gente em 30 com pixel 2,5× mais fino, sobre o chão e as árvores de hoje.** Custo baixo (só o atlas de gente) e escala do mundo igual. **Quebra a regra "um só tamanho de pixel"** do `M3-estilo.md`, porque a gente fica com pixel mais fino que o chão. Só vale se o usuário derrubar essa regra.
 6. **Pessoa em 18 ou 30 e escala real em tudo** (árvore de 15–30 m, casa de 6–10 m). As árvores ficam de 4 a 15 vezes mais altas que hoje e cobrem a gente e as casas. "Árvores inteiras", hoje o cenário mais caro, cresce na mesma proporção da área: é o maior risco de GPU entre as opções **[notebook]**.
 
+7. **Opção 7 — [proposta] do orientador, favorita (2026-12-31): chão com o pixel de hoje; gente, bichos, casas, plantas e veículos com pixel de metade
+   do tamanho (2 para 1, na mesma grade).** O homem fica com os 30 px originais, que ocupam **15 px de chão** (a pessoa de hoje ocupa 12); a mulher 15 e o cervo 22.
+   É parente da opção 5, mas com a razão fixa de 2 para 1, alinhada à grade, para tudo o que está em cima do chão.
+   - **Memória [conta, a partir da seção 2]:** o chão não muda (~159 MB na GPU). O atlas dos seres é o da linha "30 px" (5 a 84 MB, conforme quadros × variações).
+     Casas e plantas, redesenhadas no pixel fino com o mesmo tamanho em tela de hoje, ocupam 4× os pixels de arte (o dobro em cada lado): o atlas atual de 21 MB
+     iria a ~84 MB se tudo fosse refeito assim. Total estimado: ~114 MB de hoje + ~65 a 150 MB, abaixo da meta de 400 MB **[notebook decide]**.
+   - **GPU [estimativa]:** a área em tela de cada ser cresce só de 12 para 15 px de altura (~1,6× em área): para o número de seres de hoje, menos de 1 ms a mais.
+     O desenho é o mesmo (copiar do atlas), com o atlas lido com o dobro de resolução. **[notebook decide]**
+   - **Escala do mundo [conta]:** mantendo a proporção de hoje entre gente e cenário (pinheiro 34 e cabana 48–54 para a pessoa de 12), com a pessoa em 15:
+     pinheiro ~42 px de chão (85 pixels finos), cabana ~60–68 px de chão (120–135 pixels finos). Ou casas e árvores ficam no tamanho de hoje em tela
+     (pinheiro 34 = 68 pixels finos) e a gente fica ~25% maior em relação a elas. As aldeias crescem ~25% em área, contra ~6× da opção 4.
+   - **A mistura de pixels:** na folha `docs/sprites/folha-7a/folha-conjunto.png`, o ser tem pixel visivelmente mais fino que o chão. Nos jogos em pixel isso
+     costuma ler como "personagem em destaque", mas pode parecer colagem; o crítico julga e o usuário confirma olhando a folha.
+   - **Quebra a regra "um só tamanho de pixel"** do `M3-estilo.md`: conflito registrado lá; a regra só muda se o usuário confirmar.
+
 **Em todas as opções:** com 8 direções e mais poses, o custo do atlas depende de quadros × variações, não do tamanho (seção 2). Trocar cor no desenho mantém esse custo pequeno.
 
 

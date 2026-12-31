@@ -1,5 +1,7 @@
 > **SUPERADO (pedido do usuário, 2026-12-31, `docs/pedido-2026-12-31.md`):** os vídeos deixaram de ser referência e foram para a lixeira. Tudo neste arquivo que manda seguir, comparar ou revisar contra os vídeos não vale mais. O padrão visual novo virá dos sprites aprovados pelo usuário (`~/Downloads/sprites-jogo/` → `assets/sprites/`).
 
+> **CONFLITO REGISTRADO (2026-12-31):** a [proposta] "opção 7" de tamanho (chão com o pixel de hoje; seres, casas, plantas e veículos com pixel de metade do tamanho) quebra a regra "um só tamanho de pixel". A regra só muda quando o usuário confirmar.
+
 > **CORREÇÃO (usuário, 2026-12-31, item 7 corrigido em `docs/pedido-2026-12-31.md`):** [proposta] contorno preto fino em tudo, como o do humano base gerado no PixelLab, sem misturar com desenho sem contorno. Isso derruba a regra "Sem contorno preto" abaixo; se ficar feio ou pesado no piloto, troca-se ali. O padrão de vista, luz, proporção, paleta e tamanho de pixel passa a ser o humano base aprovado.
 
 # M3 — Estilo pixel 2D (decisão do usuário, 2026-12-30)

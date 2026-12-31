@@ -1,5 +1,11 @@
 # 02 — Marcos
 
+> **2026-12-31 — Mudança de rumo e fatia jogável (usuário):** os marcos abaixo ficam como histórico. O jogo passa a crescer **em camadas**,
+> cada uma jogável e testada pelo usuário. A primeira é a **fatia jogável** (dois povos medievais com pessoas uma a uma, uma guerra completa,
+> o Dagon, salvar e carregar, Crônica que chama, botão "por quê?" e o cenário "A última aldeia"), com a especificação em `docs/fatia-especificacao.md`
+> (a escrever). Pedidos em `docs/pedido-2026-12-31.md`; decisões em `docs/decisoes.md` (2026-12-31).
+
+
 Cada marco termina jogável e testável no celular. Só se começa o próximo com o anterior aceito
 pelo usuário.
 

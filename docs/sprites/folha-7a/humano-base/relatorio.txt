@@ -1,0 +1,73 @@
+Relatório de receber.py — humano-base (tipo humano-base)
+
+  assets/sprites/pessoas/humano-base: metadata.json do PixelLab, estado Idle, quadro 32×32, vista low top-down, 8 direções
+== sul (/home/berzerusk/Projetos/GodWarBox/sandbox-mundo/assets/sprites/pessoas/humano-base/Idle/rotations/south.png)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 686 px de fundo, 338 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== sudeste (/home/berzerusk/Projetos/GodWarBox/sandbox-mundo/assets/sprites/pessoas/humano-base/Idle/rotations/south-east.png)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 717 px de fundo, 307 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== leste (/home/berzerusk/Projetos/GodWarBox/sandbox-mundo/assets/sprites/pessoas/humano-base/Idle/rotations/east.png)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 813 px de fundo, 211 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== nordeste (/home/berzerusk/Projetos/GodWarBox/sandbox-mundo/assets/sprites/pessoas/humano-base/Idle/rotations/north-east.png)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 731 px de fundo, 293 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== norte (/home/berzerusk/Projetos/GodWarBox/sandbox-mundo/assets/sprites/pessoas/humano-base/Idle/rotations/north.png)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 710 px de fundo, 314 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== noroeste (/home/berzerusk/Projetos/GodWarBox/sandbox-mundo/assets/sprites/pessoas/humano-base/Idle/rotations/north-west.png)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 743 px de fundo, 281 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== oeste (/home/berzerusk/Projetos/GodWarBox/sandbox-mundo/assets/sprites/pessoas/humano-base/Idle/rotations/west.png)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 805 px de fundo, 219 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+== sudoeste (/home/berzerusk/Projetos/GodWarBox/sandbox-mundo/assets/sprites/pessoas/humano-base/Idle/rotations/south-west.png)
+  entrada: 32×32, modo RGBA
+  1. fundo: alfa da própria imagem; 708 px de fundo, 316 px de figura
+  2. grade: imagem pequena (32×32), tratada como pixel art já 1:1 (force --pixel se não for)
+
+  2b. cores quase iguais (até 3 por canal) juntadas: 3
+  3. paleta sul (paleta-provisoria.hex, 64 cores): 13 cores → 9; ΔE médio 9.09, máximo 23.57; contorno #000000
+     cores perdidas (ΔE > 8): 6 cores, 152 px (45%); as maiores: #ecb088 → #d2a88b (ΔE 10.9, 43 px); #879fab → #c6cebf (ΔE 23.6, 43 px); #536b78 → #295260 (ΔE 12.3, 30 px); #4b5260 → #295260 (ΔE 11.3, 15 px); #2e3241 → #1f3842 (ΔE 8.8, 15 px); #b56141 → #a56241 (ΔE 8.0, 6 px)
+  3. paleta sudeste (paleta-provisoria.hex, 64 cores): 21 cores → 13; ΔE médio 9.36, máximo 23.57; contorno #000000
+     cores perdidas (ΔE > 8): 10 cores, 142 px (46%); as maiores: #ecb088 → #d2a88b (ΔE 10.9, 43 px); #879fab → #c6cebf (ΔE 23.6, 42 px); #536b78 → #295260 (ΔE 12.3, 25 px); #2e3241 → #1f3842 (ΔE 8.8, 10 px); #5a5f68 → #295260 (ΔE 14.2, 7 px); #b56141 → #a56241 (ΔE 8.0, 6 px); #4b5260 → #295260 (ΔE 11.3, 6 px); #d88f67 → #c47b42 (ΔE 12.4, 1 px)
+  3. paleta leste (paleta-provisoria.hex, 64 cores): 15 cores → 11; ΔE médio 7.75, máximo 23.57; contorno #000000
+     cores perdidas (ΔE > 8): 6 cores, 74 px (35%); as maiores: #ecb088 → #d2a88b (ΔE 10.9, 31 px); #536b78 → #295260 (ΔE 12.3, 18 px); #879fab → #c6cebf (ΔE 23.6, 14 px); #b56141 → #a56241 (ΔE 8.0, 5 px); #4b5260 → #295260 (ΔE 11.3, 3 px); #2e3241 → #1f3842 (ΔE 8.8, 3 px)
+  3. paleta nordeste (paleta-provisoria.hex, 64 cores): 15 cores → 10; ΔE médio 8.64, máximo 23.57; contorno #000000
+     cores perdidas (ΔE > 8): 8 cores, 109 px (37%); as maiores: #879fab → #c6cebf (ΔE 23.6, 37 px); #ecb088 → #d2a88b (ΔE 10.9, 29 px); #536b78 → #295260 (ΔE 12.3, 17 px); #2e3241 → #1f3842 (ΔE 8.8, 14 px); #4b5260 → #295260 (ΔE 11.3, 9 px); #d88f67 → #c47b42 (ΔE 12.4, 1 px); #cd7f58 → #c47b42 (ΔE 9.4, 1 px); #b56141 → #a56241 (ΔE 8.0, 1 px)
+  3. paleta norte (paleta-provisoria.hex, 64 cores): 13 cores → 9; ΔE médio 9.04, máximo 23.57; contorno #000000
+     cores perdidas (ΔE > 8): 6 cores, 129 px (41%); as maiores: #879fab → #c6cebf (ΔE 23.6, 44 px); #ecb088 → #d2a88b (ΔE 10.9, 26 px); #536b78 → #295260 (ΔE 12.3, 26 px); #2e3241 → #1f3842 (ΔE 8.8, 17 px); #4b5260 → #295260 (ΔE 11.3, 14 px); #b56141 → #a56241 (ΔE 8.0, 2 px)
+  3. paleta noroeste (paleta-provisoria.hex, 64 cores): 13 cores → 9; ΔE médio 8.56, máximo 23.57; contorno #000000
+     cores perdidas (ΔE > 8): 8 cores, 105 px (37%); as maiores: #879fab → #c6cebf (ΔE 23.6, 34 px); #ecb088 → #d2a88b (ΔE 10.9, 31 px); #536b78 → #295260 (ΔE 12.3, 15 px); #2e3241 → #1f3842 (ΔE 8.8, 13 px); #4b5260 → #295260 (ΔE 11.3, 6 px); #b56141 → #a56241 (ΔE 8.0, 3 px); #5a5f68 → #295260 (ΔE 14.2, 2 px); #cd7f58 → #c47b42 (ΔE 9.4, 1 px)
+  3. paleta oeste (paleta-provisoria.hex, 64 cores): 13 cores → 9; ΔE médio 7.66, máximo 23.57; contorno #000000
+     cores perdidas (ΔE > 8): 6 cores, 74 px (34%); as maiores: #ecb088 → #d2a88b (ΔE 10.9, 32 px); #536b78 → #295260 (ΔE 12.3, 18 px); #879fab → #c6cebf (ΔE 23.6, 14 px); #b56141 → #a56241 (ΔE 8.0, 4 px); #4b5260 → #295260 (ΔE 11.3, 3 px); #2e3241 → #1f3842 (ΔE 8.8, 3 px)
+  3. paleta sudoeste (paleta-provisoria.hex, 64 cores): 19 cores → 12; ΔE médio 9.2, máximo 23.57; contorno #000000
+     cores perdidas (ΔE > 8): 10 cores, 146 px (46%); as maiores: #ecb088 → #d2a88b (ΔE 10.9, 42 px); #879fab → #c6cebf (ΔE 23.6, 42 px); #536b78 → #295260 (ΔE 12.3, 27 px); #4b5260 → #295260 (ΔE 11.3, 12 px); #2e3241 → #1f3842 (ΔE 8.8, 10 px); #b56141 → #a56241 (ΔE 8.0, 8 px); #d88f67 → #c47b42 (ΔE 12.4, 2 px); #cd7f58 → #c47b42 (ΔE 9.4, 1 px)
+
+  4. escala opcao7 (×1, pixel do ser = meio pixel do chão, igual para todos os seres): sul 17×30, sudeste 15×30, leste 10×30, nordeste 14×30, norte 16×29, noroeste 13×30, oeste 10×30, sudoeste 15×30
+  5. pé opcao7: tela 32×32, base de todas na linha 30 (o ponto mais baixo de cada pose), centradas
+  4. escala 18 (×0.6, igual para todos os seres): sul 10×18, sudeste 9×18, leste 6×18, nordeste 8×18, norte 10×17, noroeste 8×18, oeste 6×18, sudoeste 9×18
+  5. pé 18: tela 20×20, base de todas na linha 18 (o ponto mais baixo de cada pose), centradas
+  4. escala 12 (×0.4, igual para todos os seres): sul 7×12, sudeste 6×12, leste 4×12, nordeste 6×12, norte 6×12, noroeste 5×12, oeste 4×12, sudoeste 6×12
+  5. pé 12: tela 13×13, base de todas na linha 12 (o ponto mais baixo de cada pose), centradas
+  6. folha: docs/sprites/folha-7a/humano-base/folha.png (2366×2668); chão real do jogo (Grassland), feito por scripts/sprites/chao.ts com o paintChunk do jogo
+
+AVISOS (10):
+  - sul: 6 cores longe da paleta (ΔE > 8, 45% dos pixels); a maior #ecb088 → #d2a88b (ΔE 10.9)
+  - sudeste: 10 cores longe da paleta (ΔE > 8, 46% dos pixels); a maior #ecb088 → #d2a88b (ΔE 10.9)
+  - leste: 6 cores longe da paleta (ΔE > 8, 35% dos pixels); a maior #ecb088 → #d2a88b (ΔE 10.9)
+  - nordeste: 8 cores longe da paleta (ΔE > 8, 37% dos pixels); a maior #879fab → #c6cebf (ΔE 23.6)
+  - norte: 6 cores longe da paleta (ΔE > 8, 41% dos pixels); a maior #879fab → #c6cebf (ΔE 23.6)
+  - noroeste: 8 cores longe da paleta (ΔE > 8, 37% dos pixels); a maior #879fab → #c6cebf (ΔE 23.6)
+  - oeste: 6 cores longe da paleta (ΔE > 8, 34% dos pixels); a maior #ecb088 → #d2a88b (ΔE 10.9)
+  - sudoeste: 10 cores longe da paleta (ΔE > 8, 46% dos pixels); a maior #ecb088 → #d2a88b (ΔE 10.9)
+  - alturas diferentes entre as poses/direções: sul 30, sudeste 30, leste 30, nordeste 30, norte 29, noroeste 30, oeste 30, sudoeste 30 — todas usam a mesma escala e o mesmo pé; a diferença fica (não corrijo)
+  - escala 12: redução forte (×0.40); o contorno da silhueta foi refeito com 1 px, detalhes de dentro podem sumir

@@ -1563,3 +1563,61 @@ Onde discordar do pedido da mudança de rumo, vale esta.
   cinza soltos da borda; nada mais; antes e depois para o usuário aprovar.
 - **Corpo uma peça só** em todas as direções e, ao animar, em todo quadro, com o pescoço ligado.
 - Vai na folha dos 3 tamanhos ao lado do homem e da mulher. Nada entra no jogo ainda.
+
+## 2026-12-31 — Respostas do usuário: guerra fria, tempo de perto, doutrinas, bichos e tamanho
+[proposta] = sugestão do orientador; o resto é decisão do usuário.
+- **Guerra fria:** pode estourar em guerra aberta, **raramente, depois de muitos ataques** (responde a D2). Já respondidas: a IA declara guerra
+  sozinha (P5, parte da guerra); entre países de força parecida, bombardeio é ataque pequeno (D1).
+- **Tempo de perto:** tudo o que se vê de perto é longo e detalhado; a batalha é longa, com cada soldado agindo. **Substitui o ritmo de perto
+  de hoje (opção 5 de 2026-11-09, 1 mês por segundo).** [proposta] de perto em 1×, 1 dia por segundo (o mesmo de "controlar ser");
+  [proposta] com batalha na tela, o tempo desacelera para ela durar 2 a 5 min; ao se afastar, segue no ritmo de longe e termina com a mesma conta;
+  [proposta] em 5× ou mais, vale a velocidade escolhida. Pedido: a regra da escala de tempo da batalha (ataques por segundo de tela, perto e longe, e o resto do mundo enquanto se olha).
+- **Doutrinas:** as 16 ficam no projeto; primeiro **7 funcionando de verdade**, as outras 9 depois. [proposta] as 7 do núcleo (subterrânea, selva,
+  fogo combinado, batalha profunda, movimento e cerco, terra arrasada, ofensiva de choque). Pedido: como as eras antigas lutam diferente só com essas 7; se ficar igual antes da pólvora, avisar e propor troca.
+- **Bichos e criação:** o povo cria animais (ovelha, boi) para comida. **Os totais do item 8 deixam de ser fixos** (inclusive javali e leão):
+  aumentar os selvagens até a fauna ficar balanceada, refazendo a conta com as correções do crítico (urso, filhotes, carne real).
+  [proposta] subir principalmente as presas; caçadores sobem pouco. [proposta] rebanho contado à parte, cresce com o povo, pode ser roubado na
+  guerra, morre em fome ou seca. Limites: 1000 anos sem extinção em massa, peixe sem cobrir a água, metas de desempenho, bem menos bicho que hoje.
+  Explicar de onde vêm ovelha e boi (sem versão selvagem na lista) e pô-los na lista de bases que o usuário gera.
+- **Tamanho dos sprites:** vale o que ficar melhor. [proposta] **opção 7, favorita:** o chão fica com o pixel de hoje; gente, bichos, casas,
+  plantas e veículos usam pixel com metade do tamanho (2 para 1, na mesma grade); o homem fica com os 30 px originais, que ocupam 15 do chão
+  (a pessoa de hoje tem 12). Folha do 7a: homem, mulher e cervo na opção 7, no tamanho atual (12) e em 18, lado a lado, mesma câmera, sobre o chão.
+  **A opção 7 quebra "um só tamanho de pixel" de `docs/M3-estilo.md`: conflito registrado; a regra só muda quando o usuário confirmar.**
+- **Perguntas:** [proposta] nada de listas longas; nas que sobram, seguir com a sugestão marcada como provisória e trazer no máximo 5 por vez, só as que travam.
+- **Ordem:** (a) testador e consertos → (b) folha do 7a, commit, push e aviso (sem esperar) → (c) mecanicista ajusta guerra e caça → (d) crítico, commit, push, relatório final, PARE. Nada de código do jogo; nenhum sprite no jogo.
+
+## 2026-12-31 — Mudança na ordem: uma fatia jogável primeiro (usuário)
+[proposta] = sugestão do orientador; o resto é decisão do usuário. Onde discordar das mensagens anteriores, vale esta.
+**O que mudou**
+- O jogo cresce **em camadas**; cada camada termina jogável e testada pelo usuário. Continua: nada entra sem a mecânica e a imagem aprovadas.
+- **Fatia jogável:** dois povos na Idade Média, pessoas simuladas uma a uma, rotina simples, comida, casas e aldeia; homem, mulher, soldado medieval,
+  casa medieval e cervo com sprites novos; uma guerra do começo ao fim (motivo, marcha, batalha longa e detalhada de perto, fim, restos no chão);
+  [proposta] uma doutrina só, a ofensiva de choque; o Dagon (um só, do conto, com perda de sanidade: fugir, culto ou atacar); salvar e carregar;
+  Crônica que chama; botão "por quê?"; um cenário pronto ([proposta] "A última aldeia"). O menu atual serve por enquanto. Reaproveitar planeta, clima, chão e árvores.
+- **Teste das 200 mil pessoas antecipado:** branch descartável, sem visual, logo depois da folha dos tamanhos; 20 mil, 50 mil, 100 mil e 200 mil nos três
+  níveis, no Firefox do notebook (memória, tempo por ano, travadas, quanto o Máx fica mais lento); batalha de 1.000 soldados de perto e outra de longe.
+  Critérios escritos antes de medir, a partir das metas do `CLAUDE.md`, sem ajuste depois. Falhou: PARAR e trazer 4 a 6 saídas com custo (inclusive teto menor e Godot).
+- **Salvar e carregar:** vários mundos com nome, data e miniatura; salvamento automático; exportar e importar arquivo; o mundo carregado continua igual
+  ao que seria sem salvar (teste automático); arquivo com número de versão.
+- **Crônica que chama:** aviso curto com "ir ver" para o que é interessante; [proposta] poucos, sem pausar nem mover a câmera sozinho, desligável; junta acontecimentos ligados numa história.
+- **Botão "por quê?":** causa real guardada na hora do fato, em até três linhas; nunca inventada depois.
+- **Cenários prontos** no "novo mundo", com problema armado; [proposta] objetivo opcional.
+- **Sprites:** pedir bases só da camada em construção; para a fatia o usuário gera a casa medieval e o Dagon, depois de escolher o tamanho.
+  [proposta] o artista desenha as poses (andar, atacar, cair, morto) sobre a base aprovada, começando pelo homem andando; se ficar feio, o usuário gera no PixelLab. Corpo ligado em todo quadro.
+- **Ordem nova:** (a) testador, consertos e folha dos 3 tamanhos → commit, push, aviso; (b) teste das 200 mil → commit, push, resultado;
+  (c) mecanicista ajusta guerra e caça e escreve o que a fatia precisa (pessoas, Dagon, salvar, Crônica, "por quê?", cenário); (d) `docs/fatia-especificacao.md`,
+  revisada pelo crítico → PARADA para aprovação; (e) construir a fatia (testador, crítico, usuário joga); (f) só depois de "diverte", a próxima camada.
+  As outras mecânicas do inventário continuam na fila; nada foi cancelado.
+
+**O que foi revertido**
+- A etapa G do pedido de 2026-12-31 ("só construir quando eu disser que os sprites estão completos") e a regra "só construir com todos os sprites e mecânicas prontos".
+- A etapa F antes da construção ("eu desenho o menu"): o menu atual serve para a fatia.
+- O teste das 200 mil saiu da etapa E (junto da geração de sprites) e veio para logo depois da folha dos tamanhos; agora medido também no Firefox.
+- A liberação de desenho (correção do item 7: só roupa, cor, arma e era) ganha, como [proposta], as poses de animação sobre base aprovada.
+
+## 2026-12-31 — Limite de tempo dos testes: 30 s (decisão técnica)
+- **Decisão:** `testTimeout: 30000` em `vite.config.ts` (o padrão do Vitest é 5 s).
+- **Motivo:** três commits seguidos foram recusados pela trava porque testes longos da simulação (placas no worker, ciclo do clima, tipos de mundo)
+  passaram de 5 s com o notebook carregado (Firefox aberto), sem nenhuma verificação falhar; sozinhos eles passam. Um limite de 5 s faz o resultado
+  depender do relógio real, contra a regra 12. Nenhuma verificação muda.
+- **Alternativa descartada:** `--no-verify` (proibido) ou aumentar o limite só nos testes que falharam (outros longos cairiam no mesmo problema).

@@ -56,5 +56,8 @@ export default defineConfig({
   worker: { format: 'es' },
   test: {
     include: ['tests/**/*.test.ts'],
+    // Limite por teste maior que o padrão de 5 s: com o notebook carregado, testes longos da simulação passavam do limite sem erro de conta
+    // (regra 12: nenhum teste depende do relógio real). Não muda nenhuma verificação. Decisão técnica de 2026-12-31 em docs/decisoes.md.
+    testTimeout: 30000,
   },
 });
