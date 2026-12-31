@@ -94,6 +94,7 @@ const EMBER = [hex('#c2401c'), hex('#e0662a'), hex('#a8341a')];
 /** Água parada do pântano: verde-escura, mais funda no meio. */
 const BOG = [hex('#3e6259'), hex('#436858'), hex('#3a5c52')], BOG_EDGE = [hex('#4c5a3c'), hex('#526040'), hex('#475537')];
 const ROCKY = GROUND[Biome.Mountain] as readonly Rgb[];
+const CLIFF = [hex('#4c463f'), hex('#605850'), hex('#7a7065'), hex('#958a7c')], CLIFF_TOP = [hex('#b0a592'), hex('#a39885')];
 const BEACH = GROUND[Biome.Beach] as readonly Rgb[];
 const SNOW = GROUND[Biome.Ice] as readonly Rgb[];
 
@@ -324,7 +325,14 @@ function aroundBiome(win: CellWindow, q: number, fallback: number, skip = -1): n
   return fallback;
 }
 
-const BW = new Float32Array(2);
+/** A terra mais alta nas 8 células em volta (a célula da costa em si costuma ser praia baixa). */
+function coastTop(win: CellWindow, q: number): number {
+  const S = win.size;
+  let m = win.h[q] as number;
+  for (const d of [1, -1, S, -S, S + 1, S - 1, -S + 1, -S - 1]) { const p = q + d; if (p >= 0 && p < win.h.length) m = Math.max(m, win.h[p] as number); }
+  return m;
+}
+const BW = new Float32Array(2), CL = new Float32Array(2);
 function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number, avg: boolean, out: GroundPx): void {
   const hv = hash32(ax, az, 77 + face);
   const r0 = (hv & 255) / 256, r1 = ((hv >>> 8) & 255) / 256 - 0.5, r2 = ((hv >>> 16) & 255) / 256 - 0.5, r3 = (hv >>> 24) / 256;
@@ -366,7 +374,15 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   out.biome = biome;
   let list: readonly Rgb[] = biomeTones(biome);
   const beachW = biome === Biome.Ice || biome === Biome.SnowyPeak ? 0 : biome === Biome.Swamp || biome === Biome.TropicalForest ? 6 : 14;
-  if (H.sea < beachW * (1 + 0.5 * vnoise(ax * 0.02, az * 0.02, 621 + face)) + r3 * 3 - 1.5) list = biome === Biome.Ice ? SNOW : BEACH;
+  // Penhasco (item 8): costa alta (terra acima de RELIEF.cliffFrom m junto do mar) não tem praia; tem a face de pedra listrada caindo
+  // no mar e a borda de cima mais clara, como os degraus da folha.
+  const cliff = H.sea < 13 && H.kind === 0 && biome !== Biome.Ice && coastTop(win, q) > RELIEF.cliffFrom;
+  if (cliff) {
+    const e = H.sea + vnoise(ax * 0.06, az * 0.06, 631 + face) * 1.5;
+    if (e < 8.5) { list = CLIFF; out.biome = Biome.Mountain; put(out, avg ? meanOf(list) : (CLIFF[Math.max(0, Math.min(3, Math.round(e * 0.38) - (vnoise(ax * 0.5, az * 0.12, 633) > 0.15 ? 1 : 0)))] as Rgb)); return; }
+    if (e < 10) { list = CLIFF_TOP; out.biome = Biome.Mountain; }
+  }
+  else if (H.sea < beachW * (1 + 0.5 * vnoise(ax * 0.02, az * 0.02, 621 + face)) + r3 * 3 - 1.5) list = biome === Biome.Ice ? SNOW : BEACH;
   else if (H.kind === 2 && biome !== Biome.Ice && land < 9 + r3 * 3 + vnoise(ax * 0.04, az * 0.04, 613) * 8) list = land < 1.5 ? RIVER_MUD : RIVER_BANK;
   else if (land < 2.2 && H.kind !== 0 && biome !== Biome.Ice) list = biome === Biome.Swamp ? MUD : BEACH;
   const state = H.states ? stateAt(win, H.wx, H.wz, ax, az, face) : (win.state[q] as number);
@@ -384,12 +400,10 @@ function groundAt(H: Here, win: CellWindow, ax: number, az: number, face: number
   // Rachadura do terremoto: fenda estreita e serrilhada com terra jogada nas beiras; o resto da célula fica com o chão dela (era um bloco de terra).
   if (state === CellState.Crack) {
     // A fenda corre pelo meio da faixa de células rachadas (o bilinear do "é rachada" passa de 0,8 só ali), serrilhada por um ruído curto.
-    // Fenda fina: a crista da curva lisa (spline) do "é rachada" — onde ela é alta e quase plana —, serrilhada por um ruído curto.
-    const jx = H.wx + vnoise(ax * 0.03, az * 0.03, 521) * 0.6 + vnoise(ax * 0.12, az * 0.12, 523) * 0.2, jz = H.wz + vnoise(ax * 0.03, az * 0.03, 525) * 0.6 + vnoise(ax * 0.12, az * 0.12, 527) * 0.2;
-    const ind = win.bspline(win.crack, jx, jz), e = 0.35;
-    const g = Math.hypot(win.bspline(win.crack, jx + e, jz) - win.bspline(win.crack, jx - e, jz), win.bspline(win.crack, jx, jz + e) - win.bspline(win.crack, jx, jz - e)) / (2 * e);
-    // Só a crista estreita (uma fileira de células dá pico de ~0,67): o miolo de uma área larga de células rachadas não vira mancha preta.
-    if (ind > 0.42 && ind < 0.82 && g < 0.045) list = CRACK; else if (ind > 0.42 && ind < 0.82 && g < 0.08 && r0 > 0.45) list = DIRT; else { list = biomeTones(biome); out.biome = biome; }
+    // Fenda fina e contínua: a linha que liga as células rachadas (como os rios), serrilhada por um ruído curto; afina nas pontas.
+    win.crackLine(H.wx + vnoise(ax * 0.12, az * 0.12, 523) * 0.18, H.wz + vnoise(ax * 0.12, az * 0.12, 527) * 0.18, CL);
+    const half = (0.05 + 0.13 * (CL[1] as number)) * (0.75 + 0.5 * vnoise(ax * 0.05, az * 0.05, 529));
+    if ((CL[0] as number) < half) list = CRACK; else if ((CL[0] as number) < half + 0.1 && r0 > 0.45) list = DIRT; else { list = biomeTones(biome); out.biome = biome; }
   }
   // Deslizamento: terra solta em línguas e manchas, com o chão aparecendo entre elas (era um bloco de terra chapado).
   else if (state === CellState.Slide) {
@@ -600,7 +614,7 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
     if (p.x < ox || p.x >= ox + CHUNK || p.z < oz || p.z >= oz + CHUNK) continue;
     if (marks.length && inCrater(marks, ART, p.x, p.z)) continue;
     // Chão rasgado pelo terremoto: nada fica de pé dentro da faixa rachada.
-    if (win.state[win.at(Math.floor(p.x), Math.floor(p.z))] === CellState.Crack) continue;
+    if (win.state[win.at(Math.floor(p.x), Math.floor(p.z))] === CellState.Crack) { win.crackLine(p.x, p.z, CL); if ((CL[0] as number) < 0.45) continue; }
     const id = plantIndex(p.kind, p.state, p.variant);
     // Planta em chamas: o fogo sobe pela copa (2 chamas na altura da planta) e o desenho é o da planta seca e escura.
     if (win.state[win.at(Math.floor(p.x), Math.floor(p.z))] === CellState.Burning) {
@@ -652,9 +666,14 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
     // Uma frente só: a célula de onda com outra logo abaixo fica atrás dela e não ganha parede (nada de fileiras empilhadas).
     if (j + 1 < win.size && win.state[(j + 1) * win.size + i] === CellState.Wave) continue;
     const X = (win.x0 + i) * DETAIL, Z = (win.z0 + j) * DETAIL;
+    // Ponta da frente (sem onda ao lado, nem na fileira de cima): ganha o trecho que baixa e some no mar.
+    const wave = (a: number, b: number): boolean => a >= 0 && b >= 0 && a < win.size && b < win.size && win.state[b * win.size + a] === CellState.Wave;
+    const leftEnd = !wave(i - 1, j) && !wave(i - 1, j - 1) && !wave(i - 1, j + 1), rightEnd = !wave(i + 1, j) && !wave(i + 1, j - 1) && !wave(i + 1, j + 1);
     for (let k = 0; k < 8; k++) {
       // Uma fileira só e cerrada, que passa meia célula de cada lado: as células vizinhas da faixa viram uma parede só.
-      const x = X - 1 + (k + 0.5) * ((DETAIL + 2) / 8), z = Z + 2;
+      const x = X - 1 + (k + 0.5) * ((DETAIL + 2) / 8), z = Z + 2, end = k === 0 && leftEnd ? 1 : k === 7 && rightEnd ? 2 : 0;
+      if (end && k === 7) { if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x + 0.9, z, 2, 3); continue; }
+      if (end && k === 0) { if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x - 0.9, z, 1, 3); continue; }
       if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z, 0, 3);
     }
   }

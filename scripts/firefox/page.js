@@ -29,6 +29,7 @@ window.T = {
       else if (kind === 'volcano') v = s.volcano[c] >= arg && h > 200;
       else if (kind === 'ice') v = s.ice[c] && (arg ? h > 0 : h <= 0);
       else if (kind === 'coast') v = h > 0 && h < 60 && biome !== 3;
+      else if (kind === 'cliff') v = h > arg && [1, -1, n, -n].some((d) => s.height[c + d] <= 0);
       else if (kind === 'hills') v = h > 250 && h < 1400 && (biome === 7 || biome === 11 || biome === 8);
       ok[c] = v ? 1 : 0;
     }

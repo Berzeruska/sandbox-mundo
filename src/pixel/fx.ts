@@ -119,7 +119,8 @@ export class PixelFx {
    * chão à frente; atrás, uma massa densa, quase opaca, que esconde o chão e rala só na cauda. Os flocos crescem com o raio na tela.
    */
   private sandstorm(cx: number, cy: number, R: number, s: number, t: number, power: number, seed: number, wx: number, wy: number, W: number, H: number): void {
-    const wl = Math.hypot(wx, wy) || 1, dx = wx / wl, dy = wy / wl, a = Math.min(1, 0.5 + power), head = Math.atan2(dy, dx);
+    // Sem vento na tela, a tempestade anda para leste-sudeste (nunca fica parada e redonda).
+    const wl0 = Math.hypot(wx, wy), wxx = wl0 > 0.05 ? wx : 0.95, wyy = wl0 > 0.05 ? wy : 0.3, wl = Math.hypot(wxx, wyy), dx = wxx / wl, dy = wyy / wl, a = Math.min(1, 0.5 + power), head = Math.atan2(dy, dx);
     const kCore = this.stormSize(R * 0.22, s), bCore = (STORM_SIZES[kCore] as number) * s;
     const kFront = this.stormSize(R * 0.18, s), bFront = (STORM_SIZES[kFront] as number) * s;
     const vis = (x: number, y: number, b: number): boolean => x > -b && y > -b && x < W + b && y < H + b;
@@ -254,7 +255,7 @@ export class PixelFx {
         }
         if (cells[k + 3] === 3) {
           // Parede do tsunami: coluna alta que sobe e desce um pouco, e borrifo branco por cima.
-          this.put(this.rects[FX.wave + f] as AtlasRect, sx, sy, s, 2 + Math.sin(t * 5 + h * 30) * 2, 1, false, h > 0.5);
+          this.put(this.rects[FX.wave + f + (lift === 1 ? 4 : lift === 2 ? 8 : 0)] as AtlasRect, sx, sy, s, 2 + Math.sin(t * 5 + h * 30) * 2, 1, false, lift === 0 && h > 0.5);
           // Água escura na frente da parede (a sombra dela no mar).
           if (k % 4 === 0) this.soft(this.rects[FX.hazeDark + 3] as AtlasRect, sx, sy + 6 * s, 0.45);
           if (h < 0.18) this.soft(this.rects[FX.stormHaze + 1 + Math.floor(h * 10) % 2] as AtlasRect, sx + wx * 0.3 * s, sy - (30 + h * 40) * s, 0.55);

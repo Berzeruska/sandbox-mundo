@@ -146,24 +146,32 @@ function light(r: number): Img {
  * Parede do tsunami (item 8): trecho largo (48 px) de onda alta (26 px), face azul-marinho que clareia para cima, crista de espuma
  * contínua que dobra para a frente, borrifo por cima e saia de espuma no pé; 4 quadros. Trechos encostados fazem a parede inteira.
  */
-function waveWall(f: number): Img {
+/**
+ * Trecho da parede do tsunami. `end`: 0 meio, 1 ponta esquerda, 2 ponta direita (a parede baixa e some no mar).
+ * Lábio de espuma que se enrola para a frente com o tubo escuro embaixo, corpo em degradê e saia de espuma ondulada.
+ */
+function waveWall(f: number, end = 0): Img {
   const W = 48, Hh = 40, img = new Img(W, Hh);
-  const foam = hex('#f2f6f6'), foam2 = hex('#c9dde6'), light = hex('#7fb4d6'), mid = hex('#3f7fb2'), dark = hex('#235a8c'), deep = hex('#163e6a');
+  const foam = hex('#f2f6f6'), foam2 = hex('#c9dde6'), light = hex('#7fb4d6'), mid = hex('#3f7fb2'), dark = hex('#235a8c'), deep = hex('#163e6a'), tube = hex('#10304f');
   for (let x = 0; x < W; x++) {
-    // As pontas do trecho baixam (encostam na vizinha sem degrau); a crista ondula devagar e anda com o quadro.
-    const end = Math.min(x, W - 1 - x), sag = end < 12 ? Math.round((12 - end) * 1.4) : 0;
-    const top = 3 + sag + Math.round(1.2 * Math.sin((x + f * 3) * 0.32));
-    for (let y = top; y < Hh; y++) {
-      const u = (y - top) / (Hh - top);
-      let c = u < 0.14 ? light : u < 0.42 ? mid : u < 0.75 ? dark : deep;
-      if ((x * 5 + y * 2 + f * 6) % 17 === 0 && u > 0.12 && u < 0.7) c = light;
-      if (y < top + 2) c = y === top ? foam : foam2;
-      if (y === top + 2 && (x + f) % 4 === 0) c = foam2;
-      if (y >= Hh - 2 - ((x * 7 + f) % 4 === 0 ? 1 : 0)) c = (x + y + f) % 3 === 0 ? foam2 : foam;
+    // Na ponta, a altura cai em quarto de cosseno até sumir na água.
+    const u0 = end === 1 ? x / (W - 1) : end === 2 ? 1 - x / (W - 1) : 1, k = end ? Math.sin((Math.PI / 2) * Math.min(1, u0 * 1.15)) : 1;
+    const crest = 4 + Math.round(1.5 * Math.sin((x + f * 3) * 0.13) + 0.8 * Math.sin((x - f * 2) * 0.31));
+    const top = Math.round(Hh - 6 - (Hh - 6 - crest) * k), bottom = Hh - 1 - Math.round(1.5 + 1.5 * Math.sin(x * 0.21 + f * 0.9));
+    if (top >= bottom - 1) continue;
+    const lip = Math.max(1, Math.round(3 * k)), tubeH = Math.max(0, Math.round(3 * k));
+    for (let y = top; y <= bottom; y++) {
+      const d = y - top, u = (y - top) / Math.max(1, bottom - top);
+      let c = u < 0.3 ? light : u < 0.55 ? mid : u < 0.8 ? dark : deep;
+      if ((x * 5 + y * 2 + f * 6) % 17 === 0 && u > 0.3 && u < 0.75) c = light;
+      if (d < lip) c = d === 0 || (x + f) % 3 ? foam : foam2;
+      else if (d < lip + tubeH) c = (x * 3 + f) % 7 === 0 ? foam2 : tube;
+      if (y >= bottom - 1) c = (x + y + f) % 3 === 0 ? foam2 : foam;
       img.set(x, y, c);
     }
-    if ((x + f * 2) % 3 !== 0) img.set(x, top - 1, foam);
-    if ((x * 5 + f * 3) % 7 === 0) img.set(x, top - 2 - ((x + f) % 2), foam2);
+    // Espuma do lábio caindo para a frente, em gotas.
+    if (k > 0.5 && (x * 7 + f * 3) % 5 === 0) img.set(x, top + lip + 1 + ((x + f) % 2), foam);
+    if (k > 0.4 && (x * 5 + f * 3) % 7 === 0) img.set(x, top - 1, foam2);
   }
   img.ax = 24; img.ay = Hh - 1;
   return img;
@@ -202,7 +210,7 @@ export function fxArt(): FxArt {
     sandHaze: at(STORM_SIZES.map((d, i) => haze(d, SAND_HAZE, 420 + i, 1.9))),
     stormHaze: at(STORM_SIZES.map((d, i) => haze(d, STORM_HAZE, 430 + i, 1.7))),
     sandDark: at(STORM_SIZES.map((d, i) => haze(d, SAND_DARK, 440 + i, 1.3))),
-    wave: at([0, 1, 2, 3].map(waveWall)),
+    wave: at([0, 1, 2, 3].map((f) => waveWall(f, 0)).concat([0, 1, 2, 3].map((f) => waveWall(f, 1)), [0, 1, 2, 3].map((f) => waveWall(f, 2)))),
     spark: at([dot(1, 1, hex('#f4f1e8'))]),
     list,
   };

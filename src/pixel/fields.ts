@@ -104,6 +104,55 @@ export class CellWindow {
   }
 
   /** Campo das células, bilinear entre os centros. */
+  private cracks: Map<number, number[]> | null = null;
+  /**
+   * Distância (células finas) até a linha da fenda e a largura dela ali. A linha liga o centro de cada célula rachada às vizinhas
+   * rachadas (diagonal só sem o caminho reto), com um cotovelo torto no meio de cada trecho; célula rachada sozinha não tem fenda, e
+   * na ponta (célula com uma vizinha só) a largura afina até zero.
+   */
+  crackLine(X: number, Z: number, out: Float32Array): void {
+    const S = this.size;
+    if (!this.cracks) {
+      const m = new Map<number, number[]>(), deg = new Uint8Array(S * S);
+      const is = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < S && j < S && this.crack[j * S + i] === 1;
+      const segs: [number, number][] = [];
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+        if (!is(i, j)) continue;
+        if (is(i + 1, j)) segs.push([j * S + i, j * S + i + 1]);
+        if (is(i, j + 1)) segs.push([j * S + i, (j + 1) * S + i]);
+        if (is(i + 1, j + 1) && !is(i + 1, j) && !is(i, j + 1)) segs.push([j * S + i, (j + 1) * S + i + 1]);
+        if (is(i - 1, j + 1) && !is(i - 1, j) && !is(i, j + 1)) segs.push([j * S + i, (j + 1) * S + i - 1]);
+      }
+      for (const [a, b] of segs) { deg[a] = (deg[a] as number) + 1; deg[b] = (deg[b] as number) + 1; }
+      const cx = (q: number): number => (this.x0 + (q % S) + 0.5) * DETAIL, cz = (q: number): number => (this.z0 + Math.floor(q / S) + 0.5) * DETAIL;
+      for (const [a, b] of segs) {
+        const ax = cx(a), az = cz(a), bx = cx(b), bz = cz(b), ca = this.cell[a] as number, cb = this.cell[b] as number;
+        const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz), k = (h3(ca + cb, 3, 41) - 0.5) * 0.35 * l;
+        const mx = (ax + bx) / 2 - (dz / l) * k, mz = (az + bz) / 2 + (dx / l) * k;
+        // [x1, z1, x2, z2, largura1, largura2] em dois pedaços (cotovelo no meio).
+        const wa = deg[a] === 1 ? 0 : 1, wb = deg[b] === 1 ? 0 : 1;
+        const rec = [ax, az, mx, mz, wa, 1, mx, mz, bx, bz, 1, wb];
+        for (const q of [a, b]) { let L = m.get(q); if (!L) m.set(q, (L = [])); L.push(...rec); }
+      }
+      this.cracks = m;
+    }
+    let best = 1e9, wid = 0;
+    const q0 = this.at(X, Z), i0 = q0 % S, j0 = Math.floor(q0 / S);
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const i = i0 + di, j = j0 + dj;
+      if (i < 0 || j < 0 || i >= S || j >= S) continue;
+      const L = this.cracks.get(j * S + i);
+      if (!L) continue;
+      for (let o = 0; o < L.length; o += 6) {
+        const x1 = L[o] as number, z1 = L[o + 1] as number, ex = (L[o + 2] as number) - x1, ez = (L[o + 3] as number) - z1;
+        const t = Math.max(0, Math.min(1, ((X - x1) * ex + (Z - z1) * ez) / (ex * ex + ez * ez || 1)));
+        const d = Math.hypot(X - x1 - ex * t, Z - z1 - ez * t);
+        if (d < best) { best = d; wid = (L[o + 4] as number) * (1 - t) + (L[o + 5] as number) * t; }
+      }
+    }
+    out[0] = best; out[1] = wid;
+  }
+
   bilinear(a: Float32Array, X: number, Z: number): number {
     const u = X / DETAIL - 0.5 - this.x0, v = Z / DETAIL - 0.5 - this.z0, s = this.size;
     const iu = Math.max(0, Math.min(s - 2, Math.floor(u))), iv = Math.max(0, Math.min(s - 2, Math.floor(v)));
