@@ -2,6 +2,8 @@
 
 > **DOIS TAMANHOS DE PIXEL (usuário, 2026-12-31, opção 7):** a regra "um só tamanho de pixel" mudou. O **chão** fica com o pixel de hoje; **tudo o que fica em cima dele** (gente, bichos, casas, plantas, veículos) usa um pixel com **metade do tamanho**, na mesma grade (2 para 1). O homem base tem 30 px finos = 15 px de chão. **Exceção (2026-12-31):** base de 64×64 de **construção** e de **ser colossal** (ex.: casa medieval, Dagon) usa o **pixel do chão** (cada pixel da base = 1 pixel do chão, escala inteira, sem suavizar); o resto usa o pixel fino.
 
+> **MÉTODO DE SPRITES (usuário, 2026-12-31):** bases novas no PixelLab; variações (roupa, arma, era) no Gemini com a folha 3×3 do sprite aprovado anexada como referência; o artista só limpa, pinta as cores dos povos e monta. Tudo passa pela aprovação do usuário. Arma sempre na mão direita; escudo e arco na esquerda; contorno fino igual em tudo.
+
 > **CORREÇÃO (usuário, 2026-12-31, item 7 corrigido em `docs/pedido-2026-12-31.md`):** [proposta] contorno preto fino em tudo, como o do humano base gerado no PixelLab, sem misturar com desenho sem contorno. Isso derruba a regra "Sem contorno preto" abaixo; se ficar feio ou pesado no piloto, troca-se ali. O padrão de vista, luz, proporção, paleta e tamanho de pixel passa a ser o humano base aprovado.
 
 # M3 — Estilo pixel 2D (decisão do usuário, 2026-12-30)

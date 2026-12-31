@@ -11,7 +11,9 @@ e caça e escreve o que a fatia precisa → (d) `docs/fatia-especificacao.md` + 
 - [x] Inventário `docs/resumo/mecanicas.md` + `contradicoes.md` (crítico: passa com correções, corrigido). Aguardando o usuário.
 - [x] Ferramenta `scripts/sprites/` (54 testes; testador: 11 defeitos fechados; abertos N1 mensagem diz 4 milhões e o limite é 4,7; N2 imagem de ~2000 px leva ~25 s e 1,1 GB; N3 paleta vazia dá traceback).
 - [x] Folha do 7a: `docs/sprites/folha-7a/folha-conjunto.png` (opção 7, 18 e 12) e a opção 7 em `docs/sprites/custo-tamanho.md`. **Aguardando o usuário escolher.**
-- [ ] (b) Teste das 200 mil pessoas.
+- [ ] (b) Teste das 200 mil pessoas: critérios congelados (`f561f15`); protótipo no branch `teste-200mil` (`df5e9ab`, worktree `../teste-200mil`).
+  Preliminar (Firefox do usuário aberto, não vale) dentro dos limites nas pessoas. **Esperando o usuário:** liberar a máquina para a rodada oficial
+  (`npm run t200k:oficial`, ~75 min) e decidir a leitura do critério 3.3 (passo inteiro do worker já passa de 16 ms sem pessoas).
 - [ ] (c) Guerra e caça: corrigir pelos pareceres (`docs/resumo/parecer-critico-guerra-2.md`, `parecer-critico-caca.md`) e pelas respostas do usuário.
 - Bases aprovadas (fora do jogo): homem, mulher e cervo em `assets/sprites/`. Limpezas propostas (olho da mulher; patas e pixels do cervo) esperam o artista.
 - Cota: um agente por vez.

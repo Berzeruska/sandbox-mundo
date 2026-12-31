@@ -1685,3 +1685,33 @@ Onde discordar do pedido da mudança de rumo, vale esta.
   5. começar pelo espadachim e mostrar as 8 direções antes dos outros; se ficar feio, o usuário gera no PixelLab quando a cota voltar.
 - **Teste das 200 mil:** o usuário está com o Firefox aberto (abas e vídeo). O que se medir assim é só preliminar; a rodada oficial precisa da máquina
   livre, e o usuário é avisado antes de ela começar; o medido nessas condições é descartado.
+
+## 2026-12-31 — Tropa medieval aprovada e método novo de sprites (usuário)
+[proposta] = sugestão do orientador; o resto é decisão do usuário.
+- **APROVADOS:** `espadachim-medieval-8-direcoes.gif`, `arqueiro-medieval-8-direcoes.gif`, `comandante-medieval-8-direcoes.gif` (quadro 36×36,
+  8 direções na ordem S, SE, L, NE, N, NO, O, SO, na grade, fundo transparente). Cópias em `assets/sprites/originais/<ser>-medieval/`, direções em
+  `assets/sprites/pessoas/<ser>-medieval/rotations/`. As imagens do Gemini com fundo magenta são rascunho e **não** são usadas.
+- **Método novo:** bases novas no **PixelLab** (cota grátis); variações (roupa, arma, era) no **Gemini**, sempre com a folha do sprite aprovado anexada
+  como referência; **artista só limpa, pinta as cores dos povos e monta** — não desenha mais soldado nem variação. **Cancelada** a encomenda do espadachim,
+  arqueiro e comandante ao artista. [proposta] poses (andar, atacar, cair, morto) suspensas: o usuário testa no Gemini antes; o artista só faz se pedido.
+  **Substitui "cada família numa IA só":** vale ter a mesma referência anexada e passar pela aprovação do usuário.
+- **Encomenda ao artista (na vez dele, com antes e depois):** arma sempre na mesma mão — lanceiro e espadachim: 4ª e 8ª direção trocadas; comandante: 4ª;
+  arqueiro: 4ª, 5ª e 8ª. Arma na mão direita; escudo e arco na esquerda. Arco do arqueiro com o mesmo contorno fino do resto. [proposta] duas cores de
+  tropa, uma por povo, mudando só tecido, escudo e pluma; mostrar os 4 soldados nas duas cores.
+- **Ferramenta:** receber a folha que o Gemini devolve — 3×3 com o centro vazio, fundo magenta, 8 direções em volta (em cima: NO, N, NE; meio: O, vazio, L;
+  embaixo: SO, S, SE), células de 38 px de arte com o quadro de 36 no meio; e o caminho de ida: gerar essa folha de qualquer sprite aprovado, ampliada 9×,
+  para anexar no Gemini. Limpar pixels rosados da borda e juntar tons quase iguais, sem mudar a cor a olho.
+
+## 2026-12-31 — Andar do lanceiro aprovado, com receita do passo oposto (usuário)
+[proposta] = sugestão do orientador.
+- **Aprovado:** o andar do lanceiro (passos A e B, quadro 36×36, 8 direções na ordem de sempre). **Ciclo:** passo A, parado, passo B, parado.
+  [proposta] ~150 ms por quadro, acompanhando a velocidade de quem anda; no quadro parado o corpo sobe 1 px na hora de desenhar, igual em todas as direções.
+- **Arquivos:** `lanceiro-medieval-passo-B-8-direcoes.gif` copiado para `assets/sprites/originais/lanceiro-medieval/` e separado em
+  `assets/sprites/pessoas/lanceiro-medieval/passo-B/`. **`lanceiro-medieval-passo-A-8-direcoes.gif` não está em `~/Downloads`.** Há um
+  `lanceiro-andando.gif` (840×420, 4 quadros de 150 ms, prévia do lanceiro andando nas 8 direções sobre a grama) que não foi citado e **não foi usado**;
+  pergunta aberta ao usuário.
+- **Receita do passo oposto (ferramenta):** o usuário gera no Gemini só o passo A; o B sai por código — sul e norte: espelhar só as pernas em volta do
+  meio do corpo; outras direções: manter a forma e trocar os tons (a perna clara fica escura e a escura, clara). Nunca tocar arma, escudo ou tronco;
+  no lanceiro, pernas da linha 25 para baixo. [proposta] o espadachim usa a mesma calça e bota: aproveitar as pernas do lanceiro, mostrando antes.
+- **Conferência:** corpo numa peça só em todo quadro, pés na mesma linha do chão, nada acima das pernas mudando entre quadros. As trocas de mão da 4ª e
+  da 8ª direção valem também para estes quadros. Nada entra no jogo ainda.
