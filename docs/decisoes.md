@@ -1621,3 +1621,20 @@ Onde discordar do pedido da mudança de rumo, vale esta.
   passaram de 5 s com o notebook carregado (Firefox aberto), sem nenhuma verificação falhar; sozinhos eles passam. Um limite de 5 s faz o resultado
   depender do relógio real, contra a regra 12. Nenhuma verificação muda.
 - **Alternativa descartada:** `--no-verify` (proibido) ou aumentar o limite só nos testes que falharam (outros longos cairiam no mesmo problema).
+
+## 2026-12-31 — Tamanho escolhido: opção 7; paleta reprovada (usuário)
+[proposta] = sugestão do orientador; o resto é decisão do usuário.
+- **Tamanho: opção 7.** O chão fica com o pixel de hoje; gente, bichos, casas, plantas e veículos usam pixel de metade do tamanho, na mesma grade
+  (homem com os 30 px originais = 15 px de chão). A regra "um só tamanho de pixel" de `docs/M3-estilo.md` passa a ser **dois tamanhos**: um para o
+  chão e outro para tudo o que fica em cima dele.
+- **Paleta provisória REPROVADA:** mudou as cores aprovadas (camisa cinza virou branca e verde-azulada, pele da mulher amarelou, cervo com manchas
+  vermelhas). Nenhum sprite é usado antes de corrigir. [proposta] a paleta comum nasce das cores dos sprites aprovados (homem, mulher, cervo) e
+  cresce a cada base nova aprovada; o filtro só junta tons quase iguais. **Critério:** filtrado ao lado do original sem diferença de cor a olho;
+  refazer a folha com original e filtrado lado a lado.
+- **Casas e árvores:** [proposta] casa com ~60 px de chão de largura (~120 finos) e porta de ~17–18; [proposta] árvore maior, ~50 px de chão.
+  Mostrar árvores de 34, 50 e 70 ao lado do homem e da casa, com o custo de cada uma; o usuário escolhe olhando.
+- **Próxima folha** mostra também: o zoom máximo real do jogo, uma multidão de 50 a 100 pessoas, soldados em formação e um bioma escuro.
+  Limpezas da mulher (olho) e do cervo (patas e pixels soltos) com o artista, antes e depois.
+- O usuário vai gerar a casa medieval e o Dagon; só valem quando ele disser que aprovou.
+- **Ordem:** itens de cor, casas/árvores e folha depois do teste das 200 mil e antes da especificação da fatia. Um agente por vez.
+- **O limite de 30 s por teste foi aceito pelo usuário.**
