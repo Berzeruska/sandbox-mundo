@@ -343,9 +343,10 @@ export class PixelWorld {
     const a = this.alpha(cam);
     if (a <= 0) return;
     const F = cam.frame();
-    if (F.s >= 0.3) { this.animals.update(time, paused, cam, this.wind); this.villages.update(time, cam, this.animals.sprites); this.armies.update(time, cam, this.animals.sprites); }
-    else { this.animals.sprites.count = 0; this.animals.shadows.count = 0; }
     this.fx.update(time, paused, cam, this.wind);
+    // Os aviões (M7) vão na camada de cima, com a fumaça e o clarão (por cima das casas e da paliçada).
+    if (F.s >= 0.3) { this.animals.update(time, paused, cam, this.wind); this.villages.update(time, cam, this.animals.sprites); this.armies.update(time, cam, this.animals.sprites, this.fx.sprites, this.fx.haze); }
+    else { this.animals.sprites.count = 0; this.animals.shadows.count = 0; }
     this.craterDecals(cam);
     this.renderer.draw(cam, width, height, this.visible, a, F.s < SMALL_PLANTS, this.animals.sprites, this.animals.shadows, this.fx.sprites, this.decals, this.fx.haze);
   }

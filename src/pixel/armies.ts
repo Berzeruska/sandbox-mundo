@@ -7,7 +7,7 @@
 import { WAR, type AtlasRect } from './atlas';
 import { h3 } from './raster';
 import { SPRITE_FLOATS, type SpriteList } from './renderer';
-import { soldierIndex, TRENCH_ANGLES, trenchIndex } from './war-art';
+import { soldierIndex, SOLDIER_HUES, TRENCH_ANGLES, trenchIndex } from './war-art';
 import type { ViewCamera } from '../render/view-camera';
 
 export interface ArmyView {
@@ -15,6 +15,8 @@ export interface ArmyView {
   cell: number;
   id: number; x: number; z: number; hue: number; soldiers: number;
   fighting: boolean; trench: boolean; retreat: boolean;
+  /** Época militar do país (M7): tanques da mecanizada, aviões da aérea. */
+  tanks: boolean; planes: boolean;
   /** Para onde olha (o inimigo mais perto), no plano; sem inimigo, o próprio lugar. */
   fx: number; fz: number;
 }
@@ -26,6 +28,9 @@ const PER_SOLDIER = 20, MAX_SOLDIERS = 48;
 const TRENCH_HALF = 4.6;
 /** Meio comprimento da vala no desenho (pixels de arte; `src/pixel/war-art.ts`). */
 const TRENCH_ART = 85;
+
+/** Um tanque desenhado para tantos soldados (no máximo `MAX_TANKS`); aviões por batalha; segundos de uma passada do avião. */
+const PER_TANK = 300, MAX_TANKS = 4, PLANES = 2, PASS_SECONDS = 7;
 
 interface Piece { sx: number; sy: number; r: AtlasRect; flip: boolean }
 
@@ -69,7 +74,7 @@ export class PixelArmies {
     }
   }
 
-  update(clock: number, cam: ViewCamera, sprites: SpriteList): void {
+  update(clock: number, cam: ViewCamera, sprites: SpriteList, air: SpriteList, haze: SpriteList): void {
     const out = this.pieces;
     out.length = 0;
     for (const a of this.armies) {
@@ -149,6 +154,33 @@ export class PixelArmies {
         }
         add(dx, dz, frame, faceLeft);
       }
+      // Tanques (M7): na frente das fileiras, virados para o inimigo, a lagarta andando quando marcham.
+      if (a.tanks && !a.trench) {
+        const t = Math.min(MAX_TANKS, Math.max(1, Math.round(a.soldiers / PER_TANK)));
+        for (let k = 0; k < t; k++) {
+          const side = (k - (t - 1) / 2) * 2.2, f = (rows - 1) * 0.45 + 1.4 + (h3(a.id, k, 531) - 0.5) * 0.4;
+          const dx = vx * side + ux * f, dz = vz * side + uz * f;
+          if (this.water(a.cell, dx, dz)) continue;
+          const sp = at(dx, dz), frame = a.fighting ? 0 : Math.floor(clock * 6 + k) % 2;
+          out.push({ sx: sp.x, sy: sp.y, r: this.rects[WAR.tank + frame] as AtlasRect, flip: faceLeft });
+          if (a.fighting && (clock * 0.4 + h3(a.id, k, 533)) % 1 < 0.05) {
+            const s = cam.frame().s;
+            out.push({ sx: sp.x + Math.round((faceLeft ? -32 : 32) * s), sy: sp.y - Math.round(12 * s), r: this.rects[WAR.muzzle] as AtlasRect, flip: faceLeft });
+          }
+        }
+      }
+      // Aviões (M7): passam sobre a batalha de baixo para cima da tela, alto, com a sombra no chão.
+      if (a.planes && a.fighting) {
+        const s = cam.frame().s, base = at(0, 0);
+        for (let k = 0; k < PLANES; k++) {
+          const t = (clock / PASS_SECONDS + h3(a.id, k, 535)) % 1, x = base.x + Math.round(((k - 0.5) * 60 + (h3(a.id, k, 537) - 0.5) * 40) * s);
+          const y = base.y + Math.round((1 - t * 2) * 260 * s), hue = a.hue < 0 ? 0 : a.hue;
+          // A sombra no chão, deslocada pela luz, translúcida (na camada da névoa, por cima das casas); o avião 46 pixels de arte acima, na frente de tudo.
+          push(haze, x + Math.round(10 * s), y + Math.round(8 * s), this.rects[WAR.plane + SOLDIER_HUES] as AtlasRect, false, 0, 0, 0.4);
+          // (o pé do avião fica abaixo do da sombra, com a altura somada, para ele ir por cima dela na ordem do pé.)
+          push(air, x, y + Math.round(9 * s), this.rects[WAR.plane + (hue % SOLDIER_HUES)] as AtlasRect, false, 55, s);
+        }
+      }
       // Caídos na batalha: na frente da linha, fixos pelo id.
       if (a.fighting) for (let k = 0; k < Math.min(6, Math.ceil(n / 6)); k++) {
         const f = 1.2 + h3(a.id, k, 511) * 2.2, s = (h3(a.id, k, 513) - 0.5) * cols * 0.75;
@@ -160,9 +192,13 @@ export class PixelArmies {
   }
 }
 
-function push(list: SpriteList, sx: number, sy: number, r: AtlasRect, flip: boolean): void {
+/**
+ * Põe um desenho na lista. `lift`: pixels de arte acima do pé (a sombra do avião fica no chão e o avião, no ar, com o mesmo pé);
+ * `top` = a escala da tela para ir na frente de tudo (o mesmo truque de `src/pixel/fx.ts`), 0 = ordenado pelo pé.
+ */
+function push(list: SpriteList, sx: number, sy: number, r: AtlasRect, flip: boolean, lift = 0, top = 0, fade = 1): void {
   if ((list.count + 1) * SPRITE_FLOATS > list.data.length) { const n = new Float32Array(list.data.length * 2); n.set(list.data); (list as { data: Float32Array }).data = n; }
-  const d = list.data, o = list.count * SPRITE_FLOATS;
-  d[o] = sx; d[o + 1] = sy; d[o + 2] = r.x; d[o + 3] = r.y; d[o + 4] = r.w; d[o + 5] = r.h; d[o + 6] = r.ax; d[o + 7] = r.ay; d[o + 8] = flip ? 1 : 0; d[o + 9] = 1;
+  const d = list.data, o = list.count * SPRITE_FLOATS, K = top ? Math.ceil(4000 / top) : 0;
+  d[o] = sx; d[o + 1] = sy + K * top; d[o + 2] = r.x; d[o + 3] = r.y; d[o + 4] = r.w; d[o + 5] = r.h; d[o + 6] = r.ax; d[o + 7] = r.ay + K + lift; d[o + 8] = flip ? 1 : 0; d[o + 9] = fade;
   list.count++;
 }

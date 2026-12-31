@@ -17,10 +17,10 @@ import { SPRITE_FLOATS, type SpriteList } from './renderer';
  * Só desenho: nada aqui muda a simulação. Cada partícula é uma conta do tempo desde o começo do efeito, com sorteio fixo por índice
  * (`h3`): não há estado por partícula, e pausar congela tudo no lugar.
  */
-const CLOUD_SECONDS = FX_TUNING.impact.smokeSeconds + 2, FLASH_SECONDS = 0.22, DEBRIS_SECONDS = 1.3, VENT_SECONDS = 9, QUAKE_SECONDS = 6, BOLT_SECONDS = 0.35, FIRE_TOUCH_SECONDS = 1.6;
+const CLOUD_SECONDS = FX_TUNING.impact.smokeSeconds + 2, FLASH_SECONDS = 0.22, FIREBALL_SECONDS = 1.1, DEBRIS_SECONDS = 1.3, VENT_SECONDS = 9, QUAKE_SECONDS = 6, BOLT_SECONDS = 0.35, FIRE_TOUCH_SECONDS = 1.6;
 const MAX_FLAMES = 600;
 
-interface Burst { kind: 'impact' | 'vent' | 'dust' | 'bolt' | 'spark'; point: readonly number[]; t0: number; until: number; seed: number; power: number }
+interface Burst { kind: 'impact' | 'bomb' | 'vent' | 'dust' | 'bolt' | 'spark'; point: readonly number[]; t0: number; until: number; seed: number; power: number }
 interface Rock { id: number; point: readonly number[] }
 
 export class PixelFx {
@@ -188,6 +188,10 @@ export class PixelFx {
     if (e.kind === DisasterKind.Lightning) this.burst('bolt', e.point, BOLT_SECONDS, 1);
   }
 
+  /** Bomba (M7): o mesmo clarão, cascalho e nuvem do impacto, no ponto. */
+  /** Bomba (M7): bola de fogo que dura ~1 s (clara no miolo, laranja na borda) e fumaça clara e bege, além do cascalho do impacto. */
+  explode(point: readonly number[], power = 1): void { this.burst('bomb', point, CLOUD_SECONDS, power); }
+
   /** A rocha bateu: clarão, cascalho e a nuvem. */
   land(id: number, power = 1): void {
     const i = this.rocks.findIndex((r) => r.id === id);
@@ -302,7 +306,7 @@ export class PixelFx {
       const g = cam.worldToScreen(b.point as [number, number, number]);
       if (!g.visible || !on(g.x, g.y, 300 * s)) continue;
       const age = t - b.t0, sx = g.x, sy = g.y;
-      if (b.kind === 'impact') this.impact(sx, sy, s, age, b, wx, wy);
+      if (b.kind === 'impact' || b.kind === 'bomb') this.impact(sx, sy, s, age, b, wx, wy);
       else if (b.kind === 'vent') {
         const end = Math.max(0, Math.min(1, (b.until - t) / 2));
         for (let c = 0; c < 3; c++) this.smokeColumn(sx + (c - 1) * 5 * s, sy, s, t, b.seed * 13 + c, 9, b.power * 1.6, wx, wy, end);
@@ -380,7 +384,9 @@ export class PixelFx {
       // Densa nos primeiros ~10 s (as camadas somam ~0,7 no miolo), depois vai afinando.
       const alpha = Math.min(1, k / 0.5) * (1 - u) * (0.62 + h3(b.seed, i, 10) * 0.3) * (k < 10 ? 1 : 1 - Math.min(0.3, (k - 10) / 30));
       const drift = k * (1 + h3(b.seed, i, 11));
-      this.soft(this.rects[((k < 6 && i % 2 === 0) || i % 4 === 1 ? FX.hazeDark : FX.haze) + size] as AtlasRect,
+      // Bomba: fumaça clara e bege em bolhas de tons variados (o vídeo do tanque); impacto: a escura do meteoro.
+      const tone = b.kind === 'bomb' ? (i % 3 === 0 ? FX.dustHaze : i % 5 === 1 ? FX.hazeDark : FX.haze) : (k < 6 && i % 2 === 0) || i % 4 === 1 ? FX.hazeDark : FX.haze;
+      this.soft(this.rects[tone + size] as AtlasRect,
         sx + (Math.cos(a) * d + wx * drift) * s, sy + (Math.sin(a) * d * 0.6 + wy * drift - e * 22 - 4) * s, alpha);
     }
     // Jatos de terra: muitas colunas largas de torrões que sobem alto e caem em leque.
@@ -415,6 +421,17 @@ export class PixelFx {
         const rect = this.rects[white ? FX.spark : i % 5 === 2 ? FX.ember : FX.chip + (i % 3)] as AtlasRect;
         this.put(rect, sx + Math.cos(a) * v * age * s, sy + Math.sin(a) * v * 0.55 * age * s, s, Math.max(0, lift), 1, true);
       }
+    }
+    // Bomba: a bola de fogo fica ~1 s, grande, com o brilho laranja em volta e o miolo claro que encolhe no fim.
+    if (b.kind === 'bomb' && age < FIREBALL_SECONDS) {
+      const u = age / FIREBALL_SECONDS, grow = u < 0.12 ? u / 0.12 : 1 - Math.pow((u - 0.12) / 0.88, 2);
+      for (let i = 0; i < 6; i++) {
+        const a = h3(b.seed, i, 61) * 6.283, d = (6 + h3(b.seed, i, 62) * 10) * P * grow;
+        this.soft(this.rects[FX.glow + Math.min(HAZE_SIZES.length - 1, 2 + (i % 3))] as AtlasRect, sx + Math.cos(a) * d * s, sy + (Math.sin(a) * d * 0.6 - 10 * grow) * s, grow * 0.9);
+      }
+      const k = Math.max(0, Math.min(FLASH_SIZES.length - 1, Math.round(grow * (FLASH_SIZES.length - 1))));
+      this.flashes.push(this.rects[FX.flash + k] as AtlasRect, sx, sy - Math.round(8 * grow * s), u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3);
+      return;
     }
     // O clarão por cima de tudo: branco-amarelo, cresce rápido e some em ~0,35 s.
     if (age < FLASH_SECONDS) {

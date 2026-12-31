@@ -155,6 +155,12 @@ export class Disasters {
    */
   marks: { cell: number; size: number; seed: number; tick: number }[] = [];
 
+  /** Fogo da guerra (bombardeio, M7): pega na célula mais perto que pode queimar. */
+  warFire(cell: number, tick: number): void {
+    const world = this.world, start = nearest(world, cell, 4, (c) => canBurn(world, this.ground, c));
+    if (start >= 0) this.startFire(start, tick, false, 'guerra');
+  }
+
   /** Uma cratera pequena que fica no chão (a artilharia da guerra, M6): só a marca, sem mexer no relevo. */
   addMark(cell: number, size: number, tick: number): void {
     if (this.world.isWater(cell)) return;

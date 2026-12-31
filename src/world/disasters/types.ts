@@ -83,7 +83,7 @@ export interface DisasterEvent {
 }
 
 /** O que acende um incêndio: na natureza só raio, lava (R3/R7) e meteoro (C12); ou o jogador. */
-export type FireCause = 'raio' | 'lava' | 'meteoro' | 'jogador';
+export type FireCause = 'raio' | 'lava' | 'meteoro' | 'jogador' | 'guerra';
 
 /** Texto de magnitude com vírgula decimal. */
 export function decimal(v: number, digits = 1): string {

@@ -5,10 +5,14 @@
  */
 import type { Rng } from '../core/rng';
 import { Doctrine, DOCTRINES, WAR as W } from '../data/war';
+import { ECONOMIES } from '../data/politics';
+import { depositType } from './resources';
 import { Biome as B } from './biomes';
 import { BLOCK, type Ecology } from './ecology';
 import type { Nation, Settlement } from './people';
 import type { Polity } from './polity';
+import { Era, TECH as T } from '../data/tech';
+import type { Tech } from './tech';
 import type { WorldState } from './state';
 import { computeHydro, neighborTable, RIVER_FLOW } from '../pixel/rivers';
 
@@ -47,7 +51,7 @@ export interface War {
 /** Trincheira: célula do meio, a do inimigo (a vala corre de lado para ele), o ano em que foi cavada e o último ano de uso. */
 export interface Trench { id: number; nation: number; cell: number; foe: number; born: number; last: number }
 
-export type WarEventKind = 'guerra' | 'batalha' | 'conquista' | 'trincheira' | 'paz';
+export type WarEventKind = 'guerra' | 'batalha' | 'conquista' | 'trincheira' | 'paz' | 'bombardeio' | 'dissuasao';
 export interface WarEvent { kind: WarEventKind; year: number; cell: number; who: string[]; text: string }
 
 /** O que a guerra precisa dos povos (sem importar a classe toda). */
@@ -58,6 +62,10 @@ export interface WarHost {
   settlements: Settlement[];
   nations: Nation[];
   nationMax: number;
+  /** Épocas militares dos países (M7). */
+  tech: Tech;
+  /** Trilhas de comércio entre aldeias (ids), para a importação de recursos. */
+  routes?: readonly { a: number; b: number }[];
 }
 
 export class Wars {
@@ -66,6 +74,9 @@ export class Wars {
   trenches: Trench[] = [];
   /** Crateras de artilharia pedidas neste ano (células); o núcleo as põe no chão como marcas. */
   craters: number[] = [];
+  /** Bombas que caíram neste ano (células), com as crateras grandes delas em `bigCraters`; o núcleo põe fogo e a tela, a explosão. */
+  bombs: number[] = [];
+  bigCraters: number[] = [];
   events: WarEvent[] = [];
   private tension = new Map<string, number>();
   private peaceUntil = new Map<string, number>();
@@ -95,6 +106,8 @@ export class Wars {
   step(year: number, h: WarHost): void {
     this.year = year;
     this.craters.length = 0;
+    this.bombs.length = 0;
+    this.bigCraters.length = 0;
     const byNation = new Map<number, Nation>();
     for (const n of h.nations) byNation.set(n.id, n);
     // País que acabou sai das guerras.
@@ -107,6 +120,11 @@ export class Wars {
     this.tensions(year, h, capitals);
     for (const w of this.wars) this.fight(w, year, h, capitals);
     this.peace(year, h);
+    // Reconstrução: crescimento extra (pela riqueza da economia do país) enquanto há comida.
+    for (const s of h.settlements) if ((s.rebuild ?? -1) > year && s.fed >= 1) {
+      const st = h.polity.states.get(s.nation), wealth = st ? (ECONOMIES[st.economy] as (typeof ECONOMIES)[number]).wealth : 0.6;
+      s.pop *= 1 + T.rebuildRate * wealth;
+    }
     // Trincheira velha some (o mato já tomou tudo).
     this.trenches = this.trenches.filter((t) => year - t.last < W.trenchGone);
   }
@@ -126,6 +144,14 @@ export class Wars {
       const t = Math.max(0, (this.tension.get(key) ?? 0) + W.tensionRise * (hawk(sa) + hawk(sb) + ideo / 3) - W.tensionDecay);
       this.tension.set(key, t);
       if (t < W.declareAt || (this.peaceUntil.get(key) ?? -1) > year || this.atWar(na) || this.atWar(nb)) continue;
+      // Dissuasão (M7): dois países atômicos não entram em guerra; a tensão volta a zero e a Crônica conta que a guerra quase veio.
+      if (h.tech.era(na) >= Era.Atomic && h.tech.era(nb) >= Era.Atomic) {
+        this.tension.set(key, 0);
+        this.peaceUntil.set(key, year + W.cooldown);
+        const cap = capitals.get(na);
+        this.events.push({ kind: 'dissuasao', year, cell: cap?.cell ?? -1, who: [h.polity.title(sa), h.polity.title(sb)], text: `${h.polity.title(sa)} e ${h.polity.title(sb)} chegaram à beira da guerra, mas as armas atômicas dos dois seguraram` });
+        continue;
+      }
       // Quem declara é o mais ambicioso; precisa de ambição de verdade.
       const [att, def] = (sa.leader.traits[1] as number) >= (sb.leader.traits[1] as number) ? [na, nb] : [nb, na];
       const amb = h.polity.states.get(att)?.leader.traits[1] as number;
@@ -163,6 +189,8 @@ export class Wars {
   doctrine(cap: Settlement, st: { ideology: number[]; leader: { traits: number[] } }, villages: number, h: WarHost): Doctrine {
     const t = terrain(h.world, cap.cell), militarist = 1 - (st.ideology[5] as number), honor = st.leader.traits[4] as number;
     if (militarist > 0.75 && honor > 0.6) return Doctrine.AllCost;
+    // Com tanques, a planície e a indústria dão a batalha profunda (M7).
+    if (cap.nation && h.tech.era(cap.nation) >= Era.Mechanized && t === 'open' && militarist > 0.4) return Doctrine.Deep;
     if (t === 'forest') return Doctrine.Ambush;
     if (t === 'mountain') return Doctrine.Mountain;
     if (villages >= 8 && militarist < 0.5) return Doctrine.Scorched;
@@ -197,9 +225,13 @@ export class Wars {
       }
       // Exército inimigo por perto: vai ao encontro dele (as batalhas acontecem no caminho, não só no cerco).
       if (enemy && dot(h.world, a.cell, enemy.cell) >= engage) { a.cell = this.walk(h, a.cell, enemy.cell); a.target = -1; a.siege = 0; continue; }
-      // Alvo: o povo inimigo mais perto.
-      let target: Settlement | null = null, best = -2;
-      for (const s of h.settlements) if (s.nation === foe) { const d = dot(h.world, a.cell, s.cell); if (d > best) { best = d; target = s; } }
+      // Alvo: o povo inimigo mais perto; se falta ao país um recurso para a próxima época, o povo inimigo que tem ele vale mais (M7).
+      const ts = h.tech.states.get(a.nation), want = ts ? h.tech.missing(ts, ts.era + 1) : 0;
+      let target: Settlement | null = null, best = -2, bestScore = -2;
+      for (const s of h.settlements) if (s.nation === foe) {
+        const d = dot(h.world, a.cell, s.cell), score = d + (want && this.hasNear(h, s.cell, want) ? 0.02 : 0);
+        if (score > bestScore) { bestScore = score; best = d; target = s; }
+      }
       if (!target) continue;
       if (best >= siege) {
         // Cerco: a gente do povo morre e passa fome; sem exército inimigo por perto, cai.
@@ -212,6 +244,21 @@ export class Wars {
         a.cell = this.walk(h, a.cell, target.cell);
         a.target = -1; a.siege = 0;
       }
+    }
+    // Bombardeio (M7): o país aéreo bombardeia um povo inimigo perto do exército dele; mata gente e deixa crateras grandes.
+    for (const side of [0, 1] as const) {
+      const n = sides[side], foe = sides[other(side)] as number;
+      if (h.tech.era(n) < Era.Air || this.rng.next() > T.bombChance) continue;
+      const army = this.armies.find((x) => x.war === w.id && x.nation === n);
+      let tgt: Settlement | null = null, bd = -2;
+      for (const s of h.settlements) if (s.nation === foe) { const d = army ? dot(h.world, army.cell, s.cell) : this.rng.next(); if (d > bd) { bd = d; tgt = s; } }
+      if (!tgt) continue;
+      const dead = tgt.pop * T.bombKill;
+      tgt.pop -= dead; w.dead[other(side)] += dead;
+      this.bombs.push(tgt.cell);
+      for (let k = 0; k < T.bombCraters; k++) this.bigCraters.push(this.scatter(h, tgt.cell, 3));
+      const name = (x: number): string => { const st = h.polity.states.get(x); return st ? h.polity.title(st) : '?'; };
+      this.events.push({ kind: 'bombardeio', year, cell: tgt.cell, who: [name(n), tgt.name], text: `aviões de ${name(n)} bombardearam ${tgt.name}: ${Math.round(dead)} mortos` });
     }
     // Moral nacional: cai com os mortos (pela gente do país) e os povos perdidos; volta devagar.
     for (const side of [0, 1] as const) {
@@ -227,13 +274,18 @@ export class Wars {
     const power = (x: Army, defending: boolean): number => {
       const d = DOCTRINES[x.doctrine] as (typeof DOCTRINES)[number], st = h.polity.states.get(x.nation);
       const ground = t === 'forest' ? d.forest : t === 'mountain' ? d.mountain : d.open;
-      return x.soldiers * x.morale * x.supply * ground * (defending ? d.defend : 1) * (x.trench >= 0 ? W.trenchDefense : 1) * (0.75 + ((st?.chief.traits[5] as number) ?? 0.5) * 0.5);
+      // Tanques (M7): força extra, maior no aberto; contra eles, a trincheira protege bem menos.
+      const tanks = h.tech.era(x.nation) >= Era.Mechanized, foeTanks = h.tech.era(x === a ? b.nation : a.nation) >= Era.Mechanized;
+      const trench = x.trench >= 0 ? (foeTanks ? 1 + (W.trenchDefense - 1) * T.tankVsTrench : W.trenchDefense) : 1;
+      const armor = tanks ? 1 + T.tankPower * (t === 'open' ? 1 : 0.4) : 1;
+      return x.soldiers * x.morale * x.supply * ground * (defending ? d.defend : 1) * trench * armor * (0.75 + ((st?.chief.traits[5] as number) ?? 0.5) * 0.5);
     };
+    const era = Math.max(h.tech.era(a.nation), h.tech.era(b.nation));
     // Quem está parado na trincheira defende; quem chegou ataca.
     const pa = power(a, a.still > 0), pb = power(b, b.still > 0);
     // Frente entrincheirada dos dois lados: guerra parada, de desgaste (perdas por ano menores, dura mais).
     const static_ = a.trench >= 0 && b.trench >= 0 ? W.trenchLoss : 1;
-    const base = W.battleLoss * static_ * Math.min(a.soldiers, b.soldiers) * (0.8 + this.rng.next() * 0.4);
+    const base = W.battleLoss * static_ * (era >= Era.Gunpowder ? T.gunpowder : 1) * Math.min(a.soldiers, b.soldiers) * (0.8 + this.rng.next() * 0.4);
     const la = base * (pb / (pa + pb)) * 2 * (DOCTRINES[a.doctrine] as (typeof DOCTRINES)[number]).losses, lb = base * (pa / (pa + pb)) * 2 * (DOCTRINES[b.doctrine] as (typeof DOCTRINES)[number]).losses;
     const da = Math.min(a.soldiers, la), db = Math.min(b.soldiers, lb);
     a.soldiers -= da; b.soldiers -= db;
@@ -243,11 +295,10 @@ export class Wars {
     b.morale = Math.max(0, b.morale - (db / Math.max(1, b.soldiers + db)) * W.moraleHit + 0.02);
     a.fighting = b.fighting = true;
     for (const x of [a, b]) if (x.morale < W.retreatMorale) { x.retreat = true; x.still = 0; x.trench = -1; }
-    // Frente parada: os dois cavam trincheira (da época moderna em diante).
+    // Frente parada: os dois cavam trincheira (da época industrial em diante, M7).
     if (!a.retreat && !b.retreat) {
       a.still++; b.still++;
-      const era = Math.max(h.polity.states.get(a.nation)?.regime ?? 0, h.polity.states.get(b.nation)?.regime ?? 0);
-      if (era >= W.trenchRegime && Math.min(a.still, b.still) >= W.trenchYears) {
+      if (era >= Era.Industrial && Math.min(a.still, b.still) >= W.trenchYears) {
         for (const x of [a, b]) if (x.trench < 0) {
           const near = this.trenches.find((tr) => tr.nation === x.nation && dot(h.world, tr.cell, x.cell) > Math.cos(h.world.grid.cellAngle * 3));
           if (near) { x.trench = near.id; x.cell = near.cell; near.last = year; continue; }
@@ -266,7 +317,7 @@ export class Wars {
       for (const x of [a, b]) if (x.trench >= 0) { const tr = this.trenches.find((t) => t.id === x.trench); if (tr) tr.last = year; }
       // Artilharia: crateras pequenas entre as linhas (ficam no chão).
       // Artilharia: crateras em volta das linhas, nunca dentro de uma vala (no vídeo elas ficam do lado).
-      if (era >= W.trenchRegime) for (let k = 0; k < W.craters; k++) {
+      if (era >= Era.Industrial) for (let k = 0; k < W.craters; k++) {
         for (let tries = 0; tries < 6; tries++) {
           const c = this.scatter(h, this.rng.next() < 0.5 ? a.cell : b.cell, 4);
           if (this.trenches.some((t) => this.footprint(h, t, 0.6).includes(c))) continue;
@@ -308,6 +359,8 @@ export class Wars {
         if (best) best.pop += a.soldiers;
       }
       this.armies = this.armies.filter((a) => a.war !== w.id);
+      // Reconstrução (M7): os povos dos dois lados crescem mais rápido por uns anos.
+      for (const s of h.settlements) if (s.nation === w.a || s.nation === w.b) s.rebuild = year + T.rebuildYears;
       const loser = lost >= 0 ? lost : w.taken[0] === w.taken[1] ? -1 : w.taken[0] < w.taken[1] ? 0 : 1;
       const name = (n: number): string => { const st = h.polity.states.get(n); return st ? h.polity.title(st) : '?'; };
       if (loser >= 0) {
@@ -400,6 +453,21 @@ export class Wars {
     for (let c = 0; c < count; c++) if ((hy.flow[c] as number) >= RIVER_FLOW || hy.lake[c]) wet[c] = 1;
     this.wet = wet; this.wetYear = this.year;
     return wet;
+  }
+
+  /** Há jazida do tipo `r` a até 3 passos da célula? */
+  private hasNear(h: WarHost, cell: number, r: number): boolean {
+    const g = h.world.grid, seen = new Set([cell]);
+    let front = [cell];
+    for (let k = 0; k <= 3; k++) {
+      const next: number[] = [];
+      for (const c of front) {
+        if (depositType(h.world.deposit[c] as number) === r) return true;
+        for (let q = 0; q < 4; q++) { const nb = g.neighbors[c * 4 + q] as number; if (!seen.has(nb)) { seen.add(nb); next.push(nb); } }
+      }
+      front = next;
+    }
+    return false;
   }
 
   /** Uma célula de terra perto (até `r` passos ao acaso). */

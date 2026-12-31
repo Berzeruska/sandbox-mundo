@@ -176,7 +176,53 @@ function muzzle(): Img {
   return img;
 }
 
-export interface WarArt { list: Img[]; trench: number; soldier: number; muzzle: number }
+/**
+ * Tanque visto de lado e um pouco de cima, como o do vídeo (36 × 20): casco com camuflagem bege e marrom em manchas, torre com
+ * escotilha e cano comprido para a frente (direita), lagarta escura com as rodas claras. Quadros 0 e 1: a lagarta anda.
+ */
+function tank(f: number): Img {
+  const img = new Img(50, 20), CAMO = ['#b8a984', '#7a6440', '#9a8a5c', '#6a6a5a'].map(hex), track = hex('#24201a'), wheel = hex('#a89c80');
+  const barrel = hex('#3a3428'), barrelLit = hex('#5a5240');
+  // Manchas de 2–3 px em 4 tons (bege, marrom, ocre, cinza).
+  const camo = (x: number, y: number): Rgb => CAMO[Math.floor(h3(Math.floor((x + (y % 2)) / 3), Math.floor(y / 2), 901) * CAMO.length)] as Rgb;
+  // Lagarta: faixa quase preta com rodas pequenas claras.
+  for (let x = 3; x <= 30; x++) for (let y = 14; y <= 17; y++) img.set(x, y, track);
+  for (let x = 5 + f; x <= 28; x += 4) { img.set(x, 15, wheel); img.set(x + 1, 15, wheel); img.set(x, 16, mix(wheel, track, 0.4)); img.set(x + 1, 16, mix(wheel, track, 0.4)); }
+  // Casco, com o lado de cima mais claro e a frente inclinada.
+  for (let y = 8; y <= 13; y++) for (let x = 2 + (y < 10 ? 1 : 0); x <= 31 - (y < 10 ? 2 : 0); x++) img.set(x, y, y === 8 ? mix(camo(x, y), hex('#ffffff'), 0.15) : y === 13 ? mix(camo(x, y), hex('#000000'), 0.35) : camo(x, y));
+  // Torre e escotilha.
+  for (let y = 3; y <= 8; y++) for (let x = 11; x <= 22; x++) img.set(x, y, y === 3 ? mix(camo(x, y), hex('#ffffff'), 0.15) : camo(x, y));
+  for (let x = 14; x <= 16; x++) img.set(x, 4, track);
+  // Cano escuro e comprido (passa da frente ~60% do casco), com o contorno do `outline`.
+  for (let x = 23; x <= 48; x++) { img.set(x, 5, barrelLit); img.set(x, 6, barrel); }
+  img.set(48, 4, barrel); img.set(48, 7, barrel);
+  outline(img);
+  img.ax = 17; img.ay = 18;
+  return img;
+}
+
+/**
+ * Avião visto de cima (30 × 24): asas retas, fuselagem, cauda e cabine escura, com o lado de cima da luz mais claro e o de baixo mais
+ * escuro; a marca do país é um círculo claro com o miolo na cor do país, apagada. `shadow` = a silhueta escura e translúcida.
+ */
+function plane(hue: number, shadow: boolean): Img {
+  const img = new Img(30, 24), body = hex('#6e7656'), lit = hex('#8c9470'), dark = hex('#4e543c'), mark = hsl(hue, 0.35, 0.42), ring = hex('#d8d0b8'), sh = hex('#000000');
+  const put = (x: number, y: number, c: Rgb): void => img.set(x, y, shadow ? sh : c);
+  for (let x = 13; x <= 16; x++) for (let y = 2; y <= 20; y++) put(x, y, x === 13 ? lit : x === 16 ? dark : body);
+  for (let x = 2; x <= 27; x++) for (let y = 7; y <= 10; y++) put(x, y, y === 7 ? lit : y === 10 ? dark : body);
+  for (let x = 9; x <= 20; x++) for (let y = 18; y <= 20; y++) put(x, y, y === 18 ? lit : y === 20 ? dark : body);
+  put(14, 4, hex('#2a3038')); put(15, 4, hex('#2a3038')); put(14, 5, hex('#2a3038')); put(15, 5, hex('#2a3038'));
+  if (!shadow) {
+    for (const cx of [6, 23]) { for (const y of [8, 9]) { img.set(cx - 1, y, ring); img.set(cx + 2, y, ring); img.set(cx, y, mark); img.set(cx + 1, y, mark); } for (const y of [7, 10]) { img.set(cx, y, ring); img.set(cx + 1, y, ring); } }
+    outline(img);
+  }
+  img.ax = 14; img.ay = 11;
+  return img;
+}
+
+export const TANK_FRAMES = 2;
+
+export interface WarArt { list: Img[]; trench: number; soldier: number; muzzle: number; tank: number; plane: number }
 
 export function warArt(): WarArt {
   const list: Img[] = [];
@@ -186,7 +232,13 @@ export function warArt(): WarArt {
   for (let h = 0; h < SOLDIER_HUES; h++) for (let f = 0; f < SOLDIER_FRAMES; f++) list.push(soldier((h * 360) / SOLDIER_HUES, f));
   const muzzle0 = list.length;
   list.push(muzzle());
-  return { list, trench: trench0, soldier: soldier0, muzzle: muzzle0 };
+  const tank0 = list.length;
+  for (let f = 0; f < TANK_FRAMES; f++) list.push(tank(f));
+  const plane0 = list.length;
+  // Aviões nas cores dos países e a sombra (a última).
+  for (let h = 0; h < SOLDIER_HUES; h++) list.push(plane((h * 360) / SOLDIER_HUES, false));
+  list.push(plane(0, true));
+  return { list, trench: trench0, soldier: soldier0, muzzle: muzzle0, tank: tank0, plane: plane0 };
 }
 
 /** Índice no banco do desenho da trincheira (ângulo, estágio) e do soldado (cor, quadro). */

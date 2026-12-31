@@ -816,7 +816,9 @@ export class App {
     // Crônica (M5): tudo entra no painel; os marcos da história também viram aviso.
     this.chronicle.add(m.chronicle, m.nations);
     for (const c of m.chronicle) {
-      if (c.point && (c.kind === 'golpe' || c.kind === 'revolucao' || c.kind === 'socrates' || c.kind === 'reforma' || c.kind === 'guerra' || c.kind === 'paz')) this.toasts.show(peopleEntry(c.kind, c.text, c.year, c.point, this.lifeToastId++));
+      if (c.point && (c.kind === 'golpe' || c.kind === 'revolucao' || c.kind === 'socrates' || c.kind === 'reforma' || c.kind === 'guerra' || c.kind === 'paz' || c.kind === 'dissuasao' || c.kind === 'aquecimento')) this.toasts.show(peopleEntry(c.kind, c.text, c.year, c.point, this.lifeToastId++));
+      // Bombardeio (M7): a explosão grande no povo, de perto (o clarão, o cascalho e a nuvem do impacto).
+      if (c.point && c.kind === 'bombardeio') this.maquete?.fx.explode(c.point, 1.3);
     }
     this.requestDraw();
   }
@@ -897,6 +899,19 @@ export class App {
       g.fillStyle = '#1c1610'; g.fillRect(Math.round(a.x - w / 2) - 1, Math.round(a.y - 7) - 1, Math.round(w) + 2, 14);
       g.fillStyle = `hsl(${h} 65% 42%)`; g.fillRect(Math.round(a.x - w / 2), Math.round(a.y - 7), Math.round(w), 12);
       g.fillStyle = '#f4ead0'; g.fillText(label, Math.round(a.x), Math.round(a.y - 1));
+      // Época (M7): um tanque pequeno à esquerda do número (mecanizada) e um avião (aérea), em pixel, na cor da plaqueta.
+      let gx = Math.round(a.x - w / 2) - 3;
+      if (a.flags & 16) {
+        gx -= 9;
+        g.fillStyle = '#1c1610'; g.fillRect(gx - 1, Math.round(a.y - 6), 10, 12);
+        g.fillStyle = '#f4ead0'; g.fillRect(gx + 3, Math.round(a.y - 5), 2, 10); g.fillRect(gx, Math.round(a.y - 2), 8, 2); g.fillRect(gx + 2, Math.round(a.y + 3), 4, 1);
+      }
+      if (a.flags & 8) {
+        gx -= 13;
+        g.fillStyle = '#1c1610'; g.fillRect(gx - 1, Math.round(a.y - 6), 14, 12);
+        g.fillStyle = '#c8b890'; g.fillRect(gx, Math.round(a.y - 1), 11, 4); g.fillRect(gx + 3, Math.round(a.y - 4), 5, 3); g.fillRect(gx + 8, Math.round(a.y - 3), 4, 1);
+        g.fillStyle = '#3a3226'; g.fillRect(gx, Math.round(a.y + 3), 11, 2);
+      }
     }
   }
 
@@ -945,7 +960,7 @@ export class App {
         }
         const p = this.camera.planeOf([x, y, z]), f = this.camera.planeOf(best);
         const flags = A[o + 6] as number;
-        if (p) armies.push({ cell: A[o + 9] as number, id: A[o] as number, x: p.x, z: p.z, hue: hue.get(nation) ?? -1, soldiers: A[o + 5] as number, fighting: (flags & 1) > 0, trench: (flags & 2) > 0, retreat: (flags & 4) > 0, fx: f?.x ?? p.x, fz: f?.z ?? p.z });
+        if (p) armies.push({ cell: A[o + 9] as number, id: A[o] as number, x: p.x, z: p.z, hue: hue.get(nation) ?? -1, soldiers: A[o + 5] as number, fighting: (flags & 1) > 0, trench: (flags & 2) > 0, retreat: (flags & 4) > 0, tanks: (flags & 8) > 0, planes: (flags & 16) > 0, fx: f?.x ?? p.x, fz: f?.z ?? p.z });
       }
       for (let o = 0; o + TRENCH_FLOATS <= T.length; o += TRENCH_FLOATS) {
         const x = T[o + 1] as number, y = T[o + 2] as number, z = T[o + 3] as number;

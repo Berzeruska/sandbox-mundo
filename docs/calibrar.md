@@ -101,7 +101,7 @@ Gente em pessoas; comida em "anos de uma pessoa". Todos ficam no mesmo arquivo, 
 | `mobilize` | fração da gente que vira soldado ao declarar | 0,02–0,3 |
 | `march` / `engage` / `contact` | passos por ano; distância (blocos) para ir atrás do inimigo; para lutar | 4–20 / 1–6 / 0,6–2 |
 | `battleLoss` / `moraleHit` / `retreatMorale` | perdas por ano de batalha; moral perdida por fração de mortos; moral em que recua | 0,05–0,4 / 0,4–2 / 0,1–0,5 |
-| `trenchYears` / `trenchRegime` / `trenchDefense` / `trenchLoss` | anos de frente parada para cavar; regime a partir do qual cava; defesa na vala; perdas na guerra de desgaste | 1–6 / 2–5 / 1,2–4 / 0,2–1 |
+| `trenchYears` / `trenchDefense` / `trenchLoss` | anos de frente parada para cavar (da época industrial, M7); defesa na vala; perdas na guerra de desgaste | 1–6 / 1,2–4 / 0,2–1 |
 | `trenchClear` / `noMansLand` / `trenchLong` / `trenchShort` | distância das aldeias e do inimigo para cavar; tamanho do chão limpo da vala (células) | 3–6 / 2–6 / 2–4 / 1–2 |
 | `craters` / `craterSize` | crateras de artilharia por ano de batalha moderna e o tamanho delas (do meteoro) | 0–6 / 1–3 |
 | `supplyReach` | distância (blocos) de casa em que o suprimento chega ao mínimo | 3–15 |
@@ -113,6 +113,23 @@ Gente em pessoas; comida em "anos de uma pessoa". Todos ficam no mesmo arquivo, 
 | `DOCTRINES[]` | força de cada doutrina na mata, no aberto, na serra, defendendo; moral e perdas | 0,5–2 |
 
 Nomes: `src/data/names/index.ts` — listas de cidades e pessoas por tradição e as sílabas do gerador (acrescente à vontade).
+
+## Tecnologia militar (M7) — `src/data/tech.ts`
+
+| Número | Muda o quê | Faixa segura |
+|---|---|---|
+| `ERAS[].need` | pesquisa acumulada para cada época (pólvora → atômica); menor = épocas mais cedo | ×0,5–×2 |
+| `ERAS[].resources` | recursos estratégicos que cada época pede (um de cada grupo, no território ou de um parceiro de troca) | — |
+| `ERAS[].carbon` | carbono por pessoa por ano queimado na época (energia) | 0–5 |
+| `rate` | pesquisa por pessoa por ano (× inovação da economia × intelecto) | 1–8 |
+| `reach` | células em volta das aldeias em que a jazida é do país | 4–12 |
+| `gunpowder` | perdas da batalha com pólvora | 1–2 |
+| `tankPower` / `tankVsTrench` | força extra dos tanques (cheia no aberto); quanto do bônus da trincheira sobra contra eles | 0,2–1 / 0–1 |
+| `bombChance` / `bombKill` / `bombCraters` / `bombSize` | chance por ano de bombardeio; fração do povo que morre; crateras por bomba; tamanho delas | 0,1–0,6 / 0,05–0,3 / 1–5 / 2–4 |
+| `carbonPerDegree` / `maxWarming` / `carbonDecay` | carbono para 1 °C; aquecimento máximo; quanto do carbono sai do ar por ano | 1e6–1e7 / 1–4 / 0,001–0,01 |
+| `rebuildYears` / `rebuildRate` | anos de reconstrução depois da paz; crescimento extra por ano (× riqueza) | 10–60 / 0,005–0,03 |
+
+Em `src/data/war.ts`, a doutrina "batalha profunda" (só com tanques, planície e militarismo) tem os números dela em `DOCTRINES`.
 
 ## Simulação que já existe (marcos 1 a 3)
 

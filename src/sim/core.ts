@@ -16,6 +16,7 @@ import { createWorld, WORLD_STAGES } from '../world/create';
 import { DEFAULT_FREQUENCY, DISASTER_NAMES, DisasterKind, Disasters, FREQUENCIES, type DisasterOutcome } from '../world/disasters';
 import { meteorFallTicks } from '../world/disasters/meteor';
 import { WAR } from '../data/war';
+import { Era, TECH } from '../data/tech';
 import { Tool } from '../input/tools';
 import { DEFAULT_PLATE_RATE, type Tectonics } from '../world/tectonics';
 import { CONTINENTAL_DEPTH, Crust } from '../world/plates';
@@ -175,6 +176,9 @@ export class SimulationCore {
   /** Crônica do mundo (M5). */
   chronicle = new Chronicle();
   private firstFire = false;
+  /** Aquecimento pelo carbono (M7, °C), aplicado ao clima como o frio de impacto ao contrário; o último meio grau avisado. */
+  private warming = 0;
+  private warmingNoted = 0;
   private pangea = false;
   private disasterFrequency = DEFAULT_FREQUENCY;
   private stressBuf = new Float32Array(0);
@@ -375,6 +379,8 @@ export class SimulationCore {
     this.people = new People(world, this.ecology, this.disasters.ground);
     this.chronicle = new Chronicle();
     this.firstFire = false;
+    this.warming = 0;
+    this.warmingNoted = 0;
     this.pangea = false;
     this.cellRef = new Int32Array(world.cellCount);
     for (let c = 0; c < world.cellCount; c++) this.cellRef[c] = c;
@@ -653,7 +659,7 @@ export class SimulationCore {
     // O motor fez este clima com o controle de temperatura que valia lá atrás (o resultado aparece
     // APPLY_DELAY_TICKS depois); se a tela já mostra outro valor (a prévia do controle), ela é reaplicada
     // por cima. Sem isso o mundo voltava para a temperatura antiga e a "animação reiniciava" (C2).
-    const cooling = impactCooling(this.clock.tick, this.impacts);
+    const cooling = impactCooling(this.clock.tick, this.impacts) - this.warming;
     // O motor não tem o frio de impacto: durante o inverno, ele vai por cima aqui.
     const reapply = r.control !== this.climateControl || cooling > 0;
     // As cores do motor batem com o clima dele: reaplicando por cima, só as células que mudaram de bioma
@@ -784,13 +790,13 @@ export class SimulationCore {
   /** Inverno de impacto: refaz o clima a cada CONTROL_APPLY_STEP °C de frio a mais ou a menos. */
   private followImpacts(tick: number): void {
     if (!this.impacts.length) return;
-    const cooling = impactCooling(tick, this.impacts);
+    const cooling = impactCooling(tick, this.impacts) - this.warming;
     // No máximo uma vez a cada IMPACT_PREVIEW_TICKS passos e uma por volta do relógio (B1, teste da
     // adf001ea): com vários gigantes juntos o frio anda meio grau por passo; em 20× (ou numa volta que
     // corre muitos passos para alcançar o tempo) eram vários climas refeitos de uma vez, ~50 ms cada, e a
     // data travava ~1 s. A tela mostra um resultado por volta, então o resto ficava sem ser visto.
     const due = tick - this.impactPreviewTick >= IMPACT_PREVIEW_TICKS && !this.impactPreviewedThisLoop;
-    if ((due && Math.abs(cooling - this.shownCooling) >= CONTROL_APPLY_STEP) || (cooling === 0 && this.shownCooling !== 0)) {
+    if ((due && Math.abs(cooling - this.shownCooling) >= CONTROL_APPLY_STEP) || (cooling === -this.warming && this.shownCooling !== -this.warming)) {
       this.impactPreviewTick = tick;
       this.impactPreviewedThisLoop = true;
       this.previewClimate();
@@ -798,14 +804,14 @@ export class SimulationCore {
     // Inverno que acabou sai da lista. Acabou o último: o resto de frio (centésimos de grau da rampa de
     // volta) sai também, senão ficava para sempre (B2, teste da adf001ea).
     this.impacts = this.impacts.filter((i) => tick - i.tick < i.years * TICKS_PER_YEAR);
-    if (!this.impacts.length && this.shownCooling !== 0) this.previewClimate();
+    if (!this.impacts.length && this.shownCooling !== -this.warming) this.previewClimate();
   }
 
   /** Clima do passo atual (controle + frio de impacto) feito aqui, só as cores novas vão para a tela. */
   private previewClimate(): void {
     const world = this.world;
     if (!world) return;
-    this.shownCooling = impactCooling(this.clock.tick, this.impacts);
+    this.shownCooling = impactCooling(this.clock.tick, this.impacts) - this.warming;
     // Com o mesmo nível do mar, só as células que mudaram de bioma ou gelo (e o anel em volta) e o mar
     // congelado são repintados; mudando o mar, o mundo todo (B1, teste da adf001ea).
     const marks = new Uint8Array(world.cellCount);
@@ -996,7 +1002,7 @@ export class SimulationCore {
     const chron = this.chronicle.takeFresh().map((e) => ({ id: e.id, year: e.year, kind: e.kind, point: e.cell >= 0 ? point(e.cell) : null, who: e.who, text: e.text }));
     // Guerra (M6): exércitos (peças com posição e número) e trincheiras (com o lado do inimigo e o estágio do mato).
     const W = pp.wars, armies = new Float32Array(W.armies.length * ARMY_FLOATS), trenches = new Float32Array(W.trenches.length * TRENCH_FLOATS);
-    W.armies.forEach((a, i) => { const p = point(a.cell); armies.set([a.id, p[0], p[1], p[2], a.nation, a.soldiers, (a.fighting ? 1 : 0) | (a.trench >= 0 ? 2 : 0) | (a.retreat ? 4 : 0), a.doctrine, a.morale, a.cell], i * ARMY_FLOATS); });
+    W.armies.forEach((a, i) => { const p = point(a.cell); armies.set([a.id, p[0], p[1], p[2], a.nation, a.soldiers, (a.fighting ? 1 : 0) | (a.trench >= 0 ? 2 : 0) | (a.retreat ? 4 : 0) | (pp.tech.era(a.nation) >= Era.Mechanized ? 8 : 0) | (pp.tech.era(a.nation) >= Era.Air ? 16 : 0), a.doctrine, a.morale, a.cell], i * ARMY_FLOATS); });
     W.trenches.forEach((t, i) => {
       const p = point(t.cell), f = point(t.foe), age = pp.year - t.last, used = W.armies.some((a) => a.trench === t.id);
       trenches.set([t.id, p[0], p[1], p[2], f[0], f[1], f[2], used || age < WAR.trenchFresh ? 0 : age < WAR.trenchGrown ? 1 : 2], i * TRENCH_FLOATS);
@@ -1025,9 +1031,17 @@ export class SimulationCore {
     // Guerra (M6): tudo entra; batalhas só as grandes (a guerra já sorteia poucas).
     for (const e of pp.wars.events) ch.add(e.year, e.kind, e.cell, e.who, e.text.charAt(0).toUpperCase() + e.text.slice(1));
     pp.wars.events.length = 0;
-    // As crateras da artilharia ficam no chão, como as do meteoro.
+    // As crateras da artilharia ficam no chão, como as do meteoro; as bombas (M7) deixam crateras grandes e fogo na mata em volta.
     for (const c of pp.wars.craters) this.disasters?.addMark(c, WAR.craterSize, this.clock.tick);
     pp.wars.craters.length = 0;
+    for (const c of pp.wars.bigCraters) this.disasters?.addMark(c, TECH.bombSize, this.clock.tick);
+    for (const c of pp.wars.bombs) this.disasters?.warFire(c, this.clock.tick);
+    // Épocas militares e o aquecimento (M7).
+    for (const e of pp.tech.events) ch.add(e.year, e.kind, e.cell, e.who, e.text.charAt(0).toUpperCase() + e.text.slice(1));
+    pp.tech.events.length = 0;
+    const warm = Math.floor(pp.tech.warming * 2) / 2;
+    if (warm > this.warmingNoted) { this.warmingNoted = warm; ch.add(pp.year, 'aquecimento', -1, [], `O carvão e o petróleo queimados esquentaram o mundo: +${warm.toLocaleString('pt-BR')} °C na média`); }
+    if (Math.abs(pp.tech.warming - this.warming) >= CONTROL_APPLY_STEP) { this.warming = pp.tech.warming; this.previewClimate(); }
   }
 
   /** Poder de deus sobre as criaturas: vale no passo em que chega, como os desastres do jogador. */

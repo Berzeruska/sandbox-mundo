@@ -9,6 +9,8 @@ import { Names } from '../../src/world/names';
 import { People, type Nation, type Settlement } from '../../src/world/people';
 import { Polity } from '../../src/world/polity';
 import { Wars, type Army, type WarHost } from '../../src/world/war';
+import { Tech } from '../../src/world/tech';
+import { Era } from '../../src/data/tech';
 import { Biome } from '../../src/world/biomes';
 
 // Guerra (M6, `docs/M6-especificacao.md`): o critério vem da especificação (tensão, batalha pela força relativa, trincheira na frente
@@ -26,7 +28,7 @@ function host(): WarHost & { polity: Polity } {
   const settlements = [mk(1, a, 1, 400), mk(2, b, 2, 400)];
   const nations: Nation[] = [{ id: 1, name: 'A', capital: 1, hue: 0, born: 0 }, { id: 2, name: 'B', capital: 2, hue: 180, born: 0 }];
   polity.create(1, 'A', 0, 0, pool); polity.create(2, 'B', 0, 0, pool);
-  return { world, eco, polity, settlements, nations, nationMax: 10 };
+  return { world, eco, polity, settlements, nations, nationMax: 10, tech: new Tech() };
 }
 
 /** Uma célula de terra com terra em volta (6 passos), para a vala caber sem água. */
@@ -80,9 +82,9 @@ describe('guerra (M6)', () => {
     expect(100 - dug.soldiers).toBeLessThan(100 - open.soldiers);
   });
 
-  it('frente parada por `trenchYears` anos a partir da época moderna vira trincheira (e a artilharia deixa crateras)', () => {
+  it('frente parada por `trenchYears` anos a partir da época industrial (M7) vira trincheira (e a artilharia deixa crateras)', () => {
     const h = host();
-    for (const st of h.polity.states.values()) st.regime = W.trenchRegime as typeof st.regime;
+    for (const n of [1, 2]) h.tech.states.set(n, { era: Era.Industrial, points: 0, have: new Set() });
     const w = new Wars(createRng(4)), war = { id: 1, a: 1, b: 2, since: 0, morale: [1, 1] as [number, number], dead: [0, 0] as [number, number], taken: [0, 0] as [number, number] };
     // Longe das aldeias (não se cava no terreiro) e em terra firme (nem no rio).
     const spot = inland(), far = land[land.length - 1] as number;
@@ -100,7 +102,7 @@ describe('guerra (M6)', () => {
       for (const s of h.settlements) expect(cos(s.cell, t.cell)).toBeLessThan(Math.cos(g.cellAngle * W.trenchClear));
       expect(cos(t.cell, t.foe)).toBeLessThan(Math.cos(g.cellAngle * W.noMansLand));
     }
-    // Antes da época moderna não há trincheira.
+    // Antes da época industrial não há trincheira.
     const h2 = host(), w2 = new Wars(createRng(4)), a2 = army({ id: 1, soldiers: 1e5 }), b2 = army({ id: 2, nation: 2, soldiers: 1e5 });
     const battle2 = (w2 as unknown as { battle: (w: typeof war, a: Army, b: Army, y: number, h: WarHost) => void }).battle.bind(w2);
     for (let y = 1; y <= W.trenchYears * 3; y++) { a2.morale = b2.morale = 1; battle2(war, a2, b2, y, h2); }

@@ -69,7 +69,7 @@ export const WAR = {
 } as const;
 
 /** Doutrinas (nomes nossos; inspiração em `docs/06-guerra.md`): força por terreno do lugar da batalha e moral. */
-export const Doctrine = { Ambush: 0, Mass: 1, Mountain: 2, Scorched: 3, AllCost: 4 } as const;
+export const Doctrine = { Ambush: 0, Mass: 1, Mountain: 2, Scorched: 3, AllCost: 4, Deep: 5 } as const;
 export type Doctrine = (typeof Doctrine)[keyof typeof Doctrine];
 export interface DoctrineInfo { name: string; forest: number; open: number; mountain: number; defend: number; morale: number; losses: number }
 export const DOCTRINES: readonly DoctrineInfo[] = [
@@ -79,4 +79,6 @@ export const DOCTRINES: readonly DoctrineInfo[] = [
   { name: 'defesa de serra', forest: 1, open: 0.9, mountain: 1.5, defend: 1.4, morale: 1, losses: 0.9 },
   { name: 'terra arrasada', forest: 1, open: 1, mountain: 1, defend: 1.2, morale: 0.95, losses: 0.85 },
   { name: 'ataque a todo custo', forest: 1.05, open: 1.15, mountain: 0.95, defend: 0.8, morale: 1.4, losses: 1.5 },
+  // M7: tanques e artilharia em massa rompendo em profundidade (planície e indústria pesada; fraca na mata e na serra).
+  { name: 'batalha profunda', forest: 0.75, open: 1.55, mountain: 0.75, defend: 0.9, morale: 1.05, losses: 1.1 },
 ];

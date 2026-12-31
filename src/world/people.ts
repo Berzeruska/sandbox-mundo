@@ -13,6 +13,7 @@ import { depositSize, depositType, isRevealed, packDeposit, Resource, REVEALED_B
 import { founders, drift, mix, newPool, type GenePool } from './genetics';
 import { Names } from './names';
 import { Wars, type WarHost } from './war';
+import { Tech } from './tech';
 import { WAR } from '../data/war';
 import { Polity, type NationStats, type PolityEvent } from './polity';
 import { GENETICS } from '../data/genetics';
@@ -56,6 +57,8 @@ export interface Settlement {
   tradition: number;
   /** Banco de genes do povo (M5, `src/world/genetics.ts`). */
   genes: GenePool;
+  /** Reconstrução depois da guerra (M7): cresce mais rápido até este ano. */
+  rebuild?: number;
 }
 
 export interface Nation { id: number; name: string; capital: number; hue: number; born: number }
@@ -102,6 +105,8 @@ export class People {
   polityEvents: PolityEvent[] = [];
   /** Guerra (M6, `src/world/war.ts`): semente própria. */
   readonly wars: Wars;
+  /** Tecnologia militar (M7, `src/world/tech.ts`). */
+  readonly tech = new Tech();
 
   constructor(private world: WorldState, private eco: Ecology, private ground: Ground | null, start = true) {
     this.rng = createRng((world.params.seed ^ 0x9e0b1e5) >>> 0);
@@ -246,6 +251,7 @@ export class People {
     // Genes: deriva a cada PERIOD anos, cada povo no seu ano.
     for (const s of this.settlements) if ((year + s.id) % PERIOD === 0) drift(s.genes, s.pop, PERIOD, this.gene);
     this.govern(year, out);
+    if (this.nations.length) this.tech.step(year, this.host());
     if (this.nations.length > 1 || this.wars.wars.length) {
       this.wars.step(year, this.host());
       this.settlements = this.settlements.filter((s) => s.pop >= 2);
@@ -569,7 +575,7 @@ export class People {
   }
 
   /** O que a guerra lê dos povos (M6). */
-  private host(): WarHost { return { world: this.world, eco: this.eco, polity: this.polity, settlements: this.settlements, nations: this.nations, nationMax: P.nationMax }; }
+  private host(): WarHost { return { world: this.world, eco: this.eco, polity: this.polity, settlements: this.settlements, nations: this.nations, nationMax: P.nationMax, tech: this.tech, routes: this.routes }; }
 
   /** A política de cada país (M5): números do país para a `Polity`, e o pedido de fundar aldeia volta para cá. */
   private govern(year: number, out: PeopleEvent[]): void {

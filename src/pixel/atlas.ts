@@ -38,7 +38,7 @@ export const PEOPLE = { person: PEOPLE_BASE + PEOPLE_ART.person, hut: PEOPLE_BAS
 /** Guerra (M6): trincheiras e soldados, depois dos povos. */
 export const WAR_BASE = PEOPLE_BASE + PEOPLE_ART.list.length;
 const WAR_ART = warArt();
-export const WAR = { trench: WAR_BASE + WAR_ART.trench, soldier: WAR_BASE + WAR_ART.soldier, muzzle: WAR_BASE + WAR_ART.muzzle } as const;
+export const WAR = { trench: WAR_BASE + WAR_ART.trench, soldier: WAR_BASE + WAR_ART.soldier, muzzle: WAR_BASE + WAR_ART.muzzle, tank: WAR_BASE + WAR_ART.tank, plane: WAR_BASE + WAR_ART.plane } as const;
 
 export function animalSprite(species: number, frame: number, baby: boolean): number {
   return ANIMAL_BASE + (species * FRAMES.length + frame) * 2 + (baby ? 1 : 0);

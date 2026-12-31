@@ -192,6 +192,28 @@ Os vídeos estão direto em `~/Vídeos/` (a pasta `referencia-jogo/` não existe
   serra e cultura de casa. **Alternativa:** as nacionais do 06 (soviética, alemã…). **Motivo:** o 06 pede "só a ideia; nomes e regras nossos".
 - **Ficou para o M7:** tanques, aviões, bombas e a guerra mecanizada (a doutrina de ruptura); logística por linhas visíveis.
 
+## Fase 6 (M7, tecnologia militar) — especificação em `docs/M7-especificacao.md`
+- **Épocas militares por país** (antiga → pólvora → industrial → mecanizada → aérea → atômica) com pesquisa (gente × inovação da economia
+  × intelecto) e um recurso estratégico por época. **Alternativa:** árvore com dezenas de nós (06). **Motivo:** (d); 6 degraus já dão a
+  passagem da trincheira ao tanque e ao avião, e cada degrau muda algo que se vê.
+- **A trincheira passa a vir da época industrial**, não do regime (era a monarquia no M6). **Motivo:** (c) mundo real: a trincheira da
+  frente parada é da artilharia industrial. O teste do M6 foi ajustado ao desenho novo (época, não regime).
+- **Recurso de parceiro de troca conta** (importação pela trilha de comércio). **Alternativa:** só no território. **Motivo:** (c); só o
+  território travou 11 de 13 países na época antiga por 1500 anos (medido: faltava enxofre/nitrato/ferro).
+- **Recurso que falta vira objetivo de guerra** (o exército prefere o povo inimigo com a jazida). **Motivo:** 02-marcos (recursos estratégicos).
+- **Dissuasão:** dois países atômicos não declaram guerra (a Crônica conta que "quase veio"); a bomba atômica não é usada. **Alternativa:**
+  usar a bomba com inverno nuclear. **Motivo:** a ordem ("o mundo não se autodestruir") e (d); o inverno de impacto do meteoro já existe
+  se o jogador quiser.
+- **Bombardeio** da época aérea: mata uma fração do povo, crateras grandes que ficam e fogo na mata (o incêndio do M2, causa "guerra").
+- **Aquecimento:** carbono das épocas industriais em diante, que sai devagar do ar; até `maxWarming` °C somado ao clima (o mesmo caminho
+  do frio do impacto, ao contrário), com a Crônica a cada meio grau. **Alternativa:** aquecimento sem limite. **Motivo:** (d) e não
+  derreter o mundo de vez num jogo de 1000 anos.
+- **Reconstrução:** os povos dos dois lados crescem mais rápido por 30 anos depois da paz (pela riqueza da economia).
+- **Energia (usinas)** do 02-marcos fica só como a queima de carvão/petróleo (carbono); usinas desenhadas (represa, vento, sol) não entram.
+  **Motivo:** (d) e tempo; anotado para depois em "não ficou bom / não feito".
+- **Desenho:** tanque de lado com camuflagem bege e marrom, torre e cano comprido e lagarta clara (vídeo 4137eecb); avião visto de cima
+  passando sobre a batalha com sombra; a explosão da bomba reaproveita a do impacto (clarão, cascalho, nuvem), que já passou no revisor.
+
 ## Revisores (subagente separado, captura do jogo × quadro do vídeo no mesmo zoom)
 | Item | Rodada | Veredito | O que pediu |
 |---|---|---|---|
