@@ -694,6 +694,8 @@ export class App {
       n++;
     }
     r.dustCount = dust;
+    // A vista de perto desenha as mesmas tempestades (espiral do furacão, muralha de areia).
+    if (this.maquete) this.maquete.fx.storms = [...this.storms.values()].map((s) => ({ p: s.shown.p, radius: s.shown.radius, power: s.shown.power, kind: s.kind }));
     return n + dust;
   }
 

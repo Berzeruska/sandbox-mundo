@@ -525,6 +525,15 @@ export function paintChunk(w: CoarseWorld, hydro: Hydro | null, face: number, cx
     const c = win.cell[j * win.size + i] as number, x = (win.x0 + i) * DETAIL + 0.5 + h3(c, 5, 1) * 3, z = (win.z0 + j) * DETAIL + 0.5 + h3(c, 5, 2) * 3;
     if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z, 0, 2);
   }
+  // Tsunami (item 8): a faixa da onda que a simulação passa pelo mar vira uma parede d'água alta, de muitas colunas lado a lado (tipo 3).
+  for (let j = 0; j < win.size; j++) for (let i = 0; i < win.size; i++) {
+    if (win.state[j * win.size + i] !== CellState.Wave) continue;
+    const c = win.cell[j * win.size + i] as number, X = (win.x0 + i) * DETAIL, Z = (win.z0 + j) * DETAIL;
+    for (let k = 0; k < 14; k++) {
+      const x = X + (k + h3(c, k, 6)) * (DETAIL / 14), z = Z + 1.2 + h3(c, k, 7) * 1.6;
+      if (x >= ox && z >= oz && x < ox + CHUNK && z < oz + CHUNK) flames.push(x, z, 0, 3);
+    }
+  }
   return { level, size, rgba, plants, mask, flames: new Float32Array(flames) };
 }
 

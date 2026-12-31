@@ -50,6 +50,85 @@ export class PixelFx {
   }
   setPlace(key: number, place: Place): void { const f = this.flames.get(key); if (f) f.place = place; }
   removeChunk(key: number): void { this.flames.delete(key); }
+
+  /** Furacões (kind 0) e tempestades de areia (kind 1) que estão no mundo: centro na esfera, raio (na esfera unitária) e força. O app manda a cada quadro. */
+  storms: { p: readonly number[]; radius: number; power: number; kind: number }[] = [];
+  private sp = [0, 0, 0] as [number, number, number];
+  /** Raio da tempestade na tela: o centro e um ponto na borda, levados para a tela. */
+  private stormScreen(cam: ViewCamera, p: readonly number[], radius: number): { x: number; y: number; r: number } | null {
+    const g = cam.worldToScreen(p as [number, number, number]);
+    if (!g.visible) return null;
+    const x = p[0] as number, y = p[1] as number, z = p[2] as number;
+    // Tangente qualquer (perpendicular ao centro) para achar a borda.
+    let tx = -z, ty = 0, tz = x;
+    if (Math.abs(x) + Math.abs(z) < 1e-3) { tx = 1; ty = 0; tz = 0; }
+    const tl = Math.hypot(tx, ty, tz);
+    const q = this.sp;
+    q[0] = x + (tx / tl) * radius; q[1] = y + (ty / tl) * radius; q[2] = z + (tz / tl) * radius;
+    const ql = Math.hypot(q[0], q[1], q[2]); q[0] /= ql; q[1] /= ql; q[2] /= ql;
+    const e = cam.worldToScreen(q);
+    return { x: g.x, y: g.y, r: Math.hypot(e.x - g.x, e.y - g.y) };
+  }
+
+  /** Furacão visto de cima (item 8): espiral de nuvem com 4 braços que gira, olho limpo no meio, parede densa em volta do olho. */
+  private hurricane(cx: number, cy: number, R: number, s: number, t: number, power: number, seed: number, W: number, H: number): void {
+    const big = HAZE_SIZES.length - 1, a0 = t * 0.12 + seed, b = (HAZE_SIZES[big] as number) * s, a = Math.min(1, 0.4 + power);
+    // Quantos flocos cabem: o braço tem ~2,6 R de comprimento e ~0,22 R de largura; um floco a cada meio floco.
+    const along = Math.min(360, Math.ceil((R * 2.6) / (b * 0.35))), across = Math.min(10, Math.ceil((R * 0.22) / (b * 0.4)));
+    const vis = (x: number, y: number): boolean => x > -b && y > -b && x < W + b && y < H + b;
+    for (let arm = 0; arm < 4; arm++) for (let i = 0; i < along; i++) {
+      const u = 0.1 + 0.9 * Math.pow(i / along, 1.2), r = R * u, th = a0 + arm * Math.PI / 2 - 2.4 * Math.log(u);
+      const n = Math.max(1, Math.round(across * (0.4 + u)));
+      for (let w = 0; w < n; w++) {
+        const k = arm * 99991 + i * 131 + w;
+        const off = ((w + h3(seed, k, 1)) / n - 0.5) * R * 0.22 * (0.5 + u);
+        const x = cx + Math.cos(th) * (r + off), y = cy + Math.sin(th) * (r + off) * 0.9;
+        if (!vis(x, y)) continue;
+        const size = Math.max(2, big - Math.floor(h3(seed, k, 3) * 2));
+        const alpha = (1 - 0.35 * u) * a * (1 - Math.abs(off) / (R * 0.2 * (0.5 + u) + 1) * 0.5);
+        if (w === n - 1 && i % 2 === 0) this.soft(this.rects[FX.hazeDark + size] as AtlasRect, x + 10 * s, y + 14 * s, alpha * 0.45);
+        this.soft(this.rects[FX.stormHaze + size] as AtlasRect, x, y, alpha);
+      }
+    }
+    // Parede do olho: anel denso, com o olho limpo no meio.
+    const ring = Math.min(120, Math.ceil((6.283 * R * 0.1) / (b * 0.35)));
+    for (let k = 0; k < ring; k++) {
+      const th = a0 * 1.6 + (k / ring) * 6.283, r = R * (0.08 + h3(seed, k, 9) * 0.04), x = cx + Math.cos(th) * r, y = cy + Math.sin(th) * r * 0.9;
+      if (vis(x, y)) this.soft(this.rects[FX.stormHaze + big] as AtlasRect, x, y, 0.9 * a);
+    }
+  }
+
+  /** Tempestade de areia (item 8): uma muralha alta de areia na frente, que o vento empurra, e o miolo cheio de poeira que passa rolando. */
+  private sandstorm(cx: number, cy: number, R: number, s: number, t: number, power: number, seed: number, wx: number, wy: number, W: number, H: number): void {
+    const big = HAZE_SIZES.length - 1, wl = Math.hypot(wx, wy) || 1, dx = wx / wl, dy = wy / wl, a = Math.min(1, 0.4 + power);
+    const b = (HAZE_SIZES[big] as number) * s, vis = (x: number, y: number): boolean => x > -b && y > -b - 120 * s && x < W + b && y < H + b;
+    // Miolo: poeira que anda com o vento e volta pelo outro lado (sem buraco); um floco a cada ~0,6 floco de lado.
+    const fill = Math.min(4000, Math.ceil((Math.PI * R * R * 0.8) / (b * b * 0.12)));
+    for (let i = 0; i < fill; i++) {
+      const ang = h3(seed, i, 1) * 6.283, rr = Math.sqrt(h3(seed, i, 2)) * R;
+      let ox = Math.cos(ang) * rr, oy = Math.sin(ang) * rr * 0.8;
+      const run = ((t * 30 * s * (0.6 + h3(seed, i, 3))) % (2 * R)) - R;
+      ox += dx * run; oy += dy * run;
+      if (ox * ox + (oy / 0.8) * (oy / 0.8) > R * R) { ox -= dx * 2 * R; oy -= dy * 2 * R; }
+      const x = cx + ox, y = cy + oy - h3(seed, i, 5) * 30 * s;
+      if (!vis(x, y)) continue;
+      // A borda de trás esmaece (o miolo é denso, a cauda rala).
+      const edge = Math.sqrt(ox * ox + (oy / 0.8) * (oy / 0.8)) / R;
+      this.soft(this.rects[FX.sandHaze + Math.max(3, big - Math.floor(h3(seed, i, 4) * 3))] as AtlasRect, x, y, 0.7 * a * Math.min(1, (1 - edge) * 3));
+    }
+    // Frente: a borda virada para o vento, em 3 andares (a base escura, o meio, o topo claro que rola), alta como um muro.
+    const front = Math.min(600, Math.ceil((R * 2.6) / (b * 0.25)));
+    for (let k = 0; k < front; k++) {
+      const th = Math.atan2(dy, dx) + (k / (front - 1) - 0.5) * 2.6, ex = cx + Math.cos(th) * R, ey = cy + Math.sin(th) * R * 0.8;
+      if (!vis(ex, ey)) continue;
+      const roll = Math.sin(t * 1.5 + k * 0.7) * 6 * s;
+      for (let tier = 0; tier < 3; tier++) {
+        const r = this.rects[(tier === 0 ? FX.hazeDark : FX.sandHaze) + big] as AtlasRect;
+        this.soft(r, ex - dx * tier * 10 * s, ey - (tier * Math.max(40 * s, R * 0.05) + roll * tier), (tier === 0 ? 0.6 : 0.8) * a);
+      }
+    }
+  }
+
   clear(): void { this.flames.clear(); this.bursts = []; this.rocks = []; }
 
   /** Resposta no toque do jogador, antes de a simulação responder. */
@@ -119,6 +198,12 @@ export class PixelFx {
         if (!on(sx, sy, 200 * s)) continue;
         n++;
         const h = h3(Math.round(lx * 7), Math.round(lz * 7 + lift), 9), f = Math.floor(t * 8 + h * 4) % 4;
+        if (cells[k + 3] === 3) {
+          // Parede do tsunami: coluna alta que sobe e desce um pouco, e borrifo branco por cima.
+          this.put(this.rects[FX.wave + f] as AtlasRect, sx, sy, s, 2 + Math.sin(t * 5 + h * 30) * 2, 1, false, h > 0.5);
+          if (h < 0.18) this.soft(this.rects[FX.stormHaze + 1 + Math.floor(h * 10) % 2] as AtlasRect, sx + wx * 0.3 * s, sy - (30 + h * 40) * s, 0.55);
+          continue;
+        }
         if (smolder) {
           // Brasa que pisca e fumaça fina, rala, que o vento leva.
           if (Math.sin(t * 3 + h * 40) > 0.3) this.put(this.rects[FX.ember] as AtlasRect, sx, sy, s, 0, 1, false);
@@ -147,6 +232,14 @@ export class PixelFx {
         this.put(rect, rx - back * 0.9 * s, ry, s, fall * 0.75 + back * 0.75, i < 4 ? a : a * 0.9, true);
       }
     }
+
+    // Tempestades por baixo da fumaça das explosões e por cima de tudo do chão.
+    this.storms.forEach((st, i) => {
+      const g = this.stormScreen(cam, st.p, st.radius);
+      if (!g || g.r < 8 || !on(g.x, g.y, g.r + 200)) return;
+      if (st.kind === 0) this.hurricane(g.x, g.y, g.r, s, t, st.power, i * 31 + 7, W, H);
+      else this.sandstorm(g.x, g.y, g.r, s, t, st.power, i * 31 + 11, wx, wy, W, H);
+    });
 
     for (const b of this.bursts) {
       const g = cam.worldToScreen(b.point as [number, number, number]);

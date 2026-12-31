@@ -140,17 +140,29 @@ function light(r: number): Img {
 }
 
 /**
- * Parede do tsunami (item 8), desenhada à mão: coluna de água alta (18 px), azul escuro embaixo clareando para cima, crista de espuma branca
- * que dobra para a frente e respingos; 4 quadros que andam. Muitas lado a lado fazem a parede.
+ * Parede do tsunami (item 8): coluna de água alta (30 px, mais que uma árvore), azul-marinho embaixo clareando para cima, riscos de luz
+ * que descem, crista de espuma branca que dobra para a frente e saia de espuma no pé; 4 quadros. Muitas lado a lado fazem a parede.
  */
-const WAVE_GRIDS = [
-  ['...w.w..', '..wwww.w', '.wwBwww.', 'wwBBBww.', 'wBBBBBw.', 'BBbBBBB.', 'BbbbBBb.', 'bbbbbbb.', 'bbDbbbb.', 'bDDbbDb.', 'bDDDbDD.', 'DDDDDDD.', 'DDnDDDD.', 'DnnDDnD.', 'nnnnDnn.', 'nnnnnnn.', 'wnwnnwn.', 'wwwwwww.'],
-  ['..w.w...', '.wwwww..', 'wwBwwww.', 'wBBBBww.', 'BBBBBBw.', 'BBbBBBB.', 'bbbBBbb.', 'bbbbbbb.', 'bDbbbbb.', 'DDbbDbb.', 'DDDbDDb.', 'DDDDDDD.', 'DnDDDDD.', 'nnDDnDD.', 'nnnnnDn.', 'nnnnnnn.', 'nwnnwnw.', 'wwwwwww.'],
-  ['.w...w..', 'wwwwww..', 'wwwBww.w', 'wwBBBww.', 'wBBBBBB.', 'BBBbBBB.', 'BbbbbBB.', 'bbbbbbb.', 'bbbDbbb.', 'bbDDbDb.', 'bDDDDDb.', 'DDDDDDD.', 'DDDnDDD.', 'DDnnDnD.', 'nnnnnnD.', 'nnnnnnn.', 'nnwnnwn.', 'wwwwwww.'],
-  ['w..w....', '.wwwww.w', 'wwwwBww.', 'wwBBBBw.', 'BBBBBBw.', 'BBBBbBB.', 'BBbbbbB.', 'bbbbbbb.', 'bbbbDbb.', 'Dbbbbdb.', 'DDbDDDD.', 'DDDDDDD.', 'DDDDnDD.', 'DnDnnDD.', 'nnDnnnn.', 'nnnnnnn.', 'wnnwnnn.', 'wwwwwww.'],
-];
 function waveWall(f: number): Img {
-  return gridImg(WAVE_GRIDS[f] as string[], { w: '#f2f6f6', B: '#7fb4d6', b: '#3f7fb2', d: '#3f7fb2', D: '#235a8c', n: '#163e6a' }, [4, 17]);
+  const W = 10, Hh = 30, img = new Img(W, Hh);
+  const foam = hex('#f2f6f6'), foam2 = hex('#c9dde6'), light = hex('#7fb4d6'), mid = hex('#3f7fb2'), dark = hex('#235a8c'), deep = hex('#163e6a');
+  for (let x = 0; x < W; x++) {
+    // Topo da crista: sobe e desce pela coluna e anda com o quadro.
+    const top = 2 + Math.round(1.5 + 1.5 * Math.sin((x + f * 2.5) * 0.9));
+    for (let y = top; y < Hh; y++) {
+      const u = (y - top) / (Hh - top);
+      let c = u < 0.12 ? light : u < 0.4 ? mid : u < 0.75 ? dark : deep;
+      if ((x * 3 + y + f * 4) % 11 === 0 && u > 0.1 && u < 0.7) c = light;
+      if (y < top + 2 + ((x + f) & 1)) c = y === top ? foam : foam2;
+      if (y >= Hh - 3 + ((x * 7 + f) % 3 === 0 ? -1 : 0)) c = (x + y + f) % 3 === 0 ? foam2 : foam;
+      img.set(x, y, c);
+    }
+    // A espuma da crista dobra para a frente (para baixo na tela) em gotas soltas.
+    if ((x + f) % 3 === 0) img.set(x, top - 1, foam);
+    if ((x * 5 + f * 3) % 7 === 0) img.set(x, top - 2, foam2);
+  }
+  img.ax = 5; img.ay = Hh - 1;
+  return img;
 }
 
 /** Torrão de terra quadrado, escuro, com 1 pixel mais claro no canto de cima. */
@@ -183,8 +195,8 @@ export function fxArt(): FxArt {
     chip: at(CHIP_SIZES.map(chip)),
     light: at([light(9), light(16)]),
     dustHaze: at(HAZE_SIZES.map((d, i) => haze(d, DUST_HAZE, 410 + i, 1.1))),
-    sandHaze: at(HAZE_SIZES.map((d, i) => haze(d, SAND_HAZE, 420 + i, 1.25))),
-    stormHaze: at(HAZE_SIZES.map((d, i) => haze(d, STORM_HAZE, 430 + i, 1.2))),
+    sandHaze: at(HAZE_SIZES.map((d, i) => haze(d, SAND_HAZE, 420 + i, 1.6))),
+    stormHaze: at(HAZE_SIZES.map((d, i) => haze(d, STORM_HAZE, 430 + i, 1.7))),
     wave: at([0, 1, 2, 3].map(waveWall)),
     spark: at([dot(1, 1, hex('#f4f1e8'))]),
     list,

@@ -29,13 +29,19 @@ export function dune(X: number, Z: number, face: number): number {
   const f = face * 13, cover = vnoise(X * 0.012, Z * 0.012, 931 + f) * 0.5 + 0.5;
   const field = smooth(1 - RELIEF.duneCover - 0.1, 1 - RELIEF.duneCover + 0.15, cover);
   if (field <= 0) return 0;
-  const size = 0.55 + 0.9 * (vnoise(X * 0.025, Z * 0.025, 937 + f) * 0.5 + 0.5);
-  const p = (X * 0.85 + Z * 0.35 + vnoise(X * 0.02, Z * 0.02, 941 + f) * 14 + vnoise(X * 0.07, Z * 0.07, 943 + f) * 3) / (RELIEF.duneWave * size);
-  const s = p - Math.floor(p);
-  const prof = s < 0.72 ? s / 0.72 : (1 - s) / 0.28;
+  // Duas famílias de dunas de onda fixa (1× e 1,8×) misturadas por uma mancha larga: tamanhos variados sem a fase explodir longe da origem.
+  const mixBig = smooth(-0.25, 0.25, vnoise(X * 0.02, Z * 0.02, 937 + f));
+  const warp = vnoise(X * 0.02, Z * 0.02, 941 + f) * 8 + vnoise(X * 0.07, Z * 0.07, 943 + f) * 2;
+  const base = X * 0.85 + Z * 0.35 + warp;
   // Ao longo da crista a altura varia: a duna se quebra em lombas ligadas, não em faixas iguais.
   const along = clamp01(0.5 + 0.75 * vnoise(X * 0.05 - Z * 0.09, Z * 0.05 + X * 0.04, 947 + f));
-  return prof * field * along * size;
+  return (profile(base / RELIEF.duneWave) * (1 - mixBig) * 0.8 + profile(base / (RELIEF.duneWave * 1.8) + 0.37) * mixBig * 1.3) * field * along;
+}
+
+/** Perfil de uma duna numa fase: sobe devagar (72% da onda) e cai de repente. */
+function profile(p: number): number {
+  const s = p - Math.floor(p);
+  return s < 0.72 ? s / 0.72 : (1 - s) / 0.28;
 }
 
 /**
