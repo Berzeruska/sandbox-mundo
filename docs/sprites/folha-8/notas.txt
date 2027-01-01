@@ -1,0 +1,64 @@
+FOLHA 8 — tamanhos e cenas (artista, 2026-12-31). Só montagem com sprites aprovados; nada em assets/ nem src/ mudou.
+Onde existe limpeza (docs/sprites/limpezas/) usei a versão limpa e cada folha diz no rodapé "limpeza, aguarda aprovação: ...".
+Chão: o gerador do jogo (scripts/sprites/chao.ts → paintChunk), campo (Grassland) e mata tropical (TropicalForest), sem as plantas
+embutidas; as árvores foram coladas pelo pé junto com os seres, do banco de plantas do jogo (plantBank, src/pixel/plants.ts).
+Escala (opção 7): 1 pixel do chão = 2×2 pixels finos. Seres (homem 32, mulher 32, soldados 36, cervo 48) em pixel fino, 1:1.
+Casa, interior e Dagon (base 64×64) a 2× (1 pixel deles = 1 pixel do chão). Árvores do jogo: 1 pixel delas = 1 pixel do chão.
+"1×" nas folhas = 1 pixel fino por pixel de imagem. Nada é suavizado; toda ampliação é inteira (vizinho mais próximo).
+Os seres estão sem sombra (o jogo desenha a sombra à parte).
+
+ARQUIVOS
+  1-tamanhos.png              homem, mulher, lanceiro, cervo, casa 2× e Dagon 2× lado a lado (1× e 3×) + casa e interior no mesmo lugar
+  2-arvores.png               árvores de 34, 52 e 68 px de chão ao lado do homem e da casa (1× e 3×)
+  3-zoom-maximo-1920x1080.png a tela inteira no zoom máximo real (aldeia: 5 casas, 16 pessoas, 3 cervos, 7 árvores)
+  3-zoom-maximo.png           a mesma cena em 1× e 2×, com a explicação
+  4-multidao.png              80 pessoas (homens e mulheres, direções sorteadas) em 1× e 3×
+  5-formacao.png              51 × 51 soldados frente a frente, azul × vermelho (cores em proposta), 1× e 3×
+  6-bioma-escuro.png          os mesmos seres na mata tropical (o chão mais escuro) e, ao lado, no campo; 1× e 3×
+
+MEDIDAS (altura do conteúdo)
+  homem 30 finos = 15 de chão · mulher 29 = 14,5 · lanceiro 31 = 15,5 · cervo 43 = 21,5 · casa 58 de chão (116 finos) de largura e
+  de altura · Dagon 61 de chão (122 finos).
+  Casa × interior (par de frente): o interior fica no mesmo lugar e não pula na base, mas é ~13 px de chão mais largo que o térreo
+  da casa (ver docs/sprites/limpezas/interior/notas.txt).
+
+ZOOM MÁXIMO REAL (lido em src/, sem mexer)
+  src/render/view-camera.ts: MAX_ART_SCALE = 8 → no zoom máximo 1 pixel do chão = 8 px de tela. Tela 1920×1080 = 240×135 pixels do
+  chão. Na opção 7, 1 pixel fino = 4 px de tela: a pessoa fica com 120 px de tela de altura, a casa com ~464 px. Cabem na tela,
+  com folga para andar, ~5 casas; na densidade da multidão (80 pessoas em 210×100 px de chão) cabem ~120 pessoas por tela.
+
+ÁRVORES — o que deu e o que não deu
+  - Existem prontas no jogo: pinheiro 15×34 px de chão, carvalho 20–23×26, tropical 23–25×28, baobá 23×31, acácia 31×26, etc.
+  - 34: pinheiro em 1× (exato, é o pinheiro de hoje).
+  - 50: NÃO existe árvore de 25 px para dobrar por inteiro; mostrei o carvalho 26 ×2 = 52 (o mais perto sem inventar).
+  - 70: pinheiro 34 ×2 = 68.
+  - Em 2× o pixel da árvore vale 2×2 pixels do chão (4×4 finos): fica mais grossa que o chão e que os seres (dá para ver na folha).
+    Árvore de 50–70 no pixel do chão pediria desenho novo no gerador — não fiz.
+  - As árvores do jogo não têm contorno preto; os seres e a casa têm. No campo isso quase não aparece; na mata escura as árvores
+    viram massa escura e os seres, com contorno, se destacam bem (folha 6).
+
+CUSTO DAS ÁRVORES (conta simples)
+  Memória de textura = largura × altura × 4 bytes (RGBA) por desenho.
+    34 (pinheiro 1×): 19×34×4 ≈ 2,6 KB por desenho.
+    52 (carvalho 2×): 48×52×4 ≈ 10 KB se for guardado já ampliado; 0 a mais se a placa de vídeo ampliar na hora de desenhar (o atlas
+      continua com 24×26 ≈ 2,5 KB).
+    68 (pinheiro 2×): 38×68×4 ≈ 10,3 KB guardado ampliado; 0 a mais ampliando na hora.
+    O banco inteiro de árvores (9 espécies × 6 estados × 3 variantes = 162 desenhos, ~2,5 KB cada) ≈ 0,4 MB; guardado todo em 2× ≈ 1,6 MB.
+    Qualquer das três opções é desprezível perto do teto de 400 MB.
+  Quantas cabem numa tela 1920×1080 no zoom máximo (240×135 = 32.400 px² de chão):
+    - sem se cobrirem (caixa inteira da árvore): 34 → 32.400 ÷ (15×34) ≈ 63 · 52 → ÷ (46×52) ≈ 13 · 68 → ÷ (30×68) ≈ 16.
+    - mata fechada (uma árvore por largura de copa ao quadrado, copas se cobrindo de cima para baixo como na mata tropical):
+      34 → ÷ 15² ≈ 144 · 52 → ÷ 46² ≈ 15 · 68 → ÷ 30² ≈ 36.
+    Ou seja: com árvores de 50–70 a tela mostra de 4 a 10 vezes menos árvores; a mata fica com "poucas árvores grandes" e as casas
+    (58) ficam do tamanho das árvores. Desenhar é barato nos três casos (de 15 a 150 figuras por tela).
+
+CORES E ESCURO (folhas 5 e 6)
+  - Formação vista de lado: o bloco mostra quase só capacetes; a cor do povo aparece na primeira fila, nas túnicas entre fileiras e
+    no escudo de quem olha para o oeste (olhando para o leste o escudo fica do outro lado). Azul × vermelho se separam bem mesmo em 1×.
+  - Mata tropical: o contorno preto fino lê bem; o azul escuro da tropa fica mais perto do verde escuro do chão que o vermelho.
+    Os cinzas dos capacetes e a camisa cinza do homem se destacam; o cervo e a palha da casa também.
+
+NÃO FEITO / LIMITES
+  - Árvore de 50 exatos (não há desenho pronto; usei 52).
+  - Os seres estão parados (quadro "rotations"); sem animação, sem sombra.
+  - A formação usa as direções leste/oeste (de lado); numa batalha em diagonal a cor aparece mais.

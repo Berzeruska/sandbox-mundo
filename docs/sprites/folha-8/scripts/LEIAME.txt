@@ -1,0 +1,2 @@
+Scripts que montaram a folha 8 (copiados do scratchpad do artista, 2026-12-31). Eles citam o caminho antigo do scratchpad: para refazer,
+mude a pasta em base.py e arvores.mjs para esta pasta. Os chão-*.png e arvores.json são gerados por chao.mjs e arvores.mjs.
