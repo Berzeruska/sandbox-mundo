@@ -16,11 +16,11 @@ soltos do cervo; risco branco do Dagon na 5ª vista; pixels soltos da casa; alin
 interior; armas na mão certa — lanceiro e espadachim 4ª e 8ª, comandante 4ª, arqueiro 4ª, 5ª e 8ª, também nos quadros de andar e ataque; contorno do
 arco; duas cores de tropa nos 4 soldados).
 
-**(b) Teste das 200 mil:** critérios congelados em `docs/testes/200mil-criterios.md` (`f561f15`). Protótipo no branch `teste-200mil` (`df5e9ab`,
-worktree `/home/berzerusk/Projetos/GodWarBox/teste-200mil`). Preliminar (não vale): pessoas dentro dos limites. Usuário autorizou a rodada oficial:
-o coordenador roda `cd ../teste-200mil && npm run t200k:oficial` (~75 min) com o Firefox do usuário fechado, `systemd-inhibit` contra suspensão e
-nenhum agente junto. Decisão de PARAR/seguir pela parte das pessoas (critério 3.3; defeito dos passos 92–732 ms em `docs/bugs.md`). Depois:
-commit, push, resumo simples; o teste de tela de 12 min (`npm run t200k:tela`) o usuário faz depois, guiado.
+**(b) Teste das 200 mil — rodada oficial FEITA (2026-12-31, 19h28–20h35):** resultado em `docs/testes/200mil-resultado.md` e
+`docs/testes/200mil-oficial/resumo.md`. Leitura literal: 6 reprovados → PARAR. Pela regra do usuário (parte das pessoas e comparação com/sem):
+passo do relógio e travada são do jogo de hoje; a memória reprova como escrita, mas o diagnóstico mostra que não é das pessoas (o jogo sem pessoas
+cresce; `docs/bugs.md`). **Esperando o usuário:** dizer se a mesma regra vale para a memória (→ SEGUIR) e fazer o teste de tela de 12 min
+(`cd ../teste-200mil && npm run t200k:tela`). Enquanto isso, segue o trabalho que não depende disso (ferramenta, paleta, mecânicas em docs).
 
 **Decidido hoje (detalhes em `docs/decisoes.md`, histórico 130–155):** tamanho **opção 7** (dois tamanhos de pixel; bases 64×64 de construção e colosso
 no pixel do chão); método de sprites (bases no PixelLab, variações no Gemini com a folha do aprovado anexada, artista só limpa/pinta/monta);

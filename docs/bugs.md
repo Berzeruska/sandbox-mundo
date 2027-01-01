@@ -463,3 +463,11 @@ Formato: data — como reproduzir — causa — correção — commit.
 - **Causa provável (a confirmar):** os passos em que o relógio aplica de uma vez a recomposição das placas, a ecologia por blocos e os desastres; trabalho
   que não é repartido entre os passos. Relaciona-se à recomposição perto de 1 s (pior 1.073 ms preliminar) e às travadas da data no Máx.
 - **Correção:** a fazer antes ou durante a fatia (repartir o trabalho em fatias, como já se faz com a batalha de longe, ou mover para um ajudante).
+
+## 2026-12-31 — Memória do jogo cresce com os séculos, sem pessoas
+- **Como reproduzir:** `teste-200mil`, `node scripts/firefox/t200k-memdiag.mjs <saida> 0` (4 blocos de 1.000 anos no Máx, placas 100%, PSS do Firefox depois de 20 s parado).
+- **O que acontece:** 1.242 → 1.328 → 1.513 → 1.563 → 1.584 MB em 4.000 anos (+342 MB), cada vez mais devagar. Com 200 mil pessoas a memória sobe e
+  volta a cair (1.270 → 1.490 → 1.524 → 1.500 → 1.407), então não é das pessoas. Fez o critério 3.1 ("sem vazamento") do teste das 200 mil reprovar.
+- **Causa provável (a confirmar):** algo do jogo de hoje que guarda registro a cada século sem limite (crônica, históricos da ecologia ou das placas,
+  texturas recriadas) ou lixo que o Firefox demora a recolher. A meta de memória do jogo é ≤ 400 MB (CLAUDE.md regra 6).
+- **Correção:** medir por partes (memória do worker × da página × da GPU) e pôr limite no que cresce; antes ou durante a fatia.

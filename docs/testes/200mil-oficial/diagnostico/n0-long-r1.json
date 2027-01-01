@@ -1,0 +1,31 @@
+{
+ "N": 0,
+ "SCREEN": 0,
+ "extra": [
+  "long"
+ ],
+ "at": "2026-12-31T23:36:08.503Z",
+ "isolated": true,
+ "max100a": {
+  "ticksPerS": 378.34749639431243,
+  "yearsPerS": 31.528958032859368,
+  "peopleMsPerYear": 0,
+  "lagEnd": null,
+  "worstTick": 105.45999999999913,
+  "worstLoop": 130.9399999999987,
+  "count": 0,
+  "year": 0
+ },
+ "memStart": {
+  "mb": 1305.287109375,
+  "procs": 13
+ },
+ "long": {
+  "years": 0,
+  "count": 0
+ },
+ "memEnd": {
+  "mb": 1583.369140625,
+  "procs": 12
+ }
+}
