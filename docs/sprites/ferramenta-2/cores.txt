@@ -1,0 +1,17 @@
+Filtro de cores nos aprovados (paleta aprovada, ΔE00 ≤ 2)
+
+pessoas/humano-base/Idle/rotations: 248 de 2279 px mudaram (11%), 3 cores juntadas, ΔE00 máximo 0.452, cores novas 0
+pessoas/mulher-base/rotations: 465 de 2007 px mudaram (23%), 3 cores juntadas, ΔE00 máximo 0.665, cores novas 0
+bichos/cervo-base/rotations: 1325 de 4179 px mudaram (32%), 3 cores juntadas, ΔE00 máximo 0.888, cores novas 0
+construcoes/casa-medieval/vistas: 333 de 16680 px mudaram (2%), 4 cores juntadas, ΔE00 máximo 1.962, cores novas 0
+miticos/dagon/vistas: 3 de 16185 px mudaram (0%), 1 cores juntadas, ΔE00 máximo 1.607, cores novas 0
+construcoes/casa-medieval/interior: 5519 de 16398 px mudaram (34%), 37 cores juntadas, ΔE00 máximo 1.993, cores novas 0
+pessoas/lanceiro-medieval/rotations: 1291 de 2879 px mudaram (45%), 39 cores juntadas, ΔE00 máximo 1.908, cores novas 0
+pessoas/espadachim-medieval/rotations: 1283 de 2877 px mudaram (45%), 38 cores juntadas, ΔE00 máximo 1.908, cores novas 0
+pessoas/arqueiro-medieval/rotations: 1549 de 3078 px mudaram (50%), 40 cores juntadas, ΔE00 máximo 1.997, cores novas 0
+pessoas/comandante-medieval/rotations: 1221 de 3070 px mudaram (40%), 35 cores juntadas, ΔE00 máximo 1.908, cores novas 0
+pessoas/lanceiro-medieval/passo-B: 1377 de 2903 px mudaram (47%), 88 cores juntadas, ΔE00 máximo 1.929, cores novas 0
+pessoas/lanceiro-medieval/ataque: 1369 de 3094 px mudaram (44%), 38 cores juntadas, ΔE00 máximo 1.908, cores novas 0
+pessoas/lanceiro-medieval/passo-A: 1343 de 2903 px mudaram (46%), 75 cores juntadas, ΔE00 máximo 1.908, cores novas 0
+pessoas/lanceiro-medieval/golpeado: 1372 de 3355 px mudaram (41%), 37 cores juntadas, ΔE00 máximo 1.908, cores novas 0
+pessoas/lanceiro-medieval/morto: 1539 de 3644 px mudaram (42%), 27 cores juntadas, ΔE00 máximo 1.908, cores novas 0

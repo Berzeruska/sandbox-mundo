@@ -1,0 +1,20 @@
+Ida: assets/sprites/pessoas/lanceiro-medieval/passo-A → folha-para-o-gemini.png (1026×1026, fator 9)
+Volta sem juntar tons: pixels idênticos nas 8 direções: SIM
+
+Volta com a paleta aprovada (o que o usuário vai usar):
+  entrada: 1026×1026
+  fator: 9.000 × 9.000 (célula de 38×38 pixels de arte)
+  franja: nenhum pixel rosado na borda
+  cores (paleta 403 cores; só junta ΔE00 ≤ 2): 119 → 65; 75 juntadas, 1343 px mudados, ΔE00 máx 1.908
+     #010205 → #000207 (93 px, ΔE00 0.79)
+     #492a1e → #4e2c1f (80 px, ΔE00 1.35)
+     #050606 → #000000 (63 px, ΔE00 1.00)
+     #090a0a → #0a0c0c (62 px, ΔE00 0.53)
+     #86766d → #827268 (60 px, ΔE00 1.70)
+     #0e0e0d → #0a0c0c (56 px, ΔE00 0.96)
+     #42261a → #402115 (55 px, ΔE00 1.85)
+     #222425 → #1c1f20 (53 px, ΔE00 1.77)
+     #050403 → #000000 (48 px, ΔE00 0.82)
+     #49423e → #494542 (44 px, ΔE00 1.91)
+  
+  Sem avisos.

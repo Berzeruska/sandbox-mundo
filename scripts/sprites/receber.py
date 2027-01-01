@@ -6,8 +6,9 @@ Etapas (cada uma é uma função testável, ver test_receber.py):
                           degradê; e a franja antisserrilhada (sem deixar borda rosa).
   2. snap_to_grid       — acha o tamanho do pixel de arte (pixel art falso, ampliado com escala não inteira e borrado) e volta a
                           1 pixel de arte = 1 pixel. Imagem pequena (PixelLab 32×32) é tratada como já 1:1.
-     merge_close        — junta as cores quase iguais (o GIF troca o preto por 0,1,0 etc.).
-  3. to_palette         — reduz à paleta comum (distância em Lab, sem pontilhado), sem apagar nem engrossar o contorno.
+  3. cores.merge_images — paleta comum dos APROVADOS (paleta-aprovada.hex): só junta tons quase iguais (ΔE 2000 ≤ 2), num passo só;
+                          cor sem vizinha na paleta fica como está e é avisada. (merge_close e to_palette, que forçava a cor mais perto
+                          da paleta provisória REPROVADA, ficaram só para compatibilidade e não são usados pelo process.)
   4. fit_height         — tamanho: as escalas são um fator ÚNICO para todos os seres (sem alvo por tipo; a altura esperada só avisa),
                           mesma escala para todas as direções, sem borrar e sem engrossar o contorno.
   5. place_on_canvas    — alinha a linha do pé numa tela fixa, igual para todas as poses/direções.
@@ -41,10 +42,13 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, UnidentifiedImageError
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cores as tons  # noqa: E402  (paleta dos aprovados e o filtro que só junta tons quase iguais)
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SIZES_FILE = HERE / 'tamanhos.json'
-DEFAULT_PALETTE = HERE / 'paleta-provisoria.hex'
+DEFAULT_PALETTE = HERE / 'paleta-aprovada.hex'   # a provisória (paleta-provisoria.hex) foi REPROVADA pelo usuário
 IMAGE_EXT = {'.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif'}
 CLEAR = (0, 0, 0, 0)
 MAX_PIXELS = 2048 * 2304   # D2: acima disso, recusa com mensagem (memória)
@@ -188,6 +192,17 @@ def _unmix(c, n, b) -> float:
     return max(0.0, min(1.0, sum((c[k] - n[k]) * d[k] for k in range(3)) / dd))
 
 
+def _erode4(a: Image.Image, outside: int = 255) -> Image.Image:
+    """Erosão do alfa com 4 vizinhos; fora da imagem conta como `outside` (255: a beirada da imagem não é fundo)."""
+    w, h = a.size
+    pad = Image.new('L', (w + 2, h + 2), outside)
+    pad.paste(a, (1, 1))
+    out = a
+    for dx, dy in ((0, 1), (2, 1), (1, 0), (1, 2)):
+        out = ImageChops.darker(out, pad.crop((dx, dy, dx + w, dy + h)))
+    return out
+
+
 def remove_fringe(img: Image.Image, bg: list[tuple], depth: int = 4, max_resid: float = 40) -> tuple[Image.Image, int, int]:
     """
     Franja do antisserrilhado (ex.: a borda rosada de uma figura recortada de fundo rosa).
@@ -198,25 +213,26 @@ def remove_fringe(img: Image.Image, bg: list[tuple], depth: int = 4, max_resid: 
     """
     w, h = img.size
     px = pixels(img)
-    dist = [0] * (w * h)
-    q: deque = deque()
-    for i in range(w * h):
-        if not px[i][3]:
-            q.append(i)
-        else:
-            dist[i] = 10 ** 6
-    if not q:
+    # N2: distância (4 vizinhos) até o fundo só até `depth`, por erosões do alfa feitas pelo Pillow (em C), em vez de uma busca em
+    # largura em Python na imagem inteira. Dá a mesma distância: nível d = ainda opaco depois de d−1 erosões e não depois de d.
+    alpha = img.getchannel('A').point(lambda v: 255 if v else 0)
+    if alpha.getextrema()[0] == 255:
         return img.copy(), 0, 0
-    while q:
-        i = q.popleft()
-        x, y = i % w, i // w
-        for X, Y in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
-            if 0 <= X < w and 0 <= Y < h and dist[Y * w + X] > dist[i] + 1:
-                dist[Y * w + X] = dist[i] + 1
-                q.append(Y * w + X)
+    big = 10 ** 6
+    dist = [big if c[3] else 0 for c in px]
+    cur = alpha
+    levels: dict[int, list[int]] = {}
+    for d in range(1, depth + 2):
+        nxt = _erode4(cur)
+        diff = ImageChops.subtract(cur, nxt).tobytes()
+        lv = [i for i, v in enumerate(diff) if v]
+        levels[d] = lv
+        for i in lv:
+            dist[i] = d
+        cur = nxt
     cut = fixed = 0
     for d in range(depth, 0, -1):
-        for i in [i for i in range(w * h) if dist[i] == d]:
+        for i in levels[d]:
             c = px[i]
             if not c[3]:
                 continue
@@ -264,7 +280,10 @@ def fringe_left(img: Image.Image, bg: list[tuple] | None) -> int:
     px = pixels(img)
     pink_bg = not bg or any(is_pinkish(b) for b in bg)
     n = 0
-    for i in range(w * h):
+    # N2: só olha os pixels que uma erosão do alfa tira (a beirada), não a imagem inteira
+    alpha = img.getchannel('A').point(lambda v: 255 if v else 0)
+    edge = ImageChops.subtract(alpha, _erode4(alpha, 0)).tobytes()   # fora da imagem conta como fundo, como antes
+    for i in (i for i, v in enumerate(edge) if v):
         c = px[i]
         if not c[3]:
             continue
@@ -446,10 +465,16 @@ def axis_mismatch(px: list, w: int, h: int, axis: int, p: float, ph: float, line
     spans = cell_spans(n, p, ph)
     step = max(1, m // lines)
     bad = tot = 0
+    # N2: o miolo de cada célula é o mesmo em todas as linhas (calcula uma vez) e, em célula grande (imagem de ~2000 px), até ~16
+    # amostras espalhadas dão a mesma fração que todos os pixels.
+    inners = []
+    for a, b in spans:
+        inner = cell_inner(a, b, n, blur)
+        inners.append(list(inner[::max(1, len(inner) // 16)]))
     for j in range(0, m, step):
-        line = [px[j * w + i] for i in range(w)] if axis == 0 else [px[i * w + j] for i in range(h)]
-        for a, b in spans:
-            cs = [line[i] for i in cell_inner(a, b, n, blur)]
+        base, mul = (j * w, 1) if axis == 0 else (j, w)
+        for idx in inners:
+            cs = [px[base + i * mul] for i in idx]
             op = [c for c in cs if c[3]]
             if not op:
                 continue
@@ -457,7 +482,7 @@ def axis_mismatch(px: list, w: int, h: int, axis: int, p: float, ph: float, line
                 bad += len(op)
             else:
                 d = dominant(op)
-                bad += sum(1 for c in cs if not c[3] or rdist(c, d) > tol)
+                bad += sum(1 for c in cs if not c[3] or (c[:3] != d and rdist(c, d) > tol))
             tot += len(cs)
     return bad / tot if tot else 1.0
 
@@ -620,6 +645,9 @@ def phase_for(img: Image.Image, p: float, steps: int = 24) -> tuple[float, float
 
 def dominant(colors: list[tuple]) -> tuple:
     """Cor dominante: a caixa de cor (32 níveis por canal) mais cheia; devolve a média dela."""
+    c0 = colors[0]
+    if all(c == c0 for c in colors):   # N2: caminho rápido (célula lisa); dá o mesmo resultado que a conta inteira
+        return tuple(c0[:3])
     boxes: dict[tuple, list] = {}
     for c in colors:
         boxes.setdefault((c[0] >> 3, c[1] >> 3, c[2] >> 3), []).append(c)
@@ -697,6 +725,16 @@ def load_palette(path: str | Path) -> list[tuple[int, int, int]]:
     if not seen:
         raise ValueError(f'paleta vazia: {p}')
     return list(seen)
+
+
+def read_palette_or_exit(path: str | Path) -> list[tuple[int, int, int]]:
+    """N3: paleta vazia, que não existe ou ilegível vira mensagem curta (sem traceback)."""
+    try:
+        return load_palette(path)
+    except FileNotFoundError:
+        raise SystemExit(f'paleta não existe: {path} (a padrão é {DEFAULT_PALETTE.name}; ou use --sem-paleta)')
+    except (ValueError, OSError, UnicodeDecodeError, UnidentifiedImageError) as e:
+        raise SystemExit(f'paleta sem nenhuma cor ou ilegível: {path} ({e}); use outra ou --sem-paleta')
 
 
 def to_lab(c) -> tuple[float, float, float]:
@@ -1133,7 +1171,8 @@ def gather_inputs(paths: list[Path], frame: tuple[int, int] | None, state: str |
         try:
             with Image.open(p) as f0:
                 if f0.size[0] * f0.size[1] > MAX_PIXELS:
-                    warns.append(f'{p.name}: imagem grande demais ({f0.size[0]}×{f0.size[1]}; o limite é {MAX_PIXELS // 10**6} milhões de pixels). '
+                    warns.append(f'{p.name}: imagem grande demais ({f0.size[0]}×{f0.size[1]} = {f0.size[0] * f0.size[1] / 1e6:.2f} milhões de pixels; o limite é '
+                                 f'{MAX_PIXELS / 1e6:.2f} milhões, 2048×2304). '
                                  'Reduza antes (sem suavizar) ou recorte')
                     continue
                 n = getattr(f0, 'n_frames', 1)
@@ -1423,7 +1462,7 @@ def process(inputs: list[Path], tipo: str, out_dir: Path, name: str | None = Non
             palette: Path | None = DEFAULT_PALETTE, ground: Path | None = None, split: bool = False, holes: bool = False,
             tol: float = 48, grid: bool = True, sizes: dict | None = None, frame: tuple[int, int] | None = None,
             state: str | None = None, native: bool | None = None, beside: list[Path] | None = None,
-            fit: bool = False, result: dict | None = None) -> tuple[list[str], list[str]]:
+            fit: bool = False, result: dict | None = None, limit: float = tons.LIMIT) -> tuple[list[str], list[str]]:
     """
     Roda as 6 etapas. Todas as entradas são poses/direções do MESMO ser: mesma escala, mesma tela, mesma linha do pé.
     Tamanho: NÃO há alvo por tipo. As escalas de tamanhos.json são um fator ÚNICO para todos os seres (o usuário escolhe um);
@@ -1441,7 +1480,7 @@ def process(inputs: list[Path], tipo: str, out_dir: Path, name: str | None = Non
     frame = frame or (tuple(spec['quadro']) if spec.get('quadro') else None)
     out_dir.mkdir(parents=True, exist_ok=True)
     rep = [f'Relatório de receber.py — {name} (tipo {tipo})', '']
-    pal = load_palette(palette) if palette else None
+    pal = read_palette_or_exit(palette) if palette else None
     items, notes, warns = gather_inputs(inputs, frame, state, pixel)
     rep += ['  ' + n for n in notes]
     if not items:
@@ -1517,28 +1556,24 @@ def process(inputs: list[Path], tipo: str, out_dir: Path, name: str | None = Non
         rep += ['Nada para montar.', '', f'AVISOS ({len(warns)}):'] + ['  - ' + w for w in warns]
         (out_dir / 'relatorio.txt').write_text('\n'.join(rep) + '\n', encoding='utf-8')
         return rep, warns
-    # Cores quase iguais (o GIF mexe de leve nos tons): juntas em todas as poses de uma vez, antes da paleta.
-    merged_imgs, merged = merge_close([b for _, _, b in stage2])
+    # Cores (regra do usuário, 2026-12-31): o filtro SÓ junta tons quase iguais (ΔE 2000 ≤ limite), num passo só, em todas as poses
+    # de uma vez: vai para a cor da paleta mais perto se houver uma a até o limite; senão junta com outra cor nova quase igual; senão
+    # fica como está. Nenhum pixel muda mais que o limite. A paleta provisória, que forçava a cor mais perto, foi reprovada.
+    merged_imgs, i3 = tons.merge_images([b for _, _, b in stage2], pal, limit)
     rep.append('')
-    rep.append(f'  2b. cores quase iguais (até 3 por canal) juntadas: {merged}')
+    rep.append(f'  3. cores ({Path(palette).name + f", {len(pal)} cores" if pal else "sem paleta"}; só junta ΔE00 ≤ {limit:g}): '
+               f'{i3["cores_entrada"]} cores → {i3["cores_saida"]}; {i3["juntadas"]} juntadas, {i3["px_mudados"]} de {i3["px"]} px mudados, '
+               f'ΔE00 máximo {i3["dE_max"]}')
+    if i3['trocas']:
+        rep.append('     maiores trocas (antes → depois): ' + '; '.join(f'#%02x%02x%02x → #%02x%02x%02x ({n} px, ΔE00 %.2f)'
+                                                                  % (c + k + (tons.de2000(c, k),)) for n, c, k in i3['trocas'][:8]))
+    if i3['novas']:
+        rep.append(f'     cores NOVAS (fora da paleta; ficam como estão e entram nela quando a base for aprovada): {len(i3["novas"])}: '
+                   + ', '.join('#%02x%02x%02x' % c for c in i3['novas'][:16]) + (' ...' if len(i3['novas']) > 16 else ''))
+        warns.append(f'{len(i3["novas"])} cores fora da paleta aprovada (ficam como estão, nada trocado): ' + ', '.join('#%02x%02x%02x' % c for c in i3['novas'][:6])
+                     + (' ...' if len(i3['novas']) > 6 else '') + ' — se o usuário aprovar esta imagem, rode cores.py paleta para a paleta crescer')
     frames, names, befores, heights, ocols = [], [], [], [], []
-    for (nm, a, _), b in zip(stage2, merged_imgs):
-        oc = outline_color(b)
-        if pal:
-            c, i3 = to_palette(b, pal, keep_outline=oc is not None)
-            rep.append(f'  3. paleta {nm} ({Path(palette).name}, {len(pal)} cores): {i3["cores_entrada"]} cores → {i3["cores_saida"]}; '
-                       f'ΔE médio {i3["dE_medio"]}, máximo {i3["dE_max"]}' + (f'; contorno #%02x%02x%02x' % oc if oc else '; sem contorno'))
-            if i3['perdidas']:
-                share = i3['perdidas_px'] / max(1, i3['px'])
-                rep.append(f'     cores perdidas (ΔE > 8): {i3["perdidas_total"]} cores, {i3["perdidas_px"]} px ({share:.0%}); as maiores: '
-                           + '; '.join(f'{x} → {y} (ΔE {d}, {n} px)' for x, y, d, n in i3['perdidas']))
-                warns.append(f'{nm}: {i3["perdidas_total"]} cores longe da paleta (ΔE > 8, {share:.0%} dos pixels); a maior {i3["perdidas"][0][0]} → '
-                             f'{i3["perdidas"][0][1]} (ΔE {i3["perdidas"][0][2]})')
-            if i3['contorno_fora_da_paleta']:
-                warns.append(f'{nm}: contorno preservado fora da paleta (a paleta não tem preto perto): {", ".join(i3["contorno_fora_da_paleta"][:4])}')
-        else:
-            c = b
-            rep.append(f'  3. paleta {nm}: pulada (--sem-paleta)')
+    for (nm, a, _), c in zip(stage2, merged_imgs):
         oc2 = outline_color(c)   # D4: o contorno refeito usa a cor DEPOIS da paleta, a mesma do original
         if oc2:
             ocols.append(oc2)
@@ -1945,6 +1980,7 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument('--saida', required=True)
         ap.add_argument('--paleta', default=str(DEFAULT_PALETTE))
         ap.add_argument('--sem-paleta', action='store_true')
+        ap.add_argument('--limite', type=float, default=tons.LIMIT, help=f'maior ΔE 2000 de um pixel (padrão {tons.LIMIT:g})')
         ap.add_argument('--chao')
         a = ap.parse_args(argv[1:])
         beings = []
@@ -1952,7 +1988,7 @@ def main(argv: list[str] | None = None) -> int:
             nm, _, rest = item.partition('=')
             beings.append((nm, [Path(x).expanduser() for x in rest.split(',') if x]))
         print('\n'.join(process_group(beings, Path(a.saida), ground=Path(a.chao) if a.chao else None,
-                                       palette=None if a.sem_paleta else Path(a.paleta))))
+                                       palette=None if a.sem_paleta else Path(a.paleta), limit=a.limite)))
         return 0
     ap = argparse.ArgumentParser(prog='receber.py', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('entradas', nargs='+', help='imagens, GIF de 8 direções, folha de quadros ou pasta do PixelLab; tudo é do mesmo ser')
@@ -1964,7 +2000,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--quadro', help='folha de quadros fixos, LxA (ex.: 32x32); o padrão vem de tamanhos.json')
     ap.add_argument('--estado', help='estado do PixelLab a usar (padrão: o primeiro, ex.: Idle)')
     ap.add_argument('--paleta', default=str(DEFAULT_PALETTE), help='.gpl, .hex ou PNG de amostras')
-    ap.add_argument('--sem-paleta', action='store_true')
+    ap.add_argument('--sem-paleta', action='store_true', help='não usa paleta; ainda junta os tons quase iguais entre si')
+    ap.add_argument('--limite', type=float, default=tons.LIMIT, help=f'maior ΔE 2000 que um pixel pode mudar (padrão {tons.LIMIT:g})')
     ap.add_argument('--chao', help='PNG do chão para a folha (padrão: gera o chão real do jogo com chao.ts)')
     ap.add_argument('--ao-lado', nargs='*', default=[], help='PNGs de outros seres já processados para comparar lado a lado')
     ap.add_argument('--separar', action='store_true', help='a imagem tem várias poses soltas: separa cada figura')
@@ -1977,7 +2014,8 @@ def main(argv: list[str] | None = None) -> int:
     rep, _ = process([Path(p).expanduser() for p in a.entradas], a.tipo, Path(a.saida), name=a.nome, pixel=a.pixel,
                      palette=None if a.sem_paleta else Path(a.paleta), ground=Path(a.chao) if a.chao else None,
                      split=a.separar, holes=a.buracos, tol=a.tol, grid=not a.sem_grade, frame=fr, state=a.estado,
-                     native=True if a.nativa else None, beside=[Path(p) for p in a.ao_lado], fit=a.ajustar_altura)
+                     native=True if a.nativa else None, beside=[Path(p) for p in a.ao_lado], fit=a.ajustar_altura,
+                     limit=a.limite)
     print('\n'.join(rep))
     return 0 if any(x.startswith('  6. folha') for x in rep) else 2
 

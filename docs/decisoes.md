@@ -1738,3 +1738,15 @@ Onde discordar do pedido da mudança de rumo, vale esta.
 - O arquivo de critérios **não muda**. O resultado registra que o passo inteiro do relógio passa de 16 ms também sem pessoas, como **defeito anterior ao teste** (`docs/bugs.md`).
 - **Para decidir PARAR ou seguir:** vale o pior passo da **parte das pessoas** e a comparação com e sem pessoas. O mesmo para a recomposição das placas e as travadas da data.
 - Rodada oficial autorizada: o coordenador roda `npm run t200k:oficial` com o Firefox do usuário fechado, o notebook impedido de suspender e nenhum agente rodando junto.
+
+## 2026-12-31 — Ferramenta de sprites, 2ª rodada (técnico; a paleta espera a aprovação do usuário)
+- **Paleta nova** `scripts/sprites/paleta-aprovada.hex` (403 cores), nascida só das cores dos 15 conjuntos aprovados e crescendo a cada base aprovada;
+  a provisória fica guardada como REPROVADA. **"Quase igual" = ΔE 2000 ≤ 2,0** (≈1 é o mínimo que um olho treinado vê lado a lado; acima de ~3 aparece
+  num olhar comum); o filtro só junta tons assim, medindo sempre contra a cor original; cor sem vizinha fica como está e vira aviso. Teste: nenhum pixel
+  de nenhum aprovado muda mais que 2,0; a forma nunca muda. Prova: `docs/sprites/ferramenta-2/folha-cores.png` (original × filtrado sobre o chão).
+  Alternativa descartada: prender as cores a uma paleta fixa de 64 (foi a reprovada).
+- **Folha 3×3 do Gemini** (`scripts/sprites/folha3x3.py`): ida (folha ampliada 9×, fundo magenta) e volta (acha o fator, tira magenta e franja rosada,
+  junta tons, avisa com antes e depois). Ida e volta devolve pixels idênticos.
+- **Passo oposto** (`scripts/sprites/passo.py`): bom no sul, norte e leste; nas diagonais e no oeste a lança e o escudo atrapalham (a ferramenta avisa em
+  vez de estragar) — ali o passo B continua vindo do Gemini ou do artista. Achado: o B aprovado muda a partir da linha 28 (sul/norte) e 26 (demais).
+- Pendências N1–N3 do testador fechadas (N2: 24,7 s → 14,5 s; memória igual). 73 testes.

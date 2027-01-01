@@ -165,6 +165,7 @@ Como este arquivo funciona:
 | 154 | 2026-12-31 | Ataque do lanceiro APROVADO (36×36, 8 direções) em `assets/sprites/pessoas/lanceiro-medieval/ataque/`; rotina: commit e push só da imagem aprovada e aviso "pode apagar de Downloads" | Mensagem do usuário | Combate da fatia | usuário; coordenador (cópia) | rumo-novo (este commit) | sim | — |
 | 155 | 2026-12-31 | Passo A, golpeado e morto do lanceiro APROVADOS; regras de morte e sangue; critério 3.3 decidido pela parte das pessoas; defeito dos passos de 92–732 ms aberto em `bugs.md` | Mensagem do usuário | Fatia; teste das 200 mil | usuário; coordenador | rumo-novo (este commit) | sim | — |
 | 156 | 2026-12-31 | Teste das 200 mil: rodada oficial (máquina livre) + diagnóstico de memória; pessoas passam em tudo o que se mede sem tela; reprovações literais vêm do jogo de hoje (passo do relógio, travada, memória sem pessoas), abertas em `bugs.md`; teste de tela pendente | Passo (b) da fatia | 200 mil pessoas | programador (protótipo); coordenador (rodada e diagnóstico) | teste-200mil `38fc1f4`; rumo-novo (este commit) | sim | — |
+| 157 | 2026-12-31 | Ferramenta de sprites 2ª rodada: paleta nova dos aprovados (ΔE 2000 ≤ 2, aguarda aprovação), folha 3×3 do Gemini ida e volta, passo oposto (bom em S, N, L), N1–N3; 73 testes | Pedido do usuário (paleta reprovada; método novo) | Sprites | programador; coordenador (conferência) | rumo-novo (este commit) | sim | paleta provisória (reprovada) |
 
 ## Já tentado, revertido ou reprovado
 

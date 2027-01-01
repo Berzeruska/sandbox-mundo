@@ -11,9 +11,10 @@ import tempfile
 import time
 import unittest
 import zipfile
+from collections import Counter
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import receber as R  # noqa: E402
@@ -274,10 +275,12 @@ class Paleta(unittest.TestCase):
         out, info = R.to_palette(im, [(200, 30, 30), (90, 90, 90)])
         self.assertEqual(info['perdidas_total'], 1)
 
-    def test_paleta_provisoria_existe(self):
+    def test_paleta_padrao_e_a_aprovada_e_a_provisoria_continua_guardada(self):
         pal = R.load_palette(R.DEFAULT_PALETTE)
         self.assertGreaterEqual(len(pal), 16)
-        self.assertIn('PROVISÓRIA', R.DEFAULT_PALETTE.read_text(encoding='utf-8'))
+        self.assertIn('PALETA APROVADA', R.DEFAULT_PALETTE.read_text(encoding='utf-8'))
+        prov = R.HERE / 'paleta-provisoria.hex'   # reprovada, mas não apagada
+        self.assertIn('PROVISÓRIA', prov.read_text(encoding='utf-8'))
 
 
 class Tamanho(unittest.TestCase):
@@ -599,14 +602,15 @@ class Defeitos(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             t = Path(td)
             frames[0].save(t / 'g.gif', save_all=True, append_images=frames[1:], disposal=2)
-            (t / 'p.hex').write_text('100a07\n968064\nc83c3c\n')
+            # Paleta com tons QUASE iguais aos da figura (o filtro novo só junta ΔE00 ≤ 2; a provisória, que forçava, foi reprovada).
+            (t / 'p.hex').write_text('000000\n967866\nc83c3c\n')
             ground().save(t / 'chao.png')
             R.process([t / 'g.gif'], 'teste', t / 'o', sizes=self.SIZES, ground=t / 'chao.png', palette=t / 'p.hex')
-            pal = {(0x10, 0x0a, 0x07), (0x96, 0x80, 0x64), (0xc8, 0x3c, 0x3c)}
+            pal = {(0, 0, 0), (0x96, 0x78, 0x66), (0xc8, 0x3c, 0x3c)}
             for key in ('opcao7', '18', '12'):
                 cols = {p[:3] for p in R.pixels(Image.open(t / 'o' / f'teste-{key}-sul.png').convert('RGBA')) if p[3]}
                 self.assertLessEqual(cols, pal, key)
-                self.assertIn((0x10, 0x0a, 0x07), cols, key)
+                self.assertIn((0, 0, 0), cols, key)
 
     def test_D5_contorno_encostando_na_borda_nao_vira_fundo(self):
         im = Image.new('RGB', (24, 40), PINK)
@@ -731,3 +735,250 @@ import unittest.mock  # noqa: E402
 
 if __name__ == '__main__':
     unittest.main()
+
+
+# ================================================================ ferramenta 2 (2026-12-31): paleta dos aprovados, folha 3×3, passo B
+import cores as C  # noqa: E402
+import folha3x3 as F3  # noqa: E402
+import passo as PB  # noqa: E402
+
+
+class PaletaAprovada(unittest.TestCase):
+    """Item 1: a paleta nasce dos aprovados; o filtro só junta tons quase iguais (ΔE00 ≤ limite)."""
+
+    def test_de2000_confere_com_os_pares_de_sharma(self):
+        # Sharma, Wu e Dalal (2005), tabela de teste do ΔE 2000
+        for l1, l2, e in [((50, 2.6772, -79.7751), (50, 0, -82.7485), 2.0425), ((50, -1.3802, -84.2814), (50, 0, -82.7485), 1.0),
+                          ((50, 2.5, 0), (73, 25, -18), 27.1492), ((50, 2.5, 0), (50, 0, -2.5), 4.3065),
+                          ((2.0776, 0.0795, -1.135), (0.9033, -0.0636, -0.5514), 0.9082)]:
+            self.assertAlmostEqual(C.de2000_lab(l1, l2), e, places=3)
+
+    def test_nenhum_pixel_de_nenhum_aprovado_muda_mais_que_o_limite(self):
+        pal = R.load_palette(R.DEFAULT_PALETTE)
+        for d in C.approved_dirs():
+            files = sorted(d.glob('*.png'))
+            self.assertTrue(files, f'{d} sem imagens')
+            ims = [Image.open(f).convert('RGBA') for f in files]
+            out, info = C.merge_images(ims, pal)
+            worst = 0.0
+            for a, b in zip(ims, out):
+                for p, q in zip(R.pixels(a), R.pixels(b)):
+                    self.assertEqual(bool(p[3]), bool(q[3]), d)   # a forma nunca muda
+                    if p[3]:
+                        worst = max(worst, C.de2000(p, q))
+            self.assertLessEqual(worst, C.LIMIT, d)
+            self.assertEqual(info['novas'], [], f'{d}: cor de aprovado fora da paleta (rode cores.py paleta)')
+
+    def test_paleta_cresce_sem_mexer_nas_cores_de_antes(self):
+        old = [(10, 10, 10), (200, 50, 50)]
+        cnt = Counter({(10, 10, 11): 5, (20, 200, 20): 3, (201, 50, 50): 9})
+        pal = C.build_palette(cnt, 2.0, old)
+        self.assertEqual(pal[:2], old)
+        self.assertEqual(pal[2:], [(20, 200, 20)])   # só a cor sem vizinha quase igual entra
+
+    def test_cor_longe_fica_como_esta_e_e_avisada(self):
+        im = Image.new('RGBA', (3, 1))
+        im.putdata([(128, 128, 128, 255), (129, 128, 128, 255), (0, 200, 255, 255)])
+        out, info = C.merge_images([im], [(128, 128, 128), (200, 30, 30)])
+        px = R.pixels(out[0])
+        self.assertEqual(px[1][:3], (128, 128, 128))   # quase igual: juntou
+        self.assertEqual(px[2][:3], (0, 200, 255))     # longe: não troca
+        self.assertEqual(info['novas'], [(0, 200, 255)])
+
+    def test_a_mudanca_nao_soma_duas_vezes(self):
+        # cadeia de tons a ~1,5 ΔE um do outro: cada um só pode ir para uma cor a até o limite da SUA cor original
+        chain = [(100 + 2 * i, 100, 100) for i in range(8)]
+        im = Image.new('RGBA', (8, 1))
+        im.putdata([c + (255,) for c in chain])
+        out, _ = C.merge_images([im], None)
+        for p, q in zip(R.pixels(im), R.pixels(out[0])):
+            self.assertLessEqual(C.de2000(p, q), C.LIMIT)
+
+    def test_paleta_vazia_da_mensagem_sem_traceback(self):   # N3
+        with tempfile.TemporaryDirectory() as td:
+            t = Path(td)
+            (t / 'vazia.hex').write_text('; nada\n')
+            with self.assertRaises(SystemExit) as cm:
+                R.read_palette_or_exit(t / 'vazia.hex')
+            self.assertIn('paleta sem nenhuma cor', str(cm.exception))
+            with self.assertRaises(SystemExit) as cm:
+                R.read_palette_or_exit(t / 'nao-existe.hex')
+            self.assertIn('paleta não existe', str(cm.exception))
+
+    def test_mensagem_do_limite_diz_o_numero_real(self):   # N1
+        with tempfile.TemporaryDirectory() as td:
+            t = Path(td)
+            Image.new('RGB', (2048, 2400), (255, 0, 255)).save(t / 'g.png')
+            _, _, warns = R.gather_inputs([t / 'g.png'], None, None)
+            self.assertTrue(any('4.72 milhões' in w and '2048×2304' in w for w in warns), warns)
+
+
+def _dir_frames(seed: int = 3, size: int = 36) -> list[Image.Image]:
+    """8 quadros sintéticos (retângulos com contorno), um diferente por direção."""
+    out = []
+    for i in range(8):
+        im = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle([8 + i % 3, 4, 24 + i % 4, 33], fill=BLACK + (255,))
+        d.rectangle([9 + i % 3, 5, 23 + i % 4, 32], fill=COLS[i % 5] + (255,))
+        d.rectangle([12, 10 + i, 16, 14 + i], fill=COLS[(i + 2) % 5] + (255,))
+        out.append(im)
+    return out
+
+
+class Folha3x3(unittest.TestCase):
+    """Itens 2 e 3: folha 3×3 do Gemini, ida e volta."""
+
+    def test_arrumacao_e_centro_vazio(self):
+        fr = _dir_frames()
+        sh = F3.make_sheet(fr, 9)
+        self.assertEqual(sh.size, (3 * 38 * 9, 3 * 38 * 9))
+        small = sh.resize((114, 114), Image.Resampling.NEAREST).convert('RGB')
+        self.assertTrue(all(small.getpixel((x, y)) == F3.MAGENTA for x in range(38, 76) for y in range(38, 76)))   # centro
+        # norte no meio de cima, sul no meio de baixo: o quadro sai do lugar certo
+        north = small.crop((38 + 1, 1, 38 + 37, 37))
+        self.assertEqual(north.getpixel((12, 10 + 4)), COLS[(4 + 2) % 5])
+
+    def test_ida_e_volta_devolve_pixels_identicos(self):
+        fr = _dir_frames()
+        back, rep, _ = F3.read_sheet(F3.make_sheet(fr, 9).convert('RGB'), (36, 36), None, 0)
+        for a, b in zip(fr, back):
+            self.assertEqual([p if p[3] else (0, 0, 0, 0) for p in R.pixels(a)], [p if p[3] else (0, 0, 0, 0) for p in R.pixels(b)])
+
+    def test_ida_e_volta_nos_aprovados_de_36(self):
+        for sub in ('lanceiro-medieval/passo-A', 'espadachim-medieval/rotations', 'lanceiro-medieval/morto'):
+            fr = F3.load_dir(R.ROOT / 'assets/sprites/pessoas' / sub)
+            back, _, _ = F3.read_sheet(F3.make_sheet(fr, 9).convert('RGB'), (36, 36), None, 0)
+            for a, b in zip(fr, back):
+                self.assertEqual([p if p[3] else (0, 0, 0, 0) for p in R.pixels(a)],
+                                 [p if p[3] else (0, 0, 0, 0) for p in R.pixels(b)], sub)
+
+    def test_fator_nao_inteiro_com_ruido(self):
+        fr = _dir_frames()
+        sh = F3.make_sheet(fr, 9).convert('RGB').resize((1024, 1024), Image.Resampling.NEAREST)   # como o Gemini devolve
+        rnd = random.Random(2)
+        px = sh.load()
+        for _ in range(40000):
+            x, y = rnd.randrange(1024), rnd.randrange(1024)
+            px[x, y] = tuple(max(0, min(255, v + rnd.randint(-10, 10))) for v in px[x, y])
+        back, rep, extra = F3.read_sheet(sh, (36, 36), None, 2.0)
+        self.assertTrue(any('fator não inteiro' in w for w in extra['avisos']))
+        for a, b in zip(fr, back):
+            for p, q in zip(R.pixels(a), R.pixels(b)):
+                self.assertEqual(bool(p[3]), bool(q[3]))
+                if p[3]:
+                    self.assertLessEqual(C.de2000(p, q), 3.0)
+
+    def test_franja_rosada_sai_e_e_relatada(self):
+        fr = _dir_frames()
+        art = F3.make_sheet(fr, 1).convert('RGB')
+        px = art.load()
+        # borda rosada (mistura meio a meio do magenta com a cor de dentro) na direita da figura do sul
+        c0, r0 = F3.LAYOUT['south']
+        ox, oy = c0 * 38 + 1, r0 * 38 + 1
+        # o contorno (x = 24 no quadro do sul) misturado meio a meio com o magenta, do lado de fora
+        for y in range(12, 20):
+            px[ox + 25, oy + y] = tuple((BLACK[k] + F3.MAGENTA[k]) // 2 for k in range(3))
+        back, rep, extra = F3.read_sheet(art.resize((114 * 9, 114 * 9), Image.Resampling.NEAREST), (36, 36), None, 0)
+        south = back[R.DIRECTIONS.index('south')]
+        for y in range(12, 20):
+            c = south.getpixel((25, y))
+            self.assertFalse(c[3] and R.is_pinkish(c), (y, c))
+        self.assertTrue(any(l.startswith('franja sul: 8 px') for l in rep), rep)
+
+    def test_arte_fora_do_quadro_avisa(self):
+        fr = _dir_frames()
+        art = F3.make_sheet(fr, 1).convert('RGB')
+        art.putpixel((38 + 0, 10), (10, 10, 10))   # na folga de 1 px da célula do norte
+        _, _, extra = F3.read_sheet(art.resize((114 * 9, 114 * 9), Image.Resampling.NEAREST), (36, 36), None, 0)
+        self.assertTrue(any('fora do quadro' in w for w in extra['avisos']))
+
+
+class PassoOposto(unittest.TestCase):
+    """Item 4: passo B por código, com a conferência automática, usando o lanceiro aprovado."""
+    L = R.ROOT / 'assets/sprites/pessoas/lanceiro-medieval'
+
+    def test_conferencia_do_lanceiro(self):
+        for d in PB.DIRECTIONS:
+            a = Image.open(self.L / 'passo-A' / f'{d}.png').convert('RGBA')
+            b, _ = PB.opposite_step(a, d, 25)
+            self.assertEqual(PB.check(a, b, 25), [], d)   # uma peça, pés na mesma linha, nada acima da linha 25 mudou
+
+    def test_lanca_nunca_muda(self):
+        for d in PB.DIRECTIONS:
+            a = Image.open(self.L / 'passo-A' / f'{d}.png').convert('RGBA')
+            lance = PB.lance_pixels(a)
+            self.assertTrue(lance, d)
+            b, _ = PB.opposite_step(a, d, 25)
+            for p in lance:
+                self.assertEqual(a.getpixel(p), b.getpixel(p), (d, p))
+
+    def test_espelho_sul_e_simetrico_e_reversivel(self):
+        # boneco sintético: tronco, duas pernas diferentes e uma lança à esquerda
+        im = Image.new('RGBA', (20, 20), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle([1, 0, 1, 19], fill=(80, 50, 30, 255))            # lança
+        d.rectangle([5, 2, 14, 11], fill=(120, 120, 120, 255))       # tronco
+        d.rectangle([6, 12, 8, 18], fill=(90, 60, 40, 255))          # perna esquerda (curta)
+        d.rectangle([11, 12, 13, 19], fill=(60, 40, 30, 255))        # perna direita (longa)
+        b, info = PB.mirror_legs(im, 12)
+        self.assertEqual(b.getpixel((7, 19))[3], 255)                # a perna longa foi para a esquerda
+        self.assertEqual(b.getpixel((12, 19))[3], 0)
+        self.assertEqual([b.getpixel((1, y)) for y in range(20)], [im.getpixel((1, y)) for y in range(20)])   # lança igual
+        back, _ = PB.mirror_legs(b, 12)
+        self.assertEqual(list(R.pixels(back)), list(R.pixels(im)))
+
+    def test_troca_de_tons_mantem_a_forma(self):
+        im = Image.new('RGBA', (20, 20), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle([5, 2, 14, 11], fill=(120, 120, 120, 255))
+        d.rectangle([5, 12, 8, 18], fill=(0, 0, 0, 255))
+        d.rectangle([6, 12, 7, 17], fill=(150, 110, 80, 255))        # perna clara
+        d.rectangle([10, 12, 13, 18], fill=(0, 0, 0, 255))
+        d.rectangle([11, 12, 12, 17], fill=(60, 40, 30, 255))        # perna escura
+        b, info = PB.swap_tones(im, 12)
+        self.assertEqual(info['pernas'], 2)
+        self.assertEqual(b.getpixel((6, 14))[:3], (60, 40, 30))
+        self.assertEqual(b.getpixel((11, 14))[:3], (150, 110, 80))
+        self.assertEqual([p[3] for p in R.pixels(b)], [p[3] for p in R.pixels(im)])
+        self.assertEqual(PB.check(im, b, 12), [])
+
+    def test_conferencia_pega_defeito(self):
+        a = Image.open(self.L / 'passo-A' / 'east.png').convert('RGBA')
+        bad = a.copy()
+        bad.putpixel((18, 5), (255, 0, 0, 255))   # mexeu acima da linha das pernas
+        bad.putpixel((0, 35), (0, 0, 0, 255))     # pé solto mais baixo e fora do corpo
+        probs = PB.check(a, bad, 25)
+        self.assertTrue(any('acima da linha' in p for p in probs))
+        self.assertTrue(any('peças' in p for p in probs))
+        self.assertTrue(any('pés na linha' in p for p in probs))
+
+
+class Desempenho(unittest.TestCase):
+    """N2: a distância até o fundo por erosão (Pillow) é a mesma da busca em largura antiga."""
+
+    def test_erosao_da_a_mesma_distancia_da_busca_em_largura(self):
+        rnd = random.Random(7)
+        w, h = 40, 30
+        im = Image.new('L', (w, h), 0)
+        d = ImageDraw.Draw(im)
+        for _ in range(12):
+            x, y = rnd.randrange(w), rnd.randrange(h)
+            d.ellipse([x - 6, y - 5, x + rnd.randrange(3, 12), y + rnd.randrange(3, 9)], fill=255)
+        a = list(im.tobytes())
+        ref = [0 if not v else 10 ** 6 for v in a]
+        from collections import deque
+        q = deque(i for i in range(w * h) if not a[i])
+        while q:
+            i = q.popleft()
+            x, y = i % w, i // w
+            for X, Y in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if 0 <= X < w and 0 <= Y < h and ref[Y * w + X] > ref[i] + 1:
+                    ref[Y * w + X] = ref[i] + 1
+                    q.append(Y * w + X)
+        cur = im
+        for lv in range(1, 6):
+            nxt = R._erode4(cur)
+            got = {i for i, v in enumerate(ImageChops.subtract(cur, nxt).tobytes()) if v}
+            self.assertEqual(got, {i for i in range(w * h) if ref[i] == lv}, lv)
+            cur = nxt

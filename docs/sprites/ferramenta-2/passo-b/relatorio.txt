@@ -1,0 +1,21 @@
+Passo B gerado de assets/sprites/pessoas/lanceiro-medieval/passo-A (linha das pernas 25)
+
+south: espelho das pernas; {'pernas_px': 53, 'eixo': 17.0, 'bloqueados': 0}; conferência: ok
+south-east: troca de tons; {'pernas_px': 20, 'pernas': 2, 'trocados': 0, 'aviso': 'não achei duas pernas separadas; nada trocado'}; conferência: ok
+east: troca de tons; {'pernas_px': 57, 'pernas': 2, 'trocados': 32, 'clara_L': 21.4, 'escura_L': 10.9}; conferência: ok
+north-east: troca de tons; {'pernas_px': 82, 'pernas': 2, 'trocados': 50, 'clara_L': 21.5, 'escura_L': 14.7}; conferência: ok
+north: espelho das pernas; {'pernas_px': 53, 'eixo': 17.5, 'bloqueados': 0}; conferência: ok
+north-west: troca de tons; {'pernas_px': 80, 'pernas': 2, 'trocados': 48, 'clara_L': 20.2, 'escura_L': 16.6}; conferência: ok
+west: troca de tons; {'pernas_px': 55, 'pernas': 2, 'trocados': 28, 'clara_L': 22.8, 'escura_L': 10.7}; conferência: ok
+south-west: troca de tons; {'pernas_px': 20, 'pernas': 2, 'trocados': 0, 'aviso': 'não achei duas pernas separadas; nada trocado'}; conferência: ok
+
+Diferença B gerado × B aprovado (pixels):
+  south: 8 px diferentes (forma 0, cor com ΔE00 > 5: 0); o A sem mexer difere 30 (forma 10, cor 8)
+  south-east: 21 px diferentes (forma 0, cor com ΔE00 > 5: 21); o A sem mexer difere 21 (forma 0, cor 21)
+  east: 32 px diferentes (forma 0, cor com ΔE00 > 5: 5); o A sem mexer difere 32 (forma 0, cor 32)
+  north-east: 50 px diferentes (forma 0, cor com ΔE00 > 5: 31); o A sem mexer difere 28 (forma 0, cor 28)
+  north: 18 px diferentes (forma 6, cor com ΔE00 > 5: 10); o A sem mexer difere 46 (forma 20, cor 20)
+  north-west: 50 px diferentes (forma 0, cor com ΔE00 > 5: 39); o A sem mexer difere 25 (forma 0, cor 25)
+  west: 32 px diferentes (forma 0, cor com ΔE00 > 5: 17); o A sem mexer difere 27 (forma 0, cor 27)
+  south-west: 21 px diferentes (forma 0, cor com ΔE00 > 5: 21); o A sem mexer difere 21 (forma 0, cor 21)
+  total: 232 px
