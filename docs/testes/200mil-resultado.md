@@ -3,7 +3,44 @@
 Critérios: `docs/testes/200mil-criterios.md`, congelados no commit `f561f15` do `rumo-novo`, sem mudança.
 Branch descartável `teste-200mil` (worktree `/home/berzerusk/Projetos/GodWarBox/teste-200mil`).
 
-## Situação: só PRELIMINAR. A rodada oficial ainda não foi feita.
+## Situação: rodada OFICIAL feita em 2026-12-31 (19h28–20h35), máquina livre. Ver a seção "Rodada oficial: resultado" no topo.
+
+(As seções abaixo dela são da fase preliminar e ficam como histórico.)
+
+## Rodada oficial: resultado (2026-12-31)
+Máquina livre (Firefox do usuário fechado, GPU 0%, notebook impedido de suspender). Tabela completa, critério a critério: `docs/testes/200mil-oficial/resumo.md`.
+Os critérios (`docs/testes/200mil-criterios.md`) **não mudaram**.
+
+**Pela leitura literal do roteiro:** 6 obrigatórios reprovados → PARAR.
+**Pela regra do usuário (2026-12-31: para PARAR ou seguir vale a parte das pessoas e a comparação com e sem pessoas):**
+
+| Reprovado na leitura literal | Com 200 mil | Sem pessoas | Veredito pela regra do usuário |
+|---|---|---|---|
+| 3.3 passo inteiro do relógio ≤ 16 ms (20k, 50k, 100k, 200k: 4 linhas) | 168–198 ms | 178 ms | defeito anterior ao teste (`bugs.md`); parte das pessoas: pior 8,9 ms ≤ 16 → **aprovado** |
+| 3.3 travadas da data = 0 | 1 | 1 | defeito anterior; as pessoas não acrescentam → **aprovado** |
+| 3.1 sem vazamento (1.000 anos, ≤ 10%) | +64% | não medido na rodada | ver diagnóstico abaixo |
+
+**Diagnóstico da memória** (depois da rodada, mesma máquina livre; não é critério; `docs/testes/200mil-oficial/diagnostico/memdiag-*.json`,
+`scripts/firefox/t200k-memdiag.mjs`): 4 blocos seguidos de 1.000 anos do relógio do mundo no Máx, placas 100%, memória (PSS do Firefox) medida
+depois de 20 s parado em 1×:
+
+| Pessoas | início | após 1.000 | 2.000 | 3.000 | 4.000 anos |
+|---|---|---|---|---|---|
+| 0 | 1.242 MB | 1.328 | 1.513 | 1.563 | 1.584 |
+| 200 mil | 1.270 MB | 1.490 | 1.524 | 1.500 | 1.407 |
+
+Com 200 mil a memória sobe e **depois desce** (lixo que o navegador recolhe depois), e termina abaixo do jogo sem pessoas. **As pessoas não vazam.**
+O jogo de hoje, **sem pessoas**, cresce 342 MB em 4.000 anos, cada vez mais devagar: defeito anterior ao teste, aberto em `docs/bugs.md`.
+A medida "1.000 anos" da rodada pega uma subida que, com mais tempo, volta a cair; por isso ela reprova mesmo sem vazamento das pessoas.
+
+**Obrigatórios aprovados:** memória a mais (3,8–19,4 MB), custo por ano (13,7 ms em 200 mil, limite 30), Máx (97–100% do jogo sem pessoas),
+pior passo das pessoas (8,9 ms), combate de perto (0,58 ms; pior 4,12), desenho de 1.000 (0,07 ms), batalha de longe (123–143 ms; pior fatia 5 ms),
+rotina de 2.000 (0,14 ms), mesmo resultado perto/longe/Máx, trabalho da tela (0,10 ms), recomposição (pior 903 ms, sem pessoas 906).
+**Pendente (precisa da tela real):** fps médio/mínimo, pior quadro, quadros > 50 ms, GPU do quadro inteiro → `npm run t200k:tela`, com o usuário.
+
+**Conclusão para o usuário decidir:** pela regra dele, a parte das pessoas passa em tudo o que dá para medir sem a tela. O vazamento reprova como
+escrito, mas o diagnóstico mostra que não vem das pessoas; se a mesma regra valer para ele, o resultado é **SEGUIR** (com o teste de tela pendente).
+
 Os números abaixo foram medidos com o Firefox do usuário aberto (várias abas e vídeo tocando). Eles servem
 **só para achar problema e otimizar** e **são descartados** na rodada oficial (aviso do usuário pelo coordenador).
 A própria linha de base mostra o ruído: o Máx sem pessoas, com placas 100%, deu 15,0, 5,2, 12,4 e 16,5 anos/s

@@ -1,0 +1,6 @@
+max100a {"ticksPerS":378.34749639431243,"yearsPerS":31.528958032859368,"peopleMsPerYear":0,"lagEnd":null,"worstTick":105.45999999999913,"worstLoop":130.9399999999987,"count":0,"year":0}
+max100a {"ticksPerS":370.2195974429355,"yearsPerS":30.851633120244625,"peopleMsPerYear":12.359705962428432,"worstPeopleTick":4.819999999999709,"worstBatch":30.81999999999971,"maxLag":23,"lagEnd":77,"worstTick":114.61999999999898,"worstLoop":133.45999999999913,"count":200000,"year":686}
+max100a {"ticksPerS":374.4588874306067,"yearsPerS":31.20490728588389,"peopleMsPerYear":0,"lagEnd":null,"worstTick":106.78000000000247,"worstLoop":132.1800000000003,"count":0,"year":0}
+max100a {"ticksPerS":373.5284524950603,"yearsPerS":31.127371041255028,"peopleMsPerYear":12.716559372464147,"worstPeopleTick":4.259999999998399,"worstBatch":27.26000000000022,"maxLag":23,"lagEnd":96,"worstTick":114.28000000000247,"worstLoop":135.72000000000116,"count":199998,"year":691}
+sh: 6: kill: No such process
+

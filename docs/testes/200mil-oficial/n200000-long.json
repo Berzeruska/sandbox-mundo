@@ -1,0 +1,39 @@
+{
+ "N": 200000,
+ "SCREEN": 0,
+ "extra": [
+  "long"
+ ],
+ "at": "2026-12-31T22:54:46.292Z",
+ "ack": {
+  "type": "ack",
+  "people": 200000,
+  "screen": 0
+ },
+ "isolated": true,
+ "max100a": {
+  "ticksPerS": 375.92448617506926,
+  "yearsPerS": 31.327040514589104,
+  "peopleMsPerYear": 12.168765648135727,
+  "worstPeopleTick": 3.5,
+  "worstBatch": 28.800000000000182,
+  "maxLag": 23,
+  "lagEnd": 96,
+  "worstTick": 107.56000000000131,
+  "worstLoop": 127.60000000000218,
+  "count": 199998,
+  "year": 691
+ },
+ "memStart": {
+  "mb": 1331.87109375,
+  "procs": 13
+ },
+ "long": {
+  "years": 1001,
+  "count": 200000
+ },
+ "memEnd": {
+  "mb": 1419.1083984375,
+  "procs": 12
+ }
+}

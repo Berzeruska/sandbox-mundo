@@ -1,0 +1,93 @@
+{
+ "N": 200000,
+ "SCREEN": 2000,
+ "extra": [
+  "far",
+  "near"
+ ],
+ "at": "2026-12-31T22:34:45.263Z",
+ "ack": {
+  "type": "ack",
+  "people": 200000,
+  "screen": 2000
+ },
+ "isolated": true,
+ "x20p100": {
+  "ticksPerS": 239.9580597648351,
+  "yearsPerS": 19.996504980402925,
+  "peopleMsPerYear": 12.10455247235555,
+  "worstPeopleTick": 3.3400000000001455,
+  "worstBatch": 21.38000000000102,
+  "maxLag": 22,
+  "lagEnd": 13,
+  "worstTick": 61.7400000000016,
+  "worstLoop": 75.15999999999985,
+  "count": 200000,
+  "year": 433
+ },
+ "mem": {
+  "mb": 1226.419921875,
+  "procs": 13
+ },
+ "maxp0": {
+  "ticksPerS": 247.33228279301582,
+  "yearsPerS": 20.61102356608465,
+  "peopleMsPerYear": 15.532707854535904,
+  "worstPeopleTick": 6.819999999999709,
+  "worstBatch": 27.439999999995052,
+  "maxLag": 12,
+  "lagEnd": 34,
+  "worstTick": 99.79999999999563,
+  "worstLoop": 101.09999999999854,
+  "count": 200000,
+  "year": 1077
+ },
+ "maxp100": {
+  "ticksPerS": 194.2709380530031,
+  "yearsPerS": 16.18924483775026,
+  "peopleMsPerYear": 13.874948382656646,
+  "worstPeopleTick": 3.4200000000128057,
+  "worstBatch": 21.44000000000233,
+  "maxLag": 12,
+  "lagEnd": 20,
+  "worstTick": 167.6999999999971,
+  "worstLoop": 199.1999999999971,
+  "count": 199998,
+  "year": 1591
+ },
+ "far_1": {
+  "farMs": 133.60000000007858,
+  "worstSlice": 4.960000000006403,
+  "result": "1:241:330:161",
+  "wallMs": 3230.800000000003,
+  "worstTick": 55.0399999999936,
+  "worstLoop": 59.11999999999534
+ },
+ "far_max": {
+  "farMs": 117.65999999998894,
+  "worstSlice": 4.19999999999709,
+  "result": "1:241:330:161",
+  "wallMs": 453.45999999999185,
+  "worstTick": 26.019999999989523,
+  "worstLoop": 33.179999999993015
+ },
+ "near": {
+  "result": "1:241:330:161",
+  "steps": 161,
+  "stepMed": 0.5999999999912689,
+  "stepWorst": 4.119999999995343,
+  "drawMed": 0.059999999997671694,
+  "drawAvg": 0.06760975609746443,
+  "drawWorst": 0.3600000000005821,
+  "gpuMed": 0,
+  "gpuWorst": 0,
+  "gpuN": 0,
+  "frames": 1025
+ },
+ "screen": {
+  "steps": 295,
+  "med": 0.13999999999941792,
+  "worst": 1.6200000000098953,
+  "worstTick": 178.85999999998603
+ }
+}
