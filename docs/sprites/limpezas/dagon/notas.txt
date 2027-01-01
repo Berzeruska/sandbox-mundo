@@ -1,0 +1,14 @@
+Dagon, vista 5 (costas) — risco branco da coluna (artista, 2026-12-31). Original intacto em assets/sprites/miticos/dagon/vistas/vista-5.png.
+
+O que mudou: 45 pixels, só cor, forma e contorno iguais.
+- A "coluna" é a crista de 2 px de largura (x = 31 e 32) entre dois contornos pretos (x = 30 e 33), da ponta em cima da
+  cabeça (linha 1) até a cintura (linha 35). Por dentro ela era quase toda branca-azulada (#cdf2f9, 35 px) com alguns tons
+  claros (#b6e1da, #8ebbb6, #81aca9, #78a3a0, #6e9895; 10 px) e lia como um risco branco.
+- Agora: coluna da esquerda (x=31, lado da luz) = #44616c; coluna da direita (x=32, sombra) = #2f3e53. São dois tons que
+  já existem no corpo do Dagon. A crista continua visível como crista escura, no mesmo traço, sem o branco.
+- Pixels da crista que já eram escuros/médios (#52767b, #344658, #29354b, #44616c, #4d6e75, #638b8a) ficaram como estavam.
+Não mexi: os brilhos claros mais abaixo (linhas 39-59: pernas, cauda e a barbatana da cauda em x=26), que não são a coluna.
+Se o usuário achar que a linha branca de baixo (cauda) também incomoda, é a mesma troca, ~20 px.
+Conferências: corpo numa peça só; linha do pé igual (60); nenhuma cor nova. Pixel do chão (exceção 64x64), escala inteira.
+Outras tentativas olhadas: tons mais claros (#6e9895/#4d6e75) ainda liam como risco; mais escuros (#3b5261/#232c44) somem
+demais a crista. Fiquei no meio.

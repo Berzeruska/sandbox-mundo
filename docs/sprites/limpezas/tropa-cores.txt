@@ -1,0 +1,17 @@
+Duas cores de tropa — PROPOSTA (artista, 2026-12-31). Folha: tropa-cores.png. Nenhum sprite aprovado foi mudado.
+
+Cores sugeridas (todas já estão na paleta aprovada, vindas dos sprites aprovados):
+- Povo A = AZUL-ANIL: rampa #1c2333 #29324e #2f4c6d #37567e #465e7d #567390 #6791af.
+- Povo B = VERMELHO-TIJOLO: rampa #370d18 #641d1a #8c2928 #a42543 #bd4a3a.
+Por quê: azul e vermelho ficam em lados opostos do círculo de cores e se separam bem de longe; nenhum dos dois é verde (grama),
+nem marrom/ocre (terra, areia, savana, couro dos próprios soldados). Evitei amarelo/ocre (some na savana e no deserto), verde
+(some na grama) e branco/preto (brigam com o contorno e com a neve). O vermelho já é a cor da pluma do comandante: no povo B a
+pluma fica como está; no povo A vira azul.
+O que muda: só tecido (túnica de todos e capa do comandante), face do escudo (lanceiro e espadachim) e pluma (comandante).
+Capacete, pele, calça, bota, couro do arqueiro, arco, lança, espada e contorno não mudam.
+Como: cada tom do tecido/escudo vira o tom da rampa com a mesma claridade relativa (o mais escuro vira o mais escuro), então
+sombra e luz do desenho continuam iguais. As máscaras (o que é tecido, escudo, pluma) saem das cores de cada parte; o escudo
+é a maior mancha das cores dele, e nos quadros em que ele aparece só de lado, uma caixa fixa no lado do escudo.
+A folha usa os quadros já com a mão certa (pasta mao-certa) e o arco contornado. Embaixo: os dois povos frente a frente no
+tamanho do jogo (1x e 2x).
+Limite: o xadrez do tecido original fica mais visível no vermelho (cor mais saturada); se incomodar, dá para usar só 3 tons.

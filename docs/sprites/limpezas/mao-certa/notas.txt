@@ -1,0 +1,39 @@
+Arma sempre na mesma mão — arma na direita, escudo e arco na esquerda (artista, 2026-12-31).
+Originais intactos em assets/sprites/pessoas/<ser>-medieval/. Só os quadros consertados estão aqui.
+Folhas: <ser>/antes-depois.png (cada quadro antes | depois | marcação) e giro-antes-depois.png (o giro inteiro de 8 direções
+antes e depois, no chão, para ver que a arma não pula mais de lado).
+
+POR QUE NÃO DEU PARA SÓ ESPELHAR: espelhar uma vista certa sempre troca a mão (a lança passa para a mão esquerda). O 4º quadro
+(NE) do lanceiro é exatamente o 6º (NO) espelhado, com alguns retoques — é por isso que está errado. Espelhar de novo não conserta.
+
+MÉTODO USADO (montagem, sem desenhar soldado novo):
+- NE (4ª) = cabeça do próprio NE (capacete virado, com a bochecha à direita) + corpo da vista NORTE da MESMA pose (o norte
+  está certo: lança/espada à direita, escudo à esquerda). A arma do NE original foi tirada da cabeça; a ponta da arma acima do
+  ombro vem do norte.
+- SO (8ª) = cabeça do próprio SO (rosto virado para a esquerda) + corpo da vista SUL da mesma pose (lança/espada à esquerda =
+  mão direita, escudo à direita = mão esquerda).
+- Arqueiro NORTE (5ª) = o próprio norte espelhado: de costas o corpo é simétrico, então espelhar só troca o arco de mão
+  (a aljava também troca de ombro). Arqueiro NE = cabeça do NE + esse norte consertado; arqueiro SO = cabeça do SO + sul.
+- Emenda: a cabeça entra acima da linha da cintura/gola do corpo (linha 13 ou 14; comandante 16), alinhada pelo meio; onde a
+  arma tirada deixava a lateral do capacete sem borda, pus contorno preto (3 a 22 px por quadro); sobras de 1-2 px soltas
+  foram apagadas. Depois o quadro volta para a posição e a linha do pé do original.
+- Conferências: corpo numa peça só em todos; linha do pé igual ao original em todos; nenhuma cor fora da paleta aprovada
+  (ΔE 2000 ≤ 2, conferido).
+
+QUADROS FEITOS (pixels diferentes do original):
+  lanceiro rotations NE 461 · SO 425 | passo-A NE 379 · SO 431 | passo-B NE 386 · SO 432
+  espadachim rotations NE 460 · SO 347
+  comandante rotations NE 403
+  arqueiro rotations NE 521 · N 486 · SO 439 (contando o contorno novo do arco)
+  São muitos pixels porque o corpo inteiro vem da outra vista; o traço, as cores e a altura são os do próprio soldado.
+
+O QUE NÃO FICOU BOM (honesto):
+- O corpo do NE é o do norte (de costas reto) e o do SO é o do sul (de frente reto): só a cabeça está virada. No giro, NE e SO
+  ficam parecendo "norte/sul olhando de lado". A arma não pula mais, mas o corpo perde o quarto de volta. Fica aceitável a 1x;
+  ampliado se nota. O jeito certo seria o usuário gerar esses dois quadros no Gemini com a folha 3x3 anexada pedindo a mão certa.
+- Lanceiro ATAQUE (NE e SO): NÃO FIZ. No ataque a lança aponta na direção do golpe; o corpo do norte/sul estocaria para
+  cima/baixo, na direção errada. Montar daria um golpe torto. Precisa vir do Gemini.
+- Lanceiro GOLPEADO: não precisa — nas 8 direções a lança já está à direita e o escudo à esquerda (conferi o giro).
+- Lanceiro MORTO: não se aplica — lança e escudo estão soltos no chão, longe das mãos.
+- Passo A/B montados: as pernas vêm do norte/sul da mesma pose, então o passo continua certo, mas a perna da frente é a do
+  norte/sul, não a do NE/SO.

@@ -1,0 +1,15 @@
+Mulher base — limpeza do olho (artista, 2026-12-31). Original intacto em assets/sprites/pessoas/mulher-base/rotations/.
+
+O que mudou (2 pixels no total, só cores que já existem no próprio sprite):
+- south.png: 1 px. (13,7) pele #f5ba8b -> branco #ffffff. O olho direito (do nosso lado) já tinha preto + branco
+  (17,7)+(18,7); o esquerdo era só um ponto preto sob a franja e a sobrancelha escura, e parecia tapado. O branco novo
+  espelha o do outro olho em volta do meio do rosto: agora os dois olhos têm preto + branco.
+- south-west.png: 1 px. (12,7) preto #000100 -> pele na sombra #c97d50. O olho do fundo (13,7) estava grudado no bloco
+  preto da franja/cabelo (11..13, linhas 6-7) e sumia. Com esse pixel de pele ao lado ele vira um ponto preto separado.
+  O contorno (x=11) não foi tocado; a silhueta é a mesma.
+- Demais direções: 0 px (sudeste: os dois olhos já aparecem, o do fundo encostado no contorno, como no homem base; leste e
+  oeste são perfil com um olho; norte, nordeste e noroeste não mostram o rosto). Só os PNGs mudados foram gravados aqui.
+
+Conferências: corpo numa peça só em todas as direções; linha do pé igual ao original (29; leste e oeste 30 — isso já vem
+do original, não mexi). Nenhuma cor nova.
+Não ficou perfeito: o pixel de pele no sudoeste fica na beira do rosto e pode ler como orelha de perto; em 1× lê como olho.

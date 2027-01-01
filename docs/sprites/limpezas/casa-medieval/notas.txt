@@ -1,0 +1,16 @@
+Casa medieval — pixels soltos ao redor, vistas retas 2 (frente), 5 (costas) e 7 (lado) (artista, 2026-12-31).
+Originais intactos em assets/sprites/construcoes/casa-medieval/vistas/.
+
+vista-2.png (frente): 21 px.
+- Apagados 19 px soltos fora do contorno preto:
+  - risco de 3 px à esquerda, longe da casa: (1,31), (2,31), (3,31);
+  - mancha de 13 px à direita do telhado, fora do contorno (x = 50): (52,21) (53,21) (52,22) (52,23) (53,23) (54,23) (55,23)
+    (53,24) (54,24) (55,24) (54,25) (54,27) (55,27);
+  - calombo de 3 px pendurado embaixo do alicerce, à esquerda: (19,58) (20,58) (21,58).
+- Tapados 2 furos transparentes no alto da janelinha do telhado, onde o chão aparecia através da casa: (31,20) e (33,20)
+  com o cinza da própria janelinha (#817e74, o mesmo do pixel do meio e da linha de baixo).
+vista-5.png (costas) e vista-7.png (lado): 0 px. Conferi pixel a pixel: não há peça solta nem pixel colorido fora do contorno
+  (a figura é uma peça só e toda a borda é contorno escuro). Nada a limpar; por isso não há PNG novo delas aqui.
+Conferências: peça única nas três; linha do pé igual (vista 2: 59, por causa do degrau da porta; 5 e 7: 58). Nenhuma cor nova.
+Vi e não mexi: na vista 2 a parede esquerda do telhado (x = 15, linhas 22-24) fica sem contorno preto; é do desenho, não é
+pixel solto.

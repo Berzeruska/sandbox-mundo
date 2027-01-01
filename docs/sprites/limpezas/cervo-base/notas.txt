@@ -1,0 +1,22 @@
+Cervo base — patas e pixels cinza (artista, 2026-12-31). Original intacto em assets/sprites/bichos/cervo-base/rotations/.
+Só os PNGs mudados estão aqui (todas as 8 direções tiveram mudança). Nenhuma cor nova; escala igual (48x48, sem redimensionar).
+
+1) Patas de trás na linha do chão — só LESTE e OESTE (perfil puro).
+   - Antes: as duas patas de trás terminavam na linha 38; as da frente em 43 (a de perto) e 41 (a do fundo, 2 px acima,
+     perspectiva do próprio desenho). As de trás ficavam 5 px mais altas e mais curtas que as da frente.
+   - Como: alonguei só a canela das patas de trás repetindo um trecho da própria canela (linhas 33 em diante), sem tocar no
+     corpo, no casco nem nas outras patas. Pata de trás de perto +5 px (casco na linha 43, igual à da frente de perto);
+     pata de trás do fundo +3 px (casco na 41, igual à da frente do fundo). Assim as quatro ficam no mesmo par de linhas que
+     as patas da frente já usavam. Leste: 38 px mudados (27 novos, 8 trocados de cor, 3 apagados, contando o cinza); oeste: 39 px (29 novos, 6 trocados, 4 apagados).
+   - Por que não mexi nas diagonais (SE, SO, NE, NO): ali a traseira fica mais longe (ou mais perto) da câmera, e a pata
+     mais alta é perspectiva certa da vista de cima; nivelar deixaria o cervo torto. Se o usuário quiser também nelas, dá.
+2) Pixels cinza soltos na borda (#545352, #494542, #696766) — apagados (ficam transparentes):
+   - south (15,7) e (30,10) na ponta de galhos do chifre; south-east (34,21) no peito e (32,40) no casco;
+     east (17,38) no casco (antes de alongar); north-east (26,38); north-west (24,38); north (22,8) entre os chifres e a
+     coluna (17,23..27) para fora do flanco esquerdo; south-west (24,11) no chifre e (15,22),(15,23) no peito.
+   - Deixei os cinzas DE DENTRO do chifre (sombreado do chifre, não encostam no fundo) e o marrom acinzentado #39322e das
+     pontas dos galhos, que é a cor do chifre.
+Conferências: corpo numa peça só nas 8 direções; linha do pé igual ao original em todas (leste e oeste continuam 43).
+Não ficou perfeito: no leste a canela de trás de perto ficou com um trecho repetido (a mancha clara do jarrete aparece duas
+vezes de perto); em 1x não se nota. No norte, sem a coluna cinza, o flanco esquerdo fica com borda marrom escura em vez de
+preta nessas 5 linhas (como já era nas linhas 22 e 28).

@@ -1,0 +1,55 @@
+Interior da casa medieval — alinhamento com a casa e pontos de uso (artista, 2026-12-31).
+Originais intactos em assets/sprites/construcoes/casa-medieval/interior/. Nenhum pixel do desenho mudou: os PNGs novos são o
+mesmo interior só deslocado dentro do quadro 64x64, para a troca casa -> interior não pular.
+
+1) ALINHAMENTO (critério: a base de pedra e a linha do chão do interior em cima das da casa; no eixo x, o meio das paredes e,
+   na frente, a porta)
+   par                      deslocamento (x, y) do interior   arquivo
+   casa vista 2 <-> interior 1    ( 0,  0)   interior-1-para-casa-2.png (igual ao original; já estava alinhado)
+   casa vista 7 <-> interior 7    ( 0, -1)   interior-7-para-casa-7.png (1 px para cima)
+   casa vista 5 <-> interior 1    (+1,  0)   interior-1-para-casa-5.png (1 px para a direita)
+   - Frente: a parede da casa e a do interior já terminam na mesma linha (57) e a porta da casa (degrau x 26-38, meio em 32)
+     cai exatamente no vão da porta do interior (x 27-37, meio em 32). A diferença de "linha 60 contra 58" citada antes vem do
+     degrau da porta, que só existe do lado de fora (linhas 58-59). Não há o que mover.
+   - Lado: subindo 1 px, o rodapé de pedra do interior cai na linha do rodapé da casa (56 do lado esquerdo) e a parede direita
+     coincide (x = 51).
+   - Costas: 1 px para a direita põe o meio das paredes no meio da casa (33) e a borda esquerda em cima.
+   Sobreposição antes/depois: alinhamento.png (vermelho = silhueta da casa, ciano = silhueta do interior, amarelo = coincidem).
+   O QUE NÃO DÁ PARA RESOLVER SÓ MOVENDO: o interior 1 é mais largo que a casa de frente. As paredes do térreo da casa vista 2
+   vão de x 17 a 47 (31 px; o telhado é que chega a 11-53); as do interior 1 vão de 10 a 53 (44 px). Ao sumir o telhado, o térreo
+   "alarga" uns 6-7 px de cada lado (o interior ocupa o tamanho do beiral). Nas costas a diferença é menor (casa 39 px, interior
+   44) e no lado quase nenhuma (38-39 contra 39). Escalar é proibido e redesenhar o interior não é comigo: se incomodar, o
+   caminho é o usuário gerar de novo o interior de frente no PixelLab com a largura do térreo, ou aceitar que o interior ocupa
+   a área do beiral.
+
+2) PONTOS DE USO E CÉLULAS (pontos.png — imagem de marcação, o sprite não muda)
+   Coordenadas em pixel do sprite original 64x64 (cada pixel = 1 pixel do chão). Na casa de costas some +1 em x; no interior 7
+   some -1 em y (o deslocamento acima).
+   Interior vista 1 (frente e costas):
+     cama  (20,41) — ao pé da cama (a cama ocupa x 14-23, y 25-38)
+     fogo  (32,35) — na frente da lareira (lareira x 26-38, y 21-32; fogo x 30-33, y 27-30)
+     mesa  (36,41) — no banquinho à esquerda da mesa (mesa x 40-49, y 39-50; banquinho x 34-38, y 36-41)
+     baú   (44,36) — na frente do baú (baú x 40-50, y 28-33, encostado na parede do fundo)
+     porta (32,53) — no vão da porta (x 30-33, y 51-54); do lado de fora, (32,57)
+     Células de 4x4 px por onde se anda (x0-x1, y0-y1):
+       y35-38: x26-29, x30-33, x34-37, x38-41, x42-45, x46-49
+       y39-42: x14-17, x18-21, x22-25, x26-29, x30-33
+       y43-46: x14-17, x18-21, x22-25, x26-29, x30-33, x34-37
+       y47-50: x14-17, x18-21, x22-25, x26-29, x30-33, x34-37
+       porta : x30-33 y51-54
+     Assento (só para usar a mesa): x34-37 y39-42.
+     Bloqueadas (móvel): cama x14-25 y35-38; mesa x38-49 y39-50. Paredes: fora da faixa x14-49, y35-50 (exceto a porta).
+   Interior vista 7 (lado; a porta não aparece nesta vista — a entrada fica do lado da frente da casa, fora do quadro):
+     cama  (30,36) — na frente da cama (cama x 31-42, y 27-34)
+     fogo  (22,40) — ao lado da lareira da parede esquerda (pedra x 13-20, y 22-44)
+     mesa  (22,48) e (42,48) — os dois banquinhos nas pontas da mesa (mesa x 26-38, y 42-48)
+     baú   (44,36) — na frente do baú/criado ao lado da cama (x 42-47, y 29-34)
+     Células por onde se anda:
+       y35-38 e y39-42: x21-24, x25-28, x29-32, x33-36, x37-40, x41-44
+       y43-46: x21-24, x41-44
+     Assentos: x21-24 y47-50 e x41-44 y47-50. Bloqueadas (mesa): x25-40 y43-50.
+   No máximo 4 pessoas dentro: um por ponto de uso ocupado (cama, fogo, mesa/assento, baú) e as demais nas células verdes;
+   ninguém pisa em célula vermelha. Célula de 4x4 px do chão = 8x8 px finos, cabe o pé de uma pessoa (ela tem ~8 px de chão de
+   largura). As quatro cabem juntas na faixa de baixo do interior 1 (y 43-50) sem se sobrepor.
+   Incerteza honesta: o "baú" do interior 1 (encostado no fundo, à direita) e o do interior 7 são a minha leitura do desenho
+   (caixa com alças metálicas); se o usuário enxergar outro móvel ali, troca-se o nome do ponto.

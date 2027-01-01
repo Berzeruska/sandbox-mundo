@@ -1,0 +1,13 @@
+Arqueiro — contorno preto fino no arco (artista, 2026-12-31). Original intacto em assets/sprites/pessoas/arqueiro-medieval/rotations/.
+
+O que mudou: só pixels NOVOS pretos (#000000, o preto do contorno do próprio sprite), 1 px em volta do arco, onde a madeira e a
+corda encostavam direto no fundo. Nenhum pixel do desenho mudou de cor; nada foi apagado.
+  south 48 · south-east 49 · east 32 · north-east 54 · north 45 · north-west 55 · west 36 · south-west 49  (total 368 px)
+Como: achei os pixels da borda que não são escuros e tocam o fundo (no resto do sprite a borda já é preta), fiquei só com os
+grupos altos (o arco; o pedaço de flecha/aljava no ombro ficou de fora) e só do lado onde o arco está em cada direção, e pus preto
+no pixel de fundo vizinho (4 vizinhos). Não pus contorno abaixo da linha do pé, para a linha do chão não mudar.
+Conferências: peça única nas 8 direções; linha do pé igual ao original (32; norte 31); nenhuma cor nova.
+Observação honesta: com contorno dos dois lados, a corda (1 px claro) vira preto-claro-preto e o arco fica mais pesado/escuro
+que antes; lê como arco a 1x, mas é a mudança mais visível desta rodada. As penas da aljava no ombro também estão sem contorno
+(não mexi: o pedido era só o arco).
+Estes PNGs são a base dos consertos de mão do arqueiro (pasta mao-certa/arqueiro), que já vêm com o arco contornado.
