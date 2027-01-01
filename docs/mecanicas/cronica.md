@@ -27,8 +27,8 @@ década; painel em `src/ui/chronicle-panel.ts`. **Fica como base**; falta o avis
 
 ## 4. A história (junta fatos ligados; proposta)
 Um fato entra na história de outro quando **um é causa do outro** (a causa guardada aponta para o fato anterior) ou quando têm **os mesmos
-envolvidos no mesmo lugar em até 5 anos**. Ex.: "A crise do petróleo" = tensão sobe → ataque pequeno → revide → guerra fria estoura →
-batalha de Vau → paz. No painel, a história aparece como uma lista com título (o fato mais forte) e "ver todos". O aviso novo de uma história
+envolvidos no mesmo lugar em até 5 anos**. Ex. da fatia (Idade Média): "A terra do rio" = incursão de Alto leva o rebanho → tensão sobe → golpe limitado →
+batalha do Vau → golpe falha → guerra aberta → paz. (A 1ª versão dava um exemplo de fora da era medieval.) No painel, a história aparece como uma lista com título (o fato mais forte) e "ver todos". O aviso novo de uma história
 que já existe diz "continua: …".
 
 ## 5. O botão "por quê?" (decidido; como guardar é proposta)

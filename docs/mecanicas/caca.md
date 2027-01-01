@@ -272,8 +272,8 @@ A tabela de carne por espécie (kg) entra na calibração, **com fonte**.
 - Rebanho **contado à parte**, fora dos totais de 7.2: é **bem do povoado** (como o estoque de comida), não fauna.
 - **Cresce com o povo:** teto proposto de **1 cabeça para cada 4 pessoas**, limitado pelo pasto da região (campo e estepe; floresta não).
   Cresce ~20% por ano até o teto (proposta de jogo, sem fonte).
-- **Comida:** cada cabeça rende por ano (leite, lã, carne de quem é abatido) o suficiente para uma fração de pessoa: número de jogo a
-  calibrar, **com fonte**, na mecânica da economia. O rebanho é a carne e o leite de verdade; a caça, não.
+- **Comida:** cada cabeça rende por ano (leite, lã, carne de quem é abatido) **60 rações** [proposta, 2026-12-31: unidade única **por
+  cabeça**, igual em `pessoas.md` 3; um pastor cuida de até 10 cabeças]; número de jogo, a calibrar **com fonte** na mecânica da economia. O rebanho é a carne e o leite de verdade; a caça, não.
 - **Roubado na guerra** (proposta do orientador): a unidade que toma uma aldeia leva até metade do rebanho (liga com a razia, `guerra.md` 7.14).
 - **Morre em fome e seca:** seca ou inverno sem pasto matam até 30% por ano; fome no povo faz abater mais (o rebanho cai e a comida sobe naquele ano).
 - **Lobo e rebanho:** se o usuário escolher C-5 (d), o lobo ataca rebanho e o povo caça o lobo (o piso protege os lobos).

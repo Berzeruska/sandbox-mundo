@@ -650,6 +650,20 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
   4. **Corpo a corpo:** a lança golpeia a cada 2 s, a espada a cada 1,5 s, com as chances de 4.8.1; quem está de lado ou de costas leva ×1,5 e ×2.
   5. **Fim:** lado que perdeu 40% recua (moral, 4.10; o protótipo usa 40% e 5% por passo de começar a fugir); quem foge leva ×2; a batalha
      acaba quando um lado tem menos de 10% lutando (como no protótipo).
+  5b. **Quanto dura** (conta pedida pelo crítico da fatia, O1; números [proposta] do mecanicista, com as chances de 4.8.1 e a cadência
+     da G23 (a)): um lanceiro na linha mata, em média, 2% a cada 2 s × 0,6 do escudo = **0,36 por minuto**; o espadachim 1,3% a cada 1,5 s
+     × 0,6 = 0,31. **Só luta quem está no contato**: a 1ª fileira e, com a lança de 2,5 m, metade da 2ª. Numa linha de largura L, lutam
+     ~1,5 × L de cada lado, e cada lado perde ~0,35 × 1,5 × L por minuto. O tempo até um lado de N perder 40% e recuar é
+     **≈ 0,4 × N ÷ (0,5 × L) minutos**. Se a linha for de uma fileira só (todos no contato), a batalha acaba em ~1 min; **por isso a
+     formação de 2 a 3 fileiras (item 1) é o que faz a batalha durar** — e quem está atrás entra no lugar de quem cai.
+     - **Golpe de Alto no cenário, 25 contra ~30** (`cenario-ultima-aldeia.md` 2.1): Alto 15 lanceiros em 2 fileiras de 8, 5 espadachins,
+       4 arqueiros, o comandante; Vau 18 lanceiros em 2 de 9, 6 espadachins, 5 arqueiros, o líder. Aproximação de ~100 m a 1,3 m/s com
+       flechas: **~1 min** (~1–2 mortos, 4 a 5 arqueiros × 3% a cada 10 s). Corpo a corpo com L ≈ 8–9: Vau chega a 40% (12) em
+       ~0,4 × 30 ÷ 4,3 ≈ **2,8 min**, Alto a 40% (10) em ~2,3 min — o lado da carga e do comandante costuma segurar mais. Fuga e fim
+       (< 10% lutando): **~0,5 min**. Total **~3,5–4 min** de tela em 1×.
+     - **Guerra aberta, 50 contra ~25:** Alto em 3 fileiras de 10 (L = 10); Vau quebra em ~0,4 × 25 ÷ 5 ≈ **2 min** de choque; com a
+       aproximação e a fuga, **~3,5 min**. O lado pequeno quebra antes porque perde no mesmo ritmo e tem menos gente.
+     - **Batalha pequena** (incursão, 3 a 6 de cada lado): < 1 min, de propósito: é escaramuça, não a batalha da fatia.
   6. **Por que diverte:** o jogador vê as linhas se aproximando, a carga e o choque, e o lado que quebra e corre. Com os dois povos na mesma
      doutrina, o que decide é quantos, o treino, o comandante, o terreno e a moral — o que o jogador pode mexer (dom de comandante, semear ódio).
   7. **Sprites:** lanceiro completo (aprovado); espadachim, arqueiro e comandante precisam de andar, ataque, golpeado e morto; flecha.

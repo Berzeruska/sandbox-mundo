@@ -28,15 +28,39 @@ alguém (o ferreiro que perdeu o filho na guerra). A guerra e o Dagon doem porqu
 
 ## 3. Aldeia, casa e comida (proposta; números de jogo, sem fonte, a calibrar)
 - **Na fatia:** dois povos, cada um com **2 aldeias de ~50–80 pessoas** [proposta] (total ~250; bem abaixo do teto). No cenário
-  (`cenario-ultima-aldeia.md`) os números são os dele.
+  (`cenario-ultima-aldeia.md`) os números são os dele (2ª versão: Vau ~150 e Alto ~500, para caber uma batalha grande).
 - **Casa medieval** (sprite aprovado): mora uma família, **até 6 pessoas** [proposta]; dentro cabem 4 ao mesmo tempo (`interiores.md`).
   Aldeia cresce uma casa quando uma família nova não cabe (leva **1 estação** de trabalho de 2 adultos [proposta]); a posição segue o
   "governo fraco cresce torto" do pedido (na fatia, ruas tortas).
 - **Estoque da aldeia** (o baú da casa é a porta de entrada do estoque, `interiores.md`): guardado em **rações** (1 ração = comida de uma
-  pessoa por um dia). Por mês, cada pessoa come 30 rações.
-- **Produção por trabalho** (por adulto por mês, [proposta]): lavoura **60** rações na colheita (só no outono; zero no resto), rebanho **20**
-  todo mês (ovelha e boi, `caca.md` 7.4), coleta 15 (primavera a outono), caça: o que a caça der de verdade (poucas rações; `caca.md` 7.3),
-  lenha 0 (aquece: sem lenha no inverno, saúde −). Crianças e idosos não produzem; ferreiro e carpinteiro (artesãos) produzem ferramenta e casa.
+  pessoa por um dia). Por mês, cada adulto come 30 rações; **criança (< 16 anos) come 15** [proposta, 2ª versão].
+- **Produção por trabalho** ([proposta], **2ª versão**: a 1ª não fechava, parecer do crítico O2 — lavoura de 60 por adulto dava ~180 por
+  ano contra 360 de consumo): **lavoura 1.400 rações por lavrador por ano, colhidas de uma vez no outono** (zero no resto do ano);
+  **rebanho 60 rações por cabeça por ano** (5 por mês; a unidade é **por cabeça**, não por adulto; um pastor cuida de até 10 cabeças;
+  `caca.md` 7.4); **coleta 30 por coletor por mês**, da primavera ao outono (9 meses); caça: o que a caça der de verdade (poucas rações;
+  `caca.md` 7.3); lenha 0 (aquece: sem lenha no inverno, saúde −). Crianças e idosos não produzem; ferreiro e carpinteiro (artesãos)
+  produzem ferramenta e casa. São **números de jogo, sem fonte**: o alvo é a aldeia produzir perto de **2× o que come** num ano bom (o
+  camponês medieval produzia excedente, como lembrou o crítico; a proporção exata fica para calibrar com fonte).
+- **Celeiro:** guarda até **12 meses** do consumo da aldeia [proposta]; o que passa estraga (ou, depois da fatia, vira comércio).
+- **Estoque inicial:** **7 meses** de consumo quando o mundo (ou o cenário) começa no fim do inverno [proposta]; vale igual aqui e no
+  cenário (`cenario-ultima-aldeia.md`).
+
+### 3.1 Balanço mês a mês (conta de Vau, 150 pessoas; [proposta])
+Vau = 90 adultos e 60 crianças → come 90 × 30 + 60 × 15 = **3.600 rações por mês** (43.200 por ano). Trabalho: 52 na lavoura, 4 pastores
+(38 cabeças, 1 para cada 4 pessoas), 10 na coleta, 9 artesãos, 3 soldados (2%, `guerra.md` 4.5), 12 idosos ou doentes.
+Produção do ano: lavoura 52 × 1.400 = 72.800 + rebanho 38 × 60 = 2.280 + coleta 10 × 30 × 9 = 2.700 → **77.780 = 1,8× o consumo**.
+
+| Mês | Entra | Sai | Estoque no fim |
+|---|---|---|---|
+| início (fim do inverno) | — | — | 25.200 (7 meses) |
+| mar a set (7 meses) | 490 por mês (coleta 300 + rebanho 190) | 3.600 por mês | 3.430 (≈ 1 mês de folga) |
+| out (colheita) | 72.800 + 490 | 3.600 | 43.200 (celeiro cheio; ~29.900 estragam) |
+| nov | 490 | 3.600 | 40.090 |
+| dez a fev (sem coleta) | 190 por mês | 3.600 por mês | 29.860 |
+| mar a set do 2º ano | 490 por mês | 3.600 por mês | 8.090 (≈ 2 meses de folga) |
+**O que isso dá no jogo:** ano bom sobra pouco antes da colheita; **uma colheita ruim** (seca de deus: −50%) ou **lavradores levados
+para a guerra** (10% do povo = 15 pessoas, quase todos da lavoura) fazem a fome chegar no verão seguinte. É a pressão que a guerra e o
+deus mexem. **Teste do bloco 2** (fatia): este balanço, com as regras acima, dá os estoques da tabela (função pura, sem relógio).
 - **Fome:** estoque zerado → fome +1 por semana; fome alta tira saúde; saúde zero → morre. Vizinho do mesmo povo pode mandar comida
   (proposta: se tiver mais de 3 meses de estoque).
 - **Trabalho:** escolhido 1 vez por ano pela falta da aldeia (pouca comida → mais na lavoura), com ambição e família pesando. Soldado
@@ -74,7 +98,7 @@ fome, doença (passa na casa, `interiores.md`), guerra, Dagon. Luto na família 
 ## 7. O que pode dar errado
 | Problema | Defesa |
 |---|---|
-| Aldeia morre de fome no 1º inverno | começa com 6 meses de estoque; o teste de 100 anos da fatia confere que a aldeia sem guerra fica de pé |
+| Aldeia morre de fome no 1º inverno | começa com 7 meses de estoque (era 6; igualado ao cenário, 2ª versão) e produz ~1,8× o que come (3.1); o teste de 100 anos da fatia confere que a aldeia sem guerra fica de pé |
 | Pessoa presa (casa cheia, caminho bloqueado) | células de passagem (`interiores.md`); depois de 10 s parada, vai à célula livre mais perto |
 | Pessoa some ao entrar ou sair da tela | passar de nível nunca cria nem apaga gente; teste que conta as pessoas antes e depois |
 | Perto ≠ longe | o nível 2 só mexe na conta pelo que acontece de fato na tela; o resto é do nível 1 |

@@ -29,8 +29,11 @@ ano seguinte há um culto no monólito; uns jovens pegam lanças. **Não é um m
 - **Sobe do lodo**: onde ele sobe, a beira do mar vira **lodo negro** com peixes mortos por uma estação (marca visual; o jogo desenha).
 
 ## 4. O que faz (uma visita; números [proposta])
-1. **Sobe** da água, devagar (~10 s de tela), e anda até o monólito mais perto na costa. Se não há, **ergue um** na beira (fica no mundo).
+1. **Sobe** da água, devagar (~10 s de tela), e anda até o monólito mais perto na costa. Se não há, **ergue um** na beira (fica no mundo) — [proposta] de jogo: **isso não está no conto** (lá o monólito já existe); serve para o Dagon posto por deus num mundo sem monólito.
 2. **Abraça o monólito** e fica ali **uma noite** (no tempo de perto, pela regra da `pessoas.md` 5) fazendo os sons (som sintetizado grave).
+   **Atenção (parecer do crítico da fatia, O3):** a 1 dia/s uma noite dura ~0,5 s de tela; quanto a visita dura na tela depende da pergunta
+   "o que segura o relógio" (Q2 de `docs/fatia-especificacao.md`). O lodo "por uma estação" é marca no mundo: de longe some em ~0,25 s,
+   de perto fica.
 3. **Volta para o mar** ao amanhecer, ou antes se for ferido (seção 6). **Não mata ninguém de propósito**; quem está no caminho é
    empurrado (morre só se cair na água funda ou for pisado, chance baixa, proposta 5% por pessoa no caminho).
 

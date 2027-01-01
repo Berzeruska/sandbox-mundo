@@ -4,7 +4,14 @@ Atualizado em: **2026-12-31**, branch **`rumo-novo`** (saiu do `marco-8`, `d5aca
 o jogo só volta a ser construído quando as mecânicas e os sprites estiverem aprovados pelo usuário. O `main` não recebe nada; PRs #5 e #6 abertos, sem merge.
 Modo contínuo encerrado; todas as regras do `CLAUDE.md` valem. Equipe em `.claude/agents/`; histórico em `docs/resumo/historico.md`.
 
-## Etapa atual: fatia jogável — passo (b), rodada oficial do teste das 200 mil (2026-12-31, ~19h30)
+## Etapa atual: fatia jogável — PARADA na etapa (d), esperando a aprovação do usuário (2026-12-31)
+Feito: (a) ferramenta e folha; (b) teste das 200 mil (oficial + diagnóstico); ferramenta 2ª rodada (paleta nova ΔE ≤ 2, folha 3×3 do Gemini, passo
+oposto); limpezas do artista (`docs/sprites/limpezas/`); folha 8 (`docs/sprites/folha-8/`); (c) guerra v3, caça v2 e mecânicas da fatia; (d)
+`docs/fatia-especificacao.md` + parecer do crítico (`docs/resumo/parecer-critico-fatia.md`, passa com correções, todas aplicadas).
+**Esperando o usuário:** aprovar a especificação e responder as 5 perguntas que travam os blocos 0 e 1 (Q13 teste das 200 mil, Q1 tempo de perto,
+Q2 o que segura o relógio, Q4 paleta e limpezas, Q15 sprites fora do zoom máximo); aprovar paleta, limpezas e folha 8; teste de tela de 12 min.
+Nada de código do jogo até a aprovação.
+
 **Ordem combinada (usuário, 2026-12-31):** (a) ferramenta + folha dos tamanhos ✔ → (b) teste das 200 mil → (c) mecanicista ajusta guerra e caça
 (pareceres `docs/resumo/parecer-critico-guerra-2.md`, `parecer-critico-caca.md` + respostas do usuário em `docs/decisoes.md`) e escreve o que a fatia
 precisa: pessoas, Dagon, salvar, Crônica que chama, "por quê?", cenário "A última aldeia" e **interiores** (`docs/mecanicas/interiores.md`) →

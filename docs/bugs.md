@@ -463,6 +463,13 @@ Formato: data — como reproduzir — causa — correção — commit.
 - **Causa provável (a confirmar):** os passos em que o relógio aplica de uma vez a recomposição das placas, a ecologia por blocos e os desastres; trabalho
   que não é repartido entre os passos. Relaciona-se à recomposição perto de 1 s (pior 1.073 ms preliminar) e às travadas da data no Máx.
 - **Correção:** a fazer antes ou durante a fatia (repartir o trabalho em fatias, como já se faz com a batalha de longe, ou mover para um ajudante).
+- **Rodada oficial (2026-12-31, `docs/testes/200mil-oficial/resumo.md`; Firefox fechado, notebook na tomada):** pior passo inteiro do relógio
+  **~168–198 ms com pessoas** (20 mil: 197,8; 50 mil: 167,6; 100 mil: 176,7; 200 mil: 173,1) e **~178 ms sem pessoas** (177,8). O registro
+  acima (92–732 ms) é da medição preliminar, com o Firefox do usuário aberto; fica como estava. O pior passo da parte das pessoas ficou em
+  2,7–9,8 ms (aprovado): o passo lento é do jogo sem pessoas, como já dizia a causa provável.
+- **Plano na fatia** (`docs/fatia-especificacao.md`, bloco 0, [proposta] do mecanicista): primeiro **medir qual parte** faz o passo lento
+  (0.1a); depois consertar só o que a fatia sente (de perto, na aldeia e na batalha, nenhum passo > 16 ms; 0.1b). O Máx com placas a 100%
+  pode ir para a fila, se o usuário aceitar.
 
 ## 2026-12-31 — Memória do jogo cresce com os séculos, sem pessoas
 - **Como reproduzir:** `teste-200mil`, `node scripts/firefox/t200k-memdiag.mjs <saida> 0` (4 blocos de 1.000 anos no Máx, placas 100%, PSS do Firefox depois de 20 s parado).
@@ -471,3 +478,7 @@ Formato: data — como reproduzir — causa — correção — commit.
 - **Causa provável (a confirmar):** algo do jogo de hoje que guarda registro a cada século sem limite (crônica, históricos da ecologia ou das placas,
   texturas recriadas) ou lixo que o Firefox demora a recolher. A meta de memória do jogo é ≤ 400 MB (CLAUDE.md regra 6).
 - **Correção:** medir por partes (memória do worker × da página × da GPU) e pôr limite no que cresce; antes ou durante a fatia.
+- **Nota (2026-12-31, rodada oficial):** o diagnóstico é de uma rodada só e o PSS do Firefox varia ~±150 MB; a base sem pessoas foi
+  1.195 MB, que é o Firefox inteiro, não a "memória do jogo" da meta de 400 MB. Na fatia ([proposta], bloco 0.2): medir a memória do jogo
+  (página + ajudantes), repetir com coleta de lixo forçada e comparar com 400 MB; o crescimento em séculos vai para a fila, porque a fatia
+  dura décadas (a decidir pelo usuário, pergunta Q13 da especificação).
