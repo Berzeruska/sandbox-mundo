@@ -170,6 +170,7 @@ Como este arquivo funciona:
 | 159 | 2026-12-31 | Folha 8 (`docs/sprites/folha-8/`): casa a 2× ao lado dos seres, árvores 34/52/68 com custo, zoom máximo real 1920×1080 com aldeia, multidão de 80, formação 51×51, bioma escuro; aguarda o usuário | Pedido do usuário (opção 7: folha seguinte) | Sprites da fatia | artista; coordenador (conferência) | rumo-novo (este commit) | sim | — |
 | 160 | 2026-12-31 | Guerra 3ª versão e caça 2ª versão: pareceres do crítico aplicados (tabela item → onde), escala de tempo da batalha (3 relógios), núcleo de 7 doutrinas, guerra fria que estoura rara, tempos dos sprites do lanceiro, fauna refeita até equilibrar (7.150 presas), ovelha e boi (muflão, auroque); perguntas G22, G23, C-1, C-10, rebanho | Etapa (c) parte 1 | Guerra e caça | mecanicista | rumo-novo (este commit) | sim | — |
 | 161 | 2026-12-31 | Mecânicas da fatia em `docs/mecanicas/`: pessoas, dagon, salvar, cronica (+ "por quê?"), cenario-ultima-aldeia, interiores; perguntas P-1 (tempo de perto × rotina), I-1 (interior largo), Dagon sozinho, Dagon mortal, cenário com gente | Etapa (c) parte 2 | Fatia jogável | mecanicista | rumo-novo (este commit) | sim | — |
+| 162 | 2026-12-31 | `docs/fatia-especificacao.md`: escopo, sistemas, sprites a pedir, 7 blocos de construção (bloco 0 = consertos de bugs.md e tempo), orçamento, testes no notebook, perguntas (5 travam o bloco 0) | Etapa (d) | Fatia jogável | mecanicista | rumo-novo (este commit) | sim | — |
 
 ## Já tentado, revertido ou reprovado
 
