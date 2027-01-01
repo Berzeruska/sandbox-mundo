@@ -1,8 +1,12 @@
 # Mecânica: Guerra (sistema completo)
 
-**Situação:** proposta do mecanicista, **segunda versão** (2026-12-31), depois do parecer do crítico
-(`docs/resumo/parecer-critico-guerra.md`, 29 itens) e das **decisões novas do usuário sobre a guerra** (mesmo dia). **Aguardando
+**Situação:** proposta do mecanicista, **terceira versão** (2026-12-31, etapa (c) da fatia), depois do parecer do crítico da 2ª
+rodada (`docs/resumo/parecer-critico-guerra-2.md`), das **respostas do usuário** (guerra fria, tempo de perto, doutrinas) e dos
+**sprites do lanceiro aprovados**. A 2ª versão vinha do 1º parecer (`docs/resumo/parecer-critico-guerra.md`, 29 itens). **Aguardando
 aprovação do usuário.** Nada aqui vira código antes da aprovação. Resumo para aprovar: `docs/resumo/guerra.md`.
+**O que mudou na 3ª versão e como cada item do parecer foi resolvido:** seção 16 (fim do documento).
+**Novas nesta versão:** a regra da escala de tempo da batalha (4.8.0), o golpe amarrado aos sprites aprovados (4.8.2), a tabela
+arma × alvo (4.8.3), a guerra fria que estoura raramente (4.2), o núcleo de 7 doutrinas e as eras antigas (7.0.6), a doutrina da fatia (7.7).
 **Como a nação decide atacar, alvos, defesa e revide, e os dois exemplos (Huang × Planalto, Huang × rival igual):**
 `docs/mecanicas/guerra-decisao.md`, que faz parte deste sistema.
 
@@ -44,6 +48,21 @@ guerra (repetidas na seção 0); `docs/06-guerra.md`; `docs/M6-especificacao.md`
    simuladas uma a uma (teto de 200 mil, 3 níveis).
 9. De 2026-11-03 (`docs/decisoes.md`, itens 14, 18, 19): doutrinas "só a ideia; nomes e regras nossos"; exército é peça permanente e
    **cada soldado é calculado também de longe**, com **4 a 6 formas de otimizar, medidas**, para o usuário escolher.
+10. **Respostas do usuário** (`docs/decisoes.md`, "Respostas do usuário: guerra fria, tempo de perto, doutrinas, bichos e tamanho"):
+    - **Guerra fria pode virar guerra aberta, raramente, depois de muitos ataques** (responde a D2). **A IA declara guerra sozinha**
+      (responde a P5, na parte da guerra). **Bombardeio entre países de força parecida é ataque pequeno** (responde a D1).
+    - **Tempo de perto:** tudo o que se vê de perto é longo e detalhado; a batalha é longa, com cada soldado agindo. **Substitui o
+      "1 mês por segundo" de perto** (opção 5 de 2026-11-09). [proposta] 1 dia por segundo de perto em 1×; [proposta] batalha de 2 a
+      5 min na tela; [proposta] em 5× ou mais vale a velocidade escolhida. Regra da escala de tempo: 4.8.0.
+    - **Doutrinas:** as 16 ficam no projeto; **7 funcionando primeiro**, as outras 9 depois. [proposta] as 7 do núcleo. Como as eras
+      antigas lutam com elas: 7.0.6.
+11. **Fatia jogável** (`docs/decisoes.md`, "Mudança na ordem"): dois povos na Idade Média, uma guerra do começo ao fim com batalha
+    longa e detalhada de perto; [proposta] uma doutrina só, a **ofensiva de choque** (7.7).
+12. **Sprites do lanceiro aprovados** (`docs/decisoes.md`, três entradas de 2026-12-31): andar (passo A, parado, passo B, parado;
+    [proposta] ~150 ms por quadro); ataque ([proposta] parado ~450 ms, golpe ~250 ms, **o dano sai no quadro do golpe**); [proposta]
+    golpeado ~220 ms e depois morto, que fica no chão um tempo, com direção que pode ser sorteada; as partes soltas do "morto"
+    (capacete, escudo, lança quebrada) são de propósito; [proposta] sangue é mancha pequena e escura feita pelo jogo, que some e pode
+    ser desligada, nunca dentro do sprite. Como isso se amarra ao "um acerto mata": 4.8.2.
 
 ## 1. O que é
 
@@ -67,13 +86,13 @@ trabalho; quem morre não volta. Cada morte vem de uma arma: um golpe, uma flech
 |---|---|---|
 | Quem luta | Exército = número tirado das aldeias (12%). | Lista de **pessoas** reais (seção 5). |
 | Combate | Perdas agregadas pela força relativa (`battle` em `war.ts`). | **Cada tiro ou golpe** com chance de acertar; acerto mata (decidido). |
-| Tempo | Tudo 1 vez por ano; 10 células por ano. | Passo da guerra: Escolha G8. |
+| Tempo | Tudo 1 vez por ano; 10 células por ano; de perto em 1×, 1 mês por segundo (`src/core/time.ts`, `MAQUETE_PACE`). | Regra da escala de tempo da batalha (4.8.0): marcha no passo do mundo, batalha em passos de 1 s de batalha. |
 | Início | Tensão + líder ambicioso declara. | Regra dos 25%, guerra fria com ataques pequenos, golpe limitado, deus provoca (`guerra-decisao.md`). |
 | Doutrinas | 6 fixas pelo terreno da capital. | 16 com base real, verbo próprio, versão por era. |
 | Eras | 6 épocas militares (antiga → atômica). | As 7 eras do pedido (Escolha G9). |
 | Frente | Onde dois exércitos se encontram. | Campo de controle com linha suave. |
 | Ar | Bombardeio sorteado (25% ao ano) do país "aéreo". | Aviões, bombardeio decidido pela nação, **antiaéreo que derruba avião** (decidido), domínio do ar (4.8). |
-| Atômica | Dois atômicos nunca brigam; a bomba nunca é usada. | Bomba rara em desespero com inverno nuclear (decidido). Dissuasão: ver P10. |
+| Atômica | Dois atômicos nunca brigam; a bomba nunca é usada. | Bomba rara em desespero com inverno nuclear (decidido). A dissuasão do modo contínuo foi derrubada pela decisão de 2026-12-31; a bomba só pesa no medo do troco (`guerra-decisao.md` 5). |
 | Globo | Número do exército sempre no globo. | Nada sem seletor (seção 6). |
 | Guerra civil, guerra fria, ocupação, prisioneiros | Não existem. | Existem. |
 
@@ -97,15 +116,42 @@ Tensão entre dois países, de 0 a 1,5, somada por ano:
 | Ataque pequeno sofrido na guerra fria (`guerra-decisao.md`) | +0,05 a +0,15 por ataque |
 | Deus "semear ódio" | +0,3 na hora |
 | Queda natural | −0,01 |
+| Esfriar depois de ataque (nova, proposta) | −0,02 por ano sem ataque novo, só sobre a parte da tensão que veio de ataques pequenos |
 | Comércio entre os dois / aliança / mesma língua | −0,01 / −0,015 / −0,005 |
 
-Limiar de crise: **1,0**. Dois países com governo e economia opostos e líderes médios chegam lá em ~20–25 anos.
+**Dois limiares** (corrige o item 4 do 2º parecer: 1,0 num arquivo e 0,8 no outro): **atenção 0,8** (o par passa a decidir todo mês,
+`guerra-decisao.md` 1) e **crise 1,0** (o par pode subir na escada). Dois países com governo e economia opostos e líderes médios chegam
+à crise em ~20–25 anos. **A tensão de um par parado pode subir sozinha** (ex.: governo oposto +0,02 e líderes médios +0,0075, contra
+a queda −0,01 e o comércio −0,01 = **+0,0075 por ano**): a guerra fria esquenta devagar se nada a acalmar (exemplo 2 refeito).
+
+**Governos e economias opostos** (proposta; o pedido decide só "opostos se odeiam", não a lista; item 7 do 2º parecer):
+| Governo | É oposto de |
+|---|---|
+| Chefia | ninguém (pré-Estado) |
+| Monarquia | república |
+| República | monarquia, ditadura, militar, partido único, teocracia |
+| Ditadura, militar, partido único | república |
+| Teocracia | república; teocracia de **outra** religião |
+
+| Economia | É oposta de |
+|---|---|
+| Feudal | capitalista |
+| Mercantil | comunista |
+| Capitalista | comunista, feudal |
+| Comunista | capitalista, mercantil |
+| Mista | ninguém |
 
 ### 4.2 Regra dos 25% (decidido) e o que ela abre
 - Força ≥ 1,25 × a do outro: o forte **pode** fazer guerra aberta ou golpe limitado contra o fraco (o fraco não declara contra o forte,
-  salvo desespero ou honra).
-- Diferença < 25%: **guerra fria** — espionagem e ataques pequenos (decidido); corrida armamentista e apoio a rebeldes (proposta);
-  se a tensão passar de **1,4** por ataques repetidos, a guerra aberta pode estourar mesmo sem os 25% (proposta, decisão 6).
+  salvo quando é atacado ou em desespero). (A 2ª versão dizia "ou honra", sem regra: tirado, item 7 do 2º parecer.)
+- Diferença < 25%: **guerra fria** — espionagem e ataques pequenos (decidido), inclusive **bombardeio de um alvo só, que conta como
+  ataque pequeno** (decidido, responde a D1); corrida armamentista e apoio a rebeldes (proposta).
+- **A guerra fria pode estourar em guerra aberta, raramente, depois de muitos ataques** (decidido; responde a D2; antes era proposta).
+  Regra (números em proposta): cada par guarda um **contador de ataques pequenos** (dos dois lados) nos últimos **20 anos**. Só quando o
+  contador chega a **8** e a tensão está em **1,4** ou mais, cada ataque pequeno novo tem **5%** de chance de estourar a guerra aberta
+  (degrau 5 liberado para os dois; o 6 continua só em ameaça à existência). Com ~1 ataque a cada 1–2 anos, um par leva 10–15 anos de
+  troca até poder estourar, e a maioria das crises passa sem estourar: **rara**, como decidido. O teste de 1000 anos confere: proposta
+  de menos de 1 em 5 guerras frias virando guerra aberta.
 - O que entra na "força": Escolha G4. Se vale por par ou por bloco de aliados: G4. Na guerra civil: G20.
 - Os outros países **quase nunca entram** (decidido 7): proposta de 5% de chance por aliado formal da vítima, 1% para os demais.
 
@@ -115,8 +161,7 @@ Limiar de crise: **1,0**. Dois países com governo e economia opostos e líderes
 2. **Por deus — "provocar guerra"** (decidido: "toco numa nação e depois na outra"): **a guerra acontece**. Como ela convive com os
    25% e com a trégua: Escolha G5 (todas as opções dão guerra).
 3. **Alianças formais**: o aliado decide pelo tratado e pelo medo do troco (quase nunca entra, decidido 7).
-4. **Guerra civil** (4.13). Se a IA continua declarando sozinha além de deus: **ver P5** (decidido 4 já diz que, na Contemporânea, os
-   humanos bombardeiam por conta própria).
+4. **Guerra civil** (4.13). **A IA declara guerra sozinha** (decidido, responde à P5 na parte da guerra): o item 1 acima não depende de deus.
 
 ### 4.4 Objetivos
 Tomar região (recurso, fronteira, irredenta), derrubar governo, punir (golpe limitado), saquear (até a era Média), defender,
@@ -145,32 +190,130 @@ come plantações e caça da região (gente e bichos sofrem; liga com `caca.md`)
 depois perde 3% de força e moral por semana; doença e deserção sobem.
 
 ### 4.8 Batalha: cada golpe e cada tiro (decidido: a morte vem da arma; um acerto mata)
+
+#### 4.8.0 A escala de tempo da batalha (regra; pedida pelo usuário e pelo item 1, alta, do 2º parecer)
+
+**O problema.** A 2ª versão dava ataques "por minuto de jogo", mas o mundo anda em passos de 1 mês (`src/core/time.ts`) e, controlando
+um ser, a 1 dia por segundo. Uma batalha de minutos caberia inteira dentro de um passo, e de longe seriam centenas de milhões de sorteios
+por mês. Faltava dizer **quanto tempo a batalha dura no mundo, na tela e na conta**.
+
+**Três relógios, uma regra só** (os números são [proposta], a estrutura também; o usuário pode trocar):
+
+| Relógio | Passo | Quem anda nele |
+|---|---|---|
+| **Do mundo** | 1 mês (como hoje) | nível 1 das pessoas (come, envelhece, casa, morre: o protótipo das 200 mil roda 1/12 delas por passo), tensão e decisão dos países, marcha das unidades, suprimento, frente, cerco |
+| **De perto** | 1 dia por segundo de tela em 1× ([proposta] do usuário; 2 dias/s em 2×, [proposta] minha) | nível 2 (rotina de quem está na tela; o protótipo usa 10 passos por segundo), caça de bicho, animação |
+| **Da batalha** | **1 segundo de batalha** por passo de combate (como no protótipo, `src/sim/t200k/battle.ts` do branch `teste-200mil`) | só os soldados que estão **em batalha**: cada um escolhe alvo, anda, ataca, acerta ou erra, foge |
+
+1. **Quando começa uma batalha.** Duas unidades inimigas em contato (a frente, 4.6, põe as duas na mesma célula ou vizinhas) abrem uma
+   **batalha**: a lista dos soldados, as armas, o terreno, a doutrina, a moral e uma **semente própria** (semente do mundo + número da
+   batalha) ficam **guardados naquele instante**. Daí em diante a batalha só depende disso. Reforço entra só em **onda marcada**
+   (proposta: no passo de combate 300, 600…), nunca no meio de um passo.
+2. **Duração no mundo.** A batalha acontece **dentro do mês** em que começou. O resultado (mortos, quem ficou com o campo, quem fugiu
+   para onde) é aplicado no **passo de mês seguinte**, sempre o mesmo, de perto ou de longe. Batalha que passar de um dia de batalha
+   (86.400 passos; proposta de teto) vira **cerco ou frente parada** (4.6 e 4.9) e continua no passo do mundo.
+3. **De perto em 1×** (o jogador olhando a batalha): **1 passo de combate por segundo de tela**. Enquanto a batalha está na tela, **o
+   relógio do mundo inteiro anda no ritmo da batalha** (1 segundo de mundo por segundo de tela; a data praticamente para). Quando a batalha
+   acaba ou sai da tela, o mundo volta a 1 dia por segundo. [proposta] A meta de 2 a 5 minutos de tela é **de calibragem**: as chances de
+   acerto (4.8.1) são escolhidas para uma batalha típica da fatia durar de 120 a 300 passos de combate. O protótipo, com 500 contra 500 na
+   Idade Média, durou **161 passos** (2 min 41 s de tela em 1×) (`docs/testes/200mil-resultado.md`, 3.7). Em 2×, 2 passos por segundo.
+4. **De longe** (ou de perto em 5× ou mais): a mesma batalha roda **inteira no ajudante "vida e sociedade"**, em fatias de até 4 ms, sem
+   desenho. Medido na rodada oficial: 123 a 143 ms de ajudante no total para 1.000 soldados; pior fatia 5 ms (limite 8)
+   (`docs/testes/200mil-oficial/resumo.md`, 3.6). O passo de mês que recebe o resultado **espera** a batalha acabar (o relógio já tem esse
+   "pode andar?", `canStep`), como a recomposição das placas; em 1× longe um mês dura 83 ms de tela, então uma batalha grande pode segurar
+   a data por ~0,1 s. **Risco registrado** (travada da data, critério 3.3): o testador mede com várias batalhas ao mesmo tempo.
+5. **Em 5× ou mais** ([proposta] do usuário): vale a velocidade escolhida, também de perto. A batalha é calculada como de longe; na tela
+   aparecem os soldados marchando e, no passo em que o resultado chega, os corpos, o sangue e os restos (nada some sem deixar marca).
+6. **O resto do mundo enquanto se olha:** anda no mesmo relógio (regra 3). Um país do outro lado do globo não "corre na frente" enquanto
+   o jogador assiste: é um relógio só, o que mantém o determinismo (regra 4 do `CLAUDE.md`).
+7. **Chegar no meio.** Se a câmera chega a uma batalha que está sendo calculada de longe, a conta de longe para no passo em que está e
+   passa para a tela **no mesmo passo** (o protótipo já prova que a batalha inteira e em fatias dá igual). Em 1× longe a batalha quase
+   sempre já acabou quando o jogador chega: ele vê os corpos e os restos. ("Ver de novo", que repete a batalha pela semente guardada, é
+   ideia para depois: G21.)
+8. **O mesmo resultado perto e longe.** A batalha de perto, a de longe em 1× e a de longe no Máx deram **o mesmo vencedor e os mesmos
+   vivos** (`1:241:330:161`, 3 rodadas; `docs/testes/200mil-resultado.md`). Para isso continuar valendo: (a) a batalha só lê o que foi
+   guardado no passo 1; (b) **o desenho nunca usa o sorteio da simulação** — direção do corpo caído, mancha de sangue e quadro inicial da
+   animação saem de uma conta fixa sobre o número do soldado, não do gerador da batalha; (c) o resultado entra no mundo sempre no mesmo
+   passo de mês. **Exceção:** o soldado **controlado pelo jogador** age pelo toque; a batalha dele só existe de perto, e o resultado é o
+   que aconteceu.
+9. **Controlar ser** (decidido: 1 dia por segundo): dentro de um soldado, a batalha dele roda de perto em 1×, pela regra 3.
+
+**O que a regra troca:** o "1 mês por segundo" de perto do código (`MAQUETE_PACE`, opção 5 de 2026-11-09) — já substituído pela decisão
+do usuário; a G8 (passo da guerra fora da tela) e a G10 (como calcular cada soldado) ganham resposta proposta a partir da medição (seção 11).
+
+#### 4.8.1 Chance de acertar (proposta; amarrada ao tempo dos sprites)
 - **Cada soldado** escolhe alvo, se move, se cobre e ataca pela doutrina. **Cada ataque** tem uma chance de acertar; **acertou,
   matou** (decidido). Não há ferido por arma: todo acerto mata, de faca a bomba (fiel à decisão e simples). Quem viu fica com
   trauma (sentimento). Médicos (classe do item 8) cuidam de doença de campanha.
-- **Chance de acertar** (proposta, números iniciais por ataque):
+- **O ciclo de ataque não pode ser mais curto que a animação aprovada** (parado ~450 ms + golpe ~250 ms = **0,7 s**). Por isso o golpe
+  corpo a corpo agora é **frequente e com chance baixa** (a maior parte dos golpes pega no escudo, é aparada ou erra), e não "2 por minuto
+  com 25%" como na 2ª versão. A **letalidade por minuto** fica perto da do protótipo (~0,5 morte por minuto por soldado em contato), para
+  a batalha continuar durando o que o teste mediu. **Tem que ser medido de novo** (o protótipo usava os números da 2ª versão).
 
-| Arma (era) | Alcance | Chance base no alcance curto / longo | Ataques por minuto de jogo |
-|---|---|---|---|
-| Faca, clava, lança, espada (PH–Mo) | corpo a corpo | 25% | 2 |
-| Arco, funda (PH–Me) | médio | 12% / 4% | 4 |
-| Besta (Me) | médio | 18% / 6% | 1 |
-| Mosquete (Mo) | médio | 10% / 3% | 1 |
-| Fuzil (Co) | longo | 15% / 5% | 6 |
-| Metralhadora (Co) | longo | 8% por disparo, em rajada | 30 |
-| Explosão (granada, canhão, bomba, drone) | área | mata todos no raio central; 50% no anel de fora | — |
+| Arma (era) | Alcance | Ciclo de ataque (s de batalha) | Chance base por ataque, curto / longo | Mortes por minuto de um soldado (curto) |
+|---|---|---|---|---|
+| Lança (lanceiro; PH–Mo) | 2,5 m | 2 s (0,45 preparação + 0,25 golpe + 1,3 guarda) | 2% | 0,6 |
+| Espada, faca, clava (PH–Mo) | 1,5 m | 1,5 s | 1,3% | 0,5 |
+| Arco, funda (PH–Me) | médio (~120 m no protótipo) | 10 s | 10% / 3% | 0,6 |
+| Besta (Me) | médio (~90 m) | 20 s | 15% / 5% | 0,45 |
+| Mosquete (Mo) | médio | 20 s | 6% / 2% | 0,18 |
+| Fuzil (Co) | longo | 10 s | 0,5% / 0,15% | 0,03 |
+| Metralhadora (Co) | longo | rajada a cada 2 s | 1% por alvo na faixa da rajada | — |
+| Explosão (granada, canhão, bomba, drone) | área | — | mata todos no raio central; 50% no anel de fora | — |
 
-  **Multiplicadores:** cobertura (mata, muro, ruína) ×0,5; trincheira ×0,3 (CC usava ×2,2 na defesa: não aprovado); bunker ou túnel
-  ×0,1; alvo correndo ×0,7; atirador treinado ×1,5, recruta ×0,7; moral baixa do atirador ×0,6; noite ×0,5; neve/chuva ×0,8;
-  domínio do ar inimigo ×1,2 contra você.
-- **Por que assim:** sem a chance de errar, a batalha acabaria em segundos (proposta do orientador); com ela, um tiroteio de 100
-  contra 100 a fuzil dura minutos de jogo e mata uma fração, como deve.
-- **Fora da tela**, o mesmo cálculo roda sem desenho (decidido em 2026-11-03: cada soldado calculado). As **6 formas de otimizar**
-  estão na Escolha G10, **sem sugestão** até o programador medir (etapa E).
-- **Domínio do ar** (proposta, item 25 do crítico): na faixa da frente, compara-se a força aérea (aviões × era) dos dois lados; quem
+  **Multiplicadores:** escudo do alvo, de frente ×0,6 (lanceiro e espadachim têm escudo); alvo de lado ×1,5, de costas ×2; alvo fugindo
+  ×2; **primeiro golpe de uma carga ×3** (ofensiva de choque, 7.7); cobertura (mata, muro, ruína) ×0,5; trincheira ×0,3 (CC usava ×2,2
+  na defesa: não aprovado); bunker ou túnel ×0,1; alvo correndo ×0,7 (só contra arma de tiro); atirador treinado ×1,5, recruta ×0,7;
+  moral baixa do atirador ×0,6; noite ×0,5; neve/chuva ×0,8; domínio do ar inimigo ×1,2 contra você.
+- **Armas de fogo mais baixas** (item 2, média, do 2º parecer): com os números da 2ª versão, 100 contra 100 a fuzil morriam em 3–5 min. O
+  crítico lembra que, na história, o acerto por tiro em combate fica muito abaixo de 1%; **não tenho aqui fonte aberta com número**, então
+  não uso número histórico. Os valores acima são de jogo: a meta de calibragem (proposta) é **100 contra 100 a fuzil, no aberto, perder
+  de 20 a 40% em 10 minutos de batalha; em trincheira, horas**.
+  Conta: 100 atiradores × 0,03 morte por minuto × 10 min = ~30 mortos do outro lado (30%), no alcance curto e sem cobertura.
+- **Fora da tela**, o mesmo cálculo roda sem desenho (decidido em 2026-11-03: cada soldado calculado), pela regra 4.8.0.
+- **Domínio do ar** (proposta, item 25 do 1º parecer): na faixa da frente, compara-se a força aérea (aviões × era) dos dois lados; quem
   tem ≥ 1,5× tem "o céu": pode bombardear e reconhecer; o outro só voa com escolta. O **antiaéreo derruba avião** (decidido):
   proposta de 10% por avião por passada no alcance, 25% para o míssil antiaéreo do fim da Contemporânea.
 - **Terreno** pesa por doutrina (seção 7); rio, ponte e passo concentram a luta.
+
+#### 4.8.2 Na tela: o golpe, o acerto e a morte, com os sprites aprovados do lanceiro
+A simulação manda; a animação segue. Números de tempo são os [proposta] do usuário.
+
+1. **Andar:** passo A, parado, passo B, parado. [proposta] ~150 ms por quadro na marcha; o tempo do quadro **acompanha a velocidade**
+   (na carga, mais curto; proposta de 90 a 200 ms, para o pé não escorregar no chão). No quadro parado o corpo sobe 1 px no desenho.
+2. **Atacar:** a simulação **marca** o ataque num passo de combate e o **resolve** no passo seguinte. A tela começa a animação 0,45 s
+   antes do passo de resolução (quadro parado de preparação, ~450 ms) e mostra o **golpe** (~250 ms) **no instante do sorteio**: o dano
+   sai no quadro do golpe, como decidido. Com passo de 1 s, a animação de 0,7 s sempre cabe. De longe, nada muda na conta: só não há desenho.
+3. **Errou:** o golpe termina e o soldado volta ao parado (a guarda). Sem quadro novo; o alvo não reage (escudo, aparar e erro são a
+   mesma coisa na tela, proposta).
+4. **Acertou = morreu:** no mesmo instante do golpe, o alvo passa para **golpeado** ([proposta] ~220 ms) e depois para **morto**. Não há
+   "ferido": o golpeado é só a queda. As **partes soltas** do morto (capacete, escudo, lança quebrada) são de propósito: a regra do corpo
+   numa peça só vale para o corpo, não para elas (decidido).
+5. **Direção do corpo caído:** [proposta] sorteada — por conta fixa sobre o número do soldado, **não** pelo gerador da batalha (4.8.0,
+   regra 8). Proposta: entre as 8 direções, com peso maior para "caiu para trás" (a direção oposta ao golpe); o usuário pode preferir
+   sorteio puro.
+6. **Quanto tempo o corpo fica:** [proposta] o corpo fica enquanto a batalha durar e mais **30 dias de mundo** (30 s de tela em 1× de
+   perto); depois desbota em 2 s e dá lugar aos restos (seção 8: cemitério, cova; G16). Em 5× ou mais, o tempo é de tela (30 s), só
+   visual. Todos os corpos na tela aparecem (regra 16: não esconder; desenhar 1.000 custou 0,07 ms, critério 3.5).
+7. **Sangue:** [proposta] mancha pequena e escura no chão, **feita pelo jogo** (nunca dentro do sprite), no instante do golpe que mata;
+   some com o tempo (proposta: junto com o corpo) e **pode ser desligada** nas configurações. É só desenho: não entra na simulação e
+   também não usa o sorteio da batalha.
+8. **O que ainda falta de sprite para a batalha da fatia** (seção 12): andar, ataque, golpeado e morto do **espadachim**, do **arqueiro**
+   e do **comandante** (hoje só parados aprovados); a **flecha** (projétil; D6 diz se é sprite ou ponto do jogo).
+
+#### 4.8.3 Que arma mata o quê (item 5, média, do 2º parecer; proposta)
+"Mata" = um acerto mata (pessoa) ou destrói (veículo; a tripulação morre junto, proposta para ficar simples). "—" = não faz efeito.
+
+| Arma | Pessoa a pé | Cavaleiro (e cavalo, G17) | Veículo leve | Tanque | Avião | Helicóptero | Navio | Prédio, muralha |
+|---|---|---|---|---|---|---|---|---|
+| Lança, espada, faca, clava | mata | mata | — | — | — | — | — | — |
+| Arco, funda, besta | mata | mata | — | — | — | — | — | — |
+| Mosquete, fuzil, metralhadora | mata | mata | chance ×0,3 | — | — | chance ×0,1, voo baixo | — | — |
+| Canhão, artilharia, bomba | área | área | área | só no raio central | — | — | acerto direto | danifica (cerco, ruína) |
+| Lança-rojão, míssil anticarro | mata (área pequena) | mata | mata | mata | — | chance ×0,3 | — | danifica |
+| Antiaéreo (canhão, míssil) | mata | mata | mata | — | 10% / 25% por passada | 10% / 25% | — | — |
+| Drone (bolinha preta) | área pequena | área pequena | mata | mata (AT em diante) | — | — | — | — |
+| Bomba nuclear | tudo no raio (4.12) | | | | | | | |
 
 ### 4.9 Cerco
 - **Pré-moderno:** muralha e paliçada. Fome (anos), assalto (cada golpe na lógica de 4.8, com o defensor coberto ×0,3), máquinas
@@ -187,9 +330,14 @@ de 25% (CC, não aprovado; G19) aceita paz ou o governo cai (golpe/revolução).
 - **Rendição** de unidade (cercada + sem suprimento + moral baixa), de cidade (cerco esgotado), de país (capital + moral). Onde o
   governo tem **regra de não-rendição** (7.7), a unidade não se rende. Prisioneiros: G12.
 - **Ocupação:** a cidade mantém o povo, a língua e a fé. Guarnição proposta: 1 soldado para 30 habitantes (1:20–1:50).
-  **Resistência** (proposta): `r = 0,3 × coesão nacional de origem + 0,2 (religião diferente) + 0,2 (língua diferente) + 0,2
-  (doutrina de guerrilha no povo) + 0,1 × violência do ocupante − 0,02 × anos de ocupação`. Revolta quando
-  `r × população ÷ guarnição > 30`. Assimila quando r < 0. Destino da terra: G13.
+  **Resistência** (proposta; **refeita**, porque a da 2ª versão não fechava: com coesão de 0 a 1 nunca havia revolta e com 0 a 100
+  sempre havia — 2º parecer, exemplo 1). Tudo de 0 a 1:
+  `r = 0,3 × coesão nacional de origem + 0,2 (religião diferente) + 0,2 (língua diferente) + 0,1 (governo oposto, tabela de 4.1)
+  + 0,2 (doutrina de guerrilha no povo) + 0,1 × violência do ocupante + 0,1 (recebe armas de rivais do ocupante) − 0,02 × anos de ocupação`.
+  **Chance de revolta por ano** = `20% × máx(0; r − 0,4 × g ÷ g*)`, onde g = soldados da guarnição ÷ habitantes e g* = 1/30 (a guarnição
+  proposta). Com a guarnição de 1:30, só há revolta com r > 0,4; com o dobro de soldados (1:15), só com r > 0,8; sem guarnição, com qualquer
+  r > 0. **Assimila** (a região passa a contar como do ocupante na coesão) quando r < 0. Conta do exemplo 1 em `guerra-decisao.md` 11.
+  Destino da terra: G13.
 - **Paz:** sozinha (os dois avaliam todo ano; teto de cansaço 25 anos: CC, não aprovado, G19) ou **oferecida por deus** (decidido: eles
   decidem; proposta: a oferta conta como se a guerra fosse 5 anos mais longa). Tratado: fronteira, reparação, desarmamento,
   prisioneiros, independência de região; trégua (40 anos: CC, não aprovado; se bloqueia o toque de deus: G5).
@@ -198,8 +346,11 @@ de 25% (CC, não aprovado; G19) aceita paz ou o governo cai (golpe/revolução).
 ### 4.12 Bomba atômica (decidido: rara, desespero, inverno nuclear; usada pelos humanos sem deus)
 - **Ter:** era Contemporânea (fase atômica) + urânio + pesquisa.
 - **Usar:** só em desespero (guerra que ameaça acabar com o país: capital cercada ou perdida, moral nacional < 10%) e líder que
-  permite; proposta de 3% de chance por ano nessa situação (1–5%). O outro lado, se tem a bomba, pode responder (escalada). Dois
-  atômicos e dissuasão: **ver P10**.
+  permite. **Um mecanismo só** (item 3 do 2º parecer: "3% por ano" e "degrau de maior valor" eram dois): em desespero, a cada ano há
+  **3% de chance** (1–5%, proposta) de o degrau 7 **entrar na lista** do país naquele ano; entrando, ele ainda precisa ter o **maior valor**
+  na conta da escada (`guerra-decisao.md` 5), onde a aversão à destruição e o medo do troco pesam muito. O outro lado, se tem a bomba,
+  pode responder pela mesma regra (escalada). A dissuasão como regra ("dois atômicos não guerreiam") foi **derrubada** pela decisão de
+  2026-12-31; a bomba do outro só entra no medo do troco (×5). Isso responde à P10 de `contradicoes.md` na parte da guerra.
 - **Efeito local:** cidade destruída, cratera grande, fogo, **zona contaminada** que ninguém ocupa por décadas, doença por anos.
 - **Inverno nuclear em degraus, pelas fontes** (item 1 do crítico):
 
@@ -311,7 +462,7 @@ de montanha, razia) cortam essa vantagem pela metade.
 |---|---|---|
 | Subterrânea | **cavar** | em paz, o povo cava uma rede (+1 boca por ano por aldeia); na guerra, a unidade entra numa boca e sai em qualquer outra da rede; dentro do túnel, explosão de fora acerta ×0,1 |
 | Selva | **infiltrar** | anda na mata e no rio sem perder marcha; a unidade inimiga na mata só a vê a 1 célula; ataca suprimento e retaguarda |
-| Fogo combinado | **chamar fogo** | antes de cada assalto, bombardeio de preparação (artilharia e ar) que mata pela regra de explosão; **não ataca sem o céu** (4.8) |
+| Fogo combinado | **chamar fogo** | antes de cada assalto, bombardeio de preparação que mata pela regra de explosão: na Moderna só artilharia; na Contemporânea, artilharia e ar, e não ataca se o inimigo tem o céu (4.8.1) |
 | Batalha profunda | **escalonar** | ataca em duas ondas; quando a 1ª abre brecha (4.6), a 2ª passa sem parar e vai até 3× a marcha atrás da frente |
 | Movimento e cerco | **cercar** | duas colunas rápidas fecham um bolsão em até 2 passos; contra unidade sem suprimento, chance de acerto ×1,3; **cansa**: −2% de força por mês de guerra depois de 12 meses |
 | Terra arrasada | **queimar** | ao recuar, a célula deixada fica sem comida e abrigo por 1 ano; o inimigo ali não forrageia |
@@ -345,6 +496,36 @@ de montanha, razia) cortam essa vantagem pela metade.
 | Razia | fortaleza de montanha (contorna), terra arrasada | estepe, chifres |
 | Guerra popular | ocupante de qualquer doutrina | movimento (na fase 3), fogo combinado (na fase 1–2 no aberto) |
 | Fortaleza de terra | batalha profunda, artilharia | cerco longo, contorno |
+
+### 7.0.6 As 7 primeiras, e como as eras antigas lutam com elas (decidido: 16 ficam, 7 funcionando primeiro)
+**Decidido:** as 16 doutrinas ficam no projeto; 7 funcionam de verdade primeiro, as outras 9 depois. **[proposta] As 7 do núcleo:**
+subterrânea, selva, fogo combinado, batalha profunda, movimento e cerco, terra arrasada, ofensiva de choque. As outras 9 (estepe,
+esqui, fortaleza de montanha, guerrilha de montanha, domínio do mar, chifres do búfalo, razia, guerra popular, pā) ficam escritas e
+com fonte, **sem regra ligada**: um povo cujos pontos (7.0) dariam uma delas usa a **mais parecida do núcleo** até ela entrar
+(proposta: estepe → movimento e cerco da Moderna em diante, ofensiva de choque antes; esqui → selva; fortaleza e guerrilha de montanha →
+subterrânea; razia → ofensiva de choque; guerra popular → subterrânea; chifres → movimento e cerco; pā → subterrânea; mar → nenhuma).
+
+**Aviso pedido pelo usuário: com só essas 7, antes da pólvora fica quase igual.** Pela tabela 7.0.1, antes da Moderna existem só **4 das
+7**: subterrânea, selva, terra arrasada (An em diante) e ofensiva de choque. Fogo combinado, movimento e cerco (Mo) e batalha profunda
+(Co) não existem. E as 4 que sobram dependem de terreno raro: a subterrânea pede solo que se cava, a selva pede mata tropical com rio, a
+terra arrasada pede território enorme. Num mundo comum, **a maioria dos povos da Pré-História à Idade Média cairia na ofensiva de choque**,
+e as batalhas pareceriam iguais. Como cada uma se vê antes da pólvora:
+
+| Doutrina | Pré-História | Antiga | Média |
+|---|---|---|---|
+| Subterrânea (**cavar**) | fosso com estacas na trilha; emboscada e fuga para o buraco | idem, com lança e funda | galeria sob a muralha no cerco; besta |
+| Selva (**infiltrar**) | bando em fila na mata, canoa; arco e zarabatana | idem, com facão | idem, com besta |
+| Terra arrasada (**queimar**) | — | aldeias e campos queimados atrás de quem recua | idem, com cavalaria leve que persegue |
+| Ofensiva de choque (**carregar**) | carga em massa gritando | carga em formação fechada com escudo | carga de lanceiros e espadachins com bandeira (a da fatia, 7.7) |
+
+**Troca proposta** (o usuário escolhe; pergunta G3b, seção 11): (a) manter o núcleo como está, aceitando que antes da pólvora quase todos
+carregam · (b) **trocar a batalha profunda pela estepe** (**girar**, existe desde a Antiga): a Idade Média ganha a cavalaria que atira e
+gira, e a batalha profunda entra depois, com as outras 9 **(sugestão)** · (c) trocar a batalha profunda pela estepe e o movimento e cerco
+pela fortaleza de montanha (An): 6 de 7 antes da pólvora, mas a Contemporânea fica só com o fogo combinado · (d) manter o núcleo e dar às
+3 que faltam uma "forma antiga" de jogo (ex.: fogo combinado = chuva de flechas antes do choque) — **regra inventada, sem base real
+citada aqui**; o crítico teria de aprovar · (e) trocar a batalha profunda pela razia (PH em diante; **levar**): barata e bem diferente,
+mas só no deserto. Custo: (b) pede a base do **cavalo** (já na lista P1) e o cavaleiro arqueiro; (c) pede também fortes e pedras roladas;
+(d) não pede sprite novo, mas mistura regra sem fonte; (e) pede **camelo**.
 
 ### 7.0.5 Ficha de cada doutrina
 **Base real** (fonte) · **terreno** · **na tela** · **formação e soldado** · **armas por era** (PH, An, Me, Mo, Co, AT, CS; "—" = a doutrina não
@@ -391,7 +572,9 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
   preferiram a estratégia de **aniquilação**, com massa, concentração e poder de fogo; a tese é discutida [F8, só trecho de busca].
 - **Terreno:** qualquer, prefere o aberto; precisa de economia rica, indústria e logística; expedicionária.
 - **Na tela:** poucos soldados, muitos veículos; clarões de artilharia **antes** do avanço; aviões e helicópteros; bases com pista.
-- **Formação e soldado:** equipe de fogo com veículo; chama fogo; **não ataca sem o céu** (4.8); golpeia retaguarda.
+- **Formação e soldado:** equipe de fogo com veículo; chama fogo; golpeia retaguarda. **Não ataca sem preparação de fogo** (corrigido, item 6
+  do 2º parecer: na Moderna não há aviões, e a regra antiga "não ataca sem o céu" travava a doutrina): na **Moderna**, a preparação é só de
+  artilharia; da **Contemporânea** em diante, com aviões no mundo, também precisa que o **inimigo não tenha o céu** (4.8.1).
 - **Armas:** PH/An/Me — · Mo artilharia de campo, ferrovia, navio a vapor · Co tanque, artilharia, avião, helicóptero, antiaéreo,
   míssil guiado · AT drones (bolinhas pretas) em enxame, armas guiadas baratas · CS satélites e exércitos privados (as armas do
   painel continuam de deus).
@@ -434,7 +617,7 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
   distância, pela fome e pela doença (tifo), e o clima completou [F12d, só trecho de busca].
 - **Terreno:** território enorme, inverno duro, estradas ruins. **Na tela:** aldeias e campos queimando atrás de quem recua; filas de
   refugiados; o inimigo avançando por terra vazia.
-- **Armas:** é estratégia, com as armas comuns da era: PH/An fogo, lança, arco · Me cavalaria leve que persegue, besta · Mo mosquete,
+- **Armas:** é estratégia, com as armas comuns da era: PH — (a doutrina começa na An, tabela 7.0.1; corrigido, item 7 do 2º parecer) · An fogo, lança, arco · Me cavalaria leve que persegue, besta · Mo mosquete,
   cossaco-tipo cavalaria leve (nome nosso), canhão · Co fuzil, demolição de ponte e ferrovia, artilharia · AT drones que caçam
   colunas de suprimento · CS sabotagem da rede elétrica.
 - **Custo próprio:** o próprio povo passa fome; coesão e economia caem. **Fraca:** inimigo que acaba antes do inverno, país pequeno.
@@ -457,6 +640,19 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
   leve, morteiro leve · AT drones de ataque · CS combatentes com implantes.
 - **Fraca:** poder de fogo concentrado, trincheira com metralhadora, guerra longa (perde gente demais).
 - **Sprites:** variação: soldado por era (7), porta-bandeira, oficial com espada.
+- **Na fatia** ([proposta] do orientador: uma doutrina só, a ofensiva de choque, para os dois povos; números em proposta):
+  1. **Formação:** lanceiros na frente, em linha de 2 a 3 fileiras; espadachins nas pontas; arqueiros atrás; o comandante atrás do meio
+     (o porta-bandeira da lista de sprites fica para depois; na fatia a bandeira é do comandante, se o usuário quiser).
+  2. **Aproximação:** marcha a passo (andar a ~150 ms por quadro); os arqueiros param a ~100 m e atiram (ciclo de 10 s) até as linhas se
+     encontrarem.
+  3. **Carga (o verbo):** a ~30 m do inimigo, a linha corre; o **primeiro golpe de cada soldado na carga tem chance ×3** (4.8.1). **Uma
+     carga por batalha ignora a moral baixa.** Sem proibição de render-se (Idade Média, 7.7).
+  4. **Corpo a corpo:** a lança golpeia a cada 2 s, a espada a cada 1,5 s, com as chances de 4.8.1; quem está de lado ou de costas leva ×1,5 e ×2.
+  5. **Fim:** lado que perdeu 40% recua (moral, 4.10; o protótipo usa 40% e 5% por passo de começar a fugir); quem foge leva ×2; a batalha
+     acaba quando um lado tem menos de 10% lutando (como no protótipo).
+  6. **Por que diverte:** o jogador vê as linhas se aproximando, a carga e o choque, e o lado que quebra e corre. Com os dois povos na mesma
+     doutrina, o que decide é quantos, o treino, o comandante, o terreno e a moral — o que o jogador pode mexer (dom de comandante, semear ódio).
+  7. **Sprites:** lanceiro completo (aprovado); espadachim, arqueiro e comandante precisam de andar, ataque, golpeado e morto; flecha.
 
 ### 7.8 Estepe — verbo **girar** · inspiração mongol · extra
 - **Base real:** unidades decimais de 10, 100 e 1.000 (arban, jagun, minghan) e movimento muito rápido [F14, só trecho de busca];
@@ -475,7 +671,8 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
   cortavam em pedaços as colunas soviéticas presas às estradas — a tática "motti", nome de uma medida de lenha cortada; a Finlândia
   cedeu grandes territórios mas manteve a independência [F16, página aberta]. A batalha de **Suomussalmi** (30/11/1939–8/1/1940)
   foi vitória finlandesa contra forças maiores; entre 4 e 8 de janeiro, a 44ª divisão soviética foi dividida em grupos isolados e
-  destruída [F16b, só trecho de busca]. Que o motti não estava no treino de antes da guerra (Trotter, [F17]): não confirmado.
+  destruída [F16b, **página aberta** em 2026-12-31: a página dá 30 de novembro de 1939 a 8 de janeiro de 1940 na ficha e no 1º parágrafo;
+  o 2º parecer sugeria 7/12/1939 como início, sem fonte citada — mantida a data da fonte, a conferir pelo crítico]. Que o motti não estava no treino de antes da guerra (Trotter, [F17]): não confirmado.
 - **Terreno:** taiga com neve, lagos, poucas estradas. **Na tela:** esquiadores brancos; coluna inimiga parada, cortada em blocos.
 - **Armas:** PH lança, arco, esqui de madeira · An arco, machado, esqui · Me arco, besta, esqui · Mo mosquete, esqui · Co fuzil,
   submetralhadora, esqui, coquetel incendiário · AT moto de neve, drone térmico · CS trajes térmicos.
@@ -512,7 +709,7 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
   depois bloquear a costa ou destruir o comércio [F22b, só trecho de busca]; qualquer exército cederia a um bloqueio naval forte
   [F22c, página aberta]. Rodger (2004) liga o domínio do mar a mudanças em terra e ao trabalho de muitos civis [F23, livro e resenha].
 - **Na tela:** navios em linha; navios parados em fila diante do porto (bloqueio); barcos de desembarque.
-- **Armas:** PH canoa de guerra · An galé com aríete · Me navio a vela com arqueiros · Mo navio de linha com canhões · Co encouraçado,
+- **Armas:** PH — (a doutrina começa na An, tabela 7.0.1; a canoa de guerra da PH fica com a selva; corrigido, item 7 do 2º parecer) · An galé com aríete · Me navio a vela com arqueiros · Mo navio de linha com canhões · Co encouraçado,
   porta-aviões, submarino · AT drones navais · CS frotas corporativas.
 - **Precisa de guerra naval**, que não existe: G18. **Sprites:** variação: marinheiro, fuzileiro. Base nova: navio por era (7),
   barco de desembarque, submarino.
@@ -589,7 +786,12 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
 | O quê | Valor | Faixa |
 |---|---|---|
 | Diferença para guerra direta | 25% (decidido) | — |
-| Tensão: limiar de crise / guerra fria que estoura | 1,0 / 1,4 | — |
+| Tensão: atenção / crise / guerra fria que pode estourar | 0,8 / 1,0 / 1,4 | — |
+| Guerra fria: ataques em 20 anos para poder estourar / chance por ataque novo | 8 / 5% | 5–12 / 2–10% |
+| Passo de combate / passos por segundo de tela (1×, 2×) | 1 s de batalha / 1, 2 | — |
+| Duração-alvo de uma batalha da fatia na tela | 2 a 5 min (120–300 passos) | calibrar |
+| Corpo no chão depois da batalha | 30 dias de mundo (30 s em 1× de perto) | 10–90 |
+| Resistência: revolta | 20% × (r − 0,4 × g/g*) por ano | — |
 | Chance de um terceiro entrar a favor da vítima | 5% (aliado formal), 1% (outros) | decidido "quase nunca" |
 | Exército em paz / em guerra / desespero | 2% / 10% / 20% | 1–3 / 5–15 / ≤ 20% |
 | Tamanho da célula (se o planeta tiver o tamanho da Terra e ~393 mil células, contagem do crítico) | ~36 km | a refazer com a Terra real |
@@ -597,7 +799,7 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
 | Raio do campo de controle | 3 células (+1 cavalo/motor) | 2–5 |
 | Faixa recalculada da frente | 6 células | 4–10 |
 | Ruptura | pressão ≥ 2× por um passo | 1,5–3× |
-| Chance de acerto por arma | tabela 4.8 | calibrar até um tiroteio de 100×100 a fuzil durar minutos |
+| Chance de acerto por arma | tabela 4.8.1 | calibrar: ~0,5 morte/min por soldado em contato na Idade Média; 100×100 a fuzil perde 20–40% em 10 min |
 | Força por era à frente | ×2 | ×1,5–×3 |
 | Bônus da doutrina em casa / fora | ×1,5 / ×0,8 (+0,02/ano lutando lá) | — |
 | Presa e caçador | ×1,25 | 1,1–1,5 |
@@ -610,7 +812,7 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
 | Moral nacional para paz | 25% (CC, não aprovado) | 15–35% |
 | Teto de cansaço / trégua | 25 / 40 anos (CC, não aprovados) | 15–40 / 20–60 |
 | Guarnição | 1:30 | 1:20–1:50 |
-| Bomba em desespero | 3%/ano | 1–5% |
+| Bomba em desespero | 3%/ano de o degrau 7 entrar na lista | 1–5% |
 | Inverno nuclear | degraus da tabela 4.12 | — |
 | Comida de soldado | 1,5× a de um trabalhador | — |
 
@@ -627,7 +829,9 @@ Os números da decisão de atacar (ataque pequeno, golpe limitado, medo do troco
 | Extinção | forragem, terra arrasada, inverno | forragem com limite por região; teto do inverno (G14); teste de 1000 anos |
 | País sem trabalhador | mobilização alta | mobilização limitada pela comida |
 | Desempenho | 200 mil pessoas + cada tiro de cada soldado | campo só na faixa da frente; 6 formas de otimizar medidas (G10); todos na tela aparecem, com desenho em lote (regra 16) |
-| Coisa que some | longe ≠ perto | o mesmo cálculo por soldado nos dois (decidido 2026-11-03); o testador confere |
+| Coisa que some | longe ≠ perto | o mesmo cálculo por soldado nos dois (decidido 2026-11-03); o desenho nunca usa o sorteio da batalha; em 5× ou mais, a batalha deixa corpos e restos (4.8.0); o testador confere |
+| Data presa durante batalha | o passo de mês espera a batalha de longe (4.8.0, regra 4) | medir com várias batalhas juntas; se travar, a batalha começa a ser calculada já no passo em que as unidades se aproximam (antes do contato) |
+| Mundo "parado" enquanto se olha | de perto, o relógio do mundo anda no ritmo da batalha | é a regra proposta (4.8.0); se incomodar, G22 tem as outras formas |
 | Caricatura | doutrina ligada a povo real | doutrina nasce de terra, cultura e **regra de governo** (7.7); nome: ver P1; o crítico confere |
 
 ---
@@ -636,6 +840,15 @@ Os números da decisão de atacar (ataque pequeno, golpe limitado, medo do troco
 
 Cada uma com 4 a 6 opções e custo. **(sugestão)** marca a minha, sem decidir; onde a escolha depende de medir, não há sugestão.
 
+**Como usar esta lista (decisão do usuário: no máximo 5 perguntas por vez, só as que travam):** as que **travam a fatia** estão marcadas
+⛔ e vão ao usuário agora; as demais seguem com a sugestão **como provisória** até a camada delas, e o usuário pode trocar quando quiser.
+**Já respondidas pelo usuário** (ficam como registro): **D1** (a: bombardeio entre força parecida = ataque pequeno), **D2** (sim, rara,
+depois de muitos ataques: 4.2), **P5** na parte da guerra (a IA declara guerra sozinha), **P10** na parte da guerra (a dissuasão caiu em
+2026-12-31: dois atômicos podem guerrear; a bomba pesa só no medo do troco), **G3** em parte (16 ficam, 7 primeiro; qual 7: G3b).
+**Perguntas que a 2ª versão fazia e esvaziavam decisões do usuário (2º parecer) foram refeitas:** G5(c) dava "sem guerra" contra
+"provocar guerra dá guerra" → trocada; G6(a) tirava a aversão à destruição (decidida) e G6(e) tirava todo freio → refeitas; P10(b)
+("dois atômicos não guerreiam") contrariava a queda da dissuasão → retirada.
+
 **G1. Aprova o sistema?** (a) sim · (b) sim, com as mudanças que você disser · (c) aprova a base (seções 4–6) e refaz as doutrinas ·
 (d) aprova as doutrinas e refaz a base · (e) não.
 
@@ -643,27 +856,36 @@ Cada uma com 4 a 6 opções e custo. **(sugestão)** marca a minha, sem decidir;
 (b) humanos fazem androides de guerra no Cyberpunk, como as outras armas · (c) humanos fazem, mas só a megacorporação · (d) os androides
 de deus podem ser recrutados pelos humanos · (e) decidir quando a mecânica dos androides for escrita **(sugestão)**.
 
-**G3. Quantas doutrinas na primeira versão.** (a) 7 do núcleo — menos sprites · (b) 11: núcleo + estepe, esqui, guerrilha de montanha,
-mar **(sugestão)** · (c) 16 · (d) núcleo agora, o resto depois · (e) você escolhe uma a uma. **Nome no jogo: ver P1.**
+**G3. Quantas doutrinas na primeira versão — RESPONDIDA** (usuário, 2026-12-31): as 16 ficam; **7 funcionando primeiro**, 9 depois. A
+sugestão antiga (11) sai. [proposta] na fatia, só a ofensiva de choque. **Nome no jogo: ver P1.**
+
+**G3b. Quais 7** (o núcleo [proposta] deixa só 4 antes da pólvora: 7.0.6). (a) o núcleo como está · (b) estepe no lugar da batalha
+profunda **(sugestão)** · (c) b + fortaleza de montanha no lugar do movimento e cerco · (d) núcleo com "forma antiga" inventada para as 3
+que faltam (sem base real) · (e) razia no lugar da batalha profunda. Custos em 7.0.6. Não trava a fatia (a fatia usa só a ofensiva de choque).
 
 **G4. O que entra na "força" dos 25%.** (a) soldados × era — simples · (b) soldados, era, moral e economia **(sugestão)** · (c) b +
 aliados formais (por bloco) · (d) b + erro do líder (guerra por erro de cálculo; mais caro) · (e) b + terreno de casa do defensor
 (fortaleza dissuade). Custo: (c) faz mais guerra fria; (d) dá mais guerra surpresa.
 
 **G5. "Provocar guerra" de deus (decidido: dá guerra).** Todas dão guerra: (a) guerra na hora, ignora os 25% e a trégua · (b) guerra
-na hora; fora dos 25%, o lado forçado luta com moral −30% **(sugestão)** · (c) guerra na hora, mas a trégua do tratado vale contra
-deus (o botão avisa e não funciona durante a trégua) · (d) guerra na hora, e o lado fraco pode pedir paz já no 1º ano · (e) deus
-escolhe também o tamanho: ataque pequeno, golpe limitado ou guerra aberta.
+na hora; fora dos 25%, o lado forçado luta com moral −30% **(sugestão)** · (c) guerra na hora; se houver trégua, quem a rompe perde
+legitimidade (−10) e comércio com terceiros como no degrau 5 (a 2ª versão dizia "a trégua vale contra deus", o que dava **sem guerra**:
+trocada, 2º parecer) · (d) guerra na hora, e o lado fraco pode pedir paz já no 1º ano · (e) deus escolhe também o tamanho: ataque
+pequeno, golpe limitado ou guerra aberta.
 
-**G6. Freio contra o forte que come todos** (decidido: os outros quase nunca entram). (a) só custo indireto: comércio e aliados
-perdidos, rivais armam a vítima **(sugestão)** · (b) a + custo de ocupação e coesão (império de muitas culturas racha) · (c) b + teto
-duro de tamanho (CC fazia 20 aldeias: não aprovado) · (d) b + medo do troco nuclear · (e) nenhum (o jogador é o freio).
+**G6. Freio contra o forte que come todos** (decidido: os outros quase nunca entram; decidido: quanto maior, mais evita a destruição
+grotesca). **Em todas fica a aversão à destruição**, que é decisão do usuário (refeita: a 2ª versão tinha "só custo indireto", que a
+tirava, e "nenhum freio", que quebrava a decisão). (a) aversão + custo indireto (comércio e aliados perdidos, rivais armam a vítima) ·
+(b) a + medo do troco **(sugestão; é a conta de `guerra-decisao.md` 5)** · (c) b + custo de ocupação e coesão (império de muitas culturas
+racha) · (d) c + teto duro de tamanho (CC fazia 20 aldeias: não aprovado) · (e) c + medo do troco nuclear pesando mais (×10 em vez de ×5).
 
 **G7. Doutrina como poder de deus** (o que é "doutrina" no menu: ver P1b). (a) muda na hora · (b) muda numa geração **(sugestão)** ·
 (c) na hora, mal treinados no começo (−30% por 5 anos) · (d) planta num notável, que tenta convencer · (e) muda e trava.
 
-**G8. Passo da guerra fora da tela.** (a) por ano (hoje) · (b) por estação · (c) por mês · (d) por semana · (e) por mês longe, por
-dia quando você olha ou controla. Depende da G10 medida: **sem sugestão**.
+**G8. Passo da guerra fora da tela.** (a) por ano (hoje) · (b) por estação · (c) **por mês** (marcha, frente, suprimento), com as batalhas
+em passos de 1 s de batalha no ajudante **(sugestão nova, a regra de 4.8.0)** · (d) por semana · (e) por mês longe, por dia quando você olha
+ou controla. A 2ª versão não tinha sugestão porque faltava medir; a rodada oficial das 200 mil mediu a batalha de 1.000 de longe (123–143 ms,
+pior fatia 5 ms) e o nível 1 mensal (13,7 ms por ano com 200 mil): por isso a sugestão. **Não medido:** várias batalhas ao mesmo tempo.
 
 **G9. As 7 eras e a pesquisa militar (6 épocas do código).** (a) 7 eras, com tanque, avião, antiaéreo e bomba como degraus da
 Contemporânea **(sugestão)** · (b) era e degrau militar separados · (c) só as 7 eras, tudo junto · (d) 7 eras com 2–3 degraus cada.
@@ -674,10 +896,13 @@ programador mede na etapa E — **sem sugestão até medir**):
 (a) todos os soldados, cada tiro, num passo grosso (mês), sem desenho · (b) cada soldado com estado próprio, mas os tiros sorteados
 por grupo de 10 que atira junto · (c) passo adaptativo: frente quieta = passo longo; contato = passo curto · (d) distância da frente:
 só quem está em contato atira; os outros só marcham e comem · (e) em lote, em listas de números, num ajudante paralelo (o jogo já usa
-ajudantes) · (f) combinação de c + d + e. Custo de cada um: medido na etapa E.
+ajudantes) · (f) combinação de c + d + e. **Medido no protótipo** (teste das 200 mil): (d)+(e) — cada soldado em batalha, cada ataque,
+passo de 1 s, em listas de números no ajudante — deu 0,58 ms por passo de perto e 123–143 ms de ajudante por batalha de 1.000 de longe,
+com o mesmo resultado perto e longe. **Sugestão agora: (f)**, que é o que foi medido mais o passo adaptativo (frente quieta no passo do
+mundo). (a), (b) e (c) sozinhos não foram medidos.
 
 **G11. O passo das unidades e os 3 níveis** (item 10 do crítico). (a) é parte do nível 1 (todos), que passa a ter um passo de guerra
-mensal só para quem está mobilizado **(sugestão)** · (b) vira um 4º nível, "unidades" · (c) é parte do nível 2: soldados fora da tela
+mensal só para quem está mobilizado; a batalha é um "evento" com relógio próprio, não um nível (4.8.0) **(sugestão)** · (b) vira um 4º nível, "unidades" · (c) é parte do nível 2: soldados fora da tela
 viram "na tela" em lote · (d) soldados longe da tela só andam por ano (sem batalha fora da tela) — quebra a decisão de 2026-11-03 ·
 (e) os soldados são todos notáveis enquanto estão mobilizados.
 
@@ -709,22 +934,52 @@ um por um agora · (d) tirar o teto de cansaço · (e) tirar todos e começar do
 **G20. A regra dos 25% na guerra civil.** (a) não vale: guerra civil sempre pode estourar **(sugestão)** · (b) vale: lados parecidos
 ficam em impasse armado · (c) vale só para a primeira batalha · (d) não vale, mas a chance de partição sobe com lados parecidos.
 
+**G21. "Ver de novo" uma batalha** (repetir pela semente guardada; a conta já é determinística). (a) não existe · (b) a Crônica oferece
+"ver de novo" das batalhas grandes **(sugestão, para depois da fatia)** · (c) só para batalhas que o jogador perdeu de ver · (d) toda
+batalha guarda um filme curto (custo de memória) · (e) só para notáveis. Custo: (b) e (c) quase nada (semente + lista inicial); (d) caro.
+
+**G22. ⛔ O resto do mundo enquanto se olha uma batalha** (trava a fatia; 4.8.0). (a) o mundo inteiro anda no ritmo da batalha enquanto
+ela está na tela; a data quase para **(sugestão: um relógio só, mesmo resultado perto e longe)** · (b) o mundo continua a 1 dia/s e a
+batalha acontece "num instante" do mundo: a data anda, mas nada de fora entra nela até acabar · (c) o mundo pausa enquanto a batalha
+está na tela · (d) a batalha dura o que durar em 1 dia/s (uma batalha de 3 min de batalha passa em 0,002 s): perde o "longo e detalhado"
+decidido · (e) o jogador escolhe na hora, com um botão "acompanhar batalha". Custo: (a) simples, a data para por minutos; (b) mais código
+(duas datas), dá ao jogador a sensação de o mundo seguir, mas uma unidade de fora chegando não entra; (c) simples, mas o resto da tela
+(pessoas, bichos) congela; (d) nenhum, mas contraria a decisão; (e) (a) + botão.
+
+**G23. ⛔ Cadência do golpe** (trava a fatia; 4.8.1). (a) golpe frequente e chance baixa (lança a cada 2 s, 2%): sempre tem alguém
+golpeando na tela **(sugestão)** · (b) golpe raro e chance alta (2 por minuto, 25%, como a 2ª versão e o protótipo): cada soldado fica
+~30 s parado entre golpes · (c) meio-termo (a cada 5 s, ~5%) · (d) duelo: cada par encostado troca golpes até um cair, com duração sorteada
+de 10 a 30 s · (e) guarda: 3 golpes aparados quebram a guarda e o seguinte tem chance alta. Custo: o mesmo em desempenho (o protótipo já
+passa por todos os soldados em todo passo); muda o que se vê e o quanto a sorte pesa; (d) e (e) pedem estado a mais por soldado.
+
 **Já perguntadas em `contradicoes.md` (não repito):** P1 (nome das doutrinas), P1b (o que é "doutrina" no menu), P5 (a IA continua
-declarando guerra, golpe, revolução e paz sozinha?), P10 (dois atômicos podem guerrear?), P11 (conceder avanço), P15 (clima extremo
-social).
+declarando guerra, golpe, revolução e paz sozinha? — **respondida na parte da guerra: sim**; golpe, revolução e paz sozinhos seguem
+abertos), P10 (dois atômicos podem guerrear? — **respondida na parte da guerra pela queda da dissuasão**), P11 (conceder avanço), P15
+(clima extremo social).
 
 ---
 
 ## 12. Sprites que a guerra precisa (pela correção do item 7)
 
 Regras: um personagem por sprite; mesma vista, luz, paleta, proporção e pixel do **humano base aprovado**; as **bases** são geradas
-pelo usuário fora daqui (PixelLab, Gemini, GPT); nós só criamos **variações de base aprovada** (roupa, cor, arma, era) e limpezas
-pequenas, tudo com aprovação. Bases aprovadas hoje: **humano base (homem)** e **mulher base**, 32×32, 8 direções. **A escala de tudo
-depende do passo 7a** (o usuário escolhe o tamanho).
+pelo usuário fora daqui. **Método em vigor** (usuário, 2026-12-31, "Tropa medieval aprovada e método novo de sprites"; substitui o que a 2ª
+versão dizia): bases novas no **PixelLab**; variações (roupa, arma, era) e **poses** no **Gemini**, com a folha do sprite aprovado anexada;
+o **artista só limpa, pinta as cores dos povos e monta**; o **passo B** do andar sai por código a partir do A (receita aprovada; a
+ferramenta é boa no sul, norte e leste e avisa nas outras direções). Tamanho escolhido: **opção 7** (pixel fino para tudo o que fica em
+cima do chão). Tudo passa pelo usuário.
 
-**Conta:** cada sprite de ser ou veículo = **8 direções × quadros**. Proposta de quadros para soldado: parado 1, andar 2, atacar 1,
-cair 1 = 5 × 8 = **40 imagens**. Veículo: 8 direções × 2 quadros = 16. Terreno e construção: 1 direção (a P18 decide se outros seres
-têm 8).
+**Aprovados hoje para a guerra:** lanceiro medieval completo (parado, passo A, passo B, ataque, golpeado, morto; 36×36, 8 direções, em
+`assets/sprites/pessoas/lanceiro-medieval/`); espadachim, arqueiro e comandante medievais **só parados**. Conferência do corpo numa peça só
+feita neste documento (2026-12-31, vizinhança de 8, qualquer transparência acima de zero): todos os quadros do lanceiro passam, menos o
+**morto**, que tem 3 a 5 peças — as partes soltas de propósito (decidido).
+
+**Conta (refeita com o padrão aprovado do lanceiro):** soldado = **6 quadros por direção** (parado, passo A, passo B, ataque, golpeado,
+morto) × 8 direções = **48 imagens**, das quais o usuário gera 5 por direção (o passo B sai por código onde a ferramenta consegue).
+Veículo: 8 direções × 2 quadros = 16. Terreno e construção: as vistas que vierem (a casa veio com 8).
+
+**Para a fatia, faltam:** espadachim, arqueiro e comandante: passo A, ataque, golpeado e morto (3 × 4 folhas de 8 direções); passo B de
+cada um (código ou Gemini); as **trocas de mão** já encomendadas ao artista (4ª e 8ª direção etc.); as **cores dos dois povos**; a
+**flecha** (D6). Nada disso é pedido novo de design: é a lista do que o método aprovado ainda não entregou.
 
 ### 12.1 Variações do humano/mulher base aprovados (feitas por nós, aprovadas pelo usuário)
 - **P1:** soldado comum por era (7), em homem e mulher base se a lista de sprites (etapa D) pedir as duas; general por era (7);
@@ -748,7 +1003,7 @@ têm 8).
   se são sprites gerados pelo usuário ou efeitos de pontos simples desenhados pelo jogo é pergunta da lista de sprites (etapa D;
   `guerra-decisao.md`, D6).
 
-Contagem aproximada com 11 doutrinas: ~70 variações de pessoa (× 40 imagens) e ~55 bases novas (seres e veículos × 16; terreno × 1).
+Contagem aproximada com 11 doutrinas (conta da 2ª versão; com o núcleo de 7 fica menor): ~70 variações de pessoa (× 48 imagens) e ~55 bases novas (seres e veículos × 16; terreno × 1).
 
 ---
 
@@ -852,7 +1107,7 @@ conferidas em catálogo ou resenha.
 | F14c Carpini | **nova**, só trecho de busca | capítulo existe; texto da fuga fingida não visto |
 | F15 May | livro | — |
 | F16 War on the Rocks | página aberta | — |
-| F16b Suomussalmi | **nova**, só trecho de busca | datas, vitória, 44ª divisão |
+| F16b Suomussalmi | **página aberta** (2026-12-31) | 30/11/1939–8/1/1940 na ficha e no texto |
 | F17 Trotter | livro | frase sobre o treino não confirmada |
 | F18 HLS, F18b Wikipedia, F19 Arquivo Federal | página aberta | — |
 | F20 Jalali e Grau | só trecho de busca | — |
@@ -884,3 +1139,48 @@ F13, F13b, F13c, F14, F14c, F16b, F20, F22b, F23-resenha, F26, F30, F31, F32, F3
 livro); **4 só livro** (F15, F17, F21 e Kem em F9); o resto, **página aberta** (F1b, F3-resenha, F7, F9, F10, F12, F12b, F12c, F14b,
 F16, F18, F18b, F19, F22, F22c, F24, F25, F27, F28, F29, F33b, F34, F35, F36a, F36b, F36e, F37 = 27). **Não confirmado** no texto: fuga fingida
 mongol (a conferir em F15/F14c), Trotter sobre o treino, Citino sobre 1914–18, "a razia quase não mata".
+
+---
+
+## 16. 3ª versão: o que mudou e como o 2º parecer foi resolvido (2026-12-31)
+
+Nada foi apagado sem dizer: o que mudou está marcado no próprio texto ("corrigido", "refeita", "RESPONDIDA").
+
+### 16.1 Pendências do 2º parecer (`docs/resumo/parecer-critico-guerra-2.md`)
+| Item do parecer | Onde | Como foi resolvido |
+|---|---|---|
+| Ex. 1: aversão 20 impossível (teto 10) | `guerra-decisao.md` 11 | tabela refeita com as fórmulas da seção 5; teto da aversão de Huang = 10; maior valor de aversão na tabela = 4 |
+| Ex. 1: degrau 6 não é permitido a Huang contra o fraco | `guerra-decisao.md` 11 | linha do degrau 6 marcada "não permitido" (seção 4) |
+| Ex. 1: o ódio soma igual em todos os degraus | `guerra-decisao.md` 5 | ódio agora × peso do degrau (cresce com o degrau); muda a escolha com líder belicoso |
+| Ex. 1: medo do troco acima do teto | `guerra-decisao.md` 5 e 11 | fórmula com teto explícito (0 a 7 × 5 com bomba); valores do exemplo recalculados |
+| Ex. 1: "revide no mesmo degrau" era 3 contra 4 | `guerra-decisao.md` 11 | chamado de "revide menor (degrau 3)" |
+| Ex. 1: a resistência na ocupação não fecha | 4.11 e `guerra-decisao.md` 11 | fórmula nova de 0 a 1, chance de revolta por ano pela guarnição; conta feita no exemplo (~22% de revolta em 11 anos; assimila em ~31) |
+| Ex. 2: a tensão sobe sozinha, contra "cai 0,01/ano" | 4.1 e `guerra-decisao.md` 11 | conta mostrada (+0,0075/ano); termo novo "esfriar depois de ataque" (−0,02/ano) explica a crise que passa |
+| Erro 1 (alta): escala de tempo da batalha | **4.8.0** (nova) | regra de três relógios; duração no mundo; 1×, 2×, 5×+; resto do mundo; mesmo resultado perto/longe, com o teste das 200 mil |
+| Erro 2: 100×100 a fuzil em 3–5 min; acerto histórico < 1% | 4.8.1 | fuzil 0,5% / 0,15%; meta de calibragem 20–40% em 10 min; sem número histórico por falta de fonte aberta |
+| Erro 3: bomba com dois mecanismos | 4.12 e `guerra-decisao.md` 5 | um só: 3%/ano de o degrau 7 entrar na lista; a escada decide |
+| Erro 4: limiar 1,0 × 0,8 | 4.1 e `guerra-decisao.md` 1 e 10 | dois limiares com nome: atenção 0,8, crise 1,0 |
+| Erro 5: tabela arma × alvo | **4.8.3** (nova) | tabela feita |
+| Erro 6: fogo combinado na Moderna nunca atacava | 7.0.3 e 7.3 | "não ataca sem preparação de fogo": artilharia na Moderna; céu só da Contemporânea |
+| Erro 7: governos opostos | 4.1 | tabela de governos e economias opostos (proposta) |
+| Erro 7: "honra" sem regra | 4.2 | tirada |
+| Erro 7: eras mínimas contraditórias | 7.6 e 7.12 | terra arrasada e domínio do mar começam na Antiga (como a tabela 7.0.1) |
+| Erro 7: Suomussalmi | 7.9 e seção 15 | página aberta: a fonte dá **30/11/1939**–8/1/1940; mantida a data da fonte (o parecer sugeria 7/12, sem fonte citada) |
+| Erro 7: degraus 2 e 3 se sobrepõem | `guerra-decisao.md` 3 | 2 = sem arma nem explosão; 3 = armado ou com explosão |
+| G5(c) esvaziava "provocar guerra dá guerra" | 11 | trocada por uma opção que dá guerra com custo |
+| G6(a) e (e) tiravam a aversão (decidida) e todo freio | 11 | todas as opções mantêm a aversão; (e) "nenhum" saiu |
+| P10(b) e dissuasão | 3, 4.12, 11 | dissuasão derrubada pela decisão de 2026-12-31; P10 respondida na parte da guerra |
+| D1 | 4.2; `guerra-decisao.md` 4 e 14 | respondida pelo usuário: ataque pequeno |
+| D2 (custo do "nunca estoura") | 4.2; `guerra-decisao.md` 4 e 14 | respondida pelo usuário: estoura raramente; regra do contador de ataques |
+| Legibilidade: 28 perguntas de uma vez | 11 | respondidas marcadas; ⛔ nas que travam a fatia (G22, G23); as outras seguem com a sugestão provisória |
+
+### 16.2 Respostas do usuário aplicadas
+| Resposta | Onde |
+|---|---|
+| Guerra fria pode virar guerra aberta, rara, depois de muitos ataques | 4.2; `guerra-decisao.md` 4 e exemplo 2 |
+| A IA declara guerra sozinha | 4.3 |
+| Bombardeio entre força parecida = ataque pequeno | 4.2; `guerra-decisao.md` 3 e 4 |
+| Tempo de perto longo; [proposta] 1 dia/s; [proposta] batalha de 2–5 min; [proposta] 5×+ na velocidade escolhida | 4.8.0 |
+| As 16 doutrinas ficam; 7 primeiro; [proposta] o núcleo; como as eras antigas lutam; aviso de "fica igual" | 7.0.6, G3, G3b |
+| [proposta] Fatia só com a ofensiva de choque | 7.7 ("Na fatia") |
+| Sprites do lanceiro: tempos de andar, ataque, golpeado, morto; partes soltas; sangue | 4.8.2; seção 12 |
