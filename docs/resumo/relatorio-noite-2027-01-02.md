@@ -77,6 +77,10 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
 - **Terra real, defeito grave:** a idade do fundo do mar sai da profundidade; o talude só existe em p = 1 e os continentes viajam com um anel falso de −5.000 m; em p = 0,999, 6,25% do planeta fica descoberto e 6% das células mudam > 100 m no último passo. Conserto: a grade de idade real (Seton 2020, zenodo 6782543, CC BY 4.0, 915 MB), não baixada. Também: em p = 0 só 94,8% da crosta continental aparece; a Antártida sai meio alagada (dado sem gelo). Não medidos: tela e memória no Firefox (ligar ao jogo espera a aprovação da mecânica).
 - 0.1b ainda não fecha 16 ms: repintura de um relevo grande de desastre (18–35 ms), pinceladas (15–34); **a data para ~0,2 s a cada recomposição no Máx** (espera média 181 ms, pior 244). Parte 3 em andamento.
 - Memória acima de 400 MB depois de séculos (ver item 1); conserto obrigatório antes de sair da fatia.
+- **Não começados esta noite:** 0.3 (ritmo do tempo e Máx só na geologia), bloco 1 (cena de prova, depende da 0.3 porque mexe no menu),
+  partes do bloco 2. O limite de uso parou tudo de 4h35 a 6h50.
+- Lote 1, itens 21 Dagon, 22 castelo e 23 portão (reduzidas) e lote 2, cervo comer S e morto: "não consegui" depois de 2 rodadas.
+- Vilas: as 4 reprovadas na 1ª rodada; 2ª rodada em andamento no fim da noite.
 
 ## Decisões [provisórias] e perguntas
 - **Terra real (TR-Q1 a Q5, em `docs/mecanicas/terra-real.md`):** Q1 quando o cenário começa (⭐ depois da chegada ao mapa de hoje); Q2 o que fazem as
@@ -85,6 +89,14 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
 - **Feudo (F1 a F5, em `docs/mecanicas/feudo.md`):** limiares de tamanho; quando nasce o castelo; moinho e ponte × regra da água; uma ou
   duas colheitas; para que servem as duas cidades na fatia; **F6** paliçada de Vau (o feudo diz que aldeia não tem paliçada; `vilas.md` e a
   fatia põem paliçada em Vau).
+- **[provisório] 0.4:** de longe em 1×, a batalha avança 30 passos de combate por volta (escala de tempo da batalha ainda em aberto; trocar é
+  mudar um número).
+- **[provisório] lote 2:** cinto verde como 3ª cor de povo (além de azul e vermelho).
+- **Bases que só você pode gerar** (base nova por nós é proibida): cervo morto (deitado); interior do castelo (⭐ "New state" do PixelLab a
+  partir do castelo aprovado, como a casa); as 12 construções da folha `docs/sprites/feudo-construcoes/folha-2.png` (igreja, taverna, moinho,
+  ferraria, paliçada e outras, com as medidas pedidas).
+- **Terra real, grade de idade do fundo do mar:** (a) ⭐ baixar a grade Seton 2020 (915 MB, CC BY 4.0, fora do repositório; só 1–2 MB vão para
+  o jogo); (b) fundo do mar por regra de idade aproximada (mais leve, defeito continua menor); (c) deixar como está.
 
 ## Imagens para aprovar (numeradas)
 - **Lote 2** (`docs/sprites/lote-2/`): itens 1–24 (pessoas), 27 (passo B do cervo), 28 comer em 7 direções (sem S), 29 (golpeado do cervo). Cinto na cor do povo (26): azul, vermelho e verde [proposta].
@@ -92,7 +104,17 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
   tem a pluma vermelha da base (tons da rampa do povo vermelho); ⭐ pintar a pluma de azul no comandante azul, ou deixar como a base.
 
 ## O que testar no notebook
-- —
+Abra a prévia, feche tudo o mais, e use "Medir desempenho" no fim.
+1. **Máx com placas andando (0.1b).** Mundo novo, velocidade Máx, deixe 5 min. Certo: a data anda sem parar, o globo gira liso, continentes
+   mudam de forma aos poucos. Defeito: travada de mais de ~0,2 s a cada mudança de placas (já sei que ainda existe; diga se incomoda) ou
+   travada maior que isso.
+2. **Meteoro grande (inverno de impacto).** Jogue um meteoro grande em 20×. Certo: o mar e o frio mudam sem o jogo travar. Defeito: pausa
+   visível no impacto ou nas semanas seguintes.
+3. **Pincel de relevo grande** em 20× e 1×. Certo: pinta sem soluço. Defeito: soluço a cada pincelada.
+4. **Mesma semente, mesmo mundo.** Abra duas vezes com a mesma semente, 2 min em 20×. Certo: mundos iguais. Defeito: qualquer diferença.
+5. **Medir desempenho** (no fim). Certo: nenhum quadro > 50 ms e memória ≤ 400 MB no começo. Defeito: qualquer um desses.
+6. **Imagens** (não estão no jogo; abrir as folhas no GitHub): lote 1 (`docs/sprites/lote-1/folha-1..3.png`), lote 2 (`docs/sprites/lote-2/`),
+   vilas (`docs/sprites/vilas/`), construções do feudo (`docs/sprites/feudo-construcoes/`). Aprove pelos números.
 
 ## Prévia
 - https://berzeruska.github.io/sandbox-mundo/previa/rumo-novo/ (publicada a cada push do `rumo-novo`)
