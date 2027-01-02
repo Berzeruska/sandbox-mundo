@@ -26,6 +26,30 @@ const MINOR_TEXT: Record<MinorKind, [string, string]> = {
   fogo: ['bando aprendeu o fogo', 'bandos aprenderam o fogo'], fome: ['fome', 'fomes'], epidemia: ['epidemia', 'epidemias'], fim: ['povo acabou', 'povos acabaram'],
 };
 
+/**
+ * Causa de um fato, o "por quê?" (`cronica.md` seção 5; fatia, bloco 0.5). Guardada no instante do fato pelo código que o
+ * decidiu, em até 3 linhas montadas por frase-modelo: o gatilho, a escolha com os números e o que pesou de fora.
+ * `from`: o fato anterior que causou este (liga a história, seção 4). Nunca se inventa depois.
+ */
+export interface Cause {
+  trigger: string;
+  choice?: string;
+  outside?: string;
+  from?: number;
+}
+
+/** Texto do botão "por quê?": as linhas guardadas, ou "causa não registrada" (nunca inventa). */
+export function causeLines(e: { cause?: Cause | null }): string[] {
+  const c = e.cause;
+  if (!c) return ['causa não registrada'];
+  return [c.trigger, c.choice, c.outside].filter((x): x is string => !!x);
+}
+
+/**
+ * Fato = todo registro de uma mudança do mundo feita pela simulação ou por deus (nascer, morrer, casar, mudar de casa,
+ * guerra, batalha, tratado, desastre que muda chão ou casa, poder usado), com quem, onde, quando e a causa (bloco 0.5).
+ * Toda entrada da Crônica é um fato e tem o lugar da causa (`null` = não registrada).
+ */
 export interface ChronicleEntry {
   id: number;
   year: number;
@@ -35,6 +59,19 @@ export interface ChronicleEntry {
   /** Nomes envolvidos (países, líderes, espécies): a busca procura neles e no texto. */
   who: string[];
   text: string;
+  /**
+   * Causa guardada na hora; `null` quando o código que decidiu ainda não a passa. `Chronicle.add` sempre preenche.
+   * Opcional só no tipo porque a cópia da tela (`src/ui/chronicle-panel.ts`, via `ChronicleNews`) ainda não leva a causa.
+   */
+  cause?: Cause | null;
+}
+
+/** Estado completo da Crônica, para o retrato (salvar). */
+export interface ChronicleSnapshot {
+  entries: ChronicleEntry[];
+  nextId: number;
+  decade: number;
+  minor: [MinorKind, { count: number; cell: number }][];
 }
 
 export interface ChronicleQuery { text?: string | undefined; kind?: ChronicleKind | undefined; from?: number | undefined; to?: number | undefined }
@@ -49,9 +86,13 @@ export class Chronicle {
   /** Teto de entradas guardadas (as mais antigas de tipo "decisão" saem primeiro). */
   constructor(readonly max = 6000) {}
 
-  add(year: number, kind: ChronicleKind, cell: number, who: string[], text: string): ChronicleEntry {
+  /**
+   * Registra um fato. `cause`: o porquê, guardado agora. Ponto de ligação (bloco 0.5): as chamadas de `src/sim/core.ts`
+   * (desastre e Fim da Pangeia) ainda não passam a causa e ficam "causa não registrada".
+   */
+  add(year: number, kind: ChronicleKind, cell: number, who: string[], text: string, cause: Cause | null = null): ChronicleEntry {
     this.closeDecade(year);
-    const e: ChronicleEntry = { id: this.nextId++, year, kind, cell, who, text };
+    const e: ChronicleEntry = { id: this.nextId++, year, kind, cell, who, text, cause };
     this.entries.push(e);
     this.fresh.push(e);
     this.trim();
@@ -83,7 +124,7 @@ export class Chronicle {
       const parts: string[] = [];
       let cell = -1;
       for (const [k, v] of this.minor) { parts.push(`${v.count} ${MINOR_TEXT[k][v.count === 1 ? 0 : 1]}`); if (cell < 0) cell = v.cell; }
-      const e: ChronicleEntry = { id: this.nextId++, year: this.decade * 10, kind: 'decada', cell, who: [], text: `Década de ${this.decade * 10}: ${parts.join(', ')}.` };
+      const e: ChronicleEntry = { id: this.nextId++, year: this.decade * 10, kind: 'decada', cell, who: [], text: `Década de ${this.decade * 10}: ${parts.join(', ')}.`, cause: null };
       this.entries.push(e);
       this.fresh.push(e);
       this.minor.clear();
@@ -96,6 +137,20 @@ export class Chronicle {
     const f = this.fresh;
     this.fresh = [];
     return f;
+  }
+
+  /** Tudo o que a Crônica guarda (as entradas novas, `fresh`, são só para a tela e ficam de fora). */
+  snapshot(): ChronicleSnapshot {
+    return { entries: this.entries, nextId: this.nextId, decade: this.decade, minor: [...this.minor] };
+  }
+
+  static fromSnapshot(s: ChronicleSnapshot, max?: number): Chronicle {
+    const c = new Chronicle(max);
+    c.entries = s.entries;
+    c.nextId = s.nextId;
+    c.decade = s.decade;
+    c.minor = new Map(s.minor);
+    return c;
   }
 
   query(q: ChronicleQuery): ChronicleEntry[] {

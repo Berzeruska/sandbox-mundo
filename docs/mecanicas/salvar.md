@@ -65,3 +65,13 @@ exportar → importar. Sem relógio real (regra 12).
 - **Código:** não existe salvar hoje (nenhum uso de armazenamento na simulação); nada a substituir.
 - O teste "carregado = sem salvar" exige que **toda** sorte passe pelo gerador com semente (regra 4): o código de hoje já segue isso; a
   batalha e o desenho dos corpos (que não pode usar o sorteio) estão em `guerra.md` 4.8.0.
+
+## 9. O que já existe no código (bloco 0.5, técnico)
+- `src/sim/save/format.ts`: o retrato em bytes, com "MUND", a versão (`SAVE_VERSION = 1`), o cabeçalho em JSON com as chaves em ordem fixa
+  (ano, mês, segundo do mês 0–2.591.999 e fração), as partes por nome em ordem alfabética e o código de conferência (FNV-1a).
+  Recusa arquivo corrompido, versão mais nova e versão antiga sem conversor.
+- `src/sim/save/time.ts`: passo e fração do passo ↔ ano, mês, segundo e fração. `src/sim/save/parts.ts`: partes `planeta/*` e `cronica`
+  (com a causa de cada fato).
+- **Falta ligar:** a fração do passo está no acumulador privado de `Clock` (`src/core/time.ts`), e o retrato é montado em `src/sim/core.ts`.
+  O estado dos geradores de sorte ainda não sai de `src/core/rng.ts`.
+- Teste: `tests/sim/save/snapshot.test.ts`.
