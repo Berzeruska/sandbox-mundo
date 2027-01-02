@@ -31,7 +31,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 - Soldado: tem casa; fora de serviço roupa comum, em serviço armadura D; sai aos 50 (menos elite e comando), casa até 6 P
 - Guerreiro de elite: humano maior e mais forte D; 1 em 500, come o dobro, maça acerta mais P
 - Dagon: visita entre os anos 2 e 5; noite de 60/30/15 s; luta = pergunta T1. `mecanicas/dagon.md` D/P
-- Interiores: telhado some no lugar, até 4 pessoas. `mecanicas/interiores.md` D
+- Interiores: telhado some, até 4 pessoas. `mecanicas/interiores.md` D
 - Interiores completos também no castelo (4 andares + terraço) e na igreja; um andar por vez, no lugar; cômodo com uso. D (andares: P)
 - Crônica: todo fato guarda a causa. `mecanicas/cronica.md` D
 - Salvar: com o tempo dentro do mês. `mecanicas/salvar.md` D
@@ -61,7 +61,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 ## Arte
 - Opção 7: chão no pixel de hoje; seres em pixel fino; construções e colossos no pixel do chão. `M3-estilo.md` D
 - Paleta `scripts/sprites/paleta-aprovada.hex`; ΔE2000 ≤ 2. D/F
-- Bases do usuário (PixelLab, Gemini); base nova nossa é proibida. D
+- Bases só do usuário; base nova nossa é proibida. D
 - Artista cria as variações a partir da base; crítico confere cada imagem; lote numerado numa folha. D
 - De longe: pessoas e cervo original até 1/4, reduzida até 1/8, ponto abaixo; casa e Dagon um degrau abaixo; abaixo de 0,3 nada. D
 - Construções aprovadas: casa e interior, castelo, portão (fonte da muralha). D
