@@ -1,0 +1,835 @@
+{
+ "itens": [
+  [
+   1,
+   "lanceiro azul — cores de tropa sobre o original",
+   "tropa:lanceiro:azul"
+  ],
+  [
+   2,
+   "lanceiro vermelho — cores de tropa sobre o original",
+   "tropa:lanceiro:vermelho"
+  ],
+  [
+   3,
+   "espadachim azul — cores de tropa sobre o original",
+   "tropa:espadachim:azul"
+  ],
+  [
+   4,
+   "espadachim vermelho — cores de tropa sobre o original",
+   "tropa:espadachim:vermelho"
+  ],
+  [
+   5,
+   "arqueiro azul — cores de tropa sobre o original",
+   "tropa:arqueiro:azul"
+  ],
+  [
+   6,
+   "arqueiro vermelho — cores de tropa sobre o original",
+   "tropa:arqueiro:vermelho"
+  ],
+  [
+   7,
+   "comandante azul — cores de tropa sobre o original",
+   "tropa:comandante:azul"
+  ],
+  [
+   8,
+   "comandante vermelho — cores de tropa sobre o original",
+   "tropa:comandante:vermelho"
+  ],
+  [
+   9,
+   "lanceiro azul — versão reduzida (pixel do chão)",
+   "red:lanceiro:azul"
+  ],
+  [
+   10,
+   "lanceiro vermelho — versão reduzida (pixel do chão)",
+   "red:lanceiro:vermelho"
+  ],
+  [
+   11,
+   "espadachim azul — versão reduzida (pixel do chão)",
+   "red:espadachim:azul"
+  ],
+  [
+   12,
+   "espadachim vermelho — versão reduzida (pixel do chão)",
+   "red:espadachim:vermelho"
+  ],
+  [
+   13,
+   "arqueiro azul — versão reduzida (pixel do chão)",
+   "red:arqueiro:azul"
+  ],
+  [
+   14,
+   "arqueiro vermelho — versão reduzida (pixel do chão)",
+   "red:arqueiro:vermelho"
+  ],
+  [
+   15,
+   "comandante azul — versão reduzida (pixel do chão)",
+   "red:comandante:azul"
+  ],
+  [
+   16,
+   "comandante vermelho — versão reduzida (pixel do chão)",
+   "red:comandante:vermelho"
+  ],
+  [
+   17,
+   "camponês — versão reduzida (pixel do chão)",
+   "red:campones:None"
+  ],
+  [
+   18,
+   "camponesa — versão reduzida (pixel do chão)",
+   "red:camponesa:None"
+  ],
+  [
+   19,
+   "cervo — versão reduzida (pixel do chão)",
+   "red:cervo:None"
+  ],
+  [
+   20,
+   "casa — versão reduzida (pixel do chão)",
+   "red:casa:None"
+  ],
+  [
+   21,
+   "Dagon — versão reduzida (pixel do chão)",
+   "red:dagon:None"
+  ],
+  [
+   22,
+   "castelo — versão reduzida (pixel do chão)",
+   "red:castelo:None"
+  ],
+  [
+   23,
+   "portão — versão reduzida (pixel do chão)",
+   "red:portao:None"
+  ],
+  [
+   24,
+   "lanceiro — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:lanceiro"
+  ],
+  [
+   25,
+   "espadachim — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:espadachim"
+  ],
+  [
+   26,
+   "arqueiro — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:arqueiro"
+  ],
+  [
+   27,
+   "comandante — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:comandante"
+  ],
+  [
+   28,
+   "camponês — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:campones"
+  ],
+  [
+   29,
+   "camponesa — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:camponesa"
+  ],
+  [
+   30,
+   "cervo — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:cervo"
+  ],
+  [
+   31,
+   "casa — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:casa"
+  ],
+  [
+   32,
+   "Dagon — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:dagon"
+  ],
+  [
+   33,
+   "castelo — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:castelo"
+  ],
+  [
+   34,
+   "portão — de longe, zooms 1 a 1/32 (cada célula: fase 0 e fase 1/2 de pixel de tela)",
+   "zoom:portao"
+  ]
+ ],
+ "pontos": {
+  "cervo": "af5122",
+  "casa": "f0da98",
+  "castelo": "a8b5b1",
+  "portao": "505766",
+  "dagon": "232c44"
+ },
+ "pngs": 352,
+ "grade_da_reduzida": {
+  "lanceiro": {
+   "py": 1,
+   "px_por_direcao": {
+    "south": 0,
+    "south-east": 0,
+    "east": 0,
+    "north-east": 0,
+    "north": 0,
+    "north-west": 0,
+    "west": 0,
+    "south-west": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "espadachim": {
+   "py": 1,
+   "px_por_direcao": {
+    "south": 0,
+    "south-east": 0,
+    "east": 0,
+    "north-east": 0,
+    "north": 0,
+    "north-west": 0,
+    "west": 0,
+    "south-west": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "arqueiro": {
+   "py": 1,
+   "px_por_direcao": {
+    "south": 0,
+    "south-east": 0,
+    "east": 0,
+    "north-east": 0,
+    "north": 0,
+    "north-west": 0,
+    "west": 0,
+    "south-west": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "comandante": {
+   "py": 1,
+   "px_por_direcao": {
+    "south": 0,
+    "south-east": 0,
+    "east": 0,
+    "north-east": 0,
+    "north": 0,
+    "north-west": 0,
+    "west": 0,
+    "south-west": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "campones": {
+   "py": 1,
+   "px_por_direcao": {
+    "south": 0,
+    "south-east": 0,
+    "east": 0,
+    "north-east": 0,
+    "north": 0,
+    "north-west": 0,
+    "west": 0,
+    "south-west": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "camponesa": {
+   "py": 0,
+   "px_por_direcao": {
+    "south": 0,
+    "south-east": 0,
+    "east": 0,
+    "north-east": 0,
+    "north": 0,
+    "north-west": 0,
+    "west": 0,
+    "south-west": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "cervo": {
+   "py": 0,
+   "px_por_direcao": {
+    "south": 0,
+    "south-east": 0,
+    "east": 0,
+    "north-east": 0,
+    "north": 0,
+    "north-west": 0,
+    "west": 0,
+    "south-west": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "casa": {
+   "py": 1,
+   "px_por_direcao": {
+    "vista-1": 0,
+    "vista-2": 0,
+    "vista-3": 0,
+    "vista-4": 0,
+    "vista-5": 0,
+    "vista-6": 0,
+    "vista-7": 0,
+    "vista-8": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "dagon": {
+   "py": 1,
+   "px_por_direcao": {
+    "vista-1": 0,
+    "vista-2": 0,
+    "vista-3": 0,
+    "vista-4": 0,
+    "vista-5": 0,
+    "vista-6": 0,
+    "vista-7": 0,
+    "vista-8": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "castelo": {
+   "py": 0,
+   "px_por_direcao": {
+    "vista-1": 0,
+    "vista-2": 0,
+    "vista-3": 0,
+    "vista-4": 0,
+    "vista-5": 0,
+    "vista-6": 0,
+    "vista-7": 0,
+    "vista-8": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  },
+  "portao": {
+   "py": 1,
+   "px_por_direcao": {
+    "vista-1": 0,
+    "vista-2": 0,
+    "vista-3": 0,
+    "vista-4": 0,
+    "vista-5": 0,
+    "vista-6": 0,
+    "vista-7": 0,
+    "vista-8": 0
+   },
+   "margem": 1,
+   "regra": "pixel (x, y) da reduzida = bloco da fonte [2(x-1)+px, 2(x-1)+px+1] x [2(y-1)+py, 2(y-1)+py+1]"
+  }
+ },
+ "some": {
+  "lanceiro|1": [
+   "original",
+   0
+  ],
+  "lanceiro|0,7": [
+   "original",
+   0
+  ],
+  "lanceiro|1/2": [
+   "original",
+   0
+  ],
+  "lanceiro|0,35": [
+   "original",
+   0
+  ],
+  "lanceiro|1/4": [
+   "original",
+   0
+  ],
+  "lanceiro|0,18": [
+   "reduzida",
+   0
+  ],
+  "lanceiro|1/8": [
+   "reduzida",
+   0
+  ],
+  "lanceiro|0,09": [
+   "ponto",
+   0
+  ],
+  "lanceiro|1/16": [
+   "ponto",
+   0
+  ],
+  "lanceiro|0,045": [
+   "ponto",
+   0
+  ],
+  "lanceiro|1/32": [
+   "nada",
+   0
+  ],
+  "espadachim|1": [
+   "original",
+   0
+  ],
+  "espadachim|0,7": [
+   "original",
+   0
+  ],
+  "espadachim|1/2": [
+   "original",
+   0
+  ],
+  "espadachim|0,35": [
+   "original",
+   0
+  ],
+  "espadachim|1/4": [
+   "original",
+   0
+  ],
+  "espadachim|0,18": [
+   "reduzida",
+   0
+  ],
+  "espadachim|1/8": [
+   "reduzida",
+   0
+  ],
+  "espadachim|0,09": [
+   "ponto",
+   0
+  ],
+  "espadachim|1/16": [
+   "ponto",
+   0
+  ],
+  "espadachim|0,045": [
+   "ponto",
+   0
+  ],
+  "espadachim|1/32": [
+   "nada",
+   0
+  ],
+  "arqueiro|1": [
+   "original",
+   0
+  ],
+  "arqueiro|0,7": [
+   "original",
+   0
+  ],
+  "arqueiro|1/2": [
+   "original",
+   0
+  ],
+  "arqueiro|0,35": [
+   "original",
+   0
+  ],
+  "arqueiro|1/4": [
+   "original",
+   0
+  ],
+  "arqueiro|0,18": [
+   "reduzida",
+   0
+  ],
+  "arqueiro|1/8": [
+   "reduzida",
+   0
+  ],
+  "arqueiro|0,09": [
+   "ponto",
+   0
+  ],
+  "arqueiro|1/16": [
+   "ponto",
+   0
+  ],
+  "arqueiro|0,045": [
+   "ponto",
+   0
+  ],
+  "arqueiro|1/32": [
+   "nada",
+   0
+  ],
+  "comandante|1": [
+   "original",
+   0
+  ],
+  "comandante|0,7": [
+   "original",
+   0
+  ],
+  "comandante|1/2": [
+   "original",
+   0
+  ],
+  "comandante|0,35": [
+   "original",
+   0
+  ],
+  "comandante|1/4": [
+   "original",
+   0
+  ],
+  "comandante|0,18": [
+   "reduzida",
+   0
+  ],
+  "comandante|1/8": [
+   "reduzida",
+   0
+  ],
+  "comandante|0,09": [
+   "ponto",
+   0
+  ],
+  "comandante|1/16": [
+   "ponto",
+   0
+  ],
+  "comandante|0,045": [
+   "ponto",
+   0
+  ],
+  "comandante|1/32": [
+   "nada",
+   0
+  ],
+  "campones|1": [
+   "original",
+   0
+  ],
+  "campones|0,7": [
+   "original",
+   0
+  ],
+  "campones|1/2": [
+   "original",
+   0
+  ],
+  "campones|0,35": [
+   "original",
+   0
+  ],
+  "campones|1/4": [
+   "original",
+   0
+  ],
+  "campones|0,18": [
+   "reduzida",
+   0
+  ],
+  "campones|1/8": [
+   "reduzida",
+   0
+  ],
+  "campones|0,09": [
+   "ponto",
+   0
+  ],
+  "campones|1/16": [
+   "ponto",
+   0
+  ],
+  "campones|0,045": [
+   "ponto",
+   0
+  ],
+  "campones|1/32": [
+   "nada",
+   0
+  ],
+  "camponesa|1": [
+   "original",
+   0
+  ],
+  "camponesa|0,7": [
+   "original",
+   0
+  ],
+  "camponesa|1/2": [
+   "original",
+   0
+  ],
+  "camponesa|0,35": [
+   "original",
+   0
+  ],
+  "camponesa|1/4": [
+   "original",
+   0
+  ],
+  "camponesa|0,18": [
+   "reduzida",
+   0
+  ],
+  "camponesa|1/8": [
+   "reduzida",
+   0
+  ],
+  "camponesa|0,09": [
+   "ponto",
+   0
+  ],
+  "camponesa|1/16": [
+   "ponto",
+   0
+  ],
+  "camponesa|0,045": [
+   "ponto",
+   0
+  ],
+  "camponesa|1/32": [
+   "nada",
+   0
+  ],
+  "cervo|1": [
+   "original",
+   0
+  ],
+  "cervo|0,7": [
+   "original",
+   0
+  ],
+  "cervo|1/2": [
+   "original",
+   0
+  ],
+  "cervo|0,35": [
+   "original",
+   0
+  ],
+  "cervo|1/4": [
+   "original",
+   0
+  ],
+  "cervo|0,18": [
+   "reduzida",
+   0
+  ],
+  "cervo|1/8": [
+   "reduzida",
+   0
+  ],
+  "cervo|0,09": [
+   "ponto",
+   0
+  ],
+  "cervo|1/16": [
+   "ponto",
+   0
+  ],
+  "cervo|0,045": [
+   "ponto",
+   0
+  ],
+  "cervo|1/32": [
+   "nada",
+   0
+  ],
+  "casa|1": [
+   "original",
+   0
+  ],
+  "casa|0,7": [
+   "original",
+   0
+  ],
+  "casa|1/2": [
+   "original",
+   0
+  ],
+  "casa|0,35": [
+   "original",
+   0
+  ],
+  "casa|1/4": [
+   "original",
+   0
+  ],
+  "casa|0,18": [
+   "original",
+   0
+  ],
+  "casa|1/8": [
+   "original",
+   0
+  ],
+  "casa|0,09": [
+   "reduzida",
+   0
+  ],
+  "casa|1/16": [
+   "reduzida",
+   0
+  ],
+  "casa|0,045": [
+   "ponto",
+   0
+  ],
+  "casa|1/32": [
+   "nada",
+   0
+  ],
+  "dagon|1": [
+   "original",
+   0
+  ],
+  "dagon|0,7": [
+   "original",
+   0
+  ],
+  "dagon|1/2": [
+   "original",
+   0
+  ],
+  "dagon|0,35": [
+   "original",
+   0
+  ],
+  "dagon|1/4": [
+   "original",
+   0
+  ],
+  "dagon|0,18": [
+   "original",
+   0
+  ],
+  "dagon|1/8": [
+   "original",
+   0
+  ],
+  "dagon|0,09": [
+   "reduzida",
+   0
+  ],
+  "dagon|1/16": [
+   "reduzida",
+   0
+  ],
+  "dagon|0,045": [
+   "ponto",
+   0
+  ],
+  "dagon|1/32": [
+   "nada",
+   0
+  ],
+  "castelo|1": [
+   "original",
+   0
+  ],
+  "castelo|0,7": [
+   "original",
+   0
+  ],
+  "castelo|1/2": [
+   "original",
+   0
+  ],
+  "castelo|0,35": [
+   "original",
+   0
+  ],
+  "castelo|1/4": [
+   "original",
+   0
+  ],
+  "castelo|0,18": [
+   "original",
+   0
+  ],
+  "castelo|1/8": [
+   "original",
+   0
+  ],
+  "castelo|0,09": [
+   "reduzida",
+   0
+  ],
+  "castelo|1/16": [
+   "reduzida",
+   0
+  ],
+  "castelo|0,045": [
+   "ponto",
+   0
+  ],
+  "castelo|1/32": [
+   "nada",
+   0
+  ],
+  "portao|1": [
+   "original",
+   0
+  ],
+  "portao|0,7": [
+   "original",
+   0
+  ],
+  "portao|1/2": [
+   "original",
+   0
+  ],
+  "portao|0,35": [
+   "original",
+   0
+  ],
+  "portao|1/4": [
+   "original",
+   0
+  ],
+  "portao|0,18": [
+   "original",
+   0
+  ],
+  "portao|1/8": [
+   "original",
+   0
+  ],
+  "portao|0,09": [
+   "reduzida",
+   0
+  ],
+  "portao|1/16": [
+   "reduzida",
+   0
+  ],
+  "portao|0,045": [
+   "ponto",
+   0
+  ],
+  "portao|1/32": [
+   "nada",
+   0
+  ]
+ }
+}

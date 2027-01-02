@@ -26,6 +26,10 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
 4. **Crítico em Terra real e feudo** (`docs/resumo/parecer-critico-terra-feudo.md`): 4 erros que travavam e 10 observações, todos corrigidos
    (mapa da Pangeia sem buracos com regra por idade do fundo do mar; sem recomposição depois de chegar; declive com unidade; guarnição no castelo).
 
+5. **Lote 1 do artista — 1ª versão** (`docs/sprites/lote-1/`, folha única numerada, 34 itens): cores de tropa azul e vermelho sobre os
+   originais (itens 1–8, 4 soldados, lanceiro nos 6 conjuntos; só o tecido muda, conferido por código); reduzidas (9–23) e faixas de zoom (24–34).
+   As reduzidas saíram como "não consegui" na 1ª tentativa (só automático): o artista está refazendo à mão. Crítico avaliando as cores de tropa.
+
 ## Falhou ou ficou pela metade
 - Memória acima de 400 MB depois de séculos (ver item 1); conserto obrigatório antes de sair da fatia.
 
