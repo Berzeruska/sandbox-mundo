@@ -3,14 +3,14 @@
 Atualizado em **2027-01-01**. Branch **`rumo-novo`** (o `main` não recebe nada). Índice de tudo: **`docs/CEREBRO.md`**.
 A versão longa antiga está em `docs/arquivo/estado-atual-ate-2027-01-01.md` (só consulta).
 
-## Agora: fatia jogável, bloco 0 — só ele até 4/jan 8h (limite da semana; feudo, artista e mecanicista esperam)
+## Agora: noite de trabalho contínuo (até 8h de 2/jan) — fila e relatório em `docs/resumo/relatorio-noite-2027-01-02.md`
 - Especificação: `docs/fatia-especificacao.md` (3ª versão, aprovada; seção 4, "Bloco 0").
 - Tarefas: 0.1a medir qual parte faz o passo lento → 0.1b consertar só o que a fatia sente → 0.2 memória do jogo (> 400 MB = parada)
   → 0.3 relógio novo (pausa, 1×, 2×, 4×; ritmo pela distância) → 0.4 relógio da batalha (`src/sim/battle.ts`) → 0.5 formato de salvar e causa.
 - **Feito:** 0.1a (medidor e script; preliminar: pior passo 56–206 ms, culpa da recomposição aplicada e dos desastres no relevo;
   `docs/testes/bloco0-passo-por-parte.md`). Oficial (0.1a + 0.2): `sh scripts/firefox/passo-oficial.sh` (~35 min, máquina livre).
 - **Feito:** 0.2 (medição de memória e tetos; preliminar 268–371 MB; `docs/testes/bloco0-memoria.md`).
-- **Próximo:** 0.1b (placas paradas na fatia: tratar desastres no relevo, o clima e o que passar de 16 ms), 0.3, 0.4, 0.5.
+- **Próximo:** 0.1b (recomposição das placas, desastres no relevo, clima e o que passar de 16 ms; Terra real com placas andando), 0.3, 0.4, 0.5.
 - **Medições oficiais** (0.1a e 0.2) juntas, com a máquina livre: pedir ao usuário para fechar o Firefox **uma vez só**.
 - **Fim do bloco 0:** prévia (`/previa/rumo-novo/`, o Pages já aceita o branch), link, lista do que testar e o **lote 1 do artista**
   (cores de tropa sobre os originais, versões reduzidas), que passa pelo crítico numa folha só. Depois, **PARAR** e escrever "PODE LIMPAR A SESSÃO".

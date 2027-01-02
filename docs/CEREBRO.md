@@ -39,7 +39,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 ## Lógica e arquitetura
 - TypeScript, Vite, Vitest, WebGL2; simulação em ajudantes; semente fixa. `01-arquitetura.md` D/F
 - Metas no notebook: 60 fps, nenhum quadro > 50 ms, memória ≤ 400 MB. `CLAUDE.md` regra 6 D
-- Placas paradas na fatia: sem recomposição de placas (a do clima continua); tempo geológico fora da fatia (T3). D
+- Terra real na fatia: placas andam até o mapa de hoje e param; Máx só para a geologia (T3). D
 - 200 mil pessoas: SEGUIR; defeitos antigos consertados antes de sair da fatia. `testes/200mil-resultado.md`, `bugs.md` D
 - Trava de commit `npm run check`; `docs/` sem ESLint. F
 - Pages: `main`, `marco-*`, `rumo-novo`. F
@@ -75,4 +75,4 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 - Relato ao usuário até 15 linhas. Fim de bloco: prévia, lista de teste, PARAR, "PODE LIMPAR A SESSÃO". D/P
 
 ## Próximos passos
-- Até 4/jan 8h (limite da semana): só o bloco 0. Bloco 0 e lote 1 → PARAR; bloco 1, lote 2 e vilas → PARAR. Perguntas T1, T2, A1 em `estado-atual.md`.
+- Noite de 2/jan: fila do `resumo/relatorio-noite-2027-01-02.md`, sem parar. Depois: Bloco 0 e lote 1 → PARAR; bloco 1, lote 2 e vilas → PARAR. Perguntas T1, T2, A1 em `estado-atual.md`.

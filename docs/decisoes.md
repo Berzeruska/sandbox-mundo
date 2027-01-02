@@ -1876,3 +1876,10 @@ Onde discordar do pedido da mudança de rumo, vale esta.
   passam pelo reaplicar de pinceladas e pela junção de camadas. A 0.1b trata desastres no relevo e o que passar de 16 ms; o conserto da recomposição segue obrigatório antes de sair da fatia.
 - Interiores bonitos e completos, também no castelo e na igreja (depois de 4/jan). [proposta] castelo de 4 andares e terraço; igreja com bancos, altar, vitrais, pia e escada do sino;
   um andar por vez no lugar da construção (escada ao controlar, botão de andar de fora); cada cômodo com uso. Menu novo medieval em laranja e amarelo: decisão do usuário (registrada hoje).
+
+## 2027-01-02 (noite) — Substituem as de 2027-01-01 sobre ritmo, T3 e placas (usuário)
+- Cai "só o bloco 0 até 4/jan": meta é terminar o jogo o mais rápido possível, sem perder qualidade. Noite de trabalho contínuo até 8h de 2/jan, fila em `resumo/relatorio-noite-2027-01-02.md`.
+- **T3 muda:** o **Máx fica, só para a geologia** (placas andarem rápido). Velocidades normais: pausa, 1×, 2×, 4×.
+- **Cai "placas paradas na fatia":** Terra real é o mundo padrão e entra na fatia; as placas andam e a velocidade delas vai a zero quando os continentes chegam ao
+  desenho de hoje. O conserto da recomposição das placas volta para a 0.1b. Feudo: só desenhos e plano da cidade, junto com o bloco 1; código depois da fatia.
+- Esta noite: sem parar em fim de bloco nem para perguntar; dúvida de design fácil de desfazer → opção recomendada, [provisório], commit separado; senão anotar e seguir.
