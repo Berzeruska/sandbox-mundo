@@ -172,6 +172,7 @@ Como este arquivo funciona:
 | 161 | 2026-12-31 | Mecânicas da fatia em `docs/mecanicas/`: pessoas, dagon, salvar, cronica (+ "por quê?"), cenario-ultima-aldeia, interiores; perguntas P-1 (tempo de perto × rotina), I-1 (interior largo), Dagon sozinho, Dagon mortal, cenário com gente | Etapa (c) parte 2 | Fatia jogável | mecanicista | rumo-novo (este commit) | aguardando o usuário | — |
 | 162 | 2026-12-31 | `docs/fatia-especificacao.md`: escopo, sistemas, sprites a pedir, 7 blocos de construção (bloco 0 = consertos de bugs.md e tempo), orçamento, testes no notebook, perguntas (5 travam o bloco 0) | Etapa (d) | Fatia jogável | mecanicista | rumo-novo (este commit) | aguardando o usuário | — |
 | 163 | 2026-12-31 | Correções do crítico aplicadas (O1–O10, R1–R10): cenário com Vau ~150 e Alto ~500 (batalha de 50+ por 3–4 min), comida com excedente 1,8×, tempo que segura o que chama, travas "começa quando" por bloco, poderes ligados/desligados, números oficiais em bugs.md; **PARADA para aprovação** | Etapa (d) | Fatia jogável | mecanicista; crítico (parecer) | rumo-novo (este commit) | aguardando o usuário | 162 |
+| 164 | 2027-01-01 | Fatia APROVADA (blocos 0 e 1; 2 a 6 como direção); Q13 SEGUIR, Q1 ritmo pela distância, Q2 um relógio só, Q4 paleta e limpezas aprovadas e troca de mão REPROVADA, Q15 (f) com conta corrigida; camponês e camponesa antes das poses | Mensagem do usuário | Fatia jogável | usuário; coordenador (registro) | rumo-novo (este commit) | sim | regra "arma sempre na mesma mão" (cai); 158 (mão certa reprovada) |
 
 ## Já tentado, revertido ou reprovado
 
@@ -180,4 +181,5 @@ Como este arquivo funciona:
 - **Jazidas:** 83 (pedrinhas) → 91 (gossan) → 116 (pintadas no chão), nenhuma aprovada depois da 83.
 - **Pixel 2D de 2026-12-30:** 101 (folha da T3), 103 (bichos), 104 (fogo, fumaça, cratera) reprovados; 100 e 102 só o chão e as árvores servem de base.
 - **Modo contínuo (107 a 129):** nada aprovado pelo usuário; 113 (Pixelify Sans) trocada pelo revisor; 115 com tempestade de areia e fenda "não ficou bom"; 117 (míticos) reprovado no pedido de 2026-12-31.
+- **Sprites da fatia:** 158, parte "mão certa" (`docs/sprites/limpezas/mao-certa/`), reprovada em 2027-01-01: o corpo virou norte/sul.
 - **Processo:** 14 (parar a cada tarefa) → 31; 62 e 31 suspensas pela 106 até o fim do modo contínuo; 93 (autonomia no M3).

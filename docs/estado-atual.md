@@ -1,16 +1,18 @@
 # Estado atual do projeto
 
-Atualizado em: **2026-12-31**, branch **`rumo-novo`** (saiu do `marco-8`, `d5acaeb`). **Mudança de rumo** (`docs/pedido-2026-12-31.md`):
+Atualizado em: **2027-01-01**, branch **`rumo-novo`** (saiu do `marco-8`, `d5acaeb`). **Mudança de rumo** (`docs/pedido-2026-12-31.md`):
 o jogo só volta a ser construído quando as mecânicas e os sprites estiverem aprovados pelo usuário. O `main` não recebe nada; PRs #5 e #6 abertos, sem merge.
 Modo contínuo encerrado; todas as regras do `CLAUDE.md` valem. Equipe em `.claude/agents/`; histórico em `docs/resumo/historico.md`.
 
-## Etapa atual: fatia jogável — PARADA na etapa (d), esperando a aprovação do usuário (2026-12-31)
-Feito: (a) ferramenta e folha; (b) teste das 200 mil (oficial + diagnóstico); ferramenta 2ª rodada (paleta nova ΔE ≤ 2, folha 3×3 do Gemini, passo
-oposto); limpezas do artista (`docs/sprites/limpezas/`); folha 8 (`docs/sprites/folha-8/`); (c) guerra v3, caça v2 e mecânicas da fatia; (d)
-`docs/fatia-especificacao.md` + parecer do crítico (`docs/resumo/parecer-critico-fatia.md`, passa com correções, todas aplicadas).
-**Esperando o usuário:** aprovar a especificação e responder as 5 perguntas que travam os blocos 0 e 1 (Q13 teste das 200 mil, Q1 tempo de perto,
-Q2 o que segura o relógio, Q4 paleta e limpezas, Q15 sprites fora do zoom máximo); aprovar paleta, limpezas e folha 8; teste de tela de 12 min.
-Nada de código do jogo até a aprovação.
+## Etapa atual: fatia jogável — (e) construir, **bloco 0** (aprovado pelo usuário em 2027-01-01)
+**Aprovados (2027-01-01, `docs/decisoes.md`):** a fatia e os blocos 0 e 1; os blocos 2 a 6 valem como direção e voltam ao usuário antes de começar
+(até 5 perguntas por vez). Q13 = SEGUIR; Q1 = ritmo pela distância (controlar = 1 dia em ~4 min); Q2 = um relógio só; Q4 = paleta e limpezas
+aprovadas, **troca de mão REPROVADA** (originais em todas as direções); Q15 = (f) com a conta corrigida (pixel fino < 1 px só abaixo de 1/4 do zoom).
+Camponês e camponesa entram antes das poses do bloco 2 (usuário gera no Gemini).
+**Agora, um agente por vez:** (1) crítico, segunda leitura das correções (não trava; erro nos blocos 0/1 → parar e avisar); (2) bloco 0, tarefas
+0.1a → 0.5 (`docs/fatia-especificacao.md` seção 4). **PARAR no fim do bloco 0** com prévia, link e lista do que testar; depois bloco 1, e PARAR de novo.
+Pendente do usuário: teste de tela de 12 min das 200 mil (quando quiser). Para o artista (bloco 1): cores de tropa sobre os originais, com o arco
+contornado, em todos os quadros do lanceiro; versões reduzidas da Q15 mostradas em 1, 1/2, 1/4, 1/8, 1/16 e zooms quebrados.
 
 **Ordem combinada (usuário, 2026-12-31):** (a) ferramenta + folha dos tamanhos ✔ → (b) teste das 200 mil → (c) mecanicista ajusta guerra e caça
 (pareceres `docs/resumo/parecer-critico-guerra-2.md`, `parecer-critico-caca.md` + respostas do usuário em `docs/decisoes.md`) e escreve o que a fatia

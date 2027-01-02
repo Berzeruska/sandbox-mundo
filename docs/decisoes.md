@@ -1750,3 +1750,27 @@ Onde discordar do pedido da mudança de rumo, vale esta.
 - **Passo oposto** (`scripts/sprites/passo.py`): bom no sul, norte e leste; nas diagonais e no oeste a lança e o escudo atrapalham (a ferramenta avisa em
   vez de estragar) — ali o passo B continua vindo do Gemini ou do artista. Achado: o B aprovado muda a partir da linha 28 (sul/norte) e 26 (demais).
 - Pendências N1–N3 do testador fechadas (N2: 24,7 s → 14,5 s; memória igual). 73 testes.
+
+## 2027-01-01 — Fatia aprovada; respostas Q13, Q1, Q2, Q4, Q15; camponeses (usuário)
+[proposta] = sugestão do orientador, que o usuário ainda pode trocar. O resto é decisão do usuário.
+- **Alcance:** aprovados a fatia como um todo (`docs/fatia-especificacao.md`) e os **blocos 0 e 1**. Os blocos 2 a 6 valem como direção: as mecânicas e
+  perguntas de cada um voltam ao usuário antes de ele começar, no máximo 5 por vez. Um agente por vez.
+- **Segunda leitura do crítico** sobre as correções, sem travar o bloco 0. Se achar erro nos blocos 0 ou 1: parar e avisar.
+- **Q13 = (a) SEGUIR.** Os defeitos antigos ficam em `docs/bugs.md`; a meta da regra 6 não muda.
+- **Q1 = (d) ritmo pela distância.** Longe 1 ano/s; aldeia na tela 1 dia/s; bem perto, no interior ou controlando alguém, 1 dia em ~4 min; batalha 1 s/s.
+  **Controlar alguém deixa de ser 1 dia/s** (muda o item 8 da fatia).
+- **Q2 = (a) um relógio só.** O que está na tela (ou foi visto por "ir ver") segura o mundo no ritmo dele; afastar a câmera solta.
+- **Q4 — aprovados:** paleta nova (`scripts/sprites/paleta-aprovada.hex`), limpezas da mulher, do cervo, do Dagon e da casa, contorno do arco, interior
+  alinhado e cores de tropa azul-anil × vermelho-tijolo.
+- **Q4 — REPROVADA a troca de mão** (`docs/sprites/limpezas/mao-certa/`): o corpo virou norte/sul e a diagonal se perdeu. Usar os **originais em todas as
+  direções**. A arma pode trocar de lado nas diagonais: **cai a regra "arma sempre na mesma mão"** (de 2026-12-31). Saem da lista o ataque novo do
+  lanceiro na 4ª e na 8ª e o resto dessa encomenda. **Refazer as cores de tropa em cima dos originais**, com o arco contornado, em todos os quadros do
+  lanceiro (parado, passo A, passo B, ataque, golpeado, morto).
+- **Q15 = (f)**, com a conta corrigida: `MAX_ART_SCALE = 8` (pixels de tela por pixel do chão) dá **4 pixels de tela por pixel fino** no zoom máximo;
+  na metade, 2; em 1/4, 1; só abaixo de 1/4 fica menor que 1 (a especificação dizia "abaixo da metade": errado).
+  [proposta] sprite original até 1/4; versão reduzida de 1/4 a 1/8; ponto na cor do povo abaixo disso. Mostrar antes nos zooms 1, 1/2, 1/4, 1/8 e 1/16
+  e em zooms quebrados, para ver se pisca.
+- **Camponês e camponesa:** homem e mulher base são só molde e **não aparecem na aldeia** (na Idade Média ninguém anda de camiseta e bermuda). Acrescentar
+  camponês e camponesa antes das poses do bloco 2; as poses saem deles. O usuário gera no Gemini. [proposta] o tecido da roupa muda de cor por povo, como na tropa.
+- [proposta] **Árvores:** no bloco 1, as de hoje. Depois o usuário gera maiores, no pixel do chão.
+- **Fim de cada bloco:** prévia publicada, link e lista do que testar (o que deve aparecer e o que é defeito). **PARAR no fim do bloco 0 e no fim do bloco 1.**

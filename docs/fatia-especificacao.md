@@ -1,6 +1,7 @@
 # Especificação da fatia jogável
 
-**Situação:** 2ª versão do mecanicista (2026-12-31, etapa (d)).
+**Situação:** 2ª versão do mecanicista (2026-12-31, etapa (d)). **APROVADA pelo usuário em 2027-01-01** (a fatia e os blocos 0 e 1; os blocos 2 a 6
+valem como direção e voltam ao usuário antes de começar). Respostas e ajustes em `docs/decisoes.md`, entrada de 2027-01-01.
 - **Ordem:** o mecanicista escreve, o crítico revisa e o mecanicista corrige. Depois vem a **parada para a aprovação do usuário**, e só então
   começa o código, pelo bloco 0.
 - O crítico revisou a 1ª versão: "passa com correções" (`docs/resumo/parecer-critico-fatia.md`). Esta 2ª versão aplica as correções; a
@@ -43,7 +44,7 @@ Reaproveita o planeta, o clima, o chão e as árvores de hoje; o menu atual serv
 
 | Sistema | Documento | Decidido | [proposta] | Pergunta |
 |---|---|---|---|---|
-| Pessoas (3 níveis) | `mecanicas/pessoas.md` | uma a uma, teto de 200 mil, 3 níveis; rotina, relações e sentimentos; controlar ser a 1 dia/s | colunas do protótipo; notáveis 1% | Q1 |
+| Pessoas (3 níveis) | `mecanicas/pessoas.md` | uma a uma, teto de 200 mil, 3 níveis; rotina, relações e sentimentos; controlar ser a 1 dia em ~4 min (Q1 = d) | colunas do protótipo; notáveis 1% | Q1 |
 | Aldeia, comida e casas | `pessoas.md` 3 e 3.1 | casa medieval aprovada; comida na fatia | **2ª versão:** lavoura 1.400 por ano, rebanho por cabeça, celeiro de 12 meses, estoque inicial de 7 meses; balanço mês a mês | Q7 |
 | Interiores | `mecanicas/interiores.md` | o telhado some no lugar; de longe só se calcula | 4 pontos, até 4 pessoas dentro, efeitos no mundo | Q9 |
 | Caça e cervo | `mecanicas/caca.md` | chega, encosta, golpe, dano, morre; corpo ligado; totais não fixos | golpe de 0,7 s; só o cervo no mundo da fatia | Q5, Q6 |
@@ -76,17 +77,21 @@ Reaproveita o planeta, o clima, o chão e as árvores de hoje; o menu atual serv
 |---|---|---|
 | Homem base | `pessoas/humano-base/Idle/rotations/` | parado, 8 direções |
 | Mulher base | `pessoas/mulher-base/rotations/` | parado, 8 |
-| Lanceiro medieval | `pessoas/lanceiro-medieval/{rotations,passo-A,passo-B,ataque,golpeado,morto}/` | parado, andar (A e B), ataque, golpeado e morto, 8 direções. **Não está completo:** a arma troca de mão na 4ª e na 8ª direção (3.2 e 3.3) |
+| Lanceiro medieval | `pessoas/lanceiro-medieval/{rotations,passo-A,passo-B,ataque,golpeado,morto}/` | parado, andar (A e B), ataque, golpeado e morto, 8 direções. Originais em todas as direções (a arma pode trocar de lado nas diagonais; decisão de 2027-01-01) |
 | Espadachim, arqueiro, comandante | `pessoas/<ser>-medieval/rotations/` | parado, 8 |
 | Cervo base | `bichos/cervo-base/rotations/` | parado, 8 |
 | Casa medieval | `construcoes/casa-medieval/vistas/` | 8 vistas |
 | Interior da casa | `construcoes/casa-medieval/interior/` | 8 vistas |
 | Dagon | `miticos/dagon/vistas/` | parado, 8 vistas |
 
-Tamanho escolhido: **opção 7**. O chão fica com o pixel de hoje e os seres com pixel fino; a casa e o Dagon usam o pixel do chão. Como os
-seres aparecem longe do zoom máximo ainda não está decidido: **Q15**.
+Tamanho escolhido: **opção 7**. O chão fica com o pixel de hoje e os seres com pixel fino; a casa e o Dagon usam o pixel do chão. Longe do zoom
+máximo: **Q15 = (f)** (original até 1/4 do zoom, reduzida de 1/4 a 1/8, ponto abaixo; [proposta] do usuário, mostrar antes).
+**Homem e mulher base são só molde:** não aparecem na aldeia. Camponês e camponesa (usuário, Gemini) vêm antes das poses do bloco 2.
 
-### 3.2 Aguardando a aprovação do usuário (nada entra antes)
+**Aprovados em 2027-01-01 (Q4):** a paleta nova, as limpezas da mulher, do cervo, do Dagon e da casa, o contorno do arco, o interior alinhado com os
+pontos de uso e as cores de tropa azul × vermelho. **Reprovada:** a troca de mão (`mao-certa/`).
+
+### 3.2 Aguardando a aprovação do usuário (nada entra antes) — situação em 2027-01-01 logo acima
 **Limpezas, em `docs/sprites/limpezas/`:**
 - o olho da mulher;
 - as patas e o cinza do cervo;
@@ -96,7 +101,7 @@ seres aparecem longe do zoom máximo ainda não está decidido: **Q15**.
 - o contorno do arco;
 - as cores de tropa azul × vermelho.
 
-**Mão certa nos soldados, em `mao-certa/`:** a 4ª e a 8ª direção de todos (e a 5ª do arqueiro), e também os **passos A e B do lanceiro**, que já estão feitos.
+**~~Mão certa nos soldados~~ — REPROVADA (2027-01-01); usar os originais.** Em `mao-certa/`: a 4ª e a 8ª direção de todos (e a 5ª do arqueiro), e também os **passos A e B do lanceiro**, que já estão feitos.
 Nessas duas direções o corpo vem do norte ou do sul: **ficam parecendo "norte/sul olhando de lado"** (o artista avisou). Aceitável a 1×;
 ampliado, nota-se.
 
@@ -110,10 +115,10 @@ O método em vigor: as poses saem no Gemini, com a folha anexada; o passo B sai 
 
 | Bloco | Pedido |
 |---|---|
-| 1 | nada novo: usa os aprovados e as limpezas de 3.2 (e a versão longe da Q15, se a escolha pedir imagem) |
-| 2 | **homem e mulher civis:** passo A (o B por código), sentado (mesa), deitado (cama e doente), agachado (fogo e baú), trabalhar (enxada), golpeado e morto. **Interior de frente** gerado de novo, se a Q9 der (b). Criança e idoso: opcional; a fatia roda sem eles |
+| 1 | nada novo do usuário: usa os aprovados e as limpezas de 3.2. O artista refaz as **cores de tropa sobre os originais** (arco contornado, todos os quadros do lanceiro) e faz as **versões reduzidas** da Q15, mostradas antes. Árvores: as de hoje |
+| 2 | **camponês e camponesa** (usuário, Gemini) primeiro; [proposta] o tecido muda de cor por povo. Depois, as poses saem deles: passo A (o B por código), sentado (mesa), deitado (cama e doente), agachado (fogo e baú), trabalhar (enxada), golpeado e morto. **Interior de frente** gerado de novo, se a Q9 der (b). Criança e idoso: opcional; a fatia roda sem eles |
 | 3 | **cervo:** passo A, comer, golpeado e morto (ele não ataca). Pela Q6, **pedir cedo** |
-| 4a | **lanceiro: ataque na 4ª e na 8ª direção, pelo Gemini**; o artista não consegue montar, porque a lança estocaria para o lado errado. O golpeado e o morto **não precisam** de conserto de mão (conferido pelo artista). **Espadachim, arqueiro e comandante:** passo A, ataque, golpeado e morto. **Flecha**, ou um ponto desenhado pelo jogo (D6) |
+| 4a | ~~lanceiro: ataque na 4ª e na 8ª~~ (saiu: a troca de mão foi reprovada). **Espadachim, arqueiro e comandante:** passo A, ataque, golpeado e morto. **Flecha**, ou um ponto desenhado pelo jogo (D6) |
 | 4b | **casa queimada** (variação da casa aprovada); cova (variação do chão, pelo artista) |
 | 5 | **Dagon:** andar, abraçar o monólito, golpe, golpeado e morto. **Monólito** (base nova, no pixel do chão) |
 | fora | ovelha e boi, só se a Q7 der (b) ou (d) |
@@ -298,6 +303,7 @@ Vêm no máximo 5 por vez (regra do usuário). A antiga Q0 ("aprova a fatia?") s
 
 ### 7.1 As 5 que travam os blocos 0 e 1 🔒
 **🔒 Q13. Teste das 200 mil: seguir?**
+**Resposta (2027-01-01): (a) SEGUIR.**
 O critério "sem vazamento" reprovou (+64% em 1.000 anos). Mas a memória das pessoas sobe e volta a cair; quem cresce é o jogo sem pessoas
 (uma rodada só, com ruído de ±150 MB).
 - (a) ⭐ **SEGUIR**, com a mesma regra do critério 3.3 (vale a parte das pessoas). O bloco 0 mede a memória do jogo e conserta o passo que a
@@ -308,6 +314,7 @@ O critério "sem vazamento" reprovou (+64% em 1.000 anos). Mas a memória das pe
 - (d) PARAR e trazer as saídas (teto menor de pessoas, outro motor). Custo: a fatia recomeça do zero.
 
 **🔒 Q1. Tempo de perto × rotina** (`pessoas.md` 5):
+**Resposta (2027-01-01): (d).**
 - (a) 1 dia/s: as pessoas disparam e a luz pisca.
 - (b) Rotina "representativa".
 - (c) 1× de perto = 1 dia em ~4 min.
@@ -317,6 +324,7 @@ O critério "sem vazamento" reprovou (+64% em 1.000 anos). Mas a memória das pe
 
 **🔒 Q2. O que segura o relógio** (junta a G22 e o O3: a batalha e os acontecimentos curtos, que a 1 dia/s somem — o Dagon em meio segundo,
 a marcha aos saltos, o "ir ver" chegando tarde):
+**Resposta (2027-01-01): (a).**
 - (a) ⭐ **Um relógio só, e o acontecimento na tela segura o mundo no ritmo dele.** Vale para o que está na tela ou o que o jogador foi ver
   por "ir ver": batalha a 1 s/s; a visita do Dagon no ritmo "bem perto" (uma noite ≈ 2 min); a marcha em passos de dia. Afastar a câmera
   solta. Custo: pequeno (já é a regra da batalha); o mundo fica lento enquanto se olha.
@@ -326,14 +334,16 @@ a marcha aos saltos, o "ir ver" chegando tarde):
 - (e) Só segura se o jogador tocar "acompanhar" no aviso. Custo: pequeno; quem não toca perde o acontecimento.
 
 **🔒 Q4. Paleta e limpezas** (3.2; o bloco 1 usa logo depois do 0, e aprovar leva tempo):
+**Resposta (2027-01-01): aprovados paleta, mulher, cervo, Dagon, casa, arco, interior e cores de tropa; REPROVADA a troca de mão.**
 - (a) ⭐ Aprovar a paleta e as limpezas agora, folha por folha.
 - (b) Só a paleta agora; as limpezas no bloco 1.
 - (c) Usar os originais sem limpeza.
 - (d) Refazer as limpezas que você apontar.
 
-**🔒 Q15. Como os seres aparecem longe do zoom máximo** (O9). Na opção 7, abaixo da metade do zoom, o pixel fino fica menor que 1 pixel de
-tela: o contorno some e pisca. Decisão visual (regra 14); **a imagem de cada opção vem depois, do artista**.
-- (a) Versão reduzida de cada sprite, no pixel do chão, feita pela ferramenta e limpa à mão, aprovada por você; usada abaixo da metade do
+**🔒 Q15. Como os seres aparecem longe do zoom máximo** (O9). Na opção 7, abaixo de **1/4** do zoom (conta corrigida pelo usuário: no máximo 4 px de tela por pixel fino,
+na metade 2, em 1/4 1), o pixel fino fica menor que 1 pixel de tela: o contorno some e pisca. Decisão visual (regra 14); **a imagem de cada opção vem depois, do artista**.
+**Resposta (2027-01-01): (f)** — [proposta] original até 1/4, reduzida de 1/4 a 1/8, ponto abaixo; mostrar antes em 1, 1/2, 1/4, 1/8, 1/16 e zooms quebrados.
+- (a) Versão reduzida de cada sprite, no pixel do chão, feita pela ferramenta e limpa à mão, aprovada por você; usada abaixo de 1/4 do
   zoom. Custo: dobra as folhas para aprovar; desempenho igual.
 - (b) Redução automática fixa (vizinho mais próximo, que guarda o contorno), sem limpeza. Custo: nenhum trabalho; perde detalhe e pode
   comer o olho ou a lança.
@@ -402,7 +412,7 @@ tela: o contorno some e pisca. Decisão visual (regra 14); **a imagem de cada op
   - D6 (flecha), junto com os sprites do bloco 4a.
 
 ## 8. Contradições que a fatia carrega
-- Controlar ser a 1 dia/s (item 8) × a rotina, a noite e "dormir até de manhã" → Q1.
+- Controlar ser a 1 dia/s (item 8) × a rotina, a noite e "dormir até de manhã" → Q1 = (d): controlar passa a 1 dia em ~4 min (2027-01-01).
 - "Pessoas só depois que eu ponho" × cenário que começa com gente → Q12.
 - Bicho indivíduo de longe × "de longe, números" (2026-11-06) → Q5.
 - Meta de memória ≤ 400 MB × PSS do Firefox de ~1,2 GB medido sem pessoas → Q13 e bloco 0.2.
@@ -443,3 +453,4 @@ tela: o contorno some e pisca. Decisão visual (regra 14); **a imagem de cada op
 | Detalhe: exemplo fora da era | `cronica.md` 4 | exemplo medieval ("A terra do rio") |
 | Detalhe: "ergue um monólito" | `dagon.md` 4 | marcado como [proposta] de jogo, que não está no conto |
 | Detalhe: som do Dagon | bloco 5.4 | tarefa própria |
+
