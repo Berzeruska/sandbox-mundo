@@ -24,7 +24,8 @@ const search = new URLSearchParams(window.location.search);
 const seed = search.get('seed')?.trim() || 'pangeia';
 const app = new App(root, seed, parseWorldKind(search.get('tipo')), opensOnWorldChoice(search));
 app.start();
-if (import.meta.env.DEV) (window as unknown as { game: App }).game = app;
+// No build de medição (`VITE_MEDIR=1`, `scripts/firefox/passo.mjs`) o jogo fica exposto como no servidor de desenvolvimento.
+if (import.meta.env.DEV || import.meta.env.VITE_MEDIR === '1') (window as unknown as { game: App }).game = app;
 
 // PWA: guarda o jogo para abrir offline (só no build publicado, não no servidor de desenvolvimento).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

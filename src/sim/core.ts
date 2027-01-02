@@ -44,6 +44,7 @@ import {
   type GeologyStats,
 } from './geology';
 import { packPlates } from './plates-pack';
+import type { StepProfiler } from './step-profile';
 
 export type Post = (msg: FromWorker, transfer: ArrayBuffer[]) => void;
 
@@ -213,6 +214,11 @@ export class SimulationCore {
   private paceCarry = 0;
   /** Mundo arquipélago que ainda não chegou ao desenho de ilhas. */
   private archipelagoPending = false;
+  /**
+   * Medição do passo por parte (0.1a da fatia). Só mede, com relógio próprio; null = desligada (o jogo normal).
+   * Ligada pelo worker só no build de medição (`VITE_MEDIR=1`).
+   */
+  profiler: StepProfiler | null = null;
 
   constructor(
     private post: Post,
@@ -228,7 +234,10 @@ export class SimulationCore {
   }
 
   private send(msg: FromWorker): void {
+    const p = this.profiler;
+    p?.enter('post');
     this.post(msg, transferables(msg));
+    p?.leave();
   }
 
   /** Cópia do chão para a maquete. Só leitura: nenhum passo do mundo muda por causa disso. */
@@ -259,6 +268,13 @@ export class SimulationCore {
   }
 
   handle(msg: ToWorker): void {
+    const p = this.profiler;
+    p?.beginMessage();
+    this.handleMessage(msg);
+    p?.endMessage(msg.type);
+  }
+
+  private handleMessage(msg: ToWorker): void {
     switch (msg.type) {
       case 'newWorld':
         this.newWorld(msg.seedText, msg.n, msg.kind);
@@ -437,7 +453,11 @@ export class SimulationCore {
       if (event.world === this.worldId) this.engineTick = Math.max(this.engineTick, event.tick);
       return;
     }
-    if (event.result.world === this.worldId) this.pending.push(event.result);
+    if (event.result.world === this.worldId) {
+      this.pending.push(event.result);
+      const r = event.result;
+      this.profiler?.noteHelper({ kind: r.kind === 'climate' ? 'clima' : 'recomposição', platesMs: r.platesMs, climateMs: r.climateMs, colorsMs: r.colorsMs });
+    }
   }
 
   private brush(msg: Extract<ToWorker, { type: 'brush' }>): void {
@@ -523,6 +543,13 @@ export class SimulationCore {
   private refreshStress(): void {
     const world = this.world;
     if (!world || !this.layers.stress || this.layers.resources) return;
+    const p = this.profiler;
+    p?.enter('stress');
+    this.refreshStressCells(world);
+    p?.leave();
+  }
+
+  private refreshStressCells(world: WorldState): void {
     const cells: number[] = [];
     for (let c = 0; c < world.cellCount; c++) if (world.boundary[c]) cells.push(c);
     this.paint(cells);
@@ -541,6 +568,13 @@ export class SimulationCore {
   private applyDisasters(o: DisasterOutcome): void {
     const world = this.world;
     if (!world) return;
+    const p = this.profiler;
+    p?.enter('disasterApply');
+    this.applyDisastersTo(world, o);
+    p?.leave();
+  }
+
+  private applyDisastersTo(world: WorldState, o: DisasterOutcome): void {
     const patches: Patch[] = [];
     let deposits: Uint8Array | null = null;
     for (const u of o.uplifts) {
@@ -641,6 +675,15 @@ export class SimulationCore {
     const world = this.world;
     const buffers = this.buffers;
     if (!world || !buffers) return;
+    const p = this.profiler;
+    p?.noteApplied(r.kind === 'climate' ? 'climate' : 'recompose');
+    p?.enter(r.kind === 'climate' ? 'climate' : 'recomp');
+    this.applyResultMeasured(r, world, buffers);
+    p?.leave();
+  }
+
+  private applyResultMeasured(r: GeologyResult, world: WorldState, buffers: GeologyBuffers): void {
+    const p = this.profiler;
     const t0 = this.now();
     const before = r.kind === 'climate' ? this.colors.slice() : null;
     // O chão dos desastres e os vulcões andam com a crosta: guarda a identidade das células de antes.
@@ -650,10 +693,12 @@ export class SimulationCore {
     const oldRef = moveGround ? this.cellRef.slice() : null;
     const slot = buffers.slots[r.slot];
     if (!slot) return;
+    p?.enter('recompCopy');
     for (const k of COMPOSED_FIELDS) world[k].set(slot.arrays[k] as never);
     forgetResourceHalo(world);
     this.colors.set(slot.colors);
     this.cellRef.set(slot.cellRef);
+    p?.leave();
     world.climateOffset = r.climateOffset;
     world.seaLevel = r.seaLevel;
     // O motor fez este clima com o controle de temperatura que valia lá atrás (o resultado aparece
@@ -664,6 +709,7 @@ export class SimulationCore {
     const reapply = r.control !== this.climateControl || cooling > 0;
     // As cores do motor batem com o clima dele: reaplicando por cima, só as células que mudaram de bioma
     // ou gelo (e o anel) são repintadas, como na prévia (B1, teste da adf001ea; antes o mundo todo, ~60 ms).
+    p?.enter('recompClimate');
     const marks = reapply ? new Uint8Array(world.cellCount) : null;
     const seaMoved = marks ? applyClimateOffset(world, climateOffsetAt(this.clock.tick, this.climateControl), cooling, marks) : false;
     this.shownCooling = cooling;
@@ -671,12 +717,17 @@ export class SimulationCore {
     // desligou uma visão no meio, repinta com as de agora (senão a visão "desligava sozinha", E9/E5).
     if (seaMoved || !sameLayers(r.layers, this.layers)) buildColors(world, this.colors, undefined, this.layers, this.disasters?.ground);
     else if (marks) buildColors(world, this.colors, expandMarks(world.grid, marks), this.layers, this.disasters?.ground);
+    p?.leave();
     if (before) {
       // Só o clima mudou: a tela recebe só os pedaços com cor nova (gelo e biomas que andaram).
       this.geology.send({ type: 'consumed', world: this.worldId, index: r.index });
       this.brushLog = this.brushLog.filter((b) => b.tick >= r.tick);
+      p?.enter('recompBrushes');
       if (this.brushLog.length) this.replayBrushes(world);
+      p?.leave();
+      p?.enter('recompOverlay');
       this.overlayAll();
+      p?.leave();
       const changed: number[] = [];
       for (let c = 0; c < world.cellCount; c++) {
         const o = c * 4;
@@ -688,6 +739,7 @@ export class SimulationCore {
       return;
     }
     world.plates = r.plates;
+    p?.enter('recompRemap');
     if (oldPlate && oldRef && this.disasters) {
       const n = world.cellCount;
       const cellRef = this.cellRef;
@@ -700,19 +752,26 @@ export class SimulationCore {
       this.people?.remap(moved);
     }
     this.ecology?.worldMoved();
+    p?.leave();
     this.shown = { angles: r.angles, speeds: r.motion.map((m) => m.speed), drift: r.drift };
     this.platesMoving = true;
     // Os buffers do motor estão livres para a próxima recomposição.
     this.geology.send({ type: 'consumed', world: this.worldId, index: r.index });
     this.brushLog = this.brushLog.filter((b) => b.tick >= r.tick);
+    p?.enter('recompBrushes');
     if (this.brushLog.length) this.replayBrushes(world);
+    p?.leave();
     // Fronteiras novas para a tensão; as marcas e a tensão por cima das cores novas.
+    p?.enter('recompOverlay');
     this.disasters?.onRecompose();
     this.overlayAll();
     this.checkArchipelago(world);
+    p?.leave();
     const n = world.params.n;
     const faces = [0, 1, 2, 3, 4, 5].map((face) => ({ face, x0: 0, y0: 0, x1: n - 1, y1: n - 1 }));
+    p?.enter('recompPatches');
     this.send({ type: 'recomposed', patches: makePatches(this.colors, n, faces), plateCells: r.plateCells, angles: r.angles, plates: r.motion, deposits: world.deposit.slice() });
+    p?.leave();
     const w = this.work;
     w.plates += r.platesMs;
     w.climate += r.climateMs;
@@ -790,6 +849,13 @@ export class SimulationCore {
   /** Inverno de impacto: refaz o clima a cada CONTROL_APPLY_STEP °C de frio a mais ou a menos. */
   private followImpacts(tick: number): void {
     if (!this.impacts.length) return;
+    const p = this.profiler;
+    p?.enter('impacts');
+    this.followImpactsAt(tick);
+    p?.leave();
+  }
+
+  private followImpactsAt(tick: number): void {
     const cooling = impactCooling(tick, this.impacts) - this.warming;
     // No máximo uma vez a cada IMPACT_PREVIEW_TICKS passos e uma por volta do relógio (B1, teste da
     // adf001ea): com vários gigantes juntos o frio anda meio grau por passo; em 20× (ou numa volta que
@@ -811,6 +877,13 @@ export class SimulationCore {
   private previewClimate(): void {
     const world = this.world;
     if (!world) return;
+    const p = this.profiler;
+    p?.enter('impacts');
+    this.previewClimateOf(world);
+    p?.leave();
+  }
+
+  private previewClimateOf(world: WorldState): void {
     this.shownCooling = impactCooling(this.clock.tick, this.impacts) - this.warming;
     // Com o mesmo nível do mar, só as células que mudaram de bioma ou gelo (e o anel em volta) e o mar
     // congelado são repintados; mudando o mar, o mundo todo (B1, teste da adf001ea).
@@ -876,8 +949,12 @@ export class SimulationCore {
 
   /** Avança o relógio pelo tempo real `dt` (segundos). Chamado pelo laço do worker. */
   advance(dt: number): void {
+    const p = this.profiler;
+    p?.beginLoop();
     this.impactPreviewedThisLoop = false;
+    p?.enter('glide');
     this.glideClimate(dt);
+    p?.leave();
     const start = this.now();
     let blocked = false;
     // Máx com o motor no ajudante: o relógio freia conforme a folga acaba, em vez de correr até o limite e
@@ -915,8 +992,12 @@ export class SimulationCore {
       this.waitingSince = 0;
     }
     if (blocked && !this.waitingSince) this.waitingSince = this.now();
+    p?.enter('advanceSend');
     if (ran && this.world && !this.geology.perTick) this.geology.send({ type: 'advance', world: this.worldId, tick: this.clock.tick });
+    p?.leave();
+    p?.enter('flushPaint');
     this.flushPaint();
+    p?.leave();
     const w = this.ticksWindow;
     const t = this.now();
     if (!w.since) w.since = t;
@@ -928,39 +1009,67 @@ export class SimulationCore {
       w.ticks = 0;
       w.since = t;
     }
+    p?.enter('postClock');
     this.postClock(false);
+    p?.leave();
+    p?.endLoop(ran);
   }
 
   private stepTick(tick: number): void {
     if (!this.world) return;
+    const p = this.profiler;
+    p?.beginStep(tick);
+    this.stepWorld(tick);
+    p?.endStep();
+  }
+
+  private stepWorld(tick: number): void {
+    const p = this.profiler;
     if (this.plateRate > 0) {
       this.drift += driftStep(this.plateRate);
       this.platesMoving = true;
     }
-    if (this.geology.perTick) this.geology.send({ type: 'advance', world: this.worldId, tick });
+    if (this.geology.perTick) {
+      p?.enter('engine');
+      this.geology.send({ type: 'advance', world: this.worldId, tick });
+      p?.leave();
+    }
     while (this.pending.length && (this.pending[0] as GeologyResult).tick + APPLY_DELAY_TICKS <= tick) {
       this.applyResult(this.pending.shift() as GeologyResult);
     }
     this.followImpacts(tick);
     if (this.disasters) {
+      p?.enter('disasters');
       const o = this.disasters.step(tick, this.plateRate);
       if (o) this.applyDisasters(o);
+      p?.leave();
       if (tick % (STRESS_REFRESH_YEARS * TICKS_PER_YEAR) === 0) this.refreshStress();
     }
     if (this.ecology) {
+      p?.enter('ecology');
       const year = this.ecology.step(tick);
+      p?.leave();
       if (year) {
         // O dragão põe fogo onde caça (E7): entra como um incêndio comum, no passo em que o ano fecha.
         if (this.disasters && this.world) {
+          p?.enter('disasters');
           const pos = this.world.grid.positions;
           for (const c of year.fires) this.applyDisasters(this.disasters.trigger(DisasterKind.Fire, [pos[c * 3] as number, pos[c * 3 + 1] as number, pos[c * 3 + 2] as number], tick, 1));
           // Os poderes dos míticos (Cthulhu, Azathoth) entram como desastres comuns.
           for (const s of year.strikes) this.applyDisasters(this.disasters.trigger(s.kind as DisasterKind, [pos[s.cell * 3] as number, pos[s.cell * 3 + 1] as number, pos[s.cell * 3 + 2] as number], tick, s.power));
+          p?.leave();
         }
+        p?.enter('lifePost');
         this.postLife(year);
+        p?.leave();
         if (this.people) {
+          p?.enter('people');
           this.people.noteFires(year.fires);
-          this.postPeople(this.people.step(this.ecology.year));
+          const events = this.people.step(this.ecology.year);
+          p?.leave();
+          p?.enter('peoplePost');
+          this.postPeople(events);
+          p?.leave();
           // As marcas dos povos no chão (terreiro, lavoura, trilha) entram na repintura deste mesmo passo, não no próximo.
           if (this.disasters) for (const c of this.disasters.ground.takeChanged()) this.pendingPaint.add(c);
           for (const c of this.people.repaint) this.pendingPaint.add(c);
@@ -988,7 +1097,9 @@ export class SimulationCore {
     const pos = world.grid.positions, point = (c: number): Vec3 => [pos[c * 3] as number, pos[c * 3 + 1] as number, pos[c * 3 + 2] as number];
     const list = pp.settlements, out = new Float32Array(list.length * PEOPLE_FLOATS);
     list.forEach((s, i) => { const p = point(s.cell); out.set([s.id, p[0], p[1], p[2], s.pop, s.stage, s.fire ? 1 : 0, s.nation, s.herd, s.fields.length, s.genes[0] as number, s.genes[1] as number], i * PEOPLE_FLOATS); });
+    this.profiler?.enter('chronicle');
     this.chronicleFrom(events);
+    this.profiler?.leave();
     const pol = pp.polity;
     const nations: NationView[] = pp.nations.map((n) => {
       const st = pol.states.get(n.id);
@@ -999,7 +1110,10 @@ export class SimulationCore {
         tradition: st ? pp.names.label(st.tradition) : '', classes: st ? st.sat.slice() : [], polarization: st?.polarization ?? 0,
       };
     });
-    const chron = this.chronicle.takeFresh().map((e) => ({ id: e.id, year: e.year, kind: e.kind, point: e.cell >= 0 ? point(e.cell) : null, who: e.who, text: e.text }));
+    this.profiler?.enter('chronicle');
+    const fresh = this.chronicle.takeFresh();
+    this.profiler?.leave();
+    const chron = fresh.map((e) => ({ id: e.id, year: e.year, kind: e.kind, point: e.cell >= 0 ? point(e.cell) : null, who: e.who, text: e.text }));
     // Guerra (M6): exércitos (peças com posição e número) e trincheiras (com o lado do inimigo e o estágio do mato).
     const W = pp.wars, armies = new Float32Array(W.armies.length * ARMY_FLOATS), trenches = new Float32Array(W.trenches.length * TRENCH_FLOATS);
     W.armies.forEach((a, i) => { const p = point(a.cell); armies.set([a.id, p[0], p[1], p[2], a.nation, a.soldiers, (a.fighting ? 1 : 0) | (a.trench >= 0 ? 2 : 0) | (a.retreat ? 4 : 0) | (pp.tech.era(a.nation) >= Era.Mechanized ? 8 : 0) | (pp.tech.era(a.nation) >= Era.Air ? 16 : 0), a.doctrine, a.morale, a.cell], i * ARMY_FLOATS); });

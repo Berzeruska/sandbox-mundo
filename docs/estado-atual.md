@@ -7,7 +7,9 @@ A versão longa antiga está em `docs/arquivo/estado-atual-ate-2027-01-01.md` (s
 - Especificação: `docs/fatia-especificacao.md` (3ª versão, aprovada; seção 4, "Bloco 0").
 - Tarefas: 0.1a medir qual parte faz o passo lento → 0.1b consertar só o que a fatia sente → 0.2 memória do jogo (> 400 MB = parada)
   → 0.3 relógio novo (pausa, 1×, 2×, 4×; ritmo pela distância) → 0.4 relógio da batalha (`src/sim/battle.ts`) → 0.5 formato de salvar e causa.
-- **Em andamento:** 0.1a pelo programador (instrumentação e script; medição preliminar, porque o Firefox do usuário estava aberto).
+- **Feito:** 0.1a (medidor e script; preliminar: pior passo 56–206 ms, culpa da recomposição aplicada e dos desastres no relevo;
+  `docs/testes/bloco0-passo-por-parte.md`). Oficial: `sh scripts/firefox/passo-oficial.sh` (~25 min, máquina livre).
+- **Próximo:** 0.2 (preparar a medição de memória), depois 0.1b (consertar a recomposição aplicada), 0.3, 0.4, 0.5.
 - **Medições oficiais** (0.1a e 0.2) juntas, com a máquina livre: pedir ao usuário para fechar o Firefox **uma vez só**.
 - **Fim do bloco 0:** prévia (`/previa/rumo-novo/`, o Pages já aceita o branch), link, lista do que testar e o **lote 1 do artista**
   (cores de tropa sobre os originais, versões reduzidas), que passa pelo crítico numa folha só. Depois, **PARAR** e escrever "PODE LIMPAR A SESSÃO".

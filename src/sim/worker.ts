@@ -7,6 +7,7 @@ import type { CubeSphere } from '../world/cubesphere';
 import { LocalGeology, SimulationCore, type GeologyPort } from './core';
 import type { GeologyCommand, GeologyInit, HelperReply, HelperRequest } from './geology';
 import { SHARED_PROBE_VALUE, type ToWorker } from './protocol';
+import { StepProfiler, summarize } from './step-profile';
 
 /**
  * Web Worker da simulação: só liga o núcleo (`SimulationCore`) às mensagens e roda o laço do
@@ -102,6 +103,34 @@ const core = new SimulationCore(
   undefined,
   (c) => (sharedMemoryEnabled() ? new RemoteGeology(c) : new LocalGeology(c, () => performance.now())),
 );
+
+/**
+ * Medição do passo por parte (0.1a; `scripts/firefox/passo.mjs`). Só no build de medição (`VITE_MEDIR=1`): o jogo publicado
+ * não tem o canal nem o medidor. A página fala por um BroadcastChannel, sem mexer no protocolo do jogo.
+ */
+if (import.meta.env.VITE_MEDIR === '1') {
+  const chan = new BroadcastChannel('passo-perfil');
+  chan.onmessage = (e: MessageEvent<{ cmd: string }>) => {
+    const cmd = e.data.cmd;
+    if (cmd === 'on') core.profiler ??= new StepProfiler(() => performance.now());
+    else if (cmd === 'off') core.profiler = null;
+    else if (cmd === 'reset') core.profiler?.reset();
+    else if (cmd === 'report') {
+      const p = core.profiler;
+      chan.postMessage({
+        type: 'report',
+        isolated: self.crossOriginIsolated,
+        perTick: core.geology.perTick,
+        tick: core.clock.tick,
+        speed: core.clock.speed,
+        pace: core.clock.pace,
+        plateRate: core.plateRate,
+        settlements: core.people?.settlements.length ?? 0,
+        summary: p ? summarize(p) : null,
+      });
+    }
+  };
+}
 
 /** Qualquer erro vira mensagem para a tela (que mostra o texto e "tentar de novo"). */
 function report(err: unknown): void {
