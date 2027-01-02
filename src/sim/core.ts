@@ -10,7 +10,7 @@ import { Clock, holdsSpeedChange, MAQUETE_PACE, TICKS_PER_YEAR, type Speed } fro
 import { applyBrush, applyTerrainDeltas, RAISE_RATE } from '../input/tools';
 import { buildColors, colorCacheBytes, forgetResourceHalo, NO_LAYERS, tintStress, withRing, type Layers } from '../render/colors';
 import { dirtyRects } from '../render/dirty';
-import { applyClimateOffset, climateCacheBytes, type ImpactWinter, climateOffsetAt, CONTROL_APPLY_STEP, impactCooling, CONTROL_MAX, CONTROL_MIN, glideToward, updateClimate, updateWaterDistance } from '../world/climate';
+import { applyClimateOffsetSteps, climateCacheBytes, type ImpactWinter, climateOffsetAt, CONTROL_APPLY_STEP, impactCooling, CONTROL_MAX, CONTROL_MIN, glideToward, updateClimate, updateWaterDistance } from '../world/climate';
 import type { CellPool } from '../world/cell-pool';
 import { createWorld, WORLD_STAGES } from '../world/create';
 import { DEFAULT_FREQUENCY, DISASTER_NAMES, DisasterKind, Disasters, FREQUENCIES, type DisasterOutcome } from '../world/disasters';
@@ -41,10 +41,13 @@ import {
   type GeologyEvent,
   type GeologyInit,
   type GeologyResult,
+  type GeologySlot,
   type GeologyStats,
 } from './geology';
 import { packPlates } from './plates-pack';
-import type { StepProfiler } from './step-profile';
+import { keyIndex } from '../world/cell-keys';
+import type { PartId, StepProfiler } from './step-profile';
+import { STEP_CELLS, type Steps } from '../core/steps';
 
 export type Post = (msg: FromWorker, transfer: ArrayBuffer[]) => void;
 
@@ -186,6 +189,29 @@ export class SimulationCore {
   /** Células com aparência nova esperando a repintura do fim do laço. */
   private pendingPaint = new Set<number>();
   /**
+   * Trabalho em pedaços antes de um passo (0.1b): aplicar as entregas do motor, o inverno de impacto e a
+   * prévia do clima. Enquanto ele roda, o relógio espera (nenhum passo no meio); cada volta do laço gasta
+   * até `commitBudgetMs` nele. O estado é o mesmo com qualquer orçamento (teste em recomp-paint.test.ts).
+   */
+  private job: Steps | null = null;
+  /** Passo para o qual o trabalho em andamento prepara (-1: só uma prévia do clima). */
+  private jobFor = -1;
+  /** Último passo cujo trabalho de antes já acabou. */
+  private preDoneFor = -1;
+  /** Prévia do clima pedida (passo dela), para o próximo trabalho. */
+  private previewWanted: number | null = null;
+  /** Parte medida do pedaço em andamento. */
+  private jobPart: PartId = 'recomp';
+  /** Começo da volta do laço (o orçamento do trabalho conta daqui). */
+  private turnStart = 0;
+  /** Tempo de cada volta do laço para o trabalho em pedaços (ms); Infinity = de uma vez, como antes. */
+  commitBudgetMs = COMMIT_BUDGET_MS;
+
+  /** Há trabalho em pedaços pela metade (o relógio espera por ele)? */
+  get holding(): boolean {
+    return this.job !== null;
+  }
+  /**
    * Invernos de impacto (meteoro gigante, C12). Só o relógio cuida deles (E6): o motor entrega o clima
    * APPLY_DELAY_TICKS passos depois, tarde demais para um inverno de 30 anos; o relógio soma o frio por
    * cima de cada resultado e o acompanha a cada CONTROL_APPLY_STEP °C (como o controle de temperatura).
@@ -270,6 +296,9 @@ export class SimulationCore {
   handle(msg: ToWorker): void {
     const p = this.profiler;
     p?.beginMessage();
+    // Mensagem no meio de um trabalho em pedaços: ele termina antes (o mundo não fica pela metade). O mundo
+    // novo descarta tudo; velocidade e ritmo não leem o mundo.
+    if (msg.type !== 'newWorld' && msg.type !== 'speed' && msg.type !== 'pace' && msg.type !== 'resetWorst') this.finishJob();
     this.handleMessage(msg);
     p?.endMessage(msg.type);
   }
@@ -368,6 +397,10 @@ export class SimulationCore {
     this.colors = new Uint8Array(0);
     this.worldId++;
     this.pending = [];
+    this.job = null;
+    this.jobFor = -1;
+    this.preDoneFor = -1;
+    this.previewWanted = null;
     this.pendingPaint.clear();
     this.impacts = [];
     this.impactPreviewTick = -Infinity;
@@ -643,19 +676,6 @@ export class SimulationCore {
     if (now.length) this.send({ type: 'patch', patches: makePatches(this.colors, world.params.n, dirtyRects(world.grid, now)), brushMs: -1 });
   }
 
-  /**
-   * Vegetação e estados dos desastres e camada de tensão por cima das cores do mundo todo vindas do
-   * ajudante (que não tem o chão): repinta só as células com algo (sem mandar).
-   */
-  private overlayAll(): void {
-    const world = this.world;
-    const ground = this.disasters?.ground;
-    if (world && ground && ground.active.size) buildColors(world, this.colors, ground.active, this.layers, ground);
-    // A rocha dos vulcões também (o ajudante pinta sem ela).
-    if (world && ground && ground.rockCells.size) buildColors(world, this.colors, ground.rockCells, this.layers, ground);
-    if (this.layers.stress && !this.layers.resources) this.tintStressCells();
-  }
-
   /** Repinta o mundo todo e manda as 6 faces como remendos (brushMs -1: não é pincelada). */
   private sendAllColors(): void {
     const world = this.world;
@@ -668,22 +688,15 @@ export class SimulationCore {
   }
 
   /**
-   * A recomposição feita no passo `r.tick` aparece agora: copia o mundo do motor, refaz por cima as
-   * pinceladas que vieram depois dela e manda tudo à tela.
+   * A recomposição feita no passo `r.tick` aparece no passo `tick`: copia o mundo do motor, refaz por cima
+   * as pinceladas que vieram depois dela e manda tudo à tela. Em pedaços (0.1b): o relógio fica parado
+   * enquanto isto roda (`canStep`), nenhum passo acontece no meio, e o estado é o mesmo de uma vez só.
    */
-  private applyResult(r: GeologyResult): void {
+  private *applyResultSteps(r: GeologyResult, tick: number): Steps {
     const world = this.world;
     const buffers = this.buffers;
     if (!world || !buffers) return;
-    const p = this.profiler;
-    p?.noteApplied(r.kind === 'climate' ? 'climate' : 'recompose');
-    p?.enter(r.kind === 'climate' ? 'climate' : 'recomp');
-    this.applyResultMeasured(r, world, buffers);
-    p?.leave();
-  }
-
-  private applyResultMeasured(r: GeologyResult, world: WorldState, buffers: GeologyBuffers): void {
-    const p = this.profiler;
+    this.profiler?.noteApplied(r.kind === 'climate' ? 'climate' : 'recompose');
     const t0 = this.now();
     const before = r.kind === 'climate' ? this.colors.slice() : null;
     // O chão dos desastres e os vulcões andam com a crosta: guarda a identidade das células de antes.
@@ -693,85 +706,82 @@ export class SimulationCore {
     const oldRef = moveGround ? this.cellRef.slice() : null;
     const slot = buffers.slots[r.slot];
     if (!slot) return;
-    p?.enter('recompCopy');
+    this.jobPart = 'recompCopy';
     for (const k of COMPOSED_FIELDS) world[k].set(slot.arrays[k] as never);
     forgetResourceHalo(world);
     this.colors.set(slot.colors);
     this.cellRef.set(slot.cellRef);
-    p?.leave();
     world.climateOffset = r.climateOffset;
     world.seaLevel = r.seaLevel;
+    yield;
+    this.jobPart = 'recompClimate';
     // O motor fez este clima com o controle de temperatura que valia lá atrás (o resultado aparece
     // APPLY_DELAY_TICKS depois); se a tela já mostra outro valor (a prévia do controle), ela é reaplicada
     // por cima. Sem isso o mundo voltava para a temperatura antiga e a "animação reiniciava" (C2).
-    const cooling = impactCooling(this.clock.tick, this.impacts) - this.warming;
+    const cooling = impactCooling(tick, this.impacts) - this.warming;
     // O motor não tem o frio de impacto: durante o inverno, ele vai por cima aqui.
     const reapply = r.control !== this.climateControl || cooling > 0;
     // As cores do motor batem com o clima dele: reaplicando por cima, só as células que mudaram de bioma
     // ou gelo (e o anel) são repintadas, como na prévia (B1, teste da adf001ea; antes o mundo todo, ~60 ms).
-    p?.enter('recompClimate');
     const marks = reapply ? new Uint8Array(world.cellCount) : null;
-    const seaMoved = marks ? applyClimateOffset(world, climateOffsetAt(this.clock.tick, this.climateControl), cooling, marks) : false;
+    const seaMoved = marks ? yield* applyClimateOffsetSteps(world, climateOffsetAt(tick, this.climateControl), cooling, marks) : false;
     this.shownCooling = cooling;
     // Do mesmo jeito, as cores foram pintadas com as visões que valiam lá atrás: se o jogador ligou ou
     // desligou uma visão no meio, repinta com as de agora (senão a visão "desligava sozinha", E9/E5).
-    if (seaMoved || !sameLayers(r.layers, this.layers)) buildColors(world, this.colors, undefined, this.layers, this.disasters?.ground);
-    else if (marks) buildColors(world, this.colors, expandMarks(world.grid, marks), this.layers, this.disasters?.ground);
-    p?.leave();
+    const fullPaint = seaMoved || !sameLayers(r.layers, this.layers);
+    const climateCells = !fullPaint && marks ? expandMarks(world.grid, marks) : null;
+    this.brushLog = this.brushLog.filter((b) => b.tick >= r.tick);
+    let brushed: number[] | null = null;
+    if (!before) {
+      world.plates = r.plates;
+      this.jobPart = 'recompRemap';
+      if (oldPlate && oldRef && this.disasters) {
+        const n = world.cellCount;
+        const cellRef = this.cellRef;
+        const moved = yield* this.disasters.remapSteps(
+          (c) => (oldPlate[c] as number) * n + (oldRef[c] as number),
+          keyIndex(world.plate, cellRef, slot.keyHead, slot.keyNext),
+          this.people?.cells() ?? [],
+        );
+        yield;
+        // Os povos vão junto com o chão deles (M4): a aldeia, os campos e as trilhas andam com a placa.
+        this.people?.remap(moved);
+      }
+      this.ecology?.worldMoved();
+      this.shown = { angles: r.angles, speeds: r.motion.map((m) => m.speed), drift: r.drift };
+      this.platesMoving = true;
+      yield;
+    }
+    this.jobPart = 'recompBrushes';
+    if (this.brushLog.length) brushed = withRing(world.grid, yield* this.replayBrushesSteps(world, slot));
+    // A vaga do motor fica livre só agora: as pinceladas leem o índice dela (0.1b).
+    this.geology.send({ type: 'consumed', world: this.worldId, index: r.index });
+    if (!before) {
+      yield;
+      // Fronteiras novas para a tensão (usa o sorteio).
+      this.jobPart = 'recompOverlay';
+      this.disasters?.onRecompose();
+      this.checkArchipelago(world, tick);
+    }
+    yield;
+    // As cores (clima por cima, pinceladas, marcas, tensão): a simulação não as lê.
+    this.jobPart = 'recompPaint';
+    if (fullPaint) yield* this.paintSteps(world, null);
+    else if (climateCells) yield* this.paintSteps(world, climateCells);
+    if (brushed) yield* this.paintSteps(world, brushed);
+    yield* this.overlaySteps(world);
     if (before) {
       // Só o clima mudou: a tela recebe só os pedaços com cor nova (gelo e biomas que andaram).
-      this.geology.send({ type: 'consumed', world: this.worldId, index: r.index });
-      this.brushLog = this.brushLog.filter((b) => b.tick >= r.tick);
-      p?.enter('recompBrushes');
-      if (this.brushLog.length) this.replayBrushes(world);
-      p?.leave();
-      p?.enter('recompOverlay');
-      this.overlayAll();
-      p?.leave();
-      const changed: number[] = [];
-      for (let c = 0; c < world.cellCount; c++) {
-        const o = c * 4;
-        if (before[o] !== this.colors[o] || before[o + 1] !== this.colors[o + 1] || before[o + 2] !== this.colors[o + 2] || before[o + 3] !== this.colors[o + 3]) changed.push(c);
-      }
+      const changed = yield* this.changedSteps(world, before);
       if (changed.length) this.send({ type: 'patch', patches: makePatches(this.colors, world.params.n, dirtyRects(world.grid, changed)), brushMs: -1, fade: true });
       this.work.climateUpdates++;
       this.work.climateUpdateMs += r.climateMs + r.colorsMs;
       return;
     }
-    world.plates = r.plates;
-    p?.enter('recompRemap');
-    if (oldPlate && oldRef && this.disasters) {
-      const n = world.cellCount;
-      const cellRef = this.cellRef;
-      const moved = this.disasters.remap(
-        (c) => (oldPlate[c] as number) * n + (oldRef[c] as number),
-        (c) => (world.plate[c] as number) * n + (cellRef[c] as number),
-        this.people?.cells() ?? [],
-      );
-      // Os povos vão junto com o chão deles (M4): a aldeia, os campos e as trilhas andam com a placa.
-      this.people?.remap(moved);
-    }
-    this.ecology?.worldMoved();
-    p?.leave();
-    this.shown = { angles: r.angles, speeds: r.motion.map((m) => m.speed), drift: r.drift };
-    this.platesMoving = true;
-    // Os buffers do motor estão livres para a próxima recomposição.
-    this.geology.send({ type: 'consumed', world: this.worldId, index: r.index });
-    this.brushLog = this.brushLog.filter((b) => b.tick >= r.tick);
-    p?.enter('recompBrushes');
-    if (this.brushLog.length) this.replayBrushes(world);
-    p?.leave();
-    // Fronteiras novas para a tensão; as marcas e a tensão por cima das cores novas.
-    p?.enter('recompOverlay');
-    this.disasters?.onRecompose();
-    this.overlayAll();
-    this.checkArchipelago(world);
-    p?.leave();
+    this.jobPart = 'recompPatches';
     const n = world.params.n;
     const faces = [0, 1, 2, 3, 4, 5].map((face) => ({ face, x0: 0, y0: 0, x1: n - 1, y1: n - 1 }));
-    p?.enter('recompPatches');
     this.send({ type: 'recomposed', patches: makePatches(this.colors, n, faces), plateCells: r.plateCells, angles: r.angles, plates: r.motion, deposits: world.deposit.slice() });
-    p?.leave();
     const w = this.work;
     w.plates += r.platesMs;
     w.climate += r.climateMs;
@@ -784,23 +794,66 @@ export class SimulationCore {
     this.stats = r.stats;
   }
 
+  /** Repinta as células dadas (null: o mundo todo, com a tensão), em pedaços. */
+  private *paintSteps(world: WorldState, cells: readonly number[] | null): Steps {
+    const ground = this.disasters?.ground;
+    const count = cells ? cells.length : world.cellCount;
+    for (let from = 0; from < count; from += STEP_CELLS) {
+      const to = Math.min(count, from + STEP_CELLS);
+      if (cells) buildColors(world, this.colors, cells.slice(from, to), this.layers, ground);
+      else buildColors(world, this.colors, range(from, to), this.layers, ground);
+      yield;
+    }
+    if (!cells && this.layers.stress && !this.layers.resources) this.tintStressCells();
+  }
+
+  /**
+   * Vegetação e estados dos desastres e camada de tensão por cima das cores do mundo todo vindas do
+   * ajudante (que não tem o chão): repinta só as células com algo (sem mandar), em pedaços.
+   */
+  private *overlaySteps(world: WorldState): Steps {
+    const ground = this.disasters?.ground;
+    if (ground && ground.active.size) yield* this.paintSteps(world, [...ground.active]);
+    // A rocha dos vulcões também (o ajudante pinta sem ela).
+    if (ground && ground.rockCells.size) yield* this.paintSteps(world, [...ground.rockCells]);
+    if (this.layers.stress && !this.layers.resources) this.tintStressCells();
+  }
+
+  /** Células com cor diferente da cópia `before` (do mundo todo), em pedaços. */
+  private *changedSteps(world: WorldState, before: Uint8Array): Steps<number[]> {
+    const changed: number[] = [];
+    for (let from = 0; from < world.cellCount; from += STEP_CELLS * 8) {
+      const to = Math.min(world.cellCount, from + STEP_CELLS * 8);
+      for (let c = from; c < to; c++) {
+        const o = c * 4;
+        if (before[o] !== this.colors[o] || before[o + 1] !== this.colors[o + 1] || before[o + 2] !== this.colors[o + 2] || before[o + 3] !== this.colors[o + 3]) changed.push(c);
+      }
+      yield;
+    }
+    return changed;
+  }
+
   /**
    * Arquipélago: chegou ao desenho de ilhas, as placas desligam sozinhas, uma vez (decisão do usuário,
    * 2026-11-04). Se o jogador ligar de novo, elas andam: o jogo não desliga outra vez.
    */
-  private checkArchipelago(world: WorldState): void {
+  private checkArchipelago(world: WorldState, tick: number): void {
     if (!this.archipelagoPending || !archipelagoReached(world)) return;
     this.archipelagoPending = false;
     this.plateRate = 0;
-    this.geology.send({ type: 'rate', world: this.worldId, tick: this.clock.tick, rate: 0 });
+    this.geology.send({ type: 'rate', world: this.worldId, tick, rate: 0 });
     this.send({ type: 'platesStopped' });
   }
 
-  /** Pinceladas feitas depois da recomposição que acabou de aparecer: valem de novo sobre ela. */
-  private replayBrushes(world: WorldState): void {
+  /**
+   * Pinceladas feitas depois da recomposição que acabou de aparecer: valem de novo sobre ela. Devolve as
+   * células mexidas (quem chama pinta o anel delas).
+   */
+  private *replayBrushesSteps(world: WorldState, slot: GeologySlot): Steps<number[]> {
     const n = world.cellCount;
     const shown = new Map<number, { elevation: number; crust: number; reveal: number }>();
     const region = new Set<number>();
+    let done = 0;
     for (const { delta } of this.brushLog) {
       for (let k = 0; k < delta.cells.length; k++) {
         const key = (delta.plate[k] as number) * n + (delta.ref[k] as number);
@@ -809,21 +862,29 @@ export class SimulationCore {
         world.iceMode[delta.cells[k] as number] = delta.iceMode[k] as number;
         region.add(delta.cells[k] as number);
       }
+      done += delta.cells.length;
+      if (done >= STEP_CELLS) { done = 0; yield; }
     }
-    for (let c = 0; c < n; c++) {
-      const ref = this.cellRef[c] as number;
-      if (ref < 0) continue;
-      const hit = shown.get((world.plate[c] as number) * n + ref);
-      if (!hit) continue;
+    // As células da composição nova que mostram cada ponto pincelado, pelo índice do ajudante (0.1b), em
+    // ordem crescente como na varredura do mundo inteiro que havia aqui.
+    const index = keyIndex(world.plate, this.cellRef, slot.keyHead, slot.keyNext);
+    const hits: number[] = [];
+    for (const key of shown.keys()) index.each(key, (c) => { if ((this.cellRef[c] as number) >= 0) hits.push(c); });
+    hits.sort((a, b) => a - b);
+    yield;
+    for (const c of hits) {
+      const hit = shown.get((world.plate[c] as number) * n + (this.cellRef[c] as number)) as { elevation: number; crust: number; reveal: number };
       world.elevation[c] = hit.elevation;
       world.crust[c] = hit.crust;
       if (hit.reveal && world.deposit[c]) world.deposit[c] = (world.deposit[c] as number) | REVEALED_BIT;
       region.add(c);
     }
     const cells = [...region];
+    yield;
     updateWaterDistance(world, cells);
+    yield;
     updateClimate(world, cells);
-    buildColors(world, this.colors, withRing(world.grid, cells), this.layers, this.disasters?.ground);
+    return cells;
   }
 
   /** Anda o controle aplicado rumo ao escolhido (tempo real, também pausado) e refaz o clima a cada degrau. */
@@ -843,19 +904,13 @@ export class SimulationCore {
     this.climateControl = control;
     if (!this.world) return;
     this.geology.send({ type: 'climate', world: this.worldId, tick: this.clock.tick, control: this.climateControl });
-    this.previewClimate();
+    this.previewClimate(this.clock.tick);
   }
 
   /** Inverno de impacto: refaz o clima a cada CONTROL_APPLY_STEP °C de frio a mais ou a menos. */
-  private followImpacts(tick: number): void {
+  private *followImpactsSteps(tick: number): Steps {
     if (!this.impacts.length) return;
-    const p = this.profiler;
-    p?.enter('impacts');
-    this.followImpactsAt(tick);
-    p?.leave();
-  }
-
-  private followImpactsAt(tick: number): void {
+    this.jobPart = 'impacts';
     const cooling = impactCooling(tick, this.impacts) - this.warming;
     // No máximo uma vez a cada IMPACT_PREVIEW_TICKS passos e uma por volta do relógio (B1, teste da
     // adf001ea): com vários gigantes juntos o frio anda meio grau por passo; em 20× (ou numa volta que
@@ -865,37 +920,42 @@ export class SimulationCore {
     if ((due && Math.abs(cooling - this.shownCooling) >= CONTROL_APPLY_STEP) || (cooling === -this.warming && this.shownCooling !== -this.warming)) {
       this.impactPreviewTick = tick;
       this.impactPreviewedThisLoop = true;
-      this.previewClimate();
+      yield* this.previewClimateSteps(tick);
     }
     // Inverno que acabou sai da lista. Acabou o último: o resto de frio (centésimos de grau da rampa de
     // volta) sai também, senão ficava para sempre (B2, teste da adf001ea).
     this.impacts = this.impacts.filter((i) => tick - i.tick < i.years * TICKS_PER_YEAR);
-    if (!this.impacts.length && this.shownCooling !== -this.warming) this.previewClimate();
+    if (!this.impacts.length && this.shownCooling !== -this.warming) yield* this.previewClimateSteps(tick);
   }
 
-  /** Clima do passo atual (controle + frio de impacto) feito aqui, só as cores novas vão para a tela. */
-  private previewClimate(): void {
+  /**
+   * Pede a prévia do clima do passo `tick` (controle, aquecimento): roda como trabalho em pedaços antes do
+   * próximo passo (ou no começo da próxima volta do laço), com o relógio parado (0.1b).
+   */
+  private previewClimate(tick: number): void {
+    if (this.world) this.previewWanted = tick;
+  }
+
+  /** Clima do passo `tick` (controle + frio de impacto) feito aqui; só as cores novas vão para a tela. */
+  private *previewClimateSteps(tick: number): Steps {
     const world = this.world;
     if (!world) return;
-    const p = this.profiler;
-    p?.enter('impacts');
-    this.previewClimateOf(world);
-    p?.leave();
-  }
-
-  private previewClimateOf(world: WorldState): void {
-    this.shownCooling = impactCooling(this.clock.tick, this.impacts) - this.warming;
+    this.jobPart = 'impacts';
+    this.shownCooling = impactCooling(tick, this.impacts) - this.warming;
     // Com o mesmo nível do mar, só as células que mudaram de bioma ou gelo (e o anel em volta) e o mar
     // congelado são repintados; mudando o mar, o mundo todo (B1, teste da adf001ea).
     const marks = new Uint8Array(world.cellCount);
-    const seaMoved = applyClimateOffset(world, climateOffsetAt(this.clock.tick, this.climateControl), this.shownCooling, marks);
+    const seaMoved = yield* applyClimateOffsetSteps(world, climateOffsetAt(tick, this.climateControl), this.shownCooling, marks);
     const cells = seaMoved ? null : expandMarks(world.grid, marks);
+    yield;
+    this.jobPart = 'impactPaint';
     // Só os pedaços com cor nova vão para a tela (a cada meio grau, quase todo o mundo fica igual).
-    const changed: number[] = [];
+    let changed: number[] = [];
     if (cells) {
       const before = new Uint8Array(cells.length * 4);
       cells.forEach((c, k) => before.set(this.colors.subarray(c * 4, c * 4 + 4), k * 4));
-      this.paint(cells);
+      yield* this.paintSteps(world, cells);
+      if (this.layers.stress && !this.layers.resources) this.tintStressCells(cells);
       cells.forEach((c, k) => {
         const o = c * 4;
         const q = k * 4;
@@ -903,14 +963,70 @@ export class SimulationCore {
       });
     } else {
       const before = this.colors.slice();
-      buildColors(world, this.colors, undefined, this.layers, this.disasters?.ground);
-      if (this.layers.stress && !this.layers.resources) this.tintStressCells();
-      for (let c = 0; c < world.cellCount; c++) {
-        const o = c * 4;
-        if (before[o] !== this.colors[o] || before[o + 1] !== this.colors[o + 1] || before[o + 2] !== this.colors[o + 2] || before[o + 3] !== this.colors[o + 3]) changed.push(c);
-      }
+      yield* this.paintSteps(world, null);
+      changed = yield* this.changedSteps(world, before);
     }
     if (changed.length) this.send({ type: 'patch', patches: makePatches(this.colors, world.params.n, dirtyRects(world.grid, changed)), brushMs: -1, fade: true });
+  }
+
+  /** O que roda antes do passo `tick`, com o relógio parado: as entregas do motor que vencem e o inverno. */
+  private *preStepSteps(tick: number): Steps {
+    while (this.pending.length && (this.pending[0] as GeologyResult).tick + APPLY_DELAY_TICKS <= tick) {
+      yield* this.applyResultSteps(this.pending.shift() as GeologyResult, tick);
+    }
+    yield* this.followImpactsSteps(tick);
+  }
+
+  /**
+   * Roda o trabalho em pedaços até acabar ou até o orçamento da volta do laço (`commitBudgetMs`, contado
+   * do começo da volta) passar; pelo menos um pedaço por chamada. true: acabou.
+   */
+  private runJob(budget = this.commitBudgetMs): boolean {
+    const p = this.profiler;
+    while (this.job) {
+      p?.enter(this.jobPart);
+      const r = this.job.next();
+      p?.leave();
+      if (r.done) {
+        this.job = null;
+        if (this.jobFor >= 0) this.preDoneFor = this.jobFor;
+        return true;
+      }
+      if (this.now() - this.turnStart >= budget) return false;
+    }
+    return true;
+  }
+
+  /** Começa o próximo trabalho: a prévia pedida (do passo dela) e, se `next` foi dado, o que vem antes dele. */
+  private startJob(next: number | null): boolean {
+    if (this.previewWanted !== null) {
+      const tick = this.previewWanted;
+      this.previewWanted = null;
+      this.job = this.previewClimateSteps(tick);
+      this.jobFor = -1;
+      return true;
+    }
+    if (next === null) return false;
+    this.job = this.preStepSteps(next);
+    this.jobFor = next;
+    return true;
+  }
+
+  /** O passo `next` pode rodar? Antes, o trabalho dele (e a prévia pedida) em pedaços; falta: o relógio espera. */
+  private readyFor(next: number): boolean {
+    while (this.preDoneFor !== next) {
+      if (!this.job) this.startJob(next);
+      if (!this.runJob()) return false;
+    }
+    return true;
+  }
+
+  /** Termina já o trabalho em andamento (mensagem que lê ou muda o mundo chegou no meio). */
+  private finishJob(): void {
+    while (this.job || this.previewWanted !== null) {
+      if (!this.job) this.startJob(null);
+      this.runJob(Infinity);
+    }
   }
 
   /** Liga/desliga camadas: repinta o mundo todo e manda as 6 faces como remendos. */
@@ -951,10 +1067,16 @@ export class SimulationCore {
   advance(dt: number): void {
     const p = this.profiler;
     p?.beginLoop();
+    this.turnStart = this.now();
     this.impactPreviewedThisLoop = false;
     p?.enter('glide');
     this.glideClimate(dt);
     p?.leave();
+    // O trabalho em pedaços anda também com o relógio parado (pausa), e a prévia pedida começa já.
+    if (this.world && (this.job || this.previewWanted !== null)) {
+      if (!this.job) this.startJob(null);
+      this.runJob();
+    }
     const start = this.now();
     let blocked = false;
     // Máx com o motor no ajudante: o relógio freia conforme a folga acaba, em vez de correr até o limite e
@@ -983,7 +1105,8 @@ export class SimulationCore {
         if (next - firstTick > quota) return false;
         const ok = !this.world || next <= this.engineTick + APPLY_DELAY_TICKS;
         if (!ok) blocked = true;
-        return ok;
+        // O que vem antes do passo (entregas do motor, inverno), em pedaços: faltando, o relógio espera.
+        return ok && (!this.world || this.readyFor(next));
       },
     );
     // Tempo parado esperando o motor (para o "Medir desempenho": o celular acompanha?).
@@ -995,8 +1118,9 @@ export class SimulationCore {
     p?.enter('advanceSend');
     if (ran && this.world && !this.geology.perTick) this.geology.send({ type: 'advance', world: this.worldId, tick: this.clock.tick });
     p?.leave();
+    // Com trabalho pela metade, a tela não recebe repintura (o mundo não aparece meio movido).
     p?.enter('flushPaint');
-    this.flushPaint();
+    if (!this.job) this.flushPaint();
     p?.leave();
     const w = this.ticksWindow;
     const t = this.now();
@@ -1034,10 +1158,7 @@ export class SimulationCore {
       this.geology.send({ type: 'advance', world: this.worldId, tick });
       p?.leave();
     }
-    while (this.pending.length && (this.pending[0] as GeologyResult).tick + APPLY_DELAY_TICKS <= tick) {
-      this.applyResult(this.pending.shift() as GeologyResult);
-    }
-    this.followImpacts(tick);
+    // As entregas do motor e o inverno deste passo já rodaram antes dele (`readyFor`, em pedaços).
     if (this.disasters) {
       p?.enter('disasters');
       const o = this.disasters.step(tick, this.plateRate);
@@ -1155,7 +1276,7 @@ export class SimulationCore {
     pp.tech.events.length = 0;
     const warm = Math.floor(pp.tech.warming * 2) / 2;
     if (warm > this.warmingNoted) { this.warmingNoted = warm; ch.add(pp.year, 'aquecimento', -1, [], `O carvão e o petróleo queimados esquentaram o mundo: +${warm.toLocaleString('pt-BR')} °C na média`); }
-    if (Math.abs(pp.tech.warming - this.warming) >= CONTROL_APPLY_STEP) { this.warming = pp.tech.warming; this.previewClimate(); }
+    if (Math.abs(pp.tech.warming - this.warming) >= CONTROL_APPLY_STEP) { this.warming = pp.tech.warming; this.previewClimate(this.clock.tick); }
   }
 
   /** Poder de deus sobre as criaturas: vale no passo em que chega, como os desastres do jogador. */
@@ -1294,6 +1415,20 @@ export function landCenter(world: WorldState): Vec3 {
 
 /** Passos mínimos entre dois climas refeitos pelo inverno de impacto (em 20×, um por quadro). */
 export const IMPACT_PREVIEW_TICKS = 4;
+
+/**
+ * Tempo de cada volta do laço para o trabalho em pedaços antes de um passo (ms; 0.1b): a recomposição
+ * aplicada e o inverno de impacto. Com ~8 ms, a volta fica abaixo de 16 ms e o relógio espera umas
+ * poucas voltas por recomposição (o mundo não muda: só quando ela aparece).
+ */
+export const COMMIT_BUDGET_MS = 8;
+
+/** Células de `from` a `to` − 1. */
+function range(from: number, to: number): number[] {
+  const out = new Array<number>(to - from);
+  for (let i = from; i < to; i++) out[i - from] = i;
+  return out;
+}
 
 /**
  * Células marcadas por `shiftClimate` para repintar: 1 = só ela; 2 = ela, o anel 3×3 na face e as 4

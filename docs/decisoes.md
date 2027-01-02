@@ -1883,3 +1883,8 @@ Onde discordar do pedido da mudança de rumo, vale esta.
 - **Cai "placas paradas na fatia":** Terra real é o mundo padrão e entra na fatia; as placas andam e a velocidade delas vai a zero quando os continentes chegam ao
   desenho de hoje. O conserto da recomposição das placas volta para a 0.1b. Feudo: só desenhos e plano da cidade, junto com o bloco 1; código depois da fatia.
 - Esta noite: sem parar em fim de bloco nem para perguntar; dúvida de design fácil de desfazer → opção recomendada, [provisório], commit separado; senão anotar e seguir.
+
+## 2027-01-02 — 0.1b: recomposição e inverno de impacto em pedaços, com o relógio esperando (técnica, programador)
+- O ajudante da geologia entrega, com cada composição, o índice "placa × referência → células" (`world/cell-keys.ts`); o chão, os povos e as pinceladas andam por ele, sem `Map` por célula.
+- Aplicar a entrega do motor, o inverno de impacto e a prévia do clima viram trabalho em pedaços (`core/steps.ts`) antes do passo: o relógio espera (`canStep`) e cada volta gasta até 8 ms nele; nenhum passo roda no meio, então o estado é o mesmo (hash igual ao código antigo em 14 mil passos, N 256; `tests/sim/recomp-paint.test.ts`: orçamento 0 = ∞).
+- Descartado: repartir o estado entre passos (desastres e ecologia veriam o mundo meio movido). Anotado: `impactPreviewedThisLoop` ainda faz o inverno depender de quantos passos a volta roda (já era assim).

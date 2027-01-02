@@ -3,6 +3,7 @@ import { classifyCell, MOUNTAIN_HEIGHT, SNOW_MIN_PRECIP, type CellClimate } from
 
 export { SNOW_MIN_PRECIP };
 import { newArray } from '../core/shared';
+import { drain, STEP_CELLS, type Steps } from '../core/steps';
 import { createRng } from '../core/rng';
 import { createNoise3D, fbm } from './noise';
 import type { CubeSphere } from './cubesphere';
@@ -464,23 +465,36 @@ function temperatureOf(world: WorldState, t: LatitudeTables, i: number, height: 
  * exatamente o mesmo resultado que o recálculo total (mesma conta).
  */
 export function shiftClimate(world: WorldState, offset: number, changed?: Uint8Array): void {
+  drain(shiftClimateSteps(world, offset, changed));
+}
+
+/** `shiftClimate` em pedaços de STEP_CELLS células (0.1b): mesma conta, na mesma ordem. */
+export function* shiftClimateSteps(world: WorldState, offset: number, changed?: Uint8Array): Steps {
   world.climateOffset = offset;
   const tables = latitudeTables(world.grid);
-  for (let i = 0; i < world.cellCount; i++) world.temperature[i] = temperatureOf(world, tables, i, world.heightAboveSea(i));
-  if (!changed) {
-    for (let i = 0; i < world.cellCount; i++) computeIceAndBiome(world, i);
-    return;
+  const n = world.cellCount;
+  for (let from = 0; from < n; from += STEP_CELLS) {
+    const to = Math.min(n, from + STEP_CELLS);
+    for (let i = from; i < to; i++) world.temperature[i] = temperatureOf(world, tables, i, world.heightAboveSea(i));
+    yield;
   }
   // Quem chama quer saber que células podem ter mudado de cor (B1, teste da adf001ea): repintar o mundo
   // todo a cada meio grau do inverno de impacto custava ~60 ms. A cor depende do clima só pelo bioma e
   // pelo gelo (2: a célula e as vizinhas, que leem os cantos e a borda do gelo) e, no mar congelado,
   // pela temperatura (1: só a célula, espessura do gelo).
-  for (let i = 0; i < world.cellCount; i++) {
-    const biome = world.biome[i];
-    const ice = world.ice[i];
-    computeIceAndBiome(world, i);
-    if (world.biome[i] !== biome || world.ice[i] !== ice) changed[i] = 2;
-    else if (ice && world.heightAboveSea(i) <= 0) changed[i] = 1;
+  for (let from = 0; from < n; from += STEP_CELLS) {
+    const to = Math.min(n, from + STEP_CELLS);
+    if (!changed) for (let i = from; i < to; i++) computeIceAndBiome(world, i);
+    else {
+      for (let i = from; i < to; i++) {
+        const biome = world.biome[i];
+        const ice = world.ice[i];
+        computeIceAndBiome(world, i);
+        if (world.biome[i] !== biome || world.ice[i] !== ice) changed[i] = 2;
+        else if (ice && world.heightAboveSea(i) <= 0) changed[i] = 1;
+      }
+    }
+    if (to < n) yield;
   }
 }
 
@@ -491,14 +505,20 @@ export function shiftClimate(world: WorldState, offset: number, changed?: Uint8A
  * mar mudou.
  */
 export function applyClimateOffset(world: WorldState, offset: number, cooling = 0, changed?: Uint8Array): boolean {
+  return drain(applyClimateOffsetSteps(world, offset, cooling, changed));
+}
+
+/** `applyClimateOffset` em pedaços (0.1b). Mudando o mar, a distância até a água e o clima vão inteiros. */
+export function* applyClimateOffsetSteps(world: WorldState, offset: number, cooling = 0, changed?: Uint8Array): Steps<boolean> {
   const sea = seaLevelFor(world.params.seaLevel, offset);
   if (sea === world.seaLevel) {
-    shiftClimate(world, offset - cooling, changed);
+    yield* shiftClimateSteps(world, offset - cooling, changed);
     return false;
   }
   world.seaLevel = sea;
   world.climateOffset = offset - cooling;
   computeWaterDistance(world);
+  yield;
   updateClimate(world);
   return true;
 }

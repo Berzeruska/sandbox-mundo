@@ -1,3 +1,4 @@
+import { keyIndexOf } from '../../src/world/cell-keys';
 import { describe, expect, it } from 'vitest';
 import { seedFrom } from '../../src/core/rng';
 import { TICKS_PER_YEAR } from '../../src/core/time';
@@ -178,7 +179,7 @@ describe('revisão dos efeitos que mudam o mundo (E13, 2026-10-19)', () => {
     (d as unknown as { iceReturn: { add(cells: number[], tick: number): void } }).iceReturn.add([cell], 0);
     // As placas andam: toda célula "vai" para a vizinha (identidade deslocada de 1).
     const n = w.cellCount;
-    d.remap((c) => c, (c) => (c + 1) % n);
+    d.remap((c) => c, keyIndexOf((c) => (c + 1) % n, n));
     const back: number[] = [];
     for (let t = 1; t <= 151 * TICKS_PER_YEAR; t++) for (const ice of d.step(t, 0)?.ice ?? []) back.push(...ice.cells);
     expect(back).toEqual([cell]);

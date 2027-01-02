@@ -1,6 +1,8 @@
 import { createRng, type Rng } from '../../core/rng';
 import { TICKS_PER_YEAR } from '../../core/time';
 import type { Vec3 } from '../cubesphere';
+import type { KeyIndex } from '../cell-keys';
+import { drain, type Steps } from '../../core/steps';
 import type { WorldState } from '../state';
 import { CellState, Ground } from './ground';
 import { quakeDamage } from './quake-damage';
@@ -256,11 +258,16 @@ export class Disasters {
   }
 
   /**
-   * As placas andaram (recomposição): o chão e os vulcões vão junto com a crosta. `oldKey`/`newKey`:
-   * identidade (placa, ponto de referência) de cada célula antes e depois.
+   * As placas andaram (recomposição): o chão e os vulcões vão junto com a crosta. `oldKey`: identidade (placa, ponto
+   * de referência) de cada célula antes; `fresh`: índice das identidades depois (`cell-keys.ts`).
    */
-  remap(oldKey: (c: number) => number, newKey: (c: number) => number, extra: readonly number[] = []): Map<number, number> {
-    const moved = this.ground.remap(oldKey, newKey, this.world.cellCount, [...this.craters.map((k) => k.cell), ...this.marks.map((k) => k.cell), ...extra]);
+  remap(oldKey: (c: number) => number, fresh: KeyIndex, extra: readonly number[] = []): Map<number, number> {
+    return drain(this.remapSteps(oldKey, fresh, extra));
+  }
+
+  /** `remap` em pedaços (0.1b). */
+  *remapSteps(oldKey: (c: number) => number, fresh: KeyIndex, extra: readonly number[] = []): Steps<Map<number, number>> {
+    const moved = yield* this.ground.remapSteps(oldKey, fresh, [...this.craters.map((k) => k.cell), ...this.marks.map((k) => k.cell), ...extra]);
     this.volcanoes = this.volcanoes.filter((v) => {
       const to = moved.get(v.cell);
       if (to === undefined) return false;

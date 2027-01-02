@@ -34,7 +34,14 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    Folha dividida em `folha-1.png` a `folha-3.png`. Ferramenta `scripts/sprites/lote1_mao.py` (desenhos em `scripts/sprites/mao/`).
    **Crítico: os itens 1–8 (cores de tropa) PASSAM**, 144 quadros comparados pixel a pixel; o vermelho do arqueiro a 1× é o mais fraco dos quatro.
 
+6. **0.1b, parte 1** (programador): a recomposição das placas, o inverno de impacto e a prévia do clima saíram do passo e viraram trabalho em
+   pedaços de até 8 ms por volta do laço (`src/core/steps.ts`), com índice "placa × referência → células" (`src/world/cell-keys.ts`). Prova:
+   mesmo estado (hash igual ao código antigo em 14 mil passos) e teste "pedaço a pedaço = tudo de uma vez" (`tests/sim/recomp-paint.test.ts`);
+   check com 652 testes. Preliminar (Máx): chão e povos 149 → 15 ms; pinceladas 33 → 19; camadas 23 → 5; clima 140 → 69; pior passo 232 → 107
+   (o que sobra é o ano das pessoas de hoje, trocado no bloco 2).
+
 ## Falhou ou ficou pela metade
+- 0.1b ainda não fecha 16 ms: na volta do laço, o mar mudando no inverno (69 ms), pinceladas (~19), remendos das 6 faces (~15), `disasterApply` (~13) rodam inteiros; em 5× e 1× fica em 15–16 ms. Parte 2 em andamento.
 - Memória acima de 400 MB depois de séculos (ver item 1); conserto obrigatório antes de sair da fatia.
 
 ## Decisões [provisórias] e perguntas

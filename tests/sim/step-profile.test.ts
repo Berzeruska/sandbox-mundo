@@ -124,7 +124,9 @@ describe('medir não muda a simulação', () => {
     const ran = (id: string) => s.stepParts.find((x) => x.id === id)?.ran.n ?? 0;
     expect(s.steps).toBe(LOOPS * 60);
     expect(s.applied.recompose).toBeGreaterThan(0);
-    for (const id of ['engine', 'recomp', 'ecology', 'disasters', 'people', 'peoplePost', 'chronicle', 'post']) expect(ran(id), id).toBeGreaterThan(0);
+    for (const id of ['engine', 'ecology', 'disasters', 'people', 'peoplePost', 'chronicle', 'post']) expect(ran(id), id).toBeGreaterThan(0);
+    // A recomposição aplicada roda antes do passo, na volta do laço, com o relógio esperando (0.1b).
+    expect(s.loopParts.find((x) => x.id === 'recompCopy')?.ran.n ?? 0).toBeGreaterThan(0);
     expect(measured.core.people!.settlements.length).toBeGreaterThan(0);
     // O mundo é o mesmo.
     const a = plain.core, b = measured.core;

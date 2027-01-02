@@ -1,4 +1,5 @@
 import { newArray } from '../core/shared';
+import { buildKeyIndex } from '../world/cell-keys';
 import { buildColors, NO_LAYERS, type Layers } from '../render/colors';
 import { applyClimateOffset, climateOffsetAt, computeWaterDistance, seaLevelFor, updateClimate, updateWaterDistance } from '../world/climate';
 import type { CellsRequest } from '../world/cell-pool';
@@ -173,6 +174,12 @@ export interface GeologySlot {
   arrays: Pick<WorldArrays, (typeof COMPOSED_FIELDS)[number]>;
   colors: Uint8Array;
   cellRef: Int32Array;
+  /**
+   * Índice das identidades (placa, referência) → células desta entrega (`world/cell-keys.ts`, 0.1b): o
+   * relógio acha para onde o chão, os povos e as pinceladas foram sem varrer o mundo no passo.
+   */
+  keyHead: Int32Array;
+  keyNext: Int32Array;
 }
 
 /** Buffers do motor que o relógio lê ao aplicar uma recomposição (compartilhados no ajudante). */
@@ -241,7 +248,7 @@ export class GeologyEngine {
     this.slots = Array.from({ length: RESULT_SLOTS }, () => {
       const arrays = {} as GeologySlot['arrays'];
       for (const k of COMPOSED_FIELDS) (arrays as Record<string, unknown>)[k] = newArray(world[k].constructor as Uint8ArrayConstructor, world[k].length);
-      return { arrays, colors: newArray(Uint8Array, world.cellCount * 4), cellRef: newArray(Int32Array, world.cellCount) };
+      return { arrays, colors: newArray(Uint8Array, world.cellCount * 4), cellRef: newArray(Int32Array, world.cellCount), keyHead: newArray(Int32Array, world.cellCount), keyNext: newArray(Int32Array, world.cellCount) };
     });
   }
 
@@ -260,7 +267,7 @@ export class GeologyEngine {
     let total = this.colors.byteLength + this.cellRef.byteLength + (this.tectonics?.bytes ?? 0);
     for (const k of WORLD_FIELDS) total += this.world[k].byteLength;
     for (const slot of this.slots) {
-      total += slot.colors.byteLength + slot.cellRef.byteLength;
+      total += slot.colors.byteLength + slot.cellRef.byteLength + slot.keyHead.byteLength + slot.keyNext.byteLength;
       for (const k of COMPOSED_FIELDS) total += slot.arrays[k].byteLength;
     }
     return total;
@@ -435,6 +442,8 @@ export class GeologyEngine {
     for (const k of COMPOSED_FIELDS) into.arrays[k].set(world[k] as never);
     into.colors.set(this.colors);
     into.cellRef.set(this.cellRef);
+    // Puro e no ajudante: o índice das identidades da composição entregue (o relógio só consulta).
+    buildKeyIndex(into.arrays.plate, into.cellRef, into.keyHead, into.keyNext);
     const result: GeologyResult = {
       world: this.worldId,
       index,

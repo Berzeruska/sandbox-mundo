@@ -1,3 +1,4 @@
+import { keyIndexOf } from '../../src/world/cell-keys';
 import { describe, expect, it } from 'vitest';
 import { createRng, seedFrom } from '../../src/core/rng';
 import { TICKS_PER_YEAR } from '../../src/core/time';
@@ -287,7 +288,7 @@ describe('crateras sobrepostas somam (P8 b)', () => {
     hitAt(d, w, c, 2, 0);
     // Recomposição sintética: cada célula vai para a vizinha de índice + 7.
     const n = w.cellCount;
-    d.remap((x) => x, (x) => (x - 7 + n) % n);
+    d.remap((x) => x, keyIndexOf((x) => (x - 7 + n) % n, n));
     expect(d.craters[0]!.cell).toBe((c + 7) % n);
   });
 

@@ -1,5 +1,7 @@
 import { Biome } from '../biomes';
 import type { WorldState } from '../state';
+import type { KeyIndex } from '../cell-keys';
+import { drain, STEP_CELLS, type Steps } from '../../core/steps';
 
 /**
  * Chão de cada célula depois dos desastres (Bloco Desastres v2, R2): a vegetação em porcentagem e um
@@ -338,64 +340,103 @@ export class Ground {
 
   /**
    * As placas andaram (recomposição): o chão de cada célula vai junto com a crosta, como o relevo.
-   * `oldKey(c)` é a identidade (placa e ponto de referência) da célula antes; `newKey(c)`, depois. Chão
+   * `oldKey(c)` é a identidade (placa e ponto de referência) da célula antes; `fresh`, o índice das identidades depois. Chão
    * em crosta que sumiu (subducção) some; fenda nova nasce sem nada. Devolve célula antiga → nova.
    */
-  remap(oldKey: (c: number) => number, newKey: (c: number) => number, cellCount: number, track: Iterable<number> = []): Map<number, number> {
-    const moving = new Set<number>([...this.active, ...this.rockCells]);
-    const byKey = new Map<number, number>();
+  remap(oldKey: (c: number) => number, fresh: KeyIndex, track: Iterable<number> = []): Map<number, number> {
+    return drain(this.remapSteps(oldKey, fresh, track));
+  }
+
+  /** `remap` em pedaços de STEP_CELLS células (0.1b): o relógio espera no meio, sem passo nenhum rodar. */
+  *remapSteps(oldKey: (c: number) => number, fresh: KeyIndex, track: Iterable<number> = []): Steps<Map<number, number>> {
+    // Sem `Map` nem objeto por célula (0.1b): com ~13 mil células de chão e ~12 mil dos povos, os objetos
+    // custavam ~20 ms no passo. Mesma resposta e mesma ordem de escrita que a versão que varria o mundo.
+    const count = this.cover.length;
+    if (this.owner.length !== count) { this.owner = new Int32Array(count).fill(-1); this.follower = new Int32Array(count).fill(-1); }
+    const owner = this.owner, follower = this.follower;
+    // Células com chão que anda: as ativas e depois as de rocha que não são ativas (a ordem do Set de antes).
+    const list: number[] = [...this.active];
+    for (const c of this.rockCells) if (!this.active.has(c)) list.push(c);
+    const m = list.length;
+    const cover = new Float32Array(m), state = new Uint8Array(m), start = new Int32Array(m), until = new Int32Array(m), level = new Uint8Array(m), rock = new Uint8Array(m);
+    const targets: number[] = [];
+    for (let i = 0; i < m; i++) {
+      const c = list[i] as number;
+      cover[i] = this.cover[c] as number;
+      state[i] = this.state[c] as number;
+      start[i] = this.start[c] as number;
+      until[i] = this.until[c] as number;
+      level[i] = this.level[c] as number;
+      rock[i] = this.rock[c] as number;
+      if (i % STEP_CELLS === STEP_CELLS - 1) yield;
+    }
+    // Chave → menor célula nova com ela; duas células velhas com a mesma chave: vale a última (como no Map).
+    const keys = new Float64Array(m);
+    for (let i = 0; i < m; i++) keys[i] = oldKey(list[i] as number);
+    yield;
+    for (let i = 0; i < m; i++) {
+      if (i % STEP_CELLS === STEP_CELLS - 1) yield;
+      const to = fresh.first(keys[i] as number);
+      if (to < 0) continue;
+      if ((owner[to] as number) < 0 && (follower[to] as number) < 0) targets.push(to);
+      owner[to] = i;
+    }
     // Células acompanhadas sem chão próprio (ex.: o centro de uma cratera antiga, P8): só a posição.
-    const tracked = new Map<number, number>();
-    for (const c of track) if (!moving.has(c)) tracked.set(oldKey(c), c);
-    const snap = new Map<number, { cover: number; state: number; start: number; until: number; level: number; rock: number }>();
-    for (const c of moving) {
-      byKey.set(oldKey(c), c);
-      snap.set(c, {
-        cover: this.cover[c] as number,
-        state: this.state[c] as number,
-        start: this.start[c] as number,
-        until: this.until[c] as number,
-        level: this.level[c] as number,
-        rock: this.rock[c] as number,
-      });
+    const moving = this.active;
+    let k = 0;
+    for (const c of track) {
+      if (++k % STEP_CELLS === 0) yield;
+      if (moving.has(c) || this.rockCells.has(c)) continue;
+      const to = fresh.first(oldKey(c));
+      if (to < 0) continue;
+      if ((owner[to] as number) < 0 && (follower[to] as number) < 0) targets.push(to);
+      follower[to] = c;
+    }
+    for (const c of list) {
       this.cover[c] = 1;
       this.state[c] = CellState.None;
       this.rock[c] = 0;
       this.shown[c] = 0xffff;
-      this.dirty.add(c);
     }
+    yield;
     this.active.clear();
     this.rockCells.clear();
+    // Sem marcar para repintar (0.1b): o núcleo repinta o chão que andou e manda o mundo inteiro na mesma
+    // volta; a marca só repintava de novo as mesmas ~28 mil células (a "repintura dos desastres" de 27 ms).
     const moved = new Map<number, number>();
-    if (!byKey.size && !tracked.size) return moved;
-    for (let c = 0; c < cellCount; c++) {
-      const key = newKey(c);
-      if (tracked.size) {
-        const t = tracked.get(key);
-        if (t !== undefined && !moved.has(t)) moved.set(t, c);
-      }
-      const from = byKey.get(key);
-      if (from === undefined || moved.has(from)) continue;
-      const v = snap.get(from) as { cover: number; state: number; start: number; until: number; level: number; rock: number };
-      moved.set(from, c);
-      this.cover[c] = v.cover;
-      this.state[c] = v.state;
-      this.start[c] = v.start;
-      this.until[c] = v.until;
-      this.level[c] = v.level;
-      this.rock[c] = v.rock;
-      if (v.rock) this.rockCells.add(c);
-      if (v.state || v.cover < 1) this.active.add(c);
-      if (v.state) {
-        const list = this.due.get(v.until);
-        if (list) list.push(c);
-        else this.due.set(v.until, [c]);
+    const sorted = Int32Array.from(targets).sort();
+    for (let j = 0; j < sorted.length; j++) {
+      if (j % STEP_CELLS === STEP_CELLS - 1) yield;
+      const c = sorted[j] as number;
+      const t = follower[c] as number, i = owner[c] as number;
+      follower[c] = -1;
+      owner[c] = -1;
+      if (t >= 0) moved.set(t, c);
+      if (i < 0) continue;
+      moved.set(list[i] as number, c);
+      const v = state[i] as number, cv = cover[i] as number, r = rock[i] as number;
+      this.cover[c] = cv;
+      this.state[c] = v;
+      this.start[c] = start[i] as number;
+      this.until[c] = until[i] as number;
+      this.level[c] = level[i] as number;
+      this.rock[c] = r;
+      if (r) this.rockCells.add(c);
+      if (v || cv < 1) this.active.add(c);
+      if (v) {
+        const u = until[i] as number;
+        const due = this.due.get(u);
+        if (due) due.push(c);
+        else this.due.set(u, [c]);
       }
       this.shown[c] = 0xffff;
-      this.dirty.add(c);
     }
     return moved;
   }
+
+  /** Rascunho do `remap` (célula nova → índice do chão que chega / célula acompanhada; -1 = nada). */
+  private owner = new Int32Array(0);
+  private follower = new Int32Array(0);
 
   clear(): void {
     for (const c of this.active) {

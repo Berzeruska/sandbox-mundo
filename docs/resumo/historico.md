@@ -188,6 +188,7 @@ Como este arquivo funciona:
 | 177 | 2027-01-02 | Especificação da Terra real (`docs/mecanicas/terra-real.md`): PaleoDEMs + PALEOMAP (CC BY 4.0), mundo montado de trás para a frente até o mapa de hoje, ~7–10 min no Máx, fatia na costa atlântica da Europa; perguntas TR-Q1 a Q5 | Fila da noite, item 5 | Terra real na fatia | mecanicista | rumo-novo (este commit) | aguardando o usuário | — |
 | 178 | 2027-01-02 | Plano da cidade e do feudo (`docs/mecanicas/feudo.md`): crescimento por população, castelo em sede de senhor, ordem de montagem com medidas, 12 regras testáveis, plantação em faixas, obediência sem segundo sistema; "4 vilas" → duas aldeias e duas cidades; perguntas F1–F5 | Fila da noite, item 7 | Cidade e feudo organizados | mecanicista | rumo-novo (este commit) | aguardando o usuário | — |
 | 179 | 2027-01-02 | Crítico em Terra real e feudo (4 erros que travam, 10 observações) e correções do mecanicista; CEREBRO corrigido (Máx só na geologia); pergunta F6 (paliçada de Vau) | Fila da noite, itens 5 e 7 | Documento sem erro antes do código | crítico; mecanicista; coordenador | rumo-novo (este commit) | aguardando o usuário | 177, 178 |
+| 180 | 2027-01-02 | Bloco 0, 0.1b parte 1: recomposição, inverno de impacto e prévia do clima em pedaços fora do passo (`src/core/steps.ts`, `src/world/cell-keys.ts`); pior passo 232 → 107 ms (preliminar); mesmo estado que o código antigo | Fila da noite, item 2 | Nenhum passo > 16 ms | programador; coordenador (commit) | rumo-novo (este commit) | — | — |
 
 ## Já tentado, revertido ou reprovado
 
