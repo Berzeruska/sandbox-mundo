@@ -28,7 +28,8 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
 
 5. **Lote 1 do artista — 1ª versão** (`docs/sprites/lote-1/`, folha única numerada, 34 itens): cores de tropa azul e vermelho sobre os
    originais (itens 1–8, 4 soldados, lanceiro nos 6 conjuntos; só o tecido muda, conferido por código); reduzidas (9–23) e faixas de zoom (24–34).
-   Reduzidas refeitas à mão (quadro parado, 8 direções): itens 9–16 (4 soldados × 2 cores) e 17–18 (camponês, camponesa). Continuam
+   Reduzidas refeitas à mão (quadro parado, 8 direções): itens 9–16 (4 soldados × 2 cores) e 17–18 (camponês, camponesa) —
+   **crítico: reprovou na 1ª olhada (olhos, escudo quadrado, espada "garfo", arco sem contorno, pixels soltos); corrigidas; na 2ª, todas PASSAM**. Continuam
    "não consegui": 19 cervo (SE, SO, NE abaixo da base), 20 casa (lucarna e enxaimel), 21–23 Dagon, castelo, portão (automáticos, sem tempo).
    Folha dividida em `folha-1.png` a `folha-3.png`. Ferramenta `scripts/sprites/lote1_mao.py` (desenhos em `scripts/sprites/mao/`).
    **Crítico: os itens 1–8 (cores de tropa) PASSAM**, 144 quadros comparados pixel a pixel; o vermelho do arqueiro a 1× é o mais fraco dos quatro.
@@ -45,7 +46,7 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
   fatia põem paliçada em Vau).
 
 ## Imagens para aprovar (numeradas)
-- **Lote 1, itens 1–8** (cores de tropa; passaram no crítico): `docs/sprites/lote-1/folha.png` e `lista.md`. Pergunta junto: o comandante azul
+- **Lote 1, itens 1–8** (cores de tropa) e **9–18** (reduzidas à mão, quadro parado; passaram no crítico): `docs/sprites/lote-1/folha.png` e `lista.md`. Pergunta junto: o comandante azul
   tem a pluma vermelha da base (tons da rampa do povo vermelho); ⭐ pintar a pluma de azul no comandante azul, ou deixar como a base.
 
 ## O que testar no notebook
