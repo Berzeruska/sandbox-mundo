@@ -51,6 +51,12 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    hoje em 100% das células; caminho máximo 84,8° (Índia), ~116 mil passos ≈ 10 min no Máx; `terraMap` 258–302 ms no Node (precisa ir em pedaços
    ou no ajudante). Natal e Douala a 2,3° em 200 milhões de anos (a Pangeia fecha).
 
+8. **Lote 2 do artista** (`docs/sprites/lote-2/`, folhas 1–5, `lista.md`; commit `d8de514`): 12 camponeses e 12 camponesas (profissão,
+   idade, cabelo, barba, roupa civil apagada; cor do povo só no cinto, item 26: azul, vermelho e verde [proposta]); cervo: passo B, comer,
+   golpeado, morto. **Crítico:** passam 19 das 24 pessoas (2, 3, 4, 5, 6, 8, 10, 11, 13–24), o passo B (27) e o golpeado (29) do cervo;
+   reprovam 1 lavrador (enxada sem lâmina), 7 carpinteiro (serrote parece machadinha), 9 monge (sem túnica até o pé), 12 caçador (lebre parece
+   raquete), cervo comer (S e NE) e morto (pede base nova do cervo deitado). Cores novas: rampas coerentes, nada destoa.
+
 ## Falhou ou ficou pela metade
 - **Terra real, defeito grave:** a idade do fundo do mar sai da profundidade; o talude só existe em p = 1 e os continentes viajam com um anel falso de −5.000 m; em p = 0,999, 6,25% do planeta fica descoberto e 6% das células mudam > 100 m no último passo. Conserto: a grade de idade real (Seton 2020, zenodo 6782543, CC BY 4.0, 915 MB), não baixada. Também: em p = 0 só 94,8% da crosta continental aparece; a Antártida sai meio alagada (dado sem gelo). Não medidos: tela e memória no Firefox (ligar ao jogo espera a aprovação da mecânica).
 - 0.1b ainda não fecha 16 ms: repintura de um relevo grande de desastre (18–35 ms), pinceladas (15–34); **a data para ~0,2 s a cada recomposição no Máx** (espera média 181 ms, pior 244). Parte 3 em andamento.
@@ -65,6 +71,7 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
   fatia põem paliçada em Vau).
 
 ## Imagens para aprovar (numeradas)
+- **Lote 2** (`docs/sprites/lote-2/`): itens 2, 3, 4, 5, 6, 8, 10, 11, 13–24 (pessoas), 27 (passo B do cervo), 29 (golpeado do cervo); 20 e 22 ficam quase iguais a 1×.
 - **Lote 1, itens 1–8** (cores de tropa), **9–18** e **19–20** (reduzidas à mão, quadro parado; passaram no crítico); 21–23 vêm marcados "não consegui": `docs/sprites/lote-1/folha.png` e `lista.md`. Pergunta junto: o comandante azul
   tem a pluma vermelha da base (tons da rampa do povo vermelho); ⭐ pintar a pluma de azul no comandante azul, ou deixar como a base.
 
