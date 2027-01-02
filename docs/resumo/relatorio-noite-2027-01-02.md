@@ -28,7 +28,8 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
 
 5. **Lote 1 do artista — 1ª versão** (`docs/sprites/lote-1/`, folha única numerada, 34 itens): cores de tropa azul e vermelho sobre os
    originais (itens 1–8, 4 soldados, lanceiro nos 6 conjuntos; só o tecido muda, conferido por código); reduzidas (9–23) e faixas de zoom (24–34).
-   As reduzidas saíram como "não consegui" na 1ª tentativa (só automático): o artista está refazendo à mão. Crítico avaliando as cores de tropa.
+   As reduzidas saíram como "não consegui" na 1ª tentativa (só automático): o artista está refazendo à mão.
+   **Crítico: os itens 1–8 (cores de tropa) PASSAM**, 144 quadros comparados pixel a pixel; o vermelho do arqueiro a 1× é o mais fraco dos quatro.
 
 ## Falhou ou ficou pela metade
 - Memória acima de 400 MB depois de séculos (ver item 1); conserto obrigatório antes de sair da fatia.
@@ -42,7 +43,8 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
   fatia põem paliçada em Vau).
 
 ## Imagens para aprovar (numeradas)
-- —
+- **Lote 1, itens 1–8** (cores de tropa; passaram no crítico): `docs/sprites/lote-1/folha.png` e `lista.md`. Pergunta junto: o comandante azul
+  tem a pluma vermelha da base (tons da rampa do povo vermelho); ⭐ pintar a pluma de azul no comandante azul, ou deixar como a base.
 
 ## O que testar no notebook
 - —
