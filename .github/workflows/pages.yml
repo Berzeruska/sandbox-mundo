@@ -1,11 +1,11 @@
 name: Site e prévias no GitHub Pages
 
 # O GitHub Pages troca o site inteiro a cada publicação. Por isso cada publicação remonta tudo:
-# o main na raiz, a última versão de cada branch marco-* em /previa/<branch>/, e /previa/atual/.
+# o main na raiz, a última versão de cada branch marco-* e do rumo-novo em /previa/<branch>/, e /previa/atual/.
 # Assim, nem o deploy do main nem o de uma prévia apagam as outras.
 on:
   push:
-    branches: [main, 'marco-*']
+    branches: [main, 'marco-*', rumo-novo]
   workflow_dispatch:
 
 permissions:

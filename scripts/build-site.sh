@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Monta o site inteiro em $1: main na raiz, cada marco-* em previa/<branch>/ e previa/atual/,
+# Monta o site inteiro em $1: main na raiz, cada marco-* (e o rumo-novo) em previa/<branch>/ e previa/atual/,
 # que redireciona para a prévia mais recente (o branch de marco com commit mais novo que ainda não está no main).
 set -euo pipefail
 out=$(mkdir -p "$1" && cd "$1" && pwd)
@@ -27,7 +27,7 @@ build() {
 build main "$out"
 
 latest=''
-for branch in $(git for-each-ref --sort=-committerdate --format='%(refname:lstrip=3)' 'refs/remotes/origin/marco-*'); do
+for branch in $(git for-each-ref --sort=-committerdate --format='%(refname:lstrip=3)' 'refs/remotes/origin/marco-*' 'refs/remotes/origin/rumo-novo'); do
   # Um branch antigo que não compila mais fica de fora, sem derrubar o site.
   if build "$branch" "$out/previa/$branch" "$branch"; then
     if [ -z "$latest" ] && [ "$(git rev-list --count "origin/main..origin/$branch")" -gt 0 ]; then
