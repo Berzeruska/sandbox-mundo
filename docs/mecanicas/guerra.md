@@ -54,6 +54,9 @@ guerra (repetidas na seção 0); `docs/06-guerra.md`; `docs/M6-especificacao.md`
     - **Tempo de perto:** tudo o que se vê de perto é longo e detalhado; a batalha é longa, com cada soldado agindo. **Substitui o
       "1 mês por segundo" de perto** (opção 5 de 2026-11-09). [proposta] 1 dia por segundo de perto em 1×; [proposta] batalha de 2 a
       5 min na tela; [proposta] em 5× ou mais vale a velocidade escolhida. Regra da escala de tempo: 4.8.0.
+    - **Tempo novo (2027-01-01, muda a Q1 da fatia):** só **três velocidades e a pausa** (saem 5×, 20× e Máx); bem perto 1 dia em 2 min,
+      1 min ou 30 s; [proposta] aldeia 1/2/4 dias/s, longe 1/2/4 anos/s, **batalha 1/2/4 s/s**; a velocidade acelera tudo junto. O "em 5× ou
+      mais" deste documento **deixou de existir**; 4.8.0 foi refeita. Contas: `docs/resumo/tempo-novo-contas.md`.
     - **Doutrinas:** as 16 ficam no projeto; **7 funcionando primeiro**, as outras 9 depois. [proposta] as 7 do núcleo. Como as eras
       antigas lutam com elas: 7.0.6.
 11. **Fatia jogável** (`docs/decisoes.md`, "Mudança na ordem"): dois povos na Idade Média, uma guerra do começo ao fim com batalha
@@ -197,13 +200,14 @@ depois perde 3% de força e moral por semana; doença e deserção sobem.
 um ser, a 1 dia por segundo. Uma batalha de minutos caberia inteira dentro de um passo, e de longe seriam centenas de milhões de sorteios
 por mês. Faltava dizer **quanto tempo a batalha dura no mundo, na tela e na conta**.
 
-**Três relógios, uma regra só** (os números são [proposta], a estrutura também; o usuário pode trocar):
+**Três relógios, uma regra só** (os números são [proposta], a estrutura também; o usuário pode trocar). **Refeita com o tempo novo
+(2027-01-01):** só 1×, 2× e 4×; a velocidade acelera tudo junto; o ritmo vem da distância (`docs/fatia-especificacao.md`, bloco 0.3):
 
 | Relógio | Passo | Quem anda nele |
 |---|---|---|
 | **Do mundo** | 1 mês (como hoje) | nível 1 das pessoas (come, envelhece, casa, morre: o protótipo das 200 mil roda 1/12 delas por passo), tensão e decisão dos países, marcha das unidades, suprimento, frente, cerco |
-| **De perto** | 1 dia por segundo de tela em 1× ([proposta] do usuário; 2 dias/s em 2×, [proposta] minha) | nível 2 (rotina de quem está na tela; o protótipo usa 10 passos por segundo), caça de bicho, animação |
-| **Da batalha** | **1 segundo de batalha** por passo de combate (como no protótipo, `src/sim/t200k/battle.ts` do branch `teste-200mil`) | só os soldados que estão **em batalha**: cada um escolhe alvo, anda, ataca, acerta ou erra, foge |
+| **De perto** | aldeia na tela: 1, 2 ou 4 dias/s ([proposta]); **bem perto** (zoom `s ≥ 2`, interior, controlar): 1 dia em 2 min, 1 min ou 30 s (decidido, 2027-01-01) | nível 2 (rotina de quem está na tela; o protótipo usa 10 passos por segundo), caça de bicho, animação |
+| **Da batalha** | **1 segundo de batalha** por passo de combate (como no protótipo, `src/sim/t200k/battle.ts` do branch `teste-200mil`, que vem para `src/sim/battle.ts` no bloco 0.4); na tela, 1, 2 ou 4 passos por segundo ([proposta]) | só os soldados que estão **em batalha**: cada um escolhe alvo, anda, ataca, acerta ou erra, foge |
 
 1. **Quando começa uma batalha.** Duas unidades inimigas em contato (a frente, 4.6, põe as duas na mesma célula ou vizinhas) abrem uma
    **batalha**: a lista dos soldados, as armas, o terreno, a doutrina, a moral e uma **semente própria** (semente do mundo + número da
@@ -214,16 +218,18 @@ por mês. Faltava dizer **quanto tempo a batalha dura no mundo, na tela e na con
    (86.400 passos; proposta de teto) vira **cerco ou frente parada** (4.6 e 4.9) e continua no passo do mundo.
 3. **De perto em 1×** (o jogador olhando a batalha): **1 passo de combate por segundo de tela**. Enquanto a batalha está na tela, **o
    relógio do mundo inteiro anda no ritmo da batalha** (1 segundo de mundo por segundo de tela; a data praticamente para). Quando a batalha
-   acaba ou sai da tela, o mundo volta a 1 dia por segundo. [proposta] A meta de 2 a 5 minutos de tela é **de calibragem**: as chances de
+   acaba ou sai da tela, o mundo volta ao ritmo da distância (aldeia ou bem perto). [proposta] A meta de 2 a 5 minutos de tela é **de calibragem**: as chances de
    acerto (4.8.1) são escolhidas para uma batalha típica da fatia durar de 120 a 300 passos de combate. O protótipo, com 500 contra 500 na
-   Idade Média, durou **161 passos** (2 min 41 s de tela em 1×) (`docs/testes/200mil-resultado.md`, 3.7). Em 2×, 2 passos por segundo.
-4. **De longe** (ou de perto em 5× ou mais): a mesma batalha roda **inteira no ajudante "vida e sociedade"**, em fatias de até 4 ms, sem
+   Idade Média, durou **161 passos** (2 min 41 s de tela em 1×) (`docs/testes/200mil-resultado.md`, 3.7). Em 2×, 2 passos por segundo
+   (~1 min 20 s); em 4×, 4 (~40 s). A meta de 2–5 min é medida em 1× (120–300 passos); em 2× dá 1–2,5 min e em 4×, 30–75 s.
+4. **De longe** (zoom `s < 0,3`, onde o globo fica limpo e não se desenha soldado; [proposta]): a mesma batalha roda **inteira no ajudante "vida e sociedade"**, em fatias de até 4 ms, sem
    desenho. Medido na rodada oficial: 123 a 143 ms de ajudante no total para 1.000 soldados; pior fatia 5 ms (limite 8)
    (`docs/testes/200mil-oficial/resumo.md`, 3.6). O passo de mês que recebe o resultado **espera** a batalha acabar (o relógio já tem esse
-   "pode andar?", `canStep`), como a recomposição das placas; em 1× longe um mês dura 83 ms de tela, então uma batalha grande pode segurar
+   "pode andar?", `canStep`), como a recomposição das placas; em 1× longe um mês dura 83 ms de tela (42 em 2×, 21 em 4×), então uma batalha grande pode segurar
    a data por ~0,1 s. **Risco registrado** (travada da data, critério 3.3): o testador mede com várias batalhas ao mesmo tempo.
-5. **Em 5× ou mais** ([proposta] do usuário): vale a velocidade escolhida, também de perto. A batalha é calculada como de longe; na tela
-   aparecem os soldados marchando e, no passo em que o resultado chega, os corpos, o sangue e os restos (nada some sem deixar marca).
+5. ~~**Em 5× ou mais**: vale a velocidade escolhida, também de perto; a batalha é calculada como de longe.~~ **Saiu com o tempo novo
+   (2027-01-01):** não há mais 5×. Na tela (`s ≥ 0,3`) a batalha é sempre desenhada e segura o mundo a 1, 2 ou 4 s/s; o que se quer de "nada
+   some sem deixar marca" continua: corpos, sangue e restos ficam.
 6. **O resto do mundo enquanto se olha:** anda no mesmo relógio (regra 3). Um país do outro lado do globo não "corre na frente" enquanto
    o jogador assiste: é um relógio só, o que mantém o determinismo (regra 4 do `CLAUDE.md`).
 7. **Chegar no meio.** Se a câmera chega a uma batalha que está sendo calculada de longe, a conta de longe para no passo em que está e
@@ -236,7 +242,8 @@ por mês. Faltava dizer **quanto tempo a batalha dura no mundo, na tela e na con
    animação saem de uma conta fixa sobre o número do soldado, não do gerador da batalha; (c) o resultado entra no mundo sempre no mesmo
    passo de mês. **Exceção:** o soldado **controlado pelo jogador** age pelo toque; a batalha dele só existe de perto, e o resultado é o
    que aconteceu.
-9. **Controlar ser** (decidido: 1 dia por segundo): dentro de um soldado, a batalha dele roda de perto em 1×, pela regra 3.
+9. **Controlar ser** (era "1 dia por segundo"; com a Q1 e o tempo novo, bem perto: 1 dia em 2 min, 1 min ou 30 s): dentro de um soldado, a
+   batalha dele roda no relógio da batalha (1, 2 ou 4 s/s), pela regra 3.
 
 **O que a regra troca:** o "1 mês por segundo" de perto do código (`MAQUETE_PACE`, opção 5 de 2026-11-09) — já substituído pela decisão
 do usuário; a G8 (passo da guerra fora da tela) e a G10 (como calcular cada soldado) ganham resposta proposta a partir da medição (seção 11).
@@ -292,9 +299,10 @@ A simulação manda; a animação segue. Números de tempo são os [proposta] do
 5. **Direção do corpo caído:** [proposta] sorteada — por conta fixa sobre o número do soldado, **não** pelo gerador da batalha (4.8.0,
    regra 8). Proposta: entre as 8 direções, com peso maior para "caiu para trás" (a direção oposta ao golpe); o usuário pode preferir
    sorteio puro.
-6. **Quanto tempo o corpo fica:** [proposta] o corpo fica enquanto a batalha durar e mais **30 dias de mundo** (30 s de tela em 1× de
-   perto); depois desbota em 2 s e dá lugar aos restos (seção 8: cemitério, cova; G16). Em 5× ou mais, o tempo é de tela (30 s), só
-   visual. Todos os corpos na tela aparecem (regra 16: não esconder; desenhar 1.000 custou 0,07 ms, critério 3.5).
+6. **Quanto tempo o corpo fica:** [proposta] o corpo fica enquanto a batalha durar e mais **30 dias de mundo**: na aldeia na tela, 30 s em 1×
+   (15 s em 2×, 7,5 s em 4×); bem perto, 60 min em 1× (30 em 2×, 15 em 4×) (tempo novo, 2027-01-01; o texto antigo "30 s em 1× de perto"
+   só valia na aldeia). Depois desbota em 2 s de tela em 1× e dá lugar aos restos (seção 8: cemitério, cova; G16). (O "em 5× ou mais, tempo de
+   tela" saiu com o 5×.) Todos os corpos na tela aparecem (regra 16: não esconder; desenhar 1.000 custou 0,07 ms, critério 3.5).
 7. **Sangue:** [proposta] mancha pequena e escura no chão, **feita pelo jogo** (nunca dentro do sprite), no instante do golpe que mata;
    some com o tempo (proposta: junto com o corpo) e **pode ser desligada** nas configurações. É só desenho: não entra na simulação e
    também não usa o sorteio da batalha.
@@ -385,7 +393,7 @@ Cada soldado é uma pessoa com unidade, posto, treino, experiência, moral, leal
 **O passo da guerra fora da tela** (cada soldado calculado, decidido em 2026-11-03) não cabe só no "uma vez por ano" do nível 1. O
 crítico apontou (item 10) que um passo extra para as unidades transforma 3 níveis em 4. Isso é **Escolha G11**.
 
-- **Controlar ser** (decidido): dentro de um soldado, o tempo cai para 1 dia por segundo e o jogador luta; no líder, declara guerra.
+- **Controlar ser** (decidido): dentro de um soldado, o tempo cai para 1 dia por segundo e o jogador luta; no líder, declara guerra. (Com a Q1 e o tempo novo de 2027-01-01: controlando é **bem perto**, 1 dia em 2 min, 1 min ou 30 s; na batalha, o relógio dela, 4.8.0.)
 - **Dar dom "comandante"** (decidido que o dom existe): o general ganha bônus; **criar ou reformar doutrina** é proposta.
 - **Ordem de grandeza** (proposta): mundo cheio = 200 mil; metade dos países em guerra mobilizando 10% → ~10 mil soldados em
   ~100–200 unidades; numa batalha grande na tela, algumas centenas. **Todos os que estão na tela aparecem** (regra 16, item 28 do
@@ -802,9 +810,9 @@ existe nessa era) · **forte / fraca** · **fora de casa** · **sprites** (varia
 | Diferença para guerra direta | 25% (decidido) | — |
 | Tensão: atenção / crise / guerra fria que pode estourar | 0,8 / 1,0 / 1,4 | — |
 | Guerra fria: ataques em 20 anos para poder estourar / chance por ataque novo | 8 / 5% | 5–12 / 2–10% |
-| Passo de combate / passos por segundo de tela (1×, 2×) | 1 s de batalha / 1, 2 | — |
+| Passo de combate / passos por segundo de tela (1×, 2×, 4×) | 1 s de batalha / 1, 2, 4 | — |
 | Duração-alvo de uma batalha da fatia na tela | 2 a 5 min (120–300 passos) | calibrar |
-| Corpo no chão depois da batalha | 30 dias de mundo (30 s em 1× de perto) | 10–90 |
+| Corpo no chão depois da batalha | 30 dias de mundo (aldeia: 30 / 15 / 7,5 s em 1× / 2× / 4×; bem perto: 60 / 30 / 15 min) | 10–90 |
 | Resistência: revolta | 20% × (r − 0,4 × g/g*) por ano | — |
 | Chance de um terceiro entrar a favor da vítima | 5% (aliado formal), 1% (outros) | decidido "quase nunca" |
 | Exército em paz / em guerra / desespero | 2% / 10% / 20% | 1–3 / 5–15 / ≤ 20% |
@@ -843,7 +851,7 @@ Os números da decisão de atacar (ataque pequeno, golpe limitado, medo do troco
 | Extinção | forragem, terra arrasada, inverno | forragem com limite por região; teto do inverno (G14); teste de 1000 anos |
 | País sem trabalhador | mobilização alta | mobilização limitada pela comida |
 | Desempenho | 200 mil pessoas + cada tiro de cada soldado | campo só na faixa da frente; 6 formas de otimizar medidas (G10); todos na tela aparecem, com desenho em lote (regra 16) |
-| Coisa que some | longe ≠ perto | o mesmo cálculo por soldado nos dois (decidido 2026-11-03); o desenho nunca usa o sorteio da batalha; em 5× ou mais, a batalha deixa corpos e restos (4.8.0); o testador confere |
+| Coisa que some | longe ≠ perto | o mesmo cálculo por soldado nos dois (decidido 2026-11-03); o desenho nunca usa o sorteio da batalha; toda batalha deixa corpos e restos (4.8.0; o 5× saiu em 2027-01-01); o testador confere |
 | Data presa durante batalha | o passo de mês espera a batalha de longe (4.8.0, regra 4) | medir com várias batalhas juntas; se travar, a batalha começa a ser calculada já no passo em que as unidades se aproximam (antes do contato) |
 | Mundo "parado" enquanto se olha | de perto, o relógio do mundo anda no ritmo da batalha | é a regra proposta (4.8.0); se incomodar, G22 tem as outras formas |
 | Caricatura | doutrina ligada a povo real | doutrina nasce de terra, cultura e **regra de governo** (7.7); nome: ver P1; o crítico confere |

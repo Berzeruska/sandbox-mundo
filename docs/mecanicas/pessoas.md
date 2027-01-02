@@ -84,11 +84,26 @@ a cada segundo. E "dormir adianta até de manhã" (interiores, decidido) quase n
 |---|---|---|---|
 | a | Manter 1 dia/s; as pessoas andam na velocidade que o dia manda (disparam); noite e dia a cada segundo. | Nenhum. | Formigueiro acelerado; o andar aprovado fica rápido demais; a luz pisca. |
 | b | Manter 1 dia/s no relógio; a tela mostra uma rotina **representativa** em ritmo natural (quem está "no campo" nesta semana aparece no campo, andando devagar); a luz mostra a média do dia. | Pequeno. | Natural de ver, mas o que se vê não é literal (uma pessoa pode "ainda estar indo" quando a conta já a pôs em casa). |
-| c | Mudar o 1× de perto para **1 dia em ~4 min de tela** (o relógio do mundo anda ~360× mais devagar de perto); 2× = 2 min; 5×+ como escolhido. | Pequeno. | Rotina, noite e "dormir até de manhã" funcionam; um ano de perto leva 24 h de tela: o jogador acelera ou afasta. **Troca o [proposta] de 1 dia/s** e, se valer para controlar ser, pede a palavra do usuário sobre a decisão do item 8. |
+| c | Mudar o 1× de perto para **1 dia em ~4 min de tela** (o relógio do mundo anda ~240× mais devagar de perto — o texto antigo dizia ~360×, errado); 2× = 2 min; 5×+ como escolhido. | Pequeno. | Rotina, noite e "dormir até de manhã" funcionam; um ano de perto leva 24 h de tela: o jogador acelera ou afasta. **Troca o [proposta] de 1 dia/s** e, se valer para controlar ser, pede a palavra do usuário sobre a decisão do item 8. |
 | d | **Tempo que se adapta à distância** [proposta minha]: longe, 1 ano/s; perto (aldeia na tela), 1 dia/s; **bem perto** (zoom máximo, interior aberto ou controlando), 1 dia em ~4 min; batalha na tela, 1 s/s (`guerra.md` 4.8.0). Um relógio só, que muda de ritmo. | Pequeno (o relógio já tem ritmo de perto, `MAQUETE_PACE`). | Cada distância tem o tempo que faz sentido; precisa de um aviso discreto do ritmo no selo da velocidade. Controlar ser passa a 1 dia em ~4 min: **muda a decisão do item 8**, se o usuário aceitar. |
 | e | d, mas controlar ser fica em 1 dia/s (como decidido) e só o zoom máximo sem controle desacelera. | Pequeno. | Respeita o item 8; quem controla anda "disparado" e "dormir até de manhã" perde sentido. |
 **Sugestão ⭐ (d)**, porque junta o que o usuário já decidiu para a batalha (desacelera quando há detalhe) e faz a rotina, a noite e a cama
 funcionarem. Se o usuário quiser manter o item 8 ao pé da letra, (e).
+
+**Resposta (2027-01-01): (d)**, e **mudada no mesmo dia** (respostas ao 2º parecer): só três velocidades e a pausa (saem 5×, 20× e Máx). Bem
+perto, no interior ou controlando alguém: **1 dia em 2 min, 1 min ou 30 s** (no lugar de "~4 min"). [proposta] aldeia na tela 1, 2 ou 4 dias/s;
+longe 1, 2 ou 4 anos/s; batalha 1, 2 ou 4 s/s. **A velocidade acelera tudo junto** (andar, trabalhar, lutar, comer). As opções acima ficam
+como registro. O que muda nas contas desta seção (`docs/resumo/tempo-novo-contas.md`):
+| Bem perto | Antes (~4 min/dia) | 1× (2 min) | 2× (1 min) | 4× (30 s) |
+|---|---|---|---|---|
+| 1 hora do mundo | 10 s | 5 s | 2,5 s | 1,25 s |
+| 1 noite (12 h) | ~2 min | 60 s | 30 s | 15 s |
+| 1 ano | ~24 h | 12 h | 6 h | 3 h |
+| Mais devagar que a aldeia (mesmo botão) | 240× | 120× | 120× | 120× |
+- **Rotina:** cada parte da agenda (seção 4) tem de caber nas horas do dia: a ida ao campo, no passo do sprite (150 ms por quadro em 1×), precisa
+  levar bem menos que 1 hora do mundo (5 s de tela em 1×). Conferir no bloco 2 com a vila montada (`vilas.md`).
+- **Noite na tela:** hoje é um ciclo de 240 s de tempo real (`src/pixel/seasons.ts`), solto do relógio; bem perto ela tem de seguir o dia do
+  mundo. Na aldeia (1 a 4 dias/s) piscaria: pergunta **T2** da especificação (bloco 2).
 
 ## 6. Nascer e morrer (nível 1; proposta)
 Casam a partir de 16 anos, com quem está esperando par na aldeia (o protótipo já faz); filho: chance por ano de mulher casada de 16 a 40 com
@@ -105,13 +120,14 @@ fome, doença (passa na casa, `interiores.md`), guerra, Dagon. Luto na família 
 | Desempenho | medido até 200 mil e 2.000 na tela; a fatia usa ~250 |
 
 ## 8. Sprites
-Aprovados: homem base, mulher base, lanceiro completo; espadachim, arqueiro, comandante parados. **Faltam para a fatia** (o usuário gera,
-pelo método em vigor): homem e mulher **andando** (passo A; o B por código), **comer/sentar**, **dormir (deitado)**, **trabalhar** (enxada,
+Aprovados: homem base, mulher base (só molde: não aparecem na aldeia), lanceiro completo; espadachim, arqueiro, comandante parados; **camponês e
+camponesa medievais** (parados, 2027-01-01). **Faltam para a fatia** (o **artista** faz a partir do camponês e da camponesa, pelo método de
+2027-01-01; lote 2 = 12 de cada, roupa civil em cores apagadas, cor do povo só num detalhe): homem e mulher **andando** (passo A; o B por código), **comer/sentar**, **dormir (deitado)**, **trabalhar** (enxada,
 cajado de pastor), **golpeado e morto** para não soldados; **criança** e **idoso** (bases novas, já na lista da guerra); roupa dos dois povos
 (cor, pelo artista).
 
 ## 9. Contradições
-- **Item 8 (controlar ser = 1 dia por segundo) × rotina, noite e "dormir adianta até de manhã"**: seção 5.
+- **Item 8 (controlar ser = 1 dia por segundo) × rotina, noite e "dormir adianta até de manhã"**: seção 5 — resolvida (Q1 = d, com o tempo novo de 2027-01-01).
 - **Código:** `src/world/people.ts` trabalha com bandos e aldeias como números (não pessoas); o protótipo das 200 mil é branch descartável.
 - **Pedido:** "pessoas só existem depois que o usuário põe" × cenário pronto com aldeias: o cenário põe as pessoas no lugar do usuário (é
   ele quem escolhe o cenário) — leitura minha, a confirmar.

@@ -34,7 +34,8 @@ comida e casas, uma guerra do começo ao fim, o Dagon, a Crônica que chama e o 
 - Alto é ~77% da gente do mundo; pela aversão à destruição (`guerra-decisao.md` 5) ele **prefere o golpe limitado** (degrau 4) à guerra
   aberta. O golpe limitado usa só o exército permanente: **25 de Alto**.
 - Vau, atacado na última aldeia, mobiliza no desespero: **até 30**. **Batalha 1 = 25 contra ~30** (a primeira batalha grande; conta em
-  `guerra.md` 7.7, "Quanto dura"): ~3–4 min de tela em 1×; o resultado depende da semente, do comandante e da carga.
+  `guerra.md` 7.7, "Quanto dura"): ~3–4 min de tela em 1× (~2 min em 2×, ~1 min em 4×; tempo novo de 2027-01-01); o resultado depende da
+  semente, do comandante e da carga.
 - Se o golpe falha, o objetivo de Alto (tomar a terra do rio) não foi cumprido e a tensão sobe pela derrota: o valor da **guerra aberta**
   (degrau 5, 10% = **50 soldados**) passa o do golpe. **Batalha 2 = 50 contra o que sobrou de Vau** (~20–30): ~3–5 min.
 - Se o golpe vence, Alto ocupa e vem a **resistência** (`guerra.md` 4.11): revoltas pequenas.
@@ -47,6 +48,15 @@ comida e casas, uma guerra do começo ao fim, o Dagon, a Crônica que chama e o 
   hoje** (só seca e enchente), então não entra.
 - **Oferecer paz** (poder) depois de cada batalha; a paz precisa de uma trégua aceita pelos dois (`guerra.md` 4.10).
 - **Semear ódio contra outro alvo:** não há outro povo; na fatia, o ódio só sobe entre os dois (sem saída fácil, de propósito).
+
+### 2.3 Quanto dura na tela (tempo novo, 2027-01-01; contas em `docs/resumo/tempo-novo-contas.md` 7)
+| Marco | Mundo | Aldeia 1× | 2× | 4× | Longe 1× |
+|---|---|---|---|---|---|
+| Incursão | 2 primeiros meses | até 60 s | 30 s | 15 s | 0,17 s |
+| Visita certa do Dagon | anos 2 a 5 | 6–30 min | 3–15 min | 1,5–7,5 min | 1–5 s |
+| "Sobreviver" | 30 anos | 3 h | 1,5 h | 45 min | 30 s |
+| "Paz" | 10 anos | 1 h | 30 min | 15 min | 10 s |
+Na aldeia em 1× nada mudou (1 dia/s). Mudam o 2× e o 4×, que antes "valiam a velocidade escolhida" (5×, 20×).
 
 ## 3. Objetivo opcional (proposta; o jogador escolhe ao começar, ou "nenhum")
 | Objetivo | Ganha quando | Perde quando |

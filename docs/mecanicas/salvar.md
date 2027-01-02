@@ -11,7 +11,7 @@ Jogar por dias no mesmo mundo, guardar "antes de provocar a guerra" e voltar, ma
 
 ## 2. O que se guarda (técnico, proposta)
 **Tudo o que a simulação tem, nada do desenho.** Um "retrato" completo no passo em que se salva:
-- cabeçalho: **versão do formato** (número inteiro, começa em 1), versão do jogo (commit), nome, data real, ano e mês do mundo, semente,
+- cabeçalho: **versão do formato** (número inteiro, começa em 1), versão do jogo (commit), nome, data real, ano e mês do mundo e o **tempo dentro do mês** (segundo do mês, 0 a 2.591.999, mais a fração do relógio; tempo novo de 2027-01-01, bloco 0.5), semente,
   tipo de mundo, velocidade, era-teto;
 - planeta (placas, relevo, clima, biomas), ecologia e bichos, pessoas (as colunas do nível 1, notáveis e história), aldeias e estoques,
   países, tensões, guerras e **batalhas em andamento** (com a lista guardada no início e o passo em que estão, `guerra.md` 4.8.0), Dagon e

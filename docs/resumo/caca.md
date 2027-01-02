@@ -8,7 +8,8 @@ Documento completo: `docs/mecanicas/caca.md`. Situação: **proposta, aguardando
   [proposta] O golpe tem o **mesmo ritmo do lanceiro aprovado** (preparação ~450 ms, golpe ~250 ms, dano no quadro do golpe); a morte usa
   o golpeado (~220 ms) e o morto; sangue é mancha do jogo, some e pode ser desligado. Bicho tem vida em golpes (lebre 1, cervo 2, bisão 4).
 - **Tempo:** de perto em 1× ([proposta] 1 dia/s) e 2× a caça é animada; em 5× ou mais, sem animação, mas **o corpo aparece** onde a conta
-  matou (nada some).
+  matou (nada some). **Caiu com o tempo novo (2027-01-01):** não há mais 5×, e a velocidade acelera também as animações; `caca.md` 4.5 é
+  refeita com as perguntas do bloco 3.
 - **Corpo ligado:** medi as bases aprovadas — o teste "só lado com lado" que eu propunha **reprovaria o cervo aprovado** (5 de 8 direções)
   e o golpeado do lanceiro. O teste volta a aceitar a quina (como hoje), com aviso, e ganha a cabeça marcada, cada pata no chão e a máscara
   das partes soltas de propósito.

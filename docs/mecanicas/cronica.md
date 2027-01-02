@@ -20,7 +20,7 @@ década; painel em `src/ui/chronicle-panel.ts`. **Fica como base**; falta o avis
   fria que estoura, paz. **Não chama:** casamentos comuns, trabalho, caça de bicho.
 - **Nota de interesse** (0–10) de cada tipo, com peso maior para o que envolve o que o jogador favoritou, tocou ou controlou; só chama com
   nota ≥ 6.
-- **Quantos:** no máximo **1 aviso novo a cada 30 s de tela** e **3 na tela**; cada um fica **8 s** e some (fica no painel). Em 5× ou mais,
+- **Quantos:** no máximo **1 aviso novo a cada 30 s de tela** e **3 na tela**; cada um fica **8 s** e some (fica no painel). [Tempo novo, 2027-01-01: não há mais 5×; [proposta] a regra passa a valer **longe** (1 a 4 anos/s); volta com as perguntas do bloco 6.] Em 5× ou mais,
   junta os do mesmo tipo ("3 batalhas na guerra de Vau").
 - **Como é:** uma linha no canto, com ícone do tipo, e o botão **"ir ver"**. **Não pausa e não move a câmera** (só ao tocar "ir ver"; a
   câmera vai ao lugar e o tempo segue). **Desligável** inteiro ou por tipo, nas configurações.

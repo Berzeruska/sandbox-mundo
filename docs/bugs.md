@@ -469,7 +469,8 @@ Formato: data — como reproduzir — causa — correção — commit.
   2,7–9,8 ms (aprovado): o passo lento é do jogo sem pessoas, como já dizia a causa provável.
 - **Plano na fatia** (`docs/fatia-especificacao.md`, bloco 0, [proposta] do mecanicista): primeiro **medir qual parte** faz o passo lento
   (0.1a); depois consertar só o que a fatia sente (de perto, na aldeia e na batalha, nenhum passo > 16 ms; 0.1b). O Máx com placas a 100%
-  pode ir para a fila, se o usuário aceitar.
+  é **conserto obrigatório na fila, antes de sair da fatia** (Q13 = (a), usuário, 2027-01-01; a meta da regra 6 não muda). Com o tempo
+  novo, o "Máx" é só o máximo interno dos testes.
 
 ## 2026-12-31 — Memória do jogo cresce com os séculos, sem pessoas
 - **Como reproduzir:** `teste-200mil`, `node scripts/firefox/t200k-memdiag.mjs <saida> 0` (4 blocos de 1.000 anos no Máx, placas 100%, PSS do Firefox depois de 20 s parado).

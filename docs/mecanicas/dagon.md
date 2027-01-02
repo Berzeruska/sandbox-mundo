@@ -31,9 +31,10 @@ ano seguinte há um culto no monólito; uns jovens pegam lanças. **Não é um m
 ## 4. O que faz (uma visita; números [proposta])
 1. **Sobe** da água, devagar (~10 s de tela), e anda até o monólito mais perto na costa. Se não há, **ergue um** na beira (fica no mundo) — [proposta] de jogo: **isso não está no conto** (lá o monólito já existe); serve para o Dagon posto por deus num mundo sem monólito.
 2. **Abraça o monólito** e fica ali **uma noite** (no tempo de perto, pela regra da `pessoas.md` 5) fazendo os sons (som sintetizado grave).
-   **Atenção (parecer do crítico da fatia, O3):** a 1 dia/s uma noite dura ~0,5 s de tela; quanto a visita dura na tela depende da pergunta
-   "o que segura o relógio" (Q2 de `docs/fatia-especificacao.md`). O lodo "por uma estação" é marca no mundo: de longe some em ~0,25 s,
-   de perto fica.
+   **Quanto dura na tela (Q2 = a, respondida em 2027-01-01):** a visita na tela segura o mundo no ritmo **bem perto**. Com o tempo novo
+   (2027-01-01: 1 dia em 2 min, 1 min ou 30 s), **a noite (12 h) dura 60 s em 1×, 30 s em 2× e 15 s em 4×** (antes, ~2 min); o escuro na
+   tela, se seguir os 30% de hoje, 36 / 18 / 9 s. Subir da água: 10 / 5 / 2,5 s. É curta: **pergunta T1** (bloco 5), com as opções em
+   `docs/resumo/tempo-novo-contas.md` 9. O lodo "por uma estação" é marca no mundo: na aldeia em 1× fica ~90 s (3 meses); bem perto, horas.
 3. **Volta para o mar** ao amanhecer, ou antes se for ferido (seção 6). **Não mata ninguém de propósito**; quem está no caminho é
    empurrado (morre só se cair na água funda ou for pisado, chance baixa, proposta 5% por pessoa no caminho).
 
@@ -54,6 +55,9 @@ ano seguinte há um culto no monólito; uns jovens pegam lanças. **Não é um m
 - Medieval: lança e espada **não matam** Dagon de uma vez. Ele tem **vida de 40 acertos** (usa a regra de acerto da guerra, 4.8.1; cada
   acerto tira 1). Com **10 acertos**, ele volta para o mar antes do amanhecer. Matar é possível, mas raro: proposta de 40 acertos numa visita só.
 - Dagon **revida só em quem o fere**: golpe de braço a cada 2 s, acerto 50%, mata (um acerto mata, regra dos humanos).
+- **Conta que não fecha (achada em 2027-01-01, não muda com o tempo novo):** os golpes contam em tempo de mundo. Com lança a 2% a cada 2 s, uma
+  noite de 12 h dá ~430 acertos por lanceiro: os 10 e os 40 saem com um só. E lutar na tela é batalha (1 s/s), o que faria a noite durar 12 h
+  de tela. **Pergunta T1** (bloco 5); não compensei os números.
 - **Morto:** o corpo fica na praia por 1 ano (marca, peixes mortos), e o culto daquela costa vira luto ou cresce (50/50). Ele não volta.
 
 ## 7. O que fica

@@ -20,6 +20,8 @@ recalibrar a comida que os humanos tiram da caça; peixe não cobre a água); it
    peixe sem cobrir a água, metas de desempenho, bem menos bicho que hoje. Explicar de onde vêm ovelha e boi e pô-los na lista de bases.
 6. **Tempo de perto longo e detalhado**, substituindo o "1 mês por segundo"; [proposta] 1 dia por segundo em 1×; [proposta] em 5× ou mais,
    a velocidade escolhida (a regra inteira está em `docs/mecanicas/guerra.md` 4.8.0; aqui vale para a caça: 4.5).
+   **Mudado em 2027-01-01 (tempo novo):** só 1×, 2× e 4× (saiu o 5×); bem perto 1 dia em 2 min, 1 min ou 30 s; aldeia 1, 2 ou 4 dias/s; a
+   velocidade acelera tudo junto, **também as animações**. A seção 4.5 fica marcada para refazer com as perguntas do bloco 3.
 7. **Método de sprites em vigor** (usuário, 2026-12-31): bases novas no PixelLab; variações e poses no Gemini com a folha do aprovado
    anexada; o artista só limpa, pinta e monta. Padrão de animação já aprovado no lanceiro: parado, passo A, passo B, ataque, golpeado, morto.
 
@@ -124,6 +126,11 @@ Sem perseguição longa: se em **3 s** de corrida o caçador não encostou, desi
 Herbívoros não caçam. Baleia e cardume comem plâncton (fora da regra).
 
 ### 4.5 O tempo da caça (item 14 do parecer; regra geral em `guerra.md` 4.8.0)
+> **A REFAZER NO BLOCO 3 (tempo novo, 2027-01-01).** Três coisas abaixo caíram: (1) não há mais 5×: a regra "em 5× ou mais, sem animação,
+> o corpo aparece" precisa de outro gatilho; (2) "os tempos de animação são de tela, não aceleram" contraria a decisão "a velocidade acelera
+> tudo junto": o golpe de 0,7 s em 1× é 0,35 s em 2× e 0,175 s em 4×; (3) na aldeia em 1× (1 dia/s) uma caça de "3 a 10 dias de mundo" é o
+> que dava 3 a 10 s de tela; bem perto (1 dia em 2 min) a mesma caça levaria 6 a 20 min de tela. Qual distância anima a caça vira pergunta
+> do bloco 3 (os erros dos blocos 2–6 voltam com as perguntas de cada bloco). O texto abaixo fica como registro.
 - **De perto em 1×** ([proposta] 1 dia por segundo): a caça acontece inteira na tela (ver → chegar → encostar → golpes → morrer → comer);
   uma caça leva ~3 a 10 s de tela, ou seja, ~3 a 10 dias de mundo. Os tempos de animação são **de tela**, não do mundo: não aceleram com o relógio.
 - **De perto em 2×** ([proposta] 2 dias por segundo): igual, com a animação no mesmo ritmo de tela.

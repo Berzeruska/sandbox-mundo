@@ -11,6 +11,7 @@ Q4 paleta e limpezas aprovadas, troca de mão REPROVADA; Q15 (f). Depois do 2º 
 zoom: longe < 0,3, aldeia 0,3–2, perto ≥ 2, com folga); **água** com regra num lugar só; **vilas** organizadas com estradas (saem os 7 lugares fixos);
 **artista** cria todas as variações, crítico confere imagem por imagem, lote numerado ao usuário; bloco 1 = cena de prova pelo menu; casa, Dagon e
 cervo de longe = (a); abaixo de 0,3 o globo fica limpo. Aprovados: camponês, camponesa, passo A do cervo.
+**Feito:** especificação 3ª versão pelo mecanicista (tempo novo, bloco 1 = cena de prova, água, vilas, contas; perguntas T1–T3 e A1 para a parada).
 **Ordem, um agente por vez:** bloco 0 (0.1a → 0.5, com a 0.3 no tempo novo; refazer as contas dos 4 min em `pessoas.md`, `guerra.md`, `dagon.md`
 e cenário, mostrando a noite do Dagon) + **lote 1** (cores de tropa sobre os originais, versões reduzidas) → **PARAR** com prévia, link e lista do
 que testar. Depois bloco 1 + **lote 2** (12 camponeses, 12 camponesas, passo B e poses do cervo) + regra das vilas e **4 vilas numeradas** → PARAR.

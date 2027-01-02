@@ -51,6 +51,8 @@ onde o jogador que controla alguém sente que aquela pessoa tem casa.
 - **Andar até o ponto e tocar**; a pessoa faz a ação daquele ponto (dormir, cozinhar, comer, conversar com quem está na mesa, pegar comida).
 - **Dormir adianta até de manhã** [proposta]: o relógio corre até o nascer do sol e volta ao ritmo de antes. **Atenção:** a 1 dia por segundo
   (controlar ser, decidido) isso quase não muda nada; só faz sentido se o tempo de perto for mais lento (`pessoas.md` 5, escolha P-1).
+  **Resolvido (Q1 = d e tempo novo, 2027-01-01):** dentro de casa e controlando é **bem perto**, 1 dia em 2 min, 1 min ou 30 s; cada 6 h de
+  sono puladas poupam 30 / 15 / 7,5 s de tela (`docs/resumo/tempo-novo-contas.md` 3).
 
 ## 6. Vistas e o problema do interior mais largo que o térreo
 - Casa de frente (vista 2) e de costas (vista 5) abrem o **interior 1**; de lado (vista 7), o **interior 7**. As vistas 5 e 6 do interior não
@@ -84,5 +86,5 @@ Aprovados: casa (8 vistas) e interior (8 vistas). Faltam: pessoa **deitada** (do
 pelo método em vigor; o fogo aceso pode ser efeito do jogo.
 
 ## 10. Contradições
-- "Dormir adianta até de manhã" × controlar ser a 1 dia por segundo (decidido, item 8): seção 5.
+- "Dormir adianta até de manhã" × controlar ser a 1 dia por segundo (decidido, item 8): seção 5 — resolvida em 2027-01-01 (bem perto).
 - Interior 1 mais largo que o térreo: seção 6.

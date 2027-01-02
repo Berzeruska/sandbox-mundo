@@ -12,7 +12,7 @@ os dois exemplos de Huang). Situação: **proposta, aguardando sua aprovação**
    tensão alta, com 5% a cada ataque novo.
 4. O **grande evita a destruição grotesca** e prefere o **golpe limitado**; os outros reclamam mas quase nunca entram; a **IA declara
    guerra sozinha** (sua resposta).
-5. **O tempo da batalha** (novo): três relógios — o do mundo (1 mês por passo), o de perto ([proposta] 1 dia por segundo) e o da batalha
+5. **O tempo da batalha** (novo): três relógios — o do mundo (1 mês por passo), o de perto ([proposta] 1 dia por segundo; **tempo novo de 2027-01-01:** aldeia 1/2/4 dias/s, bem perto 1 dia em 2 min/1 min/30 s) e o da batalha
    (1 segundo de batalha por passo). Olhando de perto em 1×, a batalha anda 1 passo por segundo de tela e **o mundo inteiro anda junto com
    ela**; de longe, a mesma batalha é calculada no ajudante e o resultado entra no mês seguinte. **Mesmo resultado de perto e de longe**,
    como o teste das 200 mil já mostrou (500 contra 500: mesmo vencedor e mesmos vivos, 161 passos = 2 min 41 s de tela).

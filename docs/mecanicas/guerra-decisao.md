@@ -261,7 +261,7 @@ depende do passo 7a.
 | **Código da guerra** (`src/world/war.ts`) | só declara guerra aberta (tensão + líder ambicioso, 30% de chance); não há degraus 1–4, terceiros, armas de rivais, aversão à destruição nem medo do troco; batalha com perdas agregadas; bombardeio sorteado; sem antiaéreo; sem drone | tudo desta mecânica | Substituição (na etapa G) |
 | **Minha 1ª versão de `guerra.md`** | sugeria **coalizão automática** contra o forte | os outros **quase nunca entram** (decidido) | Retirada (G6 refeita) |
 | **Minha 2ª versão** (D2, sugestão b) | sugeria "a guerra fria nunca estoura" | estoura raramente (decidido) | Retirada |
-| **Tempo de perto no código** (`src/core/time.ts`, `MAQUETE_PACE` = 1/12, 1 mês por segundo; decisão de 2026-11-09, opção 5) | de perto em 1×, 1 mês por segundo | decidido que o tempo de perto é longo e detalhado e substitui isso; [proposta] 1 dia/s; a batalha desacelera o relógio do mundo (`guerra.md` 4.8.0) | Substituição (na construção) |
+| **Tempo de perto no código** (`src/core/time.ts`, `MAQUETE_PACE` = 1/12, 1 mês por segundo; decisão de 2026-11-09, opção 5) | de perto em 1×, 1 mês por segundo | decidido que o tempo de perto é longo e detalhado e substitui isso; [proposta] 1 dia/s (**tempo novo de 2027-01-01:** pela distância, três velocidades; `docs/fatia-especificacao.md` 0.3); a batalha desacelera o relógio do mundo (`guerra.md` 4.8.0) | Substituição (na construção) |
 
 ## 14. Perguntas (D = decisão de atacar)
 
