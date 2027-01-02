@@ -31,6 +31,9 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    Reduzidas refeitas à mão (quadro parado, 8 direções): itens 9–16 (4 soldados × 2 cores) e 17–18 (camponês, camponesa) —
    **crítico: reprovou na 1ª olhada (olhos, escudo quadrado, espada "garfo", arco sem contorno, pixels soltos); corrigidas; na 2ª, todas PASSAM**. Continuam
    "não consegui": 19 cervo (SE, SO, NE abaixo da base), 20 casa (lucarna e enxaimel), 21–23 Dagon, castelo, portão (automáticos, sem tempo).
+   **Itens 19–23 (2 rodadas de crítico):** 19 cervo e 20 casa PASSAM; 21 Dagon (pontos soltos, cabeça sem o olho grande, sem braços nas
+   vistas 4 e 6), 22 castelo (vista 3 com linhas cruzadas, muralhas sem ameias) e 23 portão (vista 4 sem muro; grade passa) ficam **"não
+   consegui"** por enquanto — usados só de 1/8 a 1/16 do zoom; nova tentativa se sobrar tempo.
    Folha dividida em `folha-1.png` a `folha-3.png`. Ferramenta `scripts/sprites/lote1_mao.py` (desenhos em `scripts/sprites/mao/`).
    **Crítico: os itens 1–8 (cores de tropa) PASSAM**, 144 quadros comparados pixel a pixel; o vermelho do arqueiro a 1× é o mais fraco dos quatro.
 
@@ -62,7 +65,7 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
   fatia põem paliçada em Vau).
 
 ## Imagens para aprovar (numeradas)
-- **Lote 1, itens 1–8** (cores de tropa) e **9–18** (reduzidas à mão, quadro parado; passaram no crítico): `docs/sprites/lote-1/folha.png` e `lista.md`. Pergunta junto: o comandante azul
+- **Lote 1, itens 1–8** (cores de tropa), **9–18** e **19–20** (reduzidas à mão, quadro parado; passaram no crítico); 21–23 vêm marcados "não consegui": `docs/sprites/lote-1/folha.png` e `lista.md`. Pergunta junto: o comandante azul
   tem a pluma vermelha da base (tons da rampa do povo vermelho); ⭐ pintar a pluma de azul no comandante azul, ou deixar como a base.
 
 ## O que testar no notebook
