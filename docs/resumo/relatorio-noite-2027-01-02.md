@@ -61,6 +61,10 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    (rua seguindo o rio), feudo pequeno (castelo, muro, portões), cidade maior (145 casas). Peças não aprovadas com tracejado rosa; nada sobre a
    água. **Crítico: as 4 reprovam** (aldeia 1 e cidade leem como grade; casas encostadas; buraco no muro do feudo; castelo encaixado no muro
    parece portaria; um portão só para 145 casas). A aldeia 2 é a mais viva. Nova rodada na fila.
+10. **Construções do feudo** (`docs/sprites/feudo-construcoes/`): folha 2 = lista "precisa de base" com 12 construções do kit (imagem do kit,
+   medida em pixel do chão, vistas e interior pedido; medida da ponte é proposta). Folha 1 = interior do castelo (salão e guarnição, vista de
+   frente) **"não consegui"**: fica plano e não segue as torres. Sugestão do artista: gerar a base do interior pelo "New state" do PixelLab a
+   partir do castelo aprovado, como foi com a casa.
 
 ## Falhou ou ficou pela metade
 - **Terra real, defeito grave:** a idade do fundo do mar sai da profundidade; o talude só existe em p = 1 e os continentes viajam com um anel falso de −5.000 m; em p = 0,999, 6,25% do planeta fica descoberto e 6% das células mudam > 100 m no último passo. Conserto: a grade de idade real (Seton 2020, zenodo 6782543, CC BY 4.0, 915 MB), não baixada. Também: em p = 0 só 94,8% da crosta continental aparece; a Antártida sai meio alagada (dado sem gelo). Não medidos: tela e memória no Firefox (ligar ao jogo espera a aprovação da mecânica).
