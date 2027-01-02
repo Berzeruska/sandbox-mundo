@@ -9,6 +9,8 @@ Modo contínuo encerrado; todas as regras do `CLAUDE.md` valem. Equipe em `.clau
 (até 5 perguntas por vez). Q13 = SEGUIR; Q1 = ritmo pela distância (controlar = 1 dia em ~4 min); Q2 = um relógio só; Q4 = paleta e limpezas
 aprovadas, **troca de mão REPROVADA** (originais em todas as direções); Q15 = (f) com a conta corrigida (pixel fino < 1 px só abaixo de 1/4 do zoom).
 Camponês e camponesa entram antes das poses do bloco 2 (usuário gera no Gemini).
+**PARADO (2027-01-01):** a 2ª leitura do crítico (`docs/resumo/parecer-critico-fatia-2.md`) achou erros que travam 0.3 e o bloco 1;
+esperando o usuário (5 perguntas). Antes do parecer, o plano era —
 **Agora, um agente por vez:** (1) crítico, segunda leitura das correções (não trava; erro nos blocos 0/1 → parar e avisar); (2) bloco 0, tarefas
 0.1a → 0.5 (`docs/fatia-especificacao.md` seção 4). **PARAR no fim do bloco 0** com prévia, link e lista do que testar; depois bloco 1, e PARAR de novo.
 Pendente do usuário: teste de tela de 12 min das 200 mil (quando quiser). Para o artista (bloco 1): cores de tropa sobre os originais, com o arco
