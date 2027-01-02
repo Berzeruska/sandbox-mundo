@@ -56,6 +56,11 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    golpeado, morto. **Crítico:** passam 19 das 24 pessoas (2, 3, 4, 5, 6, 8, 10, 11, 13–24), o passo B (27) e o golpeado (29) do cervo;
    reprovam 1 lavrador (enxada sem lâmina), 7 carpinteiro (serrote parece machadinha), 9 monge (sem túnica até o pé), 12 caçador (lebre parece
    raquete), cervo comer (S e NE) e morto (pede base nova do cervo deitado). Cores novas: rampas coerentes, nada destoa.
+   **Após a correção:** 1, 7, 9, 12 e 20 × 22 PASSAM; cervo comer NE e NO PASSAM; comer S (focinho não chega ao chão) e morto seguem reprovados.
+9. **Duas aldeias e duas cidades** (`docs/sprites/vilas/`, folhas 1–4, `lista.md`, commits `414f5e8`, `fa113a0`): aldeia 1 (rua reta), aldeia 2
+   (rua seguindo o rio), feudo pequeno (castelo, muro, portões), cidade maior (145 casas). Peças não aprovadas com tracejado rosa; nada sobre a
+   água. **Crítico: as 4 reprovam** (aldeia 1 e cidade leem como grade; casas encostadas; buraco no muro do feudo; castelo encaixado no muro
+   parece portaria; um portão só para 145 casas). A aldeia 2 é a mais viva. Nova rodada na fila.
 
 ## Falhou ou ficou pela metade
 - **Terra real, defeito grave:** a idade do fundo do mar sai da profundidade; o talude só existe em p = 1 e os continentes viajam com um anel falso de −5.000 m; em p = 0,999, 6,25% do planeta fica descoberto e 6% das células mudam > 100 m no último passo. Conserto: a grade de idade real (Seton 2020, zenodo 6782543, CC BY 4.0, 915 MB), não baixada. Também: em p = 0 só 94,8% da crosta continental aparece; a Antártida sai meio alagada (dado sem gelo). Não medidos: tela e memória no Firefox (ligar ao jogo espera a aprovação da mecânica).
@@ -71,7 +76,7 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
   fatia põem paliçada em Vau).
 
 ## Imagens para aprovar (numeradas)
-- **Lote 2** (`docs/sprites/lote-2/`): itens 2, 3, 4, 5, 6, 8, 10, 11, 13–24 (pessoas), 27 (passo B do cervo), 29 (golpeado do cervo); 20 e 22 ficam quase iguais a 1×.
+- **Lote 2** (`docs/sprites/lote-2/`): itens 1–24 (pessoas), 27 (passo B do cervo), 28 comer em 7 direções (sem S), 29 (golpeado do cervo). Cinto na cor do povo (26): azul, vermelho e verde [proposta].
 - **Lote 1, itens 1–8** (cores de tropa), **9–18** e **19–20** (reduzidas à mão, quadro parado; passaram no crítico); 21–23 vêm marcados "não consegui": `docs/sprites/lote-1/folha.png` e `lista.md`. Pergunta junto: o comandante azul
   tem a pluma vermelha da base (tons da rampa do povo vermelho); ⭐ pintar a pluma de azul no comandante azul, ou deixar como a base.
 
