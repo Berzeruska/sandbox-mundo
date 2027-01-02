@@ -68,6 +68,14 @@ export interface WarHost {
   routes?: readonly { a: number; b: number }[];
 }
 
+/** Tira do mapa as chaves de par `"a-b"` em que um dos dois países não está em `alive`. Lógica pura. */
+export function pruneDeadPairs(map: Map<string, number>, alive: ReadonlySet<number>): void {
+  for (const key of [...map.keys()]) {
+    const dash = key.indexOf('-');
+    if (!alive.has(Number(key.slice(0, dash))) || !alive.has(Number(key.slice(dash + 1)))) map.delete(key);
+  }
+}
+
 export class Wars {
   wars: War[] = [];
   armies: Army[] = [];
@@ -117,6 +125,10 @@ export class Wars {
     const byId = new Map<number, Settlement>();
     for (const s of h.settlements) byId.set(s.id, s);
     for (const n of h.nations) { const c = byId.get(n.capital); if (c) capitals.set(n.id, c); }
+    // Pares de países que já acabaram saem dos mapas (os números de país não voltam): teto da tarefa 0.2, sem mudar o jogo.
+    const alive = new Set(h.nations.map((n) => n.id));
+    pruneDeadPairs(this.tension, alive);
+    pruneDeadPairs(this.peaceUntil, alive);
     this.tensions(year, h, capitals);
     for (const w of this.wars) this.fight(w, year, h, capitals);
     this.peace(year, h);

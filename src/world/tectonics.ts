@@ -1,4 +1,5 @@
 import type { Vec3 } from './cubesphere';
+import { pushCapped } from '../core/capped';
 import { createRng, type Rng } from '../core/rng';
 import { fbm, Noise3D } from './noise';
 import { Boundary, CONTINENTAL_DEPTH, Crust, DISPERSAL_STAGE, DISPERSAL_STAGE_MIN, MAX_PLATE_IDS, plateColor, POLAR_GUARD, rotateAbout, updateBoundaries } from './plates';
@@ -281,6 +282,9 @@ export function provinceRigidity(noise: Noise3D, positions: Float32Array, plate:
   return t * t * (3 - 2 * t);
 }
 
+/** Braços de rifte que falharam guardados na lista (só para conferir; a contagem total não tem teto). */
+export const FAILED_ARMS_KEEP = 64;
+
 export class Tectonics {
   readonly world: WorldState;
   /** Ângulo acumulado de cada placa (rad) e o ângulo na última recomposição. */
@@ -313,7 +317,9 @@ export class Tectonics {
   /** Quantos supercontinentes se formaram, quantas rupturas e braços que falharam (medir e testar). */
   supercontinents = 0;
   ruptures = 0;
+  /** Os últimos braços que falharam (no máximo FAILED_ARMS_KEEP; teto da tarefa 0.2) e quantos falharam ao todo. */
   failedArms: { a: number; b: number; drift: number }[] = [];
+  failedArmCount = 0;
   /** Relógio da deriva (rad de giro a velocidade 1) e onde termina o estágio de cada placa. */
   private drift = 0;
   /** Áreas de trabalho de `rotation`, `centerNow` e `closing` (chamadas por célula: sem lixo). */
@@ -2328,7 +2334,7 @@ export class Tectonics {
     }
     for (const { a, b, path } of res.kept) {
       this.carveAulacogen(path);
-      this.failedArms.push({ a, b, drift: this.drift });
+      this.recordFailedArm(a, b);
     }
     const merged = new Map<number, number[]>();
     parts.forEach((list, i) => {
@@ -2456,7 +2462,7 @@ export class Tectonics {
         }
         if (!split) {
           this.carveAulacogen(arm);
-          this.failedArms.push({ a: bigPlates[0] as number, b: bigPlates[0] as number, drift: this.drift });
+          this.recordFailedArm(bigPlates[0] as number, bigPlates[0] as number);
         }
       }
     }
@@ -2555,8 +2561,14 @@ export class Tectonics {
   }
 
   /** Estado do ciclo de Wilson (para o painel e os testes). */
+  /** Um braço de rifte falhou: entra na lista com teto e na contagem total. */
+  recordFailedArm(a: number, b: number): void {
+    pushCapped(this.failedArms, { a, b, drift: this.drift }, FAILED_ARMS_KEEP);
+    this.failedArmCount++;
+  }
+
   get cycle(): { phase: CyclePhase; supercontinents: number; ruptures: number; failedArms: number } {
-    return { phase: this.phase, supercontinents: this.supercontinents, ruptures: this.ruptures, failedArms: this.failedArms.length };
+    return { phase: this.phase, supercontinents: this.supercontinents, ruptures: this.ruptures, failedArms: this.failedArmCount };
   }
 
   /**

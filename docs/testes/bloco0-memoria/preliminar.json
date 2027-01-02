@@ -1,0 +1,142 @@
+{
+ "at": "2027-01-02T02:27:48.425Z",
+ "url": "http://localhost:5299/?seed=terra",
+ "meta": 400,
+ "preliminar": true,
+ "curto": true,
+ "aviso": "PRELIMINAR, MÁQUINA OCUPADA: não vale como oficial",
+ "rows": [
+  {
+   "id": "aberto",
+   "label": "mundo novo, longe, pausado",
+   "tick": 65,
+   "pids": {
+    "game": 2388439,
+    "parent": 2387499,
+    "gpu": null,
+    "gameType": "withCoopCoep"
+   },
+   "antesDaColeta": {
+    "pss": 488,
+    "uss": 479
+   },
+   "jogo": {
+    "pss": 268,
+    "uss": 257
+   },
+   "coletas": 3,
+   "leituras": [
+    288,
+    268,
+    268
+   ],
+   "convergiu": true,
+   "explicit": {
+    "outros": 2,
+    "pagina": 41,
+    "js-fora-da-pagina": 3,
+    "gfx": 0,
+    "workers": 196,
+    "sem-classe": 87
+   },
+   "webglMb": 50,
+   "principal": {
+    "pss": 370,
+    "uss": 307
+   },
+   "gpu": null,
+   "firefoxInteiro": 754,
+   "dadosDoJogo": 56.28024,
+   "passou": true
+  },
+  {
+   "id": "perto",
+   "label": "de perto na aldeia, depois de rodar em 1×",
+   "tick": 70,
+   "pids": {
+    "game": 2388439,
+    "parent": 2387499,
+    "gpu": null,
+    "gameType": "withCoopCoep"
+   },
+   "antesDaColeta": {
+    "pss": 320,
+    "uss": 310
+   },
+   "jogo": {
+    "pss": 293,
+    "uss": 282
+   },
+   "coletas": 6,
+   "leituras": [
+    292,
+    300,
+    289,
+    301,
+    293,
+    293
+   ],
+   "convergiu": true,
+   "explicit": {
+    "outros": 2,
+    "pagina": 42,
+    "js-fora-da-pagina": 3,
+    "gfx": 0,
+    "workers": 196,
+    "sem-classe": 95
+   },
+   "webglMb": 58,
+   "principal": {
+    "pss": 397,
+    "uss": 334
+   },
+   "gpu": null,
+   "firefoxInteiro": 800,
+   "dadosDoJogo": 56.28044,
+   "passou": true
+  },
+  {
+   "id": "seculos-1",
+   "label": "depois de 277 anos no Máx, placas 100%",
+   "tick": 3433,
+   "pids": {
+    "game": 2388439,
+    "parent": 2387499,
+    "gpu": null,
+    "gameType": "withCoopCoep"
+   },
+   "antesDaColeta": {
+    "pss": 617,
+    "uss": 606
+   },
+   "jogo": {
+    "pss": 371,
+    "uss": 360
+   },
+   "coletas": 2,
+   "leituras": [
+    364,
+    371
+   ],
+   "convergiu": true,
+   "explicit": {
+    "outros": 2,
+    "pagina": 47,
+    "js-fora-da-pagina": 3,
+    "gfx": 0,
+    "workers": 238,
+    "sem-classe": 99
+   },
+   "webglMb": 67,
+   "principal": {
+    "pss": 403,
+    "uss": 340
+   },
+   "gpu": null,
+   "firefoxInteiro": 877,
+   "dadosDoJogo": 105.873704,
+   "passou": true,
+   "segundos": 6
+  }
+ ]
+}

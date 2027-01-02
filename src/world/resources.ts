@@ -1,3 +1,4 @@
+import { pushCapped } from '../core/capped';
 import { createRng, type Rng } from '../core/rng';
 import { TICKS_PER_YEAR } from '../core/time';
 import { Boundary, Crust } from './plates';
@@ -509,6 +510,9 @@ export interface FormedDeposit {
   cells: number;
 }
 
+/** Jazidas formadas guardadas na lista (só para conferir e testar; a contagem total não tem teto). */
+export const FORMED_KEEP = 256;
+
 /**
  * Formação de jazidas durante a deriva (no motor da geologia, depois de cada recomposição). Guarda há
  * quantas recomposições cada frente (par de placas e tipo) está ativa; quando passa do período, pode
@@ -518,10 +522,18 @@ export interface FormedDeposit {
 export class DepositFormation {
   private fronts = new Map<number, Front>();
   private rng: Rng;
+  /** As últimas jazidas formadas (no máximo FORMED_KEEP; teto da tarefa 0.2) e quantas se formaram ao todo. */
   formed: FormedDeposit[] = [];
+  formedCount = 0;
 
   constructor(seed: number) {
     this.rng = createRng((seed ^ 0x4b1d5e0f) >>> 0);
+  }
+
+  /** Jazida nova: entra na lista com teto e na contagem total. */
+  record(d: FormedDeposit): void {
+    pushCapped(this.formed, d, FORMED_KEEP);
+    this.formedCount++;
   }
 
   /**
@@ -595,7 +607,7 @@ export class DepositFormation {
     const s = rng.next();
     const size: DepositSize = s < 0.1 ? DepositSize.Large : s < 0.45 ? DepositSize.Medium : DepositSize.Small;
     const cells = placeDeposit(world, env, rng, type, size, spot, write);
-    if (cells) this.formed.push({ type, kind: f.kind === FrontKind.Arc ? 'arco' : f.kind === FrontKind.Collision ? 'colisão' : 'rifte', cells });
+    if (cells) this.record({ type, kind: f.kind === FrontKind.Arc ? 'arco' : f.kind === FrontKind.Collision ? 'colisão' : 'rifte', cells });
     return cells > 0;
   }
 }

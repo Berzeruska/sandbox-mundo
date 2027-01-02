@@ -54,11 +54,16 @@ export class Chronicle {
     const e: ChronicleEntry = { id: this.nextId++, year, kind, cell, who, text };
     this.entries.push(e);
     this.fresh.push(e);
-    if (this.entries.length > this.max) {
+    this.trim();
+    return e;
+  }
+
+  /** Mantém o teto (os resumos da década também contam; antes só o `add` cortava, e um por vez: a lista passava do teto). */
+  private trim(): void {
+    while (this.entries.length > this.max) {
       const k = this.entries.findIndex((x) => x.kind === 'acao' || x.kind === 'decada');
       this.entries.splice(k >= 0 ? k : 0, 1);
     }
-    return e;
   }
 
   /** Evento menor: conta para o resumo da década em que caiu. */
@@ -82,6 +87,7 @@ export class Chronicle {
       this.entries.push(e);
       this.fresh.push(e);
       this.minor.clear();
+      this.trim();
     }
     this.decade = d;
   }

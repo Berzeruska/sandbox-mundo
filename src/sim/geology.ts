@@ -456,7 +456,7 @@ export class GeologyEngine {
       stats: {
         welds: tectonics?.welds ?? 0,
         fragments: tectonics?.fragmentsAbsorbed ?? 0,
-        depositsFormed: this.formation.formed.length,
+        depositsFormed: this.formation.formedCount,
         ruptures: cycle?.ruptures ?? 0,
         supercontinents: cycle?.supercontinents ?? 0,
         cyclePhase: cycle ? phaseNumber(cycle.phase) : 1,

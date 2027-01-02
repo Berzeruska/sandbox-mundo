@@ -9,12 +9,13 @@ async function rq(method, path, body) {
   if (j.value && j.value.error) throw new Error(j.value.error + ': ' + j.value.message);
   return j.value;
 }
-export async function start({ w = 1920, h = 1080, prefs = {} } = {}) {
+/** `system: true` liga o contexto de sistema (chrome) do Firefox: memória por processo e coleta de lixo forçada (`memoria.mjs`). */
+export async function start({ w = 1920, h = 1080, prefs = {}, system = false } = {}) {
   const root = process.env.HOME + '/snap/firefox/common/wdprof';
   mkdirSync(root, { recursive: true });
   const env = { ...process.env, WAYLAND_DISPLAY: 'wayland-9', MOZ_ENABLE_WAYLAND: '1', DISPLAY: '' };
   delete env.DISPLAY;
-  const gd = spawn('/snap/bin/geckodriver', ['--port', String(PORT), '--profile-root', root], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const gd = spawn('/snap/bin/geckodriver', ['--port', String(PORT), '--profile-root', root, ...(system ? ['--allow-system-access'] : [])], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
   gd.stdout.on('data', (d) => (log += d));
   gd.stderr.on('data', (d) => (log += d));
@@ -34,6 +35,8 @@ export async function start({ w = 1920, h = 1080, prefs = {} } = {}) {
     go: (url) => rq('POST', S + '/url', { url }),
     exec: (script, args = []) => rq('POST', S + '/execute/sync', { script, args }),
     async: (script, args = []) => rq('POST', S + '/execute/async', { script, args }),
+    /** 'chrome' (sistema; exige `system: true`) ou 'content' (a página). */
+    context: (c) => rq('POST', S + '/moz/context', { context: c }),
     timeouts: (t) => rq('POST', S + '/timeouts', t),
     rect: (r) => rq('POST', S + '/window/rect', r),
     fullscreen: () => rq('POST', S + '/window/fullscreen', {}),
