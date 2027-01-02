@@ -9,8 +9,10 @@
 - **12 regras testáveis** por função pura: nada sobre água, rua ou casa; toda casa alcança a rua; mesma semente dá a mesma planta; casa não pula
   de lugar; o guerreiro de elite passa pelo portão.
 - **Três faixas de plantação** (o sistema real de três campos). A conta de comida não muda, e a área sai do número de lavradores.
-- **Obediência:** um único dado novo ("obedece a quem"). Tributo, revolta, traição e rei fraco usam as contas que já existem em `guerra.md` e `05`.
+- **Guarnição no castelo**, sem quartel: de serviço, o soldado dorme no castelo; fora de serviço, na casa da família.
+- **Aldeia sem paliçada** na regra geral; a de Vau vira a pergunta F6. **Declive** com a altura de hoje (≤ 300 m por célula grossa); o fino espera o dado.
+- **Obediência:** um único dado novo ("obedece a quem"). Tributo (1/5, não é o dízimo), revolta, traição e rei fraco usam as contas que já existem em `guerra.md` e `05`.
   Há 2 lacunas marcadas.
-- **Fatia:** só aldeias. Todo o resto fica para a camada FEUDO.
+- **Fatia:** a vila do bloco 2 segue `vilas.md` (plantação, celeiro, poço, ruas, casa do soldado). O feudo fica só em desenho e plano; o código (`planoDoLugar`, castelo, muralha, oficinas, senhores) vem depois da fatia. Moral: "cai à vista, perde o dobro" é decisão sua.
 - **Faltam bases:** paliçada e portão de madeira, poço, celeiro, ponte, templos e oficinas.
-- **Perguntas F1 a F5**, com ⭐ na sugestão.
+- **Perguntas F1 a F6**, com ⭐ na sugestão.

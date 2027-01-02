@@ -1,6 +1,7 @@
 # Cidade e feudo: como um lugar nasce, se monta e obedece
 
-**Situação:** 1ª versão do mecanicista (2027-01-02), **só documento**: o código vem depois da fatia (decisão de 2027-01-02, noite).
+**Situação:** 2ª versão do mecanicista (2027-01-02), **só desenho e plano**, junto com o bloco 1; o código do feudo vem depois da fatia
+(decisão do usuário de 2027-01-02, noite). O que é da **vila** do bloco 2 continua no bloco 2, pela regra de `vilas.md` (seção 6).
 **Base:** `docs/decisoes.md`, entrada "2027-01-01 — Downloads, cérebro do projeto, feudo, cidade, plantação e vida de soldado".
 Lá, o que não tem marca é **decisão do usuário**; o que tem **[proposta]** é sugestão do **orientador** e pode ser trocado. Aqui mantenho as
 duas marcas como estão e marco **[mec]** o que é sugestão minha. Regra atual da vila: `vilas.md` (este arquivo a estende, não a substitui).
@@ -29,10 +30,10 @@ lugar obedece**. É uma regra só: a aldeia da fatia (`vilas.md`) é o primeiro 
 | Degrau | População ([mec], ⭐ de F1) | O que tem | Exemplo |
 |---|---|---|---|
 | Aldeia pequena | até ~80 (≤ 16 casas) | 1 estrada, praça com fogueira e poço, casas, hortas, campos; **sem muro** | as aldeias de ~50–80 de `pessoas.md` 3 |
-| Aldeia grande | ~80–300 | + paliçada, celeiro, 2ª rua | Vau (~150, ~30 casas) e as 4 de Alto (~125 cada) |
-| Vila | ~300–1.000 | + templo, taverna, ferraria, moinho (se há rio), mercado na praça | — |
+| Aldeia grande | ~80–300 | + celeiro, 2ª rua; **sem muro nem paliçada** [mec]; no máximo cerca viva ou vala em volta das hortas e do pasto, para o gado (desenho, sem efeito de guerra) | Vau (~150, ~30 casas) e as 4 de Alto (~125 cada); paliçada de Vau: pergunta F6 |
+| Vila | ~300–1.000 | + paliçada com vala [mec], templo, taverna, ferraria, moinho (se há rio), mercado na praça | — |
 | Cidade | mais de ~1.000 | + muro de pedra com torres, sobrados, curtume, várias ruas | — |
-| **Feudo** (qualquer degrau a partir da aldeia grande) | — | + **castelo** no ponto defensável e **quartel** ao lado; a rua principal liga o portão ao castelo | a referência |
+| **Feudo** (qualquer degrau a partir da aldeia grande) | — | + **castelo** no ponto defensável, onde mora a **guarnição** (3.6), e campo de treino ao lado; a rua principal liga o portão ao castelo | a referência |
 
 - **Sobe de degrau** só depois de **2 anos seguidos** acima do limiar [mec] (não pisca se a população oscila). **Nunca desce sozinho**: a gente
   que some deixa casa vazia e, com o tempo, ruína (a casa vazia fica no lugar; o plano não encolhe).
@@ -57,7 +58,7 @@ O artista grava a caixa de cada peça no `.json` (como a casa, `agua.md` 3.2). E
 | Sobrado (loja + família) | 45 × 69 | 12 | só em rua principal e praça |
 | Taverna | 61 × 69 | 16 | |
 | Ferraria | 45 × 58 | **24** até casa (fogo) | encostada no muro: 8 do muro |
-| Quartel | 61 × 59 + campo de treino ~60 × 40 | 16 | até 40 do castelo |
+| Campo de treino | ~60 × 40, pintado no chão (sem sprite) | 16 | até 40 do castelo; a guarnição mora no castelo, não há quartel |
 | Celeiro | 77 × 53 | 16 | porta para a rua que vai aos campos |
 | Moinho d'água | 61 × 58 | 16 | caixa toda em terra, a ≤ 2 da água (F3) |
 | Curtume | 61 × 58 | **48** até casa; **40** fora do muro | rio abaixo |
@@ -75,8 +76,13 @@ vila de 150 casas ≈ 1.150 × 1.150; cidade de 400 casas ≈ 1.860 × 1.860 (ma
 
 ### 3.3 Ordem de montagem ([proposta] do orientador; passos e números [mec])
 Cada passo só usa espaço que a regra da água aceita (`agua.md` 3.2, caixa inteira) e que nenhum passo anterior ocupou.
-1. **Terreno firme.** A partir do ponto de fundação, junta as células de "pode construir" ligadas a ele, com declive baixo [mec: subida ≤ 1 px
-   de altura por 4 px de chão], até caber a área da conta acima com 50% de folga. Não cabe → o lugar nasce menor e para de crescer (`vilas.md` 6).
+1. **Terreno firme.** A partir do ponto de fundação, junta as células de "pode construir" ligadas a ele, com declive baixo, até caber a área
+   da conta acima com 50% de folga. Não cabe → o lugar nasce menor e para de crescer (`vilas.md` 6).
+   - **Declive com o dado de hoje** [mec]: a altura que existe é a da célula grossa (`src/world/state.ts`, `elevation`, em **metros**; a célula
+     tem ~39 km). Declive da célula = a maior diferença de `elevation` para as 4 vizinhas, em metros por célula. A célula entra no firme se esse
+     declive for **≤ 300 m por célula** (~0,8%). Isso só recusa células inteiras de serra: dentro da célula o chão é plano para a regra.
+   - **Declive fino** (subida por pixel do chão): **depende do dado de altura fina**, que ainda não existe; o número sai junto com esse dado.
+     Não trava nada: o feudo não entra na fatia, e a aldeia do bloco 2 segue `vilas.md`.
 2. **Castelo** (só feudo) **no ponto mais defensável**: nota de cada lugar onde cabe o lote do castelo = altura acima da média num raio de 200
    (morro) + 1 ponto por lado com água ou encosta forte a ≤ 40 (fosso natural) + distância da borda do firme; a semente desempata entre os
    três melhores. **Dado que falta:** a altura fina e o sentido do rio. Hoje a altura é da célula grossa (`src/world/state.ts`, `elevation`) e o
@@ -90,20 +96,17 @@ Cada passo só usa espaço que a regra da água aceita (`agua.md` 3.2, caixa int
    um caso; os outros templos estão na seção 7.
 7. **Casas de frente para a rua, com horta atrás**: lotes dos dois lados das ruas, porta virada para a rua, recuo 4–10, caminho de 6 até a porta;
    primeiro em volta da praça, depois ao longo da rua principal, depois das ruas novas. Sobrados só na rua principal e na praça.
-8. **Muro** (paliçada na aldeia grande e na vila; pedra na cidade e no feudo): contorno das caixas ocupadas + 16–24 de folga, **em trechos retos
+8. **Muro** (nenhum na aldeia, F6; paliçada na vila; pedra na cidade e no feudo): contorno das caixas ocupadas + 16–24 de folga, **em trechos retos
    com torre em cada dobra** (o kit só tem muro reto e de lado; curva de verdade só se vierem peças diagonais). O contorno desvia de água e
    segue a beira do morro quando ela está a ≤ 40. Portão onde a rua principal cruza o muro; outra porta onde cruza a estrada que atravessa.
-9. **Oficinas**, pela regra de cada uma: **quartel** a ≤ 40 do castelo, com campo de treino; **taverna** a ≤ 60 do portão, de frente para a rua
+9. **Oficinas**, pela regra de cada uma: **campo de treino** a ≤ 40 do castelo; **taverna** a ≤ 60 do portão, de frente para a rua
    principal; **ferraria** encostada no muro por dentro (8 do muro, 24 de casa); **moinho** na margem do rio, fora ou dentro do muro;
    **curtume** fora do muro, a ≥ 40 dele, **rio abaixo** do moinho, do muro e do ponto onde o lugar tira água; **celeiro** perto da porta que dá
    para os campos; **poço** na praça e um a cada ~40 casas.
 10. **Campos fora** do muro (ou da última casa), nas três faixas da seção 3.5, a ≤ 300 do portão; depois deles, o **bosque** para lenha e caça (o mapa, n.º 19).
 
-Fato, para a escolha do curtume: cidades medievais empurravam o curtume para fora dos muros e longe das casas, perto da água, e a sujeira descia
-o rio (Bristol proibiu curtidores dentro dos muros em 1344; Colchester, c. 1425, reclamou dos couros no rio Colne). Fontes:
-[Medievalists.net, "pollution medieval cities"](https://www.medievalists.net/2022/05/pollution-medieval-cities/) e a tese de E. Kurian
-(Universidade de Waterloo, 2021, [pdf](https://uwspace.uwaterloo.ca/bitstream/handle/10012/17420/Kurian_Erin.pdf?sequence=4)), achadas
-por busca e **ainda não lidas por inteiro**: conferir antes de usar como texto do jogo.
+O lugar do curtume (fora do muro, longe das casas, rio abaixo) é **regra de jogo** [mec]: o cheiro e a água suja contam a história do lugar.
+As fontes históricas achadas por busca não foram lidas e saíram deste documento; se o usuário quiser o fato no texto do jogo, elas são lidas antes.
 
 ### 3.4 Regras testáveis (funções puras)
 Assinatura [mec]: `planoDoLugar(semente, idLugar, terreno, populacao, temSenhor, plantaAnterior) → planta` — planta = lista de peças
@@ -120,7 +123,7 @@ ajudante, nunca por quadro; a planta fica **guardada** (salvar, `salvar.md`).
 | R6 | Casa não pula ao crescer | planta(pop + k, plantaAnterior) contém todas as peças de plantaAnterior sem mudar nenhuma |
 | R7 | Cabe a gente | casas × 6 ≥ população (ou o lugar marca "cheio" e não cresce) |
 | R8 | Nenhum igual | 100 sementes sobre o mesmo terreno → nenhum par com o mesmo contorno de muro e a mesma praça |
-| R9 | Lugares certos | curtume fora do muro e rio abaixo; ferraria a ≤ 8 do muro; taverna a ≤ 60 do portão; quartel a ≤ 40 do castelo; castelo na nota mais alta (entre as três melhores) |
+| R9 | Lugares certos | curtume fora do muro e rio abaixo; ferraria a ≤ 8 do muro; taverna a ≤ 60 do portão; castelo na nota mais alta (entre as três melhores); campo de treino a ≤ 40 do castelo |
 | R10 | Telhado não tapa porta | distância entre fileiras ≥ altura do sprite da frente + 8 |
 | R11 | Elite passa | vão do portão ≥ 16 × 26 |
 | R12 | Custo | planta de 400 casas em < 50 ms no ajudante [mec], fatiada se passar |
@@ -146,11 +149,13 @@ ajudante, nunca por quadro; a planta fica **guardada** (salvar, `salvar.md`).
 
 ### 3.6 Cada construção: função, gente, horário e destruição
 Horário pela agenda de `pessoas.md` 4 (dormir → comer → trabalhar → comer → conversar). [proposta] cada construção tem gente em horário;
-destruída, a função para. Soldado tem casa (decidido): o **quartel não é moradia**.
+destruída, a função para. **Soldado tem casa** (decidido): fora de serviço, mora e dorme na casa da família, com o sprite comum.
+**De serviço**, fica na **guarnição do castelo** [mec: turno de 7 dias no castelo, 7 em casa]: dorme no alojamento do castelo durante o turno e
+volta para casa depois. Não há quartel; aldeia sem senhor não tem guarnição (quem defende é a gente dela, chamada de casa).
 
 | Construção | Função | Quem, quando | Destruída |
 |---|---|---|---|
-| Casa | morar, comer, dormir (até 6, [proposta]) | a família; noite e refeições | moradores vão para a casa livre mais perto (`agua.md` 3.4); soldado perde a armadura (decidido [proposta]) |
+| Casa | morar, comer, dormir (até 6, [proposta]) | a família; noite e refeições | moradores vão para a casa livre mais perto (`agua.md` 3.4); soldado perde a armadura ([proposta] do orientador) |
 | Sobrado | loja embaixo, família em cima ([proposta]) | dono no "trabalhar"; família de noite | a loja some da praça; família como na casa |
 | Celeiro | guarda o estoque do lugar (rações, `pessoas.md` 3) | lavradores na colheita | o estoque dentro se perde (fogo, saque): fome chega antes |
 | Poço | água; ponto de conversa | todos, manhã e fim da tarde | casas a > 150 de um poço: −humor (sede); [mec] sem efeito na comida |
@@ -160,8 +165,8 @@ destruída, a função para. Soldado tem casa (decidido): o **quartel não é mo
 | Ferraria | ferramenta e arma | ferreiro no "trabalhar" | sem arma nova para soldado; ferramenta gasta baixa a produção [mec: −10% na lavoura após 1 ano] |
 | Moinho | mói o grão | moleiro de dia | [mec] lacuna: a conta de comida não tem "grão × farinha"; fica só desenho e humor até o usuário decidir |
 | Curtume | couro | curtidor de dia | [mec] lacuna igual à do moinho |
-| Quartel | treino, armas guardadas, turno da guarda | soldados de serviço no "trabalhar" | soldado chamado não acha arma: luta sem ela (a regra de "ataque surpresa") |
-| Castelo | casa do senhor; guarda; último refúgio no cerco (`guerra.md` 4.9) | senhor e família; guarda de dia e de noite | senhor morto ou fugido → a obediência abre (3.7); rei morto abre disputa (decidido) |
+| Campo de treino | treino | guarnição de serviço no "trabalhar" | só desenho; sem efeito na conta |
+| Castelo | casa do senhor; alojamento da guarnição e armas guardadas; último refúgio no cerco (`guerra.md` 4.9) | senhor e família; guarnição de serviço, de dia e de noite | armas do castelo perdidas: o soldado chamado luta só com a armadura de casa (a regra de "ataque surpresa"); senhor morto ou fugido → a obediência abre (3.7); rei morto abre disputa (decidido) |
 | Muro / paliçada | defesa: o defensor coberto ×0,3 (`guerra.md` 4.9) | guarda na ronda | brecha: o cerco vira assalto |
 
 ### 3.7 Identidade × obediência (proposta; sem segundo sistema)
@@ -173,7 +178,8 @@ destruída, a função para. Soldado tem casa (decidido): o **quartel não é mo
 
 | [proposta] do orientador | Onde encaixa no que existe |
 |---|---|
-| Aldeia ↔ senhor: comida e trabalho por proteção | tributo = parte do estoque em rações (`pessoas.md` 3) levada ao celeiro do castelo [mec: 1/10 do excedente]; proteção = soldados do senhor por habitante, a mesma `g` da guarnição de `guerra.md` 4.11 |
+| Aldeia ↔ senhor: comida e trabalho por proteção | tributo = parte do estoque em rações (`pessoas.md` 3) levada ao celeiro do castelo [mec: número de jogo, **1/5 do excedente**]. **Não é o dízimo**: o dízimo (1/10) ia para a igreja, é outra conta
+e só existe se o usuário quiser o templo cobrando; proteção = soldados do senhor por habitante, a mesma `g` da guarnição de `guerra.md` 4.11 |
 | Sem proteção: revolta ou troca de senhor | fórmula de revolta de `guerra.md` 4.11 (`r` e `g`), com `g` = proteção; **lacuna:** "troca de senhor" (para quem a aldeia vai) não tem conta; [mec] vai para o senhor vizinho mais forte que a aceitar |
 | Senhor menor ↔ maior: soldados e tributo, ou rival; pode trair | convocação = `guerra.md` 4.5 repartida pelos senhores; rival = tensão de 4.1 entre os dois; traição = traços do líder (`05`, "maquiavélico", honra) e guerra civil de 4.13 ("partes de um país") |
 | Feudos do mesmo rei: comércio e briga; rei convoca; rei fraco não é obedecido | comércio −0,01 de tensão (4.1); convocação 4.5; rei fraco = **legitimidade** do `05` [mec: abaixo de 30, cada senhor decide se atende] |
@@ -185,16 +191,16 @@ destruída, a função para. Soldado tem casa (decidido): o **quartel não é mo
 ### 3.8 Vida de soldado, guerreiro de elite e moral
 **Decidido:** toda pessoa tem casa, soldado também; ninguém passa o dia todo na rua; fora de serviço sprite comum e vida normal, em serviço
 armadura; ninguém é soldado até os 50 ou 60 anos, salvo cargo de elite. Guerreiro de elite é um tipo de ser humano maior e mais forte.
-Comandante, rei e elite presentes aumentam a moral; rei morto abre disputa.
+Comandante, rei e elite presentes aumentam a moral; **se um cai à vista da tropa, a moral perde o dobro** (decidido); rei morto abre disputa.
 
 | [proposta] do orientador | Onde encaixa |
 |---|---|
 | Sai aos 50; exceções rei, general, comandante, elite | trabalho escolhido 1 vez por ano (`pessoas.md` 3): aos 50 o soldado volta a outro trabalho |
-| Casa da família, até 6 | a mesma casa (3.6); quartel não é moradia |
+| Casa da família, até 6 | a mesma casa (3.6); de serviço, no alojamento do castelo; não há quartel |
 | Chamado: busca a armadura e leva tempo; ataque surpresa: luta sem ela; casa destruída: perde a armadura; salvar mantém a roupa | mobilização de `guerra.md` 4.5; a armadura é um item da casa (`interiores.md`); roupa certa no formato de salvar (`salvar.md`) |
 | Elite: 1 em 500, em qualquer povo; come o dobro; casa própria com porta maior | sorteio no nascimento pela semente da pessoa (`pessoas.md` 5); 2× rações no consumo (`pessoas.md` 3); porta ≥ 26 do chão (como o portão) |
 | Golpe que acerta mata; a armadura desvia mais e a maça acerta mais | multiplicadores na chance por ataque de `guerra.md` 4.8.1 [mec: ×0,8 contra a elite de armadura; ×1,2 da maça] |
-| Moral +10 comandante, +20 rei, +10 elite (um de cada); cai à vista: perde o dobro | pontos na moral da unidade de `guerra.md` 4.10 (recua abaixo de 30%, debanda abaixo de 15%): o líder que cai à vista tira 2× o que dava (rei: −40) |
+| Moral +10 comandante, +20 rei, +10 elite (um de cada); a queda "perde o dobro" é **decidida**, os números são [proposta] | pontos na moral da unidade de `guerra.md` 4.10 (recua abaixo de 30%, debanda abaixo de 15%): o líder que cai à vista tira 2× o que dava (rei: −40) |
 
 ## 4. Com o que se liga
 `vilas.md` (degrau da aldeia, medidas de casa e rua) · `agua.md` (toda peça pergunta) · `pessoas.md` (comida, casa, rotina, trabalho) ·
@@ -203,26 +209,31 @@ Comandante, rei e elite presentes aumentam a moral; rei morto abre disputa.
 
 ## 5. Números iniciais (resumo)
 Limiares 80 / 300 / 1.000 pessoas; sobe após 2 anos; casa até 6; vãos 8–48 pela tabela 3.2; torre a cada 80–100; portão ≥ 16 × 26;
-1.200 px² por lavrador + 50% de descanso; tributo 1/10 do excedente; moral +10/+20/+10, queda 2×; elite 1 em 500, 2× comida; planta < 50 ms.
+1.200 px² por lavrador + 50% de descanso; tributo 1/5 do excedente (não é o dízimo); declive ≤ 300 m por célula grossa; moral +10/+20/+10, queda 2×; elite 1 em 500, 2× comida; planta < 50 ms.
 Todos [mec] ou [proposta], números de jogo, a calibrar.
 
-## 6. O que é da fatia (bloco 2) e o que é da camada FEUDO
-Copiado de "Onde entra" ([proposta] do orientador):
-- **Fatia, bloco 2:** plantação (três faixas), celeiro, poço, ruas, variações de casa, casa e roupa do soldado. **Bloco 4a:** moral do comandante.
-  [mec] Na fatia, só aldeias (Vau e as de Alto); `fatia-especificacao.md` 1 deixa fora templo, quartel, taverna, loja e cidades. A função
-  `planoDoLugar` nasce no bloco 2 já com os passos 1, 3, 4, 5, 7, 8 (paliçada) e 10; os outros passos ficam para o FEUDO sem mudar a assinatura.
-- **Camada FEUDO, logo depois da fatia:** castelo, muralha, igreja, taverna, ferraria, quartel, moinho, curtume, rei, cavalaria, guerreiro de
-  elite e a cadeia de senhores (3.7). O que contradisser os docs volta ao usuário antes de mudar.
+## 6. O que é da VILA (fatia, bloco 2) e o que é do FEUDO (depois da fatia)
+Decisão do usuário (2027-01-02, noite): **feudo só desenho e plano, junto com o bloco 1; código depois da fatia.**
+- **Vila, bloco 2 da fatia** (regra de `vilas.md`, não deste documento): plantação em três faixas (3.5 deste documento dá o desenho e a área),
+  celeiro, poço, ruas, variações de casa, casa e roupa do soldado. Bloco 4a: moral do comandante. Na fatia só há aldeias (Vau e as de Alto);
+  `fatia-especificacao.md` 1 deixa fora templo, taverna, loja e cidades. A aldeia é montada pela regra de `vilas.md` 3.5; **`planoDoLugar` não
+  entra na fatia**.
+- **Feudo, depois da fatia** (este documento): a função `planoDoLugar` e tudo o que só ela monta: castelo com a guarnição, muralha, templo,
+  taverna, ferraria, moinho, curtume, campo de treino, rei, cavalaria, guerreiro de elite e a cadeia de senhores (3.7). "Quartel", da lista do
+  orientador, vira o alojamento da guarnição no castelo (3.6). Ao entrar, `planoDoLugar` recebe a planta gravada de cada aldeia como
+  `plantaAnterior` e não move nenhuma peça dela (R6): Vau fica igual. O que contradisser os docs volta ao usuário antes de mudar.
+- **Contradição a decidir (F6):** `vilas.md` e `fatia-especificacao.md` põem paliçada na aldeia da fatia; a regra geral daqui é aldeia sem
+  paliçada.
 
 ## 7. Bases que faltam (o usuário e o orientador fazem; o artista só varia)
 Aprovados hoje: casa e interior, castelo (64 × 64), portão de pedra (56 × 56, fonte da muralha), guerreiro de elite. **Todo o kit é rascunho**.
 Faltam bases de:
-1. **Paliçada**: trecho reto, canto e **portão de madeira** (o de pedra não serve para a aldeia). Sem ela a 2.0b põe só a linha de posição.
+1. **Paliçada** (vila; em Vau, conforme F6): trecho reto, canto e **portão de madeira** (o de pedra não serve). Sem ela a 2.0b põe só a linha de posição.
 2. **Poço** (o do kit é rascunho).
 3. **Celeiro** (bloco 2).
 4. **Campo em tiras** pelas 6 estações do desenho, ou o "sim" para o jogo pintar no chão como a estrada (a receita do kit já pinta assim).
 5. **Ponte** de madeira (o mapa tem uma; depende de F3).
-6. **Sobrado**, **taverna**, **ferraria**, **quartel**, **moinho d'água com roda**, **curtume** (FEUDO).
+6. **Sobrado**, **taverna**, **ferraria**, **moinho d'água com roda**, **curtume** (FEUDO). Sem quartel: a guarnição fica no castelo (`interiores.md`).
 7. **Templo**: igreja e os templos das outras fés reais que o mundo tiver (FEUDO).
 8. **Muralha**: se o usuário quiser muro que curva, **trecho diagonal** e canto de 45° (o kit só tem reto e de lado).
 9. Miúdos de mercado (banca, barril, caixa, carroça) e os que já estavam na lista: **monólito, plataforma e barco**.
@@ -261,3 +272,9 @@ desenhar, quebra "o que se vê é o que se colhe".
 como alvo da camada FEUDO; as cidades usam só a casa, a paliçada e o lugar reservado do castelo e do muro — cabe no bloco 1; b) escolhe uma das
 quatro e, se for cidade, Vau vira cidade — contradiz o cenário e `fatia-especificacao.md` 1; c) escolhe só a aldeia agora, cidades depois da
 fatia — menos arte agora; d) as quatro entram no jogo (cada lugar sorteia uma forma) — mais variedade, mais teste.
+
+**F6. Paliçada na aldeia.** a) ⭐ regra geral sem paliçada na aldeia; Vau mantém a dela como caso do cenário ("a última aldeia", sob ameaça) —
+nada muda no bloco 2; b) nenhuma aldeia tem paliçada, nem Vau; `vilas.md` troca por cerca viva e vala — mexe em `vilas.md` e no desenho da fatia,
+menos cena de guerra; c) toda aldeia grande tem paliçada, como em `vilas.md` — nada muda, mas fica menos plausível; d) a aldeia ergue paliçada
+só quando há guerra a ≤ N células (liga `guerra.md`) — mais conta, a aldeia muda com a guerra; e) a paliçada é só do feudo (aldeia com senhor)
+— liga à obediência, Vau sem senhor ficaria sem.

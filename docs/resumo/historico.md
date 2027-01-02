@@ -187,6 +187,7 @@ Como este arquivo funciona:
 | 176 | 2027-01-02 | Medições oficiais do bloco 0 (0.1a e 0.2): pior passo 232 ms (Máx) a 21 ms (aldeia 1×); quem pesa: ano das pessoas de hoje, recomposição das placas, inverno de impacto; memória 310/317 MB passa, 432–498 MB depois de séculos não (em `bugs.md`) | Fila da noite, item 1 | Medir antes de consertar | coordenador | rumo-novo (este commit) | — | — |
 | 177 | 2027-01-02 | Especificação da Terra real (`docs/mecanicas/terra-real.md`): PaleoDEMs + PALEOMAP (CC BY 4.0), mundo montado de trás para a frente até o mapa de hoje, ~7–10 min no Máx, fatia na costa atlântica da Europa; perguntas TR-Q1 a Q5 | Fila da noite, item 5 | Terra real na fatia | mecanicista | rumo-novo (este commit) | aguardando o usuário | — |
 | 178 | 2027-01-02 | Plano da cidade e do feudo (`docs/mecanicas/feudo.md`): crescimento por população, castelo em sede de senhor, ordem de montagem com medidas, 12 regras testáveis, plantação em faixas, obediência sem segundo sistema; "4 vilas" → duas aldeias e duas cidades; perguntas F1–F5 | Fila da noite, item 7 | Cidade e feudo organizados | mecanicista | rumo-novo (este commit) | aguardando o usuário | — |
+| 179 | 2027-01-02 | Crítico em Terra real e feudo (4 erros que travam, 10 observações) e correções do mecanicista; CEREBRO corrigido (Máx só na geologia); pergunta F6 (paliçada de Vau) | Fila da noite, itens 5 e 7 | Documento sem erro antes do código | crítico; mecanicista; coordenador | rumo-novo (este commit) | aguardando o usuário | 177, 178 |
 
 ## Já tentado, revertido ou reprovado
 

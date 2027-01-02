@@ -16,13 +16,15 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    (Scotese e Wright, 0,1°, CC BY 4.0, crédito na tela); giro das placas do PALEOMAP (CC BY 4.0; falta confirmar o arquivo `.rot` no zip).
    Mundo montado de trás para a frente: as placas de hoje giram de volta até a Pangeia e um progresso único as leva ao mapa de hoje, velocidade
    chega a 0 num passo certo. ~7–10 min de tela no Máx. Sem dependência nova (script roda uma vez, ~1,2 MB). Fatia na costa atlântica da Europa
-   (sugestão: foz do Loire). Teste em branch separado `teste-terra`: plano no documento. Crítico: pendente (uma leitura no fim da noite).
+   (sugestão: foz do Loire). Teste em branch separado `teste-terra`: plano no documento. Crítico: feito (item 4).
 
 3. **Plano da cidade e do feudo** (`docs/mecanicas/feudo.md`, resumo `docs/resumo/feudo.md`; `vilas.md` atualizado; mecanicista). Tamanho pela
    população (degraus sugeridos 80 / 300 / 1.000), castelo só em sede de senhor; ordem de montagem com medidas tiradas do kit e da referência;
    12 regras testáveis (`planoDoLugar`: nunca sobre água, rua ou casa; toda casa alcança a rua; mesma semente, mesmo lugar); plantação em três
    faixas sem mudar a conta de comida; obediência com um dado novo só ("obedece a quem"), o resto nas contas de `guerra.md` e do `05`.
-   Falta no código: altura fina e sentido do rio. Crítico: pendente.
+   Falta no código: altura fina e sentido do rio.
+4. **Crítico em Terra real e feudo** (`docs/resumo/parecer-critico-terra-feudo.md`): 4 erros que travavam e 10 observações, todos corrigidos
+   (mapa da Pangeia sem buracos com regra por idade do fundo do mar; sem recomposição depois de chegar; declive com unidade; guarnição no castelo).
 
 ## Falhou ou ficou pela metade
 - Memória acima de 400 MB depois de séculos (ver item 1); conserto obrigatório antes de sair da fatia.
@@ -32,7 +34,8 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
   ferramentas de placa (⭐ empurrar/rachar tira o mundo do caminho, com aviso); Q3 de quando parte a abertura (⭐ 200 milhões de anos, botão "ir
   para hoje"); Q4 qual costa (⭐ foz do Loire); Q5 quão fiel é o caminho (⭐ um giro direto por placa).
 - **Feudo (F1 a F5, em `docs/mecanicas/feudo.md`):** limiares de tamanho; quando nasce o castelo; moinho e ponte × regra da água; uma ou
-  duas colheitas; para que servem as duas cidades na fatia.
+  duas colheitas; para que servem as duas cidades na fatia; **F6** paliçada de Vau (o feudo diz que aldeia não tem paliçada; `vilas.md` e a
+  fatia põem paliçada em Vau).
 
 ## Imagens para aprovar (numeradas)
 - —

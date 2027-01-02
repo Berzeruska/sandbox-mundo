@@ -8,11 +8,14 @@
 - **Como anda:** o mundo é montado de trás para a frente. As placas de hoje giram de volta até a Pangeia e, no jogo, andam até o giro zero, que é o mapa de hoje por construção.
   - Um progresso único faz todas as placas chegarem juntas. No fim, a velocidade cai até 0 num passo certo.
   - Ruptura, solda, estágios e guarda polar ficam desligados nesse mundo.
-- **Tempo:** ~7 a 10 min de tela no Máx com placas a 100% (~6 a 9 mil anos de jogo).
+  - O mapa é função só do progresso: o fundo do mar de hoje só aparece quando já nasceu (pela idade); onde duas placas de mar se cobrem, aparece a mais nova; onde nada cobre, fica dorsal (fenda) ou o oceano antigo da Pangeia. Na chegada, o fundo é o de hoje, exato, sem mistura e sem recomposição depois.
+  - 12 placas (Caribe e Filipinas separadas).
+- **Tempo:** ~7 a 11 min de tela no Máx com placas a 100%, freio incluído (~7 a 10 mil anos de jogo). Folga do desenho: só 1,13× (melhor caso ~8,8 min).
 - **Fatia:** a aldeia na costa da Europa atlântica, entre 42° e 52° de latitude. Sugestão: foz do Loire.
+- **Fossa e Everest:** a célula é a média do dado; o teste pede a forma (mais funda ou mais alta que as vizinhas), sem prometer −7.000 m.
 - **Teste:** branch `teste-terra`. Mede se chega ao mapa de hoje (≥ 97% da terra batendo), o tempo de cada recomposição, o tempo de tela, o pior passo, a memória e se a mesma semente dá o mesmo mundo.
 - **Perguntas:**
-  - Q1: quando o cenário começa (⭐ depois da chegada);
+  - Q1: quando o cenário começa (⭐ na mesma partida, quando as placas param; "mapa de hoje já parado" ficou como opção não recomendada, porque volta às placas paradas);
   - Q2: o que fazem as ferramentas de placa;
   - Q3: tempo da abertura (⭐ começar em 200 Ma e ter um botão "ir para hoje");
   - Q4: qual costa;
