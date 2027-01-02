@@ -28,7 +28,9 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
 
 5. **Lote 1 do artista — 1ª versão** (`docs/sprites/lote-1/`, folha única numerada, 34 itens): cores de tropa azul e vermelho sobre os
    originais (itens 1–8, 4 soldados, lanceiro nos 6 conjuntos; só o tecido muda, conferido por código); reduzidas (9–23) e faixas de zoom (24–34).
-   As reduzidas saíram como "não consegui" na 1ª tentativa (só automático): o artista está refazendo à mão.
+   Reduzidas refeitas à mão (quadro parado, 8 direções): itens 9–16 (4 soldados × 2 cores) e 17–18 (camponês, camponesa). Continuam
+   "não consegui": 19 cervo (SE, SO, NE abaixo da base), 20 casa (lucarna e enxaimel), 21–23 Dagon, castelo, portão (automáticos, sem tempo).
+   Folha dividida em `folha-1.png` a `folha-3.png`. Ferramenta `scripts/sprites/lote1_mao.py` (desenhos em `scripts/sprites/mao/`).
    **Crítico: os itens 1–8 (cores de tropa) PASSAM**, 144 quadros comparados pixel a pixel; o vermelho do arqueiro a 1× é o mais fraco dos quatro.
 
 ## Falhou ou ficou pela metade
