@@ -66,6 +66,13 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    frente) **"não consegui"**: fica plano e não segue as torres. Sugestão do artista: gerar a base do interior pelo "New state" do PixelLab a
    partir do castelo aprovado, como foi com a casa.
 
+11. **0.4 e 0.5** (commit `0e30159`, junto no rumo-novo): `src/sim/battle.ts` (vindo do teste das 200 mil) com `advanceBattle`: de perto
+   1 passo de combate por chamada, de longe em 1× 30 passos [provisório, técnico], no máximo a batalha inteira; teste 3.7: batalha de 1.000
+   soldados dá o mesmo resultado nas três vistas e em fatias irregulares. `src/sim/save/`: retrato versão 1 (ano, mês, segundo do mês, fração;
+   partes em ordem fixa; código de conferência; recusa arquivo corrompido ou de outra versão); causa em todo fato da Crônica ("causa não
+   registrada" quando falta); ida e volta byte a byte do retrato vazio e do cheio (6 casos). Check: 86 arquivos de teste passando.
+   Falta ligar ao motor: as chamadas da Crônica em `core.ts`, a fração do relógio e o estado dos sorteios (anotado em `salvar.md` §9).
+
 ## Falhou ou ficou pela metade
 - **Terra real, defeito grave:** a idade do fundo do mar sai da profundidade; o talude só existe em p = 1 e os continentes viajam com um anel falso de −5.000 m; em p = 0,999, 6,25% do planeta fica descoberto e 6% das células mudam > 100 m no último passo. Conserto: a grade de idade real (Seton 2020, zenodo 6782543, CC BY 4.0, 915 MB), não baixada. Também: em p = 0 só 94,8% da crosta continental aparece; a Antártida sai meio alagada (dado sem gelo). Não medidos: tela e memória no Firefox (ligar ao jogo espera a aprovação da mecânica).
 - 0.1b ainda não fecha 16 ms: repintura de um relevo grande de desastre (18–35 ms), pinceladas (15–34); **a data para ~0,2 s a cada recomposição no Máx** (espera média 181 ms, pior 244). Parte 3 em andamento.
