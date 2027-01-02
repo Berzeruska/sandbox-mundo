@@ -74,6 +74,8 @@ export class StepProfiler {
   /** Mensagens tratadas fora do laço (ex.: pedido da maquete): por tipo, quantas, soma e pior (ms). */
   readonly messages = new Map<string, { count: number; total: number; worst: number }>();
   readonly helper: HelperSample[] = [];
+  /** Quanto o relógio esperou (ms, tempo real) o trabalho em pedaços de cada recomposição aplicada (0.1b). */
+  readonly holds: number[] = [];
 
   private frame: Frame = Frame.None;
   private stack: number[] = [];
@@ -101,6 +103,7 @@ export class StepProfiler {
     this.steps = this.loops = this.droppedSteps = this.droppedLoops = 0;
     this.messages.clear();
     this.helper.length = 0;
+    this.holds.length = 0;
     this.applied.recompose = this.applied.climate = 0;
   }
 
@@ -207,6 +210,10 @@ export class StepProfiler {
     this.applied[kind]++;
   }
 
+  noteHold(ms: number): void {
+    if (this.holds.length < this.capacity) this.holds.push(ms);
+  }
+
   noteHelper(s: HelperSample): void {
     if (this.helper.length < this.capacity) this.helper.push(s);
   }
@@ -259,6 +266,8 @@ export interface ProfileSummary {
   loopOutside: Stat;
   loopSteps: Stat;
   loopParts: PartSummary[];
+  /** Espera do relógio por recomposição aplicada (ms). */
+  holds: Stat;
   messages: { type: string; count: number; mean: number; worst: number }[];
   helper: { kind: string; plates: Stat; climate: Stat; colors: Stat }[];
 }
@@ -332,6 +341,7 @@ export function summarize(p: StepProfiler, worstCount = 10): ProfileSummary {
     loopOutside: stat(loopOutside),
     loopSteps: stat(loopSteps),
     loopParts: parts(p.loopRows, p.loops, LW, loopIds),
+    holds: stat(p.holds),
     messages: [...p.messages].map(([type, m]) => ({ type, count: m.count, mean: m.total / m.count, worst: m.worst })).sort((a, b) => b.worst - a.worst),
     helper: kinds.map((kind) => {
       const hs = p.helper.filter((h) => h.kind === kind);

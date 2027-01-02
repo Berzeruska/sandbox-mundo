@@ -31,7 +31,8 @@ function fingerprint(core: SimulationCore) {
 function run(budget: number) {
   let now = 0;
   const kinds: string[] = [];
-  const core = new SimulationCore((m: FromWorker) => { if (m.type === 'recomposed') kinds.push(m.type); }, () => now);
+  const snaps: FromWorker[] = [];
+  const core = new SimulationCore((m: FromWorker) => { if (m.type === 'recomposed') kinds.push(m.type); if (m.type === 'maqueteSnapshot') snaps.push(m); }, () => now);
   core.commitBudgetMs = budget;
   core.handle({ type: 'newWorld', seedText: 'terra', n: 64 });
   core.handle({ type: 'plateRate', rate: 1 });
@@ -54,10 +55,11 @@ function run(budget: number) {
     if (k === 100) core.handle({ type: 'disaster', kind: DisasterKind.Meteor, point: at(land[Math.floor(land.length / 2)] as number), strength: 4 });
     // Racha a cada ~50 anos: mais recomposições do que a deriva sozinha daria num mundo pequeno.
     if (k % 600 === 0) core.handle({ type: 'forceRupture' });
+    if (k === 2000) core.handle({ type: 'maqueteSnapshot', id: 1 });
     if (k % 160 === 0) core.handle({ type: 'disaster', kind: DisasterKind.Fire, point: at(land[(k * 17) % land.length] as number) });
     winter = Math.max(winter, (core as unknown as { impacts: unknown[] }).impacts.length);
   }
-  return { ...fingerprint(core), recomposed: kinds.length, winter, held };
+  return { ...fingerprint(core), recomposed: kinds.length, winter, held, snaps };
 }
 
 describe('recomposição e inverno de impacto em pedaços, com o relógio esperando (0.1b)', () => {
@@ -71,5 +73,8 @@ describe('recomposição e inverno de impacto em pedaços, com o relógio espera
     expect(sliced.state).toBe(whole.state);
     expect(sliced.recomposed).toBe(whole.recomposed);
     expect(sliced.colors).toEqual(whole.colors);
+    // A cópia para a maquete, em pedaços com o relógio esperando, é a mesma.
+    expect(whole.snaps.length).toBe(1);
+    expect(sliced.snaps).toEqual(whole.snaps);
   }, 120000);
 });

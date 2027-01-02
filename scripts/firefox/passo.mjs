@@ -111,7 +111,7 @@ function toMarkdown(r) {
     for (const p of [...m.stepParts].sort((a, b2) => b2.all.worst - a.all.worst)) L.push(`| ${p.label} | ${p.ran.n} | ${f(p.all.mean)} | ${f(p.all.p95)} | ${f(p.ran.mean)} | ${f(p.ran.p95)} | ${f(p.all.worst)} | ${(p.share * 100).toFixed(1)} |`);
     L.push('', '**Piores passos** (ms; as partes que mais pesaram):', '');
     for (const w of m.worstSteps.slice(0, 5)) L.push(`- passo ${w.tick}: ${f(w.total)} = ${w.parts.map((p) => `${p.id} ${f(p.ms)}`).join(' + ')}`);
-    L.push('', `**Fora do passo** (por volta do laço do relógio, ${m.loops} voltas): volta inteira média ${f(m.loopTotal.mean)} ms, p95 ${f(m.loopTotal.p95)}, pior ${f(m.loopTotal.worst)}; só o que não é passo: pior ${f(m.loopOutside.worst)}; passos por volta: média ${f(m.loopSteps.mean)}, pior ${f(m.loopSteps.worst)}.`, '');
+    L.push('', `**Fora do passo** (por volta do laço do relógio, ${m.loops} voltas): volta inteira média ${f(m.loopTotal.mean)} ms, p95 ${f(m.loopTotal.p95)}, pior ${f(m.loopTotal.worst)}; só o que não é passo: pior ${f(m.loopOutside.worst)}; passos por volta: média ${f(m.loopSteps.mean)}, pior ${f(m.loopSteps.worst)}.${m.holds ? ` Relógio esperando cada recomposição aplicada (tempo real): ${m.holds.n} vezes, média ${f(m.holds.mean)} ms, pior ${f(m.holds.worst)}.` : ''}`, '');
     if (m.loopParts.length) {
       L.push('| Parte | média | p95 | pior |', '|---|---|---|---|');
       for (const p of m.loopParts) L.push(`| ${p.label} | ${f(p.all.mean)} | ${f(p.all.p95)} | ${f(p.all.worst)} |`);

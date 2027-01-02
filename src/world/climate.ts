@@ -173,6 +173,11 @@ export function shadowFactor(barrier: number): number {
 
 /** Distância até a água (em células) no mundo todo: busca em largura a partir da água. */
 export function computeWaterDistance(world: WorldState): void {
+  drain(computeWaterDistanceSteps(world));
+}
+
+/** `computeWaterDistance` em pedaços de STEP_CELLS células (0.1b): mesma busca, na mesma ordem. */
+export function* computeWaterDistanceSteps(world: WorldState): Steps {
   const { neighbors } = world.grid;
   const dist = world.waterDistance;
   const queue = new Int32Array(world.cellCount);
@@ -184,6 +189,7 @@ export function computeWaterDistance(world: WorldState): void {
     } else {
       dist[i] = UNREACHED;
     }
+    if (i % (STEP_CELLS * 4) === STEP_CELLS * 4 - 1) yield;
   }
   for (let head = 0; head < tail; head++) {
     const c = queue[head] as number;
@@ -195,6 +201,7 @@ export function computeWaterDistance(world: WorldState): void {
         queue[tail++] = nb;
       }
     }
+    if (head % (STEP_CELLS * 4) === STEP_CELLS * 4 - 1) yield;
   }
 }
 
@@ -207,6 +214,11 @@ const regionMarks = new WeakMap<CubeSphere, { marks: Uint32Array; stamp: number 
  * Busca em largura com fila por distância: cada célula é processada uma vez.
  */
 export function updateWaterDistance(world: WorldState, region: readonly number[]): void {
+  drain(updateWaterDistanceSteps(world, region));
+}
+
+/** `updateWaterDistance` em pedaços (0.1b). Ninguém mexe na distância até a água no meio (o relógio espera). */
+export function* updateWaterDistanceSteps(world: WorldState, region: readonly number[]): Steps {
   const grid = world.grid;
   const { neighbors } = grid;
   const dist = world.waterDistance;
@@ -217,10 +229,12 @@ export function updateWaterDistance(world: WorldState, region: readonly number[]
   }
   const stamp = ++entry.stamp;
   const marks = entry.marks;
+  let work = 0;
   for (const c of region) {
     marks[c] = stamp;
     dist[c] = world.isWater(c) ? 0 : UNREACHED;
   }
+  yield;
 
   // Ponto de partida: água da região e vizinhos de fora (com a distância que já tinham).
   const buckets: number[][] = [];
@@ -241,11 +255,13 @@ export function updateWaterDistance(world: WorldState, region: readonly number[]
       dist[c] = best;
       push(c, best);
     }
+    if (++work % STEP_CELLS === 0) yield;
   }
   for (let d = 0; d < buckets.length; d++) {
     const bucket = buckets[d];
     if (!bucket) continue;
     for (const c of bucket) {
+      if (++work % STEP_CELLS === 0) yield;
       if ((dist[c] as number) !== d) continue;
       for (let k = 0; k < 4; k++) {
         const nb = neighbors[c * 4 + k] as number;
@@ -263,10 +279,22 @@ export function updateWaterDistance(world: WorldState, region: readonly number[]
  * A distância até a água precisa estar atualizada antes.
  */
 export function updateClimate(world: WorldState, cells?: readonly number[]): void {
+  drain(updateClimateSteps(world, cells));
+}
+
+/** `updateClimate` em pedaços de STEP_CELLS células (0.1b): as duas voltas, na mesma ordem. */
+export function* updateClimateSteps(world: WorldState, cells?: readonly number[]): Steps {
   const count = cells ? cells.length : world.cellCount;
   const table = upwindTable(world.grid);
-  for (let k = 0; k < count; k++) computeTemperatureAndRain(world, table, cells ? (cells[k] as number) : k);
-  for (let k = 0; k < count; k++) computeIceAndBiome(world, cells ? (cells[k] as number) : k);
+  for (let k = 0; k < count; k++) {
+    computeTemperatureAndRain(world, table, cells ? (cells[k] as number) : k);
+    if (k % STEP_CELLS === STEP_CELLS - 1) yield;
+  }
+  yield;
+  for (let k = 0; k < count; k++) {
+    computeIceAndBiome(world, cells ? (cells[k] as number) : k);
+    if (k % STEP_CELLS === STEP_CELLS - 1) yield;
+  }
 }
 
 function computeTemperatureAndRain(world: WorldState, table: Int32Array, i: number): void {
@@ -517,8 +545,8 @@ export function* applyClimateOffsetSteps(world: WorldState, offset: number, cool
   }
   world.seaLevel = sea;
   world.climateOffset = offset - cooling;
-  computeWaterDistance(world);
+  yield* computeWaterDistanceSteps(world);
   yield;
-  updateClimate(world);
+  yield* updateClimateSteps(world);
   return true;
 }

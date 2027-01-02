@@ -39,6 +39,8 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    mesmo estado (hash igual ao código antigo em 14 mil passos) e teste "pedaço a pedaço = tudo de uma vez" (`tests/sim/recomp-paint.test.ts`);
    check com 652 testes. Preliminar (Máx): chão e povos 149 → 15 ms; pinceladas 33 → 19; camadas 23 → 5; clima 140 → 69; pior passo 232 → 107
    (o que sobra é o ano das pessoas de hoje, trocado no bloco 2).
+   **Parte 2:** mar no inverno, pinceladas, remendos das 6 faces e cópia da maquete em pedaços; relevo dos desastres repintado no fim da volta
+   (passando de 12 ms, o resto vai na volta seguinte). Volta fora do passo em Máx/20×: 82/69 → 19/17 ms. Mesmo estado (hash igual).
 
 7. **Teste da Terra real** (branch `teste-terra`, commit `4f33368`; `docs/testes/terra-real.md` lá). Dados baixados fora do repositório:
    PaleoDEM 0,1° (zenodo 5460860, CC BY 4.0, 207 MB) e PaleoAtlas v3 (zenodo 10596610, CC BY 4.0, 58 MB, o `.rot` existe). Script
@@ -48,7 +50,7 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
 
 ## Falhou ou ficou pela metade
 - **Terra real, defeito grave:** a idade do fundo do mar sai da profundidade; o talude só existe em p = 1 e os continentes viajam com um anel falso de −5.000 m; em p = 0,999, 6,25% do planeta fica descoberto e 6% das células mudam > 100 m no último passo. Conserto: a grade de idade real (Seton 2020, zenodo 6782543, CC BY 4.0, 915 MB), não baixada. Também: em p = 0 só 94,8% da crosta continental aparece; a Antártida sai meio alagada (dado sem gelo). Não medidos: tela e memória no Firefox (ligar ao jogo espera a aprovação da mecânica).
-- 0.1b ainda não fecha 16 ms: na volta do laço, o mar mudando no inverno (69 ms), pinceladas (~19), remendos das 6 faces (~15), `disasterApply` (~13) rodam inteiros; em 5× e 1× fica em 15–16 ms. Parte 2 em andamento.
+- 0.1b ainda não fecha 16 ms: repintura de um relevo grande de desastre (18–35 ms), pinceladas (15–34); **a data para ~0,2 s a cada recomposição no Máx** (espera média 181 ms, pior 244). Parte 3 em andamento.
 - Memória acima de 400 MB depois de séculos (ver item 1); conserto obrigatório antes de sair da fatia.
 
 ## Decisões [provisórias] e perguntas

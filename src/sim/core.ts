@@ -10,7 +10,7 @@ import { Clock, holdsSpeedChange, MAQUETE_PACE, TICKS_PER_YEAR, type Speed } fro
 import { applyBrush, applyTerrainDeltas, RAISE_RATE } from '../input/tools';
 import { buildColors, colorCacheBytes, forgetResourceHalo, NO_LAYERS, tintStress, withRing, type Layers } from '../render/colors';
 import { dirtyRects } from '../render/dirty';
-import { applyClimateOffsetSteps, climateCacheBytes, type ImpactWinter, climateOffsetAt, CONTROL_APPLY_STEP, impactCooling, CONTROL_MAX, CONTROL_MIN, glideToward, updateClimate, updateWaterDistance } from '../world/climate';
+import { applyClimateOffsetSteps, climateCacheBytes, type ImpactWinter, climateOffsetAt, CONTROL_APPLY_STEP, impactCooling, CONTROL_MAX, CONTROL_MIN, glideToward, updateWaterDistanceSteps, updateClimateSteps } from '../world/climate';
 import type { CellPool } from '../world/cell-pool';
 import { createWorld, WORLD_STAGES } from '../world/create';
 import { DEFAULT_FREQUENCY, DISASTER_NAMES, DisasterKind, Disasters, FREQUENCIES, type DisasterOutcome } from '../world/disasters';
@@ -188,6 +188,8 @@ export class SimulationCore {
   private stressBuf = new Float32Array(0);
   /** Células com aparência nova esperando a repintura do fim do laço. */
   private pendingPaint = new Set<number>();
+  /** Relevo mudado pelos desastres esperando a repintura do fim do laço, cada um com o seu aviso à tela. */
+  private regionQueue: { cells: number[]; deposits: boolean; msg: FromWorker | null }[] = [];
   /**
    * Trabalho em pedaços antes de um passo (0.1b): aplicar as entregas do motor, o inverno de impacto e a
    * prévia do clima. Enquanto ele roda, o relógio espera (nenhum passo no meio); cada volta do laço gasta
@@ -198,8 +200,13 @@ export class SimulationCore {
   private jobFor = -1;
   /** Último passo cujo trabalho de antes já acabou. */
   private preDoneFor = -1;
+  /** Outros trabalhos em pedaços pedidos por mensagem (cópia para a maquete), na ordem. */
+  private extraJobs: Steps[] = [];
   /** Prévia do clima pedida (passo dela), para o próximo trabalho. */
   private previewWanted: number | null = null;
+  /** O trabalho em andamento aplica uma recomposição? E desde quando (para medir a espera do relógio). */
+  private jobRecomposes = false;
+  private jobStart = 0;
   /** Parte medida do pedaço em andamento. */
   private jobPart: PartId = 'recomp';
   /** Começo da volta do laço (o orçamento do trabalho conta daqui). */
@@ -266,10 +273,14 @@ export class SimulationCore {
     p?.leave();
   }
 
-  /** Cópia do chão para a maquete. Só leitura: nenhum passo do mundo muda por causa disso. */
-  private maqueteSnapshot(id: number): void {
+  /**
+   * Cópia do chão para a maquete. Só leitura: nenhum passo do mundo muda por causa disso. Em pedaços com o
+   * relógio esperando (0.1b): a cópia é toda do mesmo passo.
+   */
+  private *maqueteSnapshotSteps(id: number): Steps {
     const world = this.world;
     if (!world) return;
+    this.jobPart = 'loopRest';
     const count = world.cellCount;
     const height = new Int16Array(count), cover = new Uint8Array(count), state = new Uint8Array(count), deposit = new Uint8Array(count), ice = new Uint8Array(count), temp = new Int8Array(count), volcano = new Uint8Array(count);
     const ground = this.disasters?.ground;
@@ -278,6 +289,7 @@ export class SimulationCore {
       cover[c] = ground ? Math.round((ground.cover[c] as number) * 255) : 255;
       state[c] = ground ? (ground.state[c] as number) : 0;
       temp[c] = Math.max(-127, Math.min(127, Math.round(world.temperature[c] as number)));
+      if (c % (STEP_CELLS * 4) === STEP_CELLS * 4 - 1) yield;
     }
     deposit.set(world.deposit);
     ice.set(world.ice);
@@ -321,7 +333,7 @@ export class SimulationCore {
       case 'disaster':
         if (this.world && this.disasters) {
           this.applyDisasters(this.disasters.trigger(msg.kind, msg.point, this.clock.tick, msg.strength));
-          this.flushPaint();
+          this.flushPaint(Infinity);
         }
         break;
       case 'life':
@@ -360,7 +372,8 @@ export class SimulationCore {
         this.query(msg.id, msg.point);
         break;
       case 'maqueteSnapshot':
-        this.maqueteSnapshot(msg.id);
+        // Vira trabalho em pedaços nas próximas voltas do laço (o relógio espera por ele).
+        if (this.world) this.extraJobs.push(this.maqueteSnapshotSteps(msg.id));
         break;
       case 'resetWorst':
         this.work.worstGeology = 0;
@@ -401,7 +414,9 @@ export class SimulationCore {
     this.jobFor = -1;
     this.preDoneFor = -1;
     this.previewWanted = null;
+    this.extraJobs = [];
     this.pendingPaint.clear();
+    this.regionQueue = [];
     this.impacts = [];
     this.impactPreviewTick = -Infinity;
     this.shownCooling = 0;
@@ -512,16 +527,33 @@ export class SimulationCore {
     return this.commitRegion(world, region, revealed);
   }
 
-  /** Relevo mudado por um desastre, célula a célula: grava na placa como uma pincelada. */
-  private terrain(cells: readonly number[], deltas: readonly number[], local = false): { patches: Patch[]; revealed: Uint8Array | null } | null {
+  /** Pincelada de um desastre (ex.: erupção que ergue o terreno): sem pintar; devolve o que repintar. */
+  private strokeQuiet(tool: Tool, point: Vec3, radius: number, dt: number): { painted: number[]; revealed: boolean } | null {
+    const world = this.world;
+    if (!world) return null;
+    const { region, revealed } = applyBrush(world, tool, point, radius, dt);
+    return this.recordRegion(world, region, revealed);
+  }
+
+  /** Relevo mudado por um desastre, sem pintar (a repintura vai para o fim da volta, `flushPaint`). */
+  private terrainQuiet(cells: readonly number[], deltas: readonly number[], local = false): { painted: number[]; revealed: boolean } | null {
     const world = this.world;
     if (!world || !cells.length) return null;
     const { region, revealed } = applyTerrainDeltas(world, cells, deltas, local);
-    return this.commitRegion(world, region, revealed);
+    return this.recordRegion(world, region, revealed);
   }
 
   /** O que uma mudança de relevo faz depois de aplicada: crosta, registro na placa, motor e cores. */
   private commitRegion(world: WorldState, region: number[], revealed: number[]): { patches: Patch[]; revealed: Uint8Array | null } {
+    const { painted } = this.recordRegion(world, region, revealed);
+    this.paint(painted);
+    const patches = makePatches(this.colors, world.params.n, dirtyRects(world.grid, painted));
+    // Petróleo revelado: a tela recebe as jazidas de novo (raro: só quando o Rebaixar acha petróleo).
+    return { patches, revealed: revealed.length ? world.deposit.slice() : null };
+  }
+
+  /** A parte de `commitRegion` que muda o mundo (crosta, registro na placa, motor); devolve o anel a repintar. */
+  private recordRegion(world: WorldState, region: number[], revealed: number[]): { painted: number[]; revealed: boolean } {
     const revealedSet = new Set(revealed);
     // A pincelada fica gravada na placa: anda junto quando ela se mover. Vai para o motor com o passo
     // em que aconteceu e fica guardada até a próxima recomposição aparecer (que ainda não a tem).
@@ -547,11 +579,7 @@ export class SimulationCore {
     }
     this.brushLog.push({ tick: this.clock.tick, delta });
     this.geology.send({ type: 'brush', world: this.worldId, tick: this.clock.tick, delta });
-    const painted = withRing(world.grid, region);
-    this.paint(painted);
-    const patches = makePatches(this.colors, world.params.n, dirtyRects(world.grid, painted));
-    // Petróleo revelado: a tela recebe as jazidas de novo (raro: só quando o Rebaixar acha petróleo).
-    return { patches, revealed: revealed.length ? world.deposit.slice() : null };
+    return { painted: withRing(world.grid, region), revealed: revealed.length > 0 };
   }
 
   /** Repinta as células dadas (com a vegetação e os estados dos desastres, e a camada de tensão). */
@@ -608,17 +636,18 @@ export class SimulationCore {
   }
 
   private applyDisastersTo(world: WorldState, o: DisasterOutcome): void {
-    const patches: Patch[] = [];
-    let deposits: Uint8Array | null = null;
+    // O relevo e o gelo mudam já; a repintura deles vai para o fim da volta do laço, junto com o aviso (0.1b).
+    const painted: number[] = [];
+    let deposits = false;
     for (const u of o.uplifts) {
-      const done = this.stroke(Tool.Raise, u.point, u.radius, u.meters / RAISE_RATE);
+      const done = this.strokeQuiet(Tool.Raise, u.point, u.radius, u.meters / RAISE_RATE);
       if (!done) continue;
-      patches.push(...done.patches);
-      deposits = done.revealed ?? deposits;
+      painted.push(...done.painted);
+      deposits ||= done.revealed;
     }
     for (const t of o.terrain) {
-      const done = this.terrain(t.cells, t.deltas, t.local);
-      if (done) patches.push(...done.patches);
+      const done = this.terrainQuiet(t.cells, t.deltas, t.local);
+      if (done) painted.push(...done.painted);
     }
     // Meteoro gigante: o planeta esfria por um tempo, chegando aos poucos (o relógio acompanha, E6).
     for (const w of o.winters) this.impacts.push({ tick: this.clock.tick, amount: w.amount, years: w.years });
@@ -626,13 +655,14 @@ export class SimulationCore {
     for (const ice of o.ice) {
       for (const c of ice.cells) world.iceMode[c] = ice.mode;
       // Só o gelo muda (relevo igual): clima refeito em volta de cada célula (F4).
-      const done = this.terrain(ice.cells, ice.cells.map(() => 0), true);
-      if (done) patches.push(...done.patches);
+      const done = this.terrainQuiet(ice.cells, ice.cells.map(() => 0), true);
+      if (done) painted.push(...done.painted);
     }
     // A aparência das células (fogo andando, onda, vegetação voltando) é repintada uma vez por laço do
     // relógio, juntando os passos: a 20× seriam 240 mensagens por segundo (`flushPaint`).
     for (const c of o.marked) this.pendingPaint.add(c);
-    if (patches.length) this.send(deposits ? { type: 'patch', patches, brushMs: -1, deposits } : { type: 'patch', patches, brushMs: -1 });
+    const entry: { cells: number[]; deposits: boolean; msg: FromWorker | null } = { cells: painted, deposits, msg: null };
+    if (painted.length) this.regionQueue.push(entry);
     for (const e of o.events) {
       // Fogo de raio, de lava ou de meteoro ensina o fogo a quem está perto (a "Piromania", M4).
       if (this.people && (e.kind === DisasterKind.Fire || e.kind === DisasterKind.Volcano || e.kind === DisasterKind.Meteor)) this.people.noteFires([world.grid.pointToCellOf(e.point)]);
@@ -641,7 +671,10 @@ export class SimulationCore {
       if (e.notable) this.chronicle.add(this.ecology?.year ?? 0, 'desastre', world.grid.pointToCellOf(e.point), [DISASTER_NAMES[e.kind]], `${e.label}${e.manual ? ', pela mão de deus' : ''}`);
     }
     // Depois do remendo com a cratera: a tela recebe os dois juntos e o impacto cai no mesmo quadro.
-    if (o.events.length || o.impacts.length) this.send({ type: 'disasters', events: o.events, impacts: o.impacts });
+    if (o.events.length || o.impacts.length) {
+      entry.msg = { type: 'disasters', events: o.events, impacts: o.impacts };
+      if (!painted.length) this.regionQueue.push(entry);
+    }
   }
 
   /** Manda à tela onde estão os furacões (enquanto houver algum, e uma vez quando o último acaba). */
@@ -657,23 +690,45 @@ export class SimulationCore {
     this.post({ type: 'storms', storms: data }, [data.buffer as ArrayBuffer]);
   }
 
-  /** Repinta e manda as células que os desastres mudaram desde a última vez. */
-  private flushPaint(): void {
+  /**
+   * Repinta e manda as células que os desastres mudaram desde a última vez: primeiro o relevo dos desastres,
+   * em ordem e cada um com o seu aviso; depois as marcas, em pedaços. Só cores (0.1b): com a volta do laço
+   * passando de `budget` ms (contados do começo dela), o resto fica para a próxima volta.
+   */
+  private flushPaint(budget = PAINT_BUDGET_MS): void {
     this.postStorms();
     const world = this.world;
-    if (!world || !this.pendingPaint.size) return;
-    const cells = [...this.pendingPaint];
-    this.pendingPaint.clear();
-    this.paint(cells);
-    // Seca e volta da vegetação mudam aos poucos: a tela troca a cor suavemente (B3). Fogo, lava e o resto valem na hora.
-    const ground = this.disasters?.ground;
-    const slow: number[] = [], now: number[] = [];
-    for (const c of cells) {
-      const st = ground ? (ground.state[c] as number) : 0;
-      if (st === CellState.Heat || st === CellState.None) slow.push(c); else now.push(c);
+    if (!world) return;
+    const n = world.params.n;
+    while (this.regionQueue.length) {
+      const e = this.regionQueue.shift() as { cells: number[]; deposits: boolean; msg: FromWorker | null };
+      if (e.cells.length) {
+        this.paint(e.cells);
+        const patches = makePatches(this.colors, n, dirtyRects(world.grid, e.cells));
+        this.send(e.deposits ? { type: 'patch', patches, brushMs: -1, deposits: world.deposit.slice() } : { type: 'patch', patches, brushMs: -1 });
+      }
+      if (e.msg) this.send(e.msg);
+      if (this.now() - this.turnStart >= budget) return;
     }
-    if (slow.length) this.send({ type: 'patch', patches: makePatches(this.colors, world.params.n, dirtyRects(world.grid, slow)), brushMs: -1, fade: true });
-    if (now.length) this.send({ type: 'patch', patches: makePatches(this.colors, world.params.n, dirtyRects(world.grid, now)), brushMs: -1 });
+    const ground = this.disasters?.ground;
+    while (this.pendingPaint.size) {
+      const cells: number[] = [];
+      for (const c of this.pendingPaint) {
+        cells.push(c);
+        if (cells.length >= STEP_CELLS) break;
+      }
+      for (const c of cells) this.pendingPaint.delete(c);
+      this.paint(cells);
+      // Seca e volta da vegetação mudam aos poucos: a tela troca a cor suavemente (B3). Fogo, lava e o resto valem na hora.
+      const slow: number[] = [], now: number[] = [];
+      for (const c of cells) {
+        const st = ground ? (ground.state[c] as number) : 0;
+        if (st === CellState.Heat || st === CellState.None) slow.push(c); else now.push(c);
+      }
+      if (slow.length) this.send({ type: 'patch', patches: makePatches(this.colors, n, dirtyRects(world.grid, slow)), brushMs: -1, fade: true });
+      if (now.length) this.send({ type: 'patch', patches: makePatches(this.colors, n, dirtyRects(world.grid, now)), brushMs: -1 });
+      if (this.now() - this.turnStart >= budget) return;
+    }
   }
 
   /** Repinta o mundo todo e manda as 6 faces como remendos (brushMs -1: não é pincelada). */
@@ -780,8 +835,13 @@ export class SimulationCore {
     }
     this.jobPart = 'recompPatches';
     const n = world.params.n;
-    const faces = [0, 1, 2, 3, 4, 5].map((face) => ({ face, x0: 0, y0: 0, x1: n - 1, y1: n - 1 }));
-    this.send({ type: 'recomposed', patches: makePatches(this.colors, n, faces), plateCells: r.plateCells, angles: r.angles, plates: r.motion, deposits: world.deposit.slice() });
+    // Uma face por pedaço (as cores não mudam no meio: o relógio espera e a repintura não roda).
+    const patches: Patch[] = [];
+    for (let face = 0; face < 6; face++) {
+      patches.push(...makePatches(this.colors, n, [{ face, x0: 0, y0: 0, x1: n - 1, y1: n - 1 }]));
+      yield;
+    }
+    this.send({ type: 'recomposed', patches, plateCells: r.plateCells, angles: r.angles, plates: r.motion, deposits: world.deposit.slice() });
     const w = this.work;
     w.plates += r.platesMs;
     w.climate += r.climateMs;
@@ -872,7 +932,9 @@ export class SimulationCore {
     for (const key of shown.keys()) index.each(key, (c) => { if ((this.cellRef[c] as number) >= 0) hits.push(c); });
     hits.sort((a, b) => a - b);
     yield;
+    let done2 = 0;
     for (const c of hits) {
+      if (++done2 % STEP_CELLS === 0) yield;
       const hit = shown.get((world.plate[c] as number) * n + (this.cellRef[c] as number)) as { elevation: number; crust: number; reveal: number };
       world.elevation[c] = hit.elevation;
       world.crust[c] = hit.crust;
@@ -881,9 +943,9 @@ export class SimulationCore {
     }
     const cells = [...region];
     yield;
-    updateWaterDistance(world, cells);
+    yield* updateWaterDistanceSteps(world, cells);
     yield;
-    updateClimate(world, cells);
+    yield* updateClimateSteps(world, cells);
     return cells;
   }
 
@@ -990,6 +1052,7 @@ export class SimulationCore {
       if (r.done) {
         this.job = null;
         if (this.jobFor >= 0) this.preDoneFor = this.jobFor;
+        if (this.jobRecomposes) p?.noteHold(this.now() - this.jobStart);
         return true;
       }
       if (this.now() - this.turnStart >= budget) return false;
@@ -999,6 +1062,13 @@ export class SimulationCore {
 
   /** Começa o próximo trabalho: a prévia pedida (do passo dela) e, se `next` foi dado, o que vem antes dele. */
   private startJob(next: number | null): boolean {
+    const extra = this.extraJobs.shift();
+    this.jobRecomposes = false;
+    if (extra) {
+      this.job = extra;
+      this.jobFor = -1;
+      return true;
+    }
     if (this.previewWanted !== null) {
       const tick = this.previewWanted;
       this.previewWanted = null;
@@ -1007,6 +1077,8 @@ export class SimulationCore {
       return true;
     }
     if (next === null) return false;
+    this.jobRecomposes = this.pending.length > 0 && (this.pending[0] as GeologyResult).tick + APPLY_DELAY_TICKS <= next && (this.pending[0] as GeologyResult).kind === 'recompose';
+    this.jobStart = this.now();
     this.job = this.preStepSteps(next);
     this.jobFor = next;
     return true;
@@ -1023,7 +1095,7 @@ export class SimulationCore {
 
   /** Termina já o trabalho em andamento (mensagem que lê ou muda o mundo chegou no meio). */
   private finishJob(): void {
-    while (this.job || this.previewWanted !== null) {
+    while (this.job || this.previewWanted !== null || this.extraJobs.length) {
       if (!this.job) this.startJob(null);
       this.runJob(Infinity);
     }
@@ -1073,7 +1145,7 @@ export class SimulationCore {
     this.glideClimate(dt);
     p?.leave();
     // O trabalho em pedaços anda também com o relógio parado (pausa), e a prévia pedida começa já.
-    if (this.world && (this.job || this.previewWanted !== null)) {
+    if (this.world && (this.job || this.previewWanted !== null || this.extraJobs.length)) {
       if (!this.job) this.startJob(null);
       this.runJob();
     }
@@ -1327,7 +1399,8 @@ export class SimulationCore {
    * tempo real também pausado; antes o worker dormia pausado e o clima pulava todo ao soltar, B4).
    */
   get running(): boolean {
-    return this.world !== null && (this.clock.speed !== 0 || this.climateGlide !== this.climateTarget);
+    // Trabalho em pedaços pendente (ex.: a cópia para a maquete pedida com o jogo pausado) também mantém o laço.
+    return this.world !== null && (this.clock.speed !== 0 || this.climateGlide !== this.climateTarget || this.job !== null || this.extraJobs.length > 0 || this.previewWanted !== null);
   }
 
   /**
@@ -1422,6 +1495,12 @@ export const IMPACT_PREVIEW_TICKS = 4;
  * poucas voltas por recomposição (o mundo não muda: só quando ela aparece).
  */
 export const COMMIT_BUDGET_MS = 8;
+
+/**
+ * Até onde a volta do laço (ms, do começo dela) aceita repintura dos desastres (0.1b): passando, o resto das
+ * células vai na próxima volta (só cores; ~1 quadro depois).
+ */
+export const PAINT_BUDGET_MS = 12;
 
 /** Células de `from` a `to` − 1. */
 function range(from: number, to: number): number[] {
