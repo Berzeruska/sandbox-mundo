@@ -48,7 +48,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 - Aprovados, fora do jogo (`assets/sprites/`): lanceiro completo; espadachim, arqueiro, comandante; camponês, camponesa (homem e mulher base: só molde); guerreiro de elite
   (pixel fino, ~52 de altura, não reduzir); cervo e passo A; Dagon. D
 - Arma: valem os originais; caiu "mesma mão"; `mao-certa/` reprovada. D
-- Tropa azul-anil × vermelho-tijolo D; roupa civil apagada, cor do povo no cinto P
+- Tropa azul × vermelho D; civil apagado, cor do povo no cinto P
 - Morte: golpeado 220 ms, morto no chão; sangue desligável, feito pelo jogo. P
 
 ## Mundo, cidades e política
