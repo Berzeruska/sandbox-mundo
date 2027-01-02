@@ -15,7 +15,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 ## Mecânicas
 - Tempo: pausa, 1×, 2×, 4× (saem 5×, 20×, Máx); bem perto, no interior ou controlando: 1 dia em 2 min, 1 min ou 30 s. D
   Aldeia 1/2/4 dias/s, longe 1/2/4 anos/s, batalha 1/2/4 s/s; zoom longe < 0,3, aldeia 0,3–2, perto ≥ 2, com folga. P `fatia` 0.3, `resumo/tempo-novo-contas.md`
-- Relógio único: a tela segura o mundo. D
+- Relógio único; a tela segura o mundo. D
 - Humanos só existem depois que o usuário põe; acabam os bandos do começo. `pedido` item 8 D
 - Eras: 7; o teto do mundo só sobe pelo botão do usuário. `pedido` item 8 D
 - Religiões reais, cada uma no lugar real dela. `pedido` item 8 D
@@ -25,7 +25,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 - Comida: o que se vê é o que se colhe; excedente 1,8×. P (conta da seca refeita no bloco 2)
 - Plantação: aparece, nunca sobre água, rua ou casa D; três campos em faixas, desenho pela estação P
 - Água: regra única (pode construir? anda ou nada?), terreno sob a construção inteira. `mecanicas/agua.md` D
-- Caça: corpo ligado. `mecanicas/caca.md` D
+- Caça `mecanicas/caca.md` D
 - Guerra: três relógios, sete doutrinas, guerra fria rara. `mecanicas/guerra.md` D
 - Moral: comandante +10, rei +20, elite +10; quem cai à vista tira o dobro P; rei morto abre disputa D
 - Soldado: tem casa; fora de serviço roupa comum, em serviço armadura D; sai aos 50 (menos elite e comando), casa até 6 P
@@ -42,7 +42,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 - Terra real na fatia: placas andam até o mapa de hoje e param; Máx só para a geologia (T3). D; como: `mecanicas/terra-real.md` P
 - 200 mil pessoas: SEGUIR; defeitos antigos consertados antes de sair da fatia. `testes/200mil-resultado.md`, `bugs.md` D
 - Trava de commit `npm run check`; `docs/` sem ESLint. F
-- Pages: `main`, `marco-*`, `rumo-novo`. F
+- Pages com `rumo-novo`. F
 
 ## Personagens e bichos
 - Aprovados, fora do jogo (`assets/sprites/`): lanceiro completo; espadachim, arqueiro, comandante; camponês, camponesa (homem e mulher base: só molde); guerreiro de elite
@@ -65,7 +65,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 - Artista cria as variações a partir da base; crítico confere cada imagem; lote numerado numa folha. D
 - De longe: pessoas e cervo original até 1/4, reduzida até 1/8, ponto abaixo; casa e Dagon um degrau abaixo; abaixo de 0,3 nada. D
 - Construções aprovadas: casa e interior, castelo, portão (fonte da muralha). D
-- Kit feudo: rascunho. `sprites/feudo/` D
+- Kit feudo: rascunho `sprites/feudo/` D
 - Menu novo medieval, em laranja e amarelo (o usuário desenha). D
 - Imagens: copiar de `~/Downloads`, commit, "pode apagar"; nunca apagar lá. D
 
