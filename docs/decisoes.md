@@ -1774,3 +1774,45 @@ Onde discordar do pedido da mudança de rumo, vale esta.
   camponês e camponesa antes das poses do bloco 2; as poses saem deles. O usuário gera no Gemini. [proposta] o tecido da roupa muda de cor por povo, como na tropa.
 - [proposta] **Árvores:** no bloco 1, as de hoje. Depois o usuário gera maiores, no pixel do chão.
 - **Fim de cada bloco:** prévia publicada, link e lista do que testar (o que deve aparecer e o que é defeito). **PARAR no fim do bloco 0 e no fim do bloco 1.**
+
+## 2027-01-01 — Respostas ao 2º parecer: tempo, água, vilas, papel do artista; camponeses e passo A do cervo aprovados (usuário)
+[proposta] = sugestão do orientador, que o usuário ainda pode trocar. O resto é decisão do usuário.
+- **Pode começar o bloco 0 inteiro** (0.1a, 0.1b, 0.2, 0.3, 0.4, 0.5), um agente por vez.
+- **Tempo (muda a Q1):** só **três velocidades e a pausa**; saem do menu 5×, 20× e Máx (os testes automáticos podem usar o máximo por dentro).
+  Bem perto, dentro de casa ou controlando alguém: **1 dia = 2 min (mínima), 1 min ou 30 s** — substitui "1 dia em ~4 min". A velocidade acelera
+  tudo junto (andar, trabalhar, lutar, comer). [proposta] nas outras distâncias os mesmos três botões valem 1×, 2× e 4×: aldeia na tela 1, 2 ou 4
+  dias/s; longe 1, 2 ou 4 anos/s; batalha 1, 2 ou 4 s/s. [proposta] limites de zoom (`s`, pixels de tela por pixel do chão): longe < 0,3; aldeia
+  na tela 0,3 a 2; bem perto ≥ 2 (o 2 é 1/4 do zoom, onde o original vira versão reduzida), **com folga** para o ritmo não ir e voltar no limite.
+  Refazer as contas que dependiam dos 4 min (`pessoas.md`, `guerra.md`, `dagon.md`, cenário) e mostrar o que mudou, principalmente a noite do Dagon.
+- **Água:** o componente da água tem a regra, **num lugar só**: responde se pode construir ali e se ali se anda ou se nada. Casas, vilas, pessoas,
+  bichos e soldados consultam essa regra; ninguém decide sozinho. **Não se constrói em cima da água**, conferindo o terreno embaixo da construção
+  **inteira**, não só o centro (exceção: plataforma e barco). **Todo ser que entra na água nada.** [proposta] exceções: quem voa, quem está em barco ou
+  plataforma. [proposta] nadar sem imagem nova: o mesmo sprite cortado na linha da água, com ondinha em volta, mais devagar. [proposta] ser de terra
+  só entra para atravessar trecho curto com a outra margem perto; ninguém atravessa oceano a nado. [proposta] água que cobre uma casa: a casa se
+  perde e os moradores saem.
+- **Vilas:** vila, casa, cidade e qualquer organização humana só em solo firme, plataforma ou barco; [proposta] nesta fatia só solo firme. A vila é
+  **organizada**: estradas, casas bem posicionadas em relação a elas. **Saem os 7 lugares fixos de `src/pixel/villages.ts`.** Referência de organização
+  (não de estilo): foto "vista-superior-de-uma-pequena-aldeia…" do usuário, **que não sobe para o repositório**. [proposta] estrada de terra pelo portão
+  até uma praça; caminhos até as portas; casas viradas para a estrada, sem encostar; paliçada que acompanha a forma da vila; roças do lado de fora;
+  rua pode ser curva. O mecanicista escreve a regra; o artista monta **4 vilas numeradas** e o usuário escolhe antes do bloco 2.
+- **Artista (substitui "o artista só limpa, pinta e monta" de 2026-12-31):** cria TODAS as variações a partir das bases aprovadas, ou tenta todas
+  (roupa, cor, cabelo, barba, pele, idade, acessório, profissão, estrago, poses), sempre a partir dos pixels da base. **Crítico:** avalia imagem por
+  imagem contra a base, nas 8 direções, ampliada e no tamanho real; reprovada volta com o motivo. O que passou chega ao usuário em **lote numerado,
+  numa folha só**; usuário e orientador revalidam pelos números. Nada abaixo do nível das bases do PixelLab: o que não chegar vem marcado "não
+  consegui", com o motivo. Sem base, o artista não inventa: entra numa lista. Atualizados `.claude/agents/artista.md` e `critico.md`.
+- **Aprovados** (8 quadros S, SE, L, NE, N, NO, O, SO): `campones-medieval-8-direcoes.gif` e `camponesa-medieval-8-direcoes.gif` (32×32, base civil
+  medieval) e `cervo-passo-A-8-direcoes.gif` (48×48, alinhado com a base limpa; o artista faz o passo B a partir dele). Copiados para
+  `assets/sprites/originais/` e separados em `pessoas/campones-medieval/rotations/`, `pessoas/camponesa-medieval/rotations/`, `bichos/cervo-base/passo-A/`.
+- **Sprites na tela:** bloco 1 = **cena de prova aberta pelo menu** (opção a). Casa, Dagon e cervo de longe = opção (a): casa e Dagon com a regra um
+  degrau abaixo (original até 1/8, reduzida de 1/8 a 1/16, ponto na cor do telhado/corpo abaixo); cervo como as pessoas, ponto na cor do pelo.
+  **Abaixo de 0,3 não aparece ponto de bicho nem de pessoa: o globo continua limpo.**
+- **Lotes e ordem:** [proposta] lote 1 = cores de tropa sobre os originais + versões reduzidas, entregue na parada do bloco 0. [proposta] lote 2 =
+  12 camponeses, 12 camponesas, passo B e demais poses do cervo; roupa civil em cores apagadas, sem o azul e o vermelho das tropas; a cor do povo só
+  num detalhe (ex.: o cinto). Ordem: **bloco 0 + lote 1 → PARAR; bloco 1 + lote 2 + as 4 vilas → PARAR.** Os erros dos blocos 2–6 voltam com as
+  perguntas de cada bloco.
+- **Downloads:** o usuário vai limpar `~/Downloads`. Tudo o que estava lá e ainda não estava no projeto foi copiado: os 3 aprovados acima e, como
+  rascunho que não se usa, `assets/sprites/rascunhos/2027-01-01/` (folhas 3×3 do Gemini, referências homem/mulher, prévias do lanceiro). A foto da
+  aldeia não estava em `~/Downloads`.
+- **Técnico (coordenador):** `docs/` fica fora do ESLint (`eslint.config.js`). Os scripts da folha 8 (`docs/sprites/folha-8/scripts/*.mjs`) são cópias
+  empacotadas guardadas como registro de como a folha foi feita, não código do jogo; entraram num commit só de `docs/` (que a trava dispensa) e
+  quebravam o `npm run check`. Alternativa descartada: apagar os scripts (perde o registro).
