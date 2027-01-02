@@ -1863,3 +1863,9 @@ Onde discordar do pedido da mudança de rumo, vale esta.
 - **Onde entra:** [proposta] fatia, bloco 2: plantação, celeiro, poço, ruas, variações de casa, casa e roupa do soldado; bloco 4a: moral do
   comandante. [proposta] **camada FEUDO, logo depois da fatia:** castelo, muralha, igreja, taverna, ferraria, quartel, moinho, curtume, rei,
   cavalaria, guerreiro de elite e a cadeia de senhores. O que contradisser os docs volta ao usuário antes de mudar.
+
+## 2027-01-01 — Método para economizar tokens (usuário)
+- Leitura obrigatória = `CEREBRO.md` (≤ 1.000 palavras) + `estado-atual.md` (≤ 800, só o presente; o antigo em `docs/arquivo/`) + arquivos da tarefa.
+  `decisoes.md`, `historico.md` e `pedido-2026-12-31.md` viram consulta por grep. Mecanicista e crítico corrigidos; testador e interface com `model: sonnet`.
+- [proposta] tarefa pequena sem agente; agente recebe caminhos e linhas e devolve ≤ 200 palavras; crítico de texto uma vez por bloco, imagens numa folha
+  por lote; saída de teste só falhas e resumo; registro ≤ 5 linhas aqui + 1 no histórico + CEREBRO; relato ≤ 15 linhas; fim de bloco "PODE LIMPAR A SESSÃO".

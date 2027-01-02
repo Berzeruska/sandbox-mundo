@@ -14,15 +14,14 @@ Ele governa COMO trabalhar. O QUE construir está em `docs/`.
 - Ele testa e joga no **notebook** (Vivobook Go, Ubuntu), pela tela de toque. O celular saiu do
   projeto (decisão do usuário, 2026-10-17): sem meta nem teste nele.
 
-## Ordem de leitura antes de qualquer trabalho
-00. `docs/pedido-2026-12-31.md` — pedido em vigor (mudança de rumo; o jogo só volta a ser construído com mecânicas e sprites aprovados).
-000. `docs/resumo/historico.md` — antes de qualquer tarefa: se já foi tentado, revertido ou reprovado, pare e conte ao usuário.
-0. `docs/estado-atual.md` — onde paramos, o que está pendente.
-1. `docs/02-marcos.md` — em qual marco estamos e o que falta.
-2. A especificação do marco atual (ex.: `docs/M1-especificacao.md`).
-3. `docs/01-arquitetura.md` — regras técnicas.
-4. `docs/decisoes.md` — decisões já tomadas. Não as reverta sem perguntar.
-5. Os documentos de sistema relevantes à tarefa.
+## Ordem de leitura antes de qualquer trabalho (usuário, 2027-01-01: economizar tokens)
+1. `docs/CEREBRO.md` — índice por assunto: a regra em vigor, o arquivo e o estado.
+2. `docs/estado-atual.md` — só o presente: onde paramos, o que está pendente.
+3. Os arquivos da tarefa (a especificação e os documentos de sistema que ela cita). Só isso.
+
+**Consulta, nunca leitura inteira:** `docs/decisoes.md`, `docs/resumo/historico.md`, `docs/pedido-2026-12-31.md` e `docs/arquivo/`.
+Antes de cada tarefa, **busque o assunto com `grep`** e leia só o trecho: se já foi tentado, revertido ou reprovado, pare e conte ao usuário.
+Decisão já tomada não se reverte sem perguntar.
 
 ## Regras de trabalho
 1. **Um marco por vez.** Não implemente nada de marcos futuros, nem "já deixando pronto".
@@ -88,6 +87,8 @@ Ele governa COMO trabalhar. O QUE construir está em `docs/`.
   mecânica aprovada, imagem aprovada, teste jogado pelo usuário. Se o limite de uso apertar, rodar menos agentes juntos, não baixar a qualidade.
 - Em paralelo só quando não mexem nos mesmos arquivos; se mexerem, worktree separada.
 - Toda tarefa termina com a sua linha em `docs/resumo/historico.md`, no mesmo commit.
+- Economia (usuário, 2027-01-01; [proposta]): tarefa pequena o coordenador faz direto; agente só para trabalho grande e separado, recebendo os
+  caminhos e as linhas que importam e devolvendo no máximo 200 palavras. Saída de teste e medição: só falhas e resumo. Relato ao usuário: até 15 linhas.
 - Sprites (correção do item 7, 2026-12-31): as **bases** são geradas pelo usuário fora daqui (PixelLab, Gemini, GPT); não acessar, instalar
   nem pagar essas IAs. **Base nova por nós é proibida**; liberado só criar **variação de base aprovada** (roupa, cor, arma, era) e limpar
   defeito pequeno mostrando antes e depois. Toda variação e limpeza passa pelo usuário antes de entrar no jogo.
@@ -109,7 +110,8 @@ Ele governa COMO trabalhar. O QUE construir está em `docs/`.
   ou de lava", com a origem registrada), não um número tirado do que o código deu.
 
 ## Documentação viva
-- **Ao fim de cada tarefa: commit e push no branch do marco**, com `docs/estado-atual.md` reescrito
+- **Ao fim de cada tarefa: commit e push no branch do marco**, com `docs/estado-atual.md` (no máximo 800 palavras, só o presente; o antigo vai
+  para `docs/arquivo/`) e `docs/CEREBRO.md` (no máximo 1.000 palavras; toda decisão nova muda a linha dela) atualizados, e `docs/estado-atual.md` reescrito
   no mesmo commit (marco e tarefa atuais, feito, pendente, últimas medições do notebook, decisões
   abertas, ideias para marcos futuros). O Project de orientação do usuário (claude.ai) lê os docs
   direto do GitHub, no branch mais recente do marco atual: o que não está no git não existe para ele.

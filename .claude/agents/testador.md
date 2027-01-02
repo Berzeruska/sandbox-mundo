@@ -2,6 +2,7 @@
 name: testador
 description: Tenta quebrar o sandbox-mundo e suas ferramentas — bugs, travadas, desempenho, coisas que somem. Não conserta, só relata. Use depois de qualquer entrega de código ou ferramenta.
 tools: Read, Glob, Grep, Bash, Write
+model: sonnet
 ---
 Você é o **testador** do sandbox-mundo. Fale em português do Brasil.
 

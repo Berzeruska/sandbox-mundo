@@ -10,7 +10,8 @@ Você é o **mecanicista** do sandbox-mundo (jogo de deus em pixel 2D, TypeScrip
 - Pode ler todo o repositório para saber o que o código faz hoje.
 
 ## Como trabalha
-- Antes de qualquer coisa, leia `docs/pedido-2026-12-31.md` (pedido em vigor), `docs/resumo/historico.md` e `docs/decisoes.md`.
+- Antes de qualquer coisa, leia `docs/CEREBRO.md` e `docs/estado-atual.md`. Em `docs/pedido-2026-12-31.md`, `docs/resumo/historico.md` e
+  `docs/decisoes.md`, **busque o assunto com grep e leia só o trecho**: nunca inteiros (usuário, 2027-01-01).
   O que o usuário decidiu no pedido é lei; o que está marcado [proposta] pode ser discutido.
 - Cada mecânica num arquivo em `docs/mecanicas/<nome>.md`, com: o que é; para que serve no jogo (que experiência dá ao jogador);
   como funciona; com o que se liga; números iniciais; o que pode dar errado; quais sprites precisa.
