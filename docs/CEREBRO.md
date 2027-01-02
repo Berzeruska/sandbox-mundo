@@ -13,7 +13,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
   Depois, camada FEUDO. D (FEUDO: P)
 
 ## Mecânicas
-- Tempo: pausa, 1×, 2×, 4× (saem 5×, 20×, Máx); bem perto, no interior ou controlando: 1 dia em 2 min, 1 min ou 30 s. D
+- Tempo: pausa, 1×, 2×, 4× (Máx só na geologia); bem perto, no interior ou controlando: 1 dia em 2 min, 1 min ou 30 s. D
   Aldeia 1/2/4 dias/s, longe 1/2/4 anos/s, batalha 1/2/4 s/s; zoom longe < 0,3, aldeia 0,3–2, perto ≥ 2, com folga. P `fatia` 0.3, `resumo/tempo-novo-contas.md`
 - Relógio único; a tela segura o mundo. D
 - Humanos só existem depois que o usuário põe; acabam os bandos do começo. `pedido` item 8 D
@@ -27,11 +27,11 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 - Água: regra única (pode construir? anda ou nada?), terreno sob a construção inteira. `mecanicas/agua.md` D
 - Caça `mecanicas/caca.md` D
 - Guerra: três relógios, sete doutrinas, guerra fria rara. `mecanicas/guerra.md` D
-- Moral: comandante +10, rei +20, elite +10; quem cai à vista tira o dobro P; rei morto abre disputa D
+- Moral: comandante +10, rei +20, elite +10 P; quem cai à vista tira o dobro, rei morto abre disputa D
 - Soldado: tem casa; fora de serviço roupa comum, em serviço armadura D; sai aos 50 (menos elite e comando), casa até 6 P
 - Guerreiro de elite: humano maior e mais forte D; 1 em 500, come o dobro, maça acerta mais P
 - Dagon: visita entre os anos 2 e 5; noite de 60/30/15 s; luta = pergunta T1. `mecanicas/dagon.md` D/P
-- Interiores: telhado some, até 4 pessoas. `mecanicas/interiores.md` D
+- Interiores: telhado some; até 4 pessoas. `mecanicas/interiores.md` D
 - Interiores completos também no castelo (4 andares + terraço) e na igreja; um andar por vez, no lugar; cômodo com uso. D (andares: P)
 - Crônica: todo fato guarda a causa. `mecanicas/cronica.md` D
 - Salvar: com o tempo dentro do mês. `mecanicas/salvar.md` D
