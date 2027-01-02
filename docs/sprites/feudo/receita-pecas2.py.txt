@@ -1,0 +1,159 @@
+import sys; sys.path.insert(0,'/home/claude/w')
+from pecas import *
+import pecas as P
+def px(im,pts,c):
+    for x,y in pts:
+        if 0<=x<im.width and 0<=y<im.height: im.putpixel((int(x),int(y)),c+(255,))
+def pedra(w,h,k=1.0):
+    t=cut(W,0,11,10,25); o=Image.new('RGBA',(w,h))
+    for X in range(0,w,10):
+        for Y in range(0,h,14): o.paste(t if (X//10+Y//14)%2==0 else t.transpose(0),(X,Y))
+    q=o.load()
+    for y in range(h):
+        for x in range(w):
+            r,g,b,a=q[x,y]; f=k*(1.08 if x<w*.25 else .86 if x>w*.8 else 1); q[x,y]=(min(255,int(r*f)+4),min(255,int(g*f)+3),min(255,int(b*f)),255)
+    return o
+RT=None
+def telha(w,h,ramp):
+    b=telhado(sem_chamine(V5),ramp,11,41); t=cut(b,31,12,47,38); o=Image.new('RGBA',(w,h))
+    for X in range(0,w,16):
+        for Y in range(0,h,26): o.paste(t,(X,Y))
+    return o
+def janela_ogiva(d,x,y,w=5,h=13,cs=('#3f78b4','#c8563c','#e2b64a')):
+    d.polygon([(x-1,y+h+1),(x-1,y+2),(x+w//2,y-3),(x+w,y+2),(x+w,y+h+1)],fill=(0,0,0))
+    for j in range(y,y+h+1):
+        for i in range(x,x+w):
+            if j<y+2 and abs(i-(x+w//2))>(j-y+1): continue
+            d.point((i,j),fill=hx(cs[((i-x)//2+(j-y)//3)%3]) if (i-x)%2==0 or (j-y)%3 else (30,30,44))
+def igreja2():
+    w,h=136,132; o=Image.new('RGBA',(w,h)); d=ImageDraw.Draw(o); g=h-3
+    # nave
+    nx,nw=30,84; wh=30; rh=30
+    o.paste(telha(nw+4,rh,ARDOSIA),(nx-2,g-wh-rh)); d.rectangle((nx-3,g-wh-rh-1,nx+nw+2,g-wh),outline=(0,0,0)); d.rectangle((nx-3,g-wh-rh-4,nx+nw+2,g-wh-rh-1),fill=(0,0,0)); d.line((nx-2,g-wh-rh-3,nx+nw+1,g-wh-rh-3),fill=hx('#8f9cb0')); d.line((nx-2,g-wh-rh-2,nx+nw+1,g-wh-rh-2),fill=hx('#5b677d'))
+    for k in range(nx,nx+nw,6): d.point((k,g-wh-rh-5),fill=(0,0,0)); 
+    o.paste(pedra(nw,wh),(nx,g-wh)); d.rectangle((nx-1,g-wh-1,nx+nw,g),outline=(0,0,0)); d.line((nx,g-wh,nx+nw-1,g-wh),fill=hx('#4a535e')); d.line((nx,g-wh+1,nx+nw-1,g-wh+1),fill=hx('#6d7780'))
+    d.rectangle((nx,g-5,nx+nw-1,g-1),fill=hx('#737d86')); d.line((nx,g-5,nx+nw-1,g-5),fill=hx('#bcc8ca'))
+    for i,x in enumerate(range(nx+10,nx+nw-4,17)):
+        if 38<x-nx<56: continue
+        janela_ogiva(d,x-3,g-22)
+    for x in (nx+18,nx+67,nx+nw-3):   # contrafortes
+        d.rectangle((x-3,g-wh+3,x+3,g),fill=(0,0,0)); o.paste(pedra(5,wh-5,1.12),(x-2,g-wh+4)); d.line((x-2,g-wh+4,x+2,g-wh+4),fill=hx('#dbe4e4')); d.rectangle((x-4,g-9,x+4,g),fill=(0,0,0)); o.paste(pedra(7,8,1.05),(x-3,g-8))
+    # transepto com empena
+    tx=nx+32; tw=28; th=36
+    o.paste(pedra(tw,th,1.06),(tx,g-th)); d.rectangle((tx-1,g-th,tx+tw,g),outline=(0,0,0))
+    d.polygon([(tx-4,g-th+1),(tx+tw//2,g-th-25),(tx+tw+3,g-th+1)],fill=(0,0,0))
+    for j in range(0,22):
+        a=int(j*.62); cx=tx+tw//2; y=g-th-21+j
+        for i in range(cx-a,cx+a):
+            s=pedra(1,1).getpixel((0,0)) if False else None
+            o.putpixel((i,y),(hx('#a3b0b0') if (i//5+j//4)%3 else hx('#8a969a'))+(255,))
+    for j in range(0,25):
+        a=int(j*.63); cx=tx+tw//2; y=g-th-24+j
+        for s in(-1,1):
+            for t_,c in ((0,'#8793a8'),(1,'#616d83'),(2,'#4a5467')): px(o,[(cx+s*(a+t_)-(s<0),y)],hx(c))
+    cx=tx+tw//2; cy=g-th-3
+    d.ellipse((cx-7,cy-7,cx+6,cy+6),fill=(0,0,0)); d.ellipse((cx-6,cy-6,cx+5,cy+5),fill=hx('#dbe4e4')); d.ellipse((cx-5,cy-5,cx+4,cy+4),fill=(28,30,46))
+    for k in range(12):
+        a=k*math.pi/6; c=hx(('#c8563c','#3f78b4','#e2b64a')[k%3])
+        for r in(2,3,4): px(o,[(cx-.5+r*math.cos(a),cy-.5+r*math.sin(a))],c)
+    d.rectangle((cx-1,cy-1,cx,cy),fill=hx('#f4e2a0'))
+    janela_ogiva(d,cx-9,g-22); janela_ogiva(d,cx+4,g-22); d.line((tx,g-th+13-4,tx+tw-1,g-th+13-4),fill=hx('#6d7780'))
+    d.rectangle((tx,g-5,tx+tw-1,g-1),fill=hx('#7d8890')); d.line((tx,g-5,tx+tw-1,g-5),fill=hx('#c9d4d4'))
+    # abside
+    ax=nx+nw; aw=18; ah=24
+    o.paste(pedra(aw,ah,.95),(ax,g-ah)); d.rectangle((ax-1,g-ah,ax+aw,g),outline=(0,0,0)); d.rectangle((ax,g-5,ax+aw-1,g-1),fill=hx('#6a747d')); d.polygon([(ax-2,g-ah),(ax+4,g-ah-17),(ax+10,g-ah-17),(ax+aw+2,g-ah)],fill=(0,0,0))
+    R_=telha(aw+4,16,ARDOSIA)
+    for j in range(15):
+        l=int(5-j*.42); r=int(9+j*.72)
+        for i in range(l,r): o.putpixel((ax+i,g-ah-16+j),R_.getpixel((min(aw+3,i+2),j)))
+    janela_ogiva(d,ax+3,g-18,4,10); janela_ogiva(d,ax+11,g-18,4,10)
+    # torre
+    bw=30; bh=72; bx=2
+    o.paste(pedra(bw,bh,1.1),(bx,g-bh)); d.rectangle((bx-1,g-bh-1,bx+bw,g),outline=(0,0,0))
+    for s in (bx,bx+bw-4): o.paste(pedra(4,bh,1.22 if s==bx else .8),(s,g-bh)); d.line((s+(4 if s==bx else -1),g-bh,s+(4 if s==bx else -1),g),fill=hx('#5f6a73'))
+    for y in (g-bh+26,g-34): d.rectangle((bx-1,y,bx+bw,y+2),fill=(0,0,0)); d.line((bx,y+1,bx+bw-1,y+1),fill=hx('#d3dddd'))
+    for x in (bx+8,bx+17):   # sineira
+        d.polygon([(x-1,g-bh+23),(x-1,g-bh+8),(x+2,g-bh+4),(x+5,g-bh+8),(x+5,g-bh+23)],fill=(0,0,0)); d.rectangle((x,g-bh+9,x+4,g-bh+22),fill=hx('#1e2230')); d.polygon([(x+2,g-bh+12),(x,g-bh+18),(x+4,g-bh+18)],fill=hx('#c89a3c')); d.line((x,g-bh+18,x+4,g-bh+18),fill=hx('#f0cf72'))
+    cx=bx+bw//2; cy=g-42
+    d.ellipse((cx-5,cy-5,cx+4,cy+4),fill=(0,0,0)); d.ellipse((cx-4,cy-4,cx+3,cy+3),fill=hx('#3f78b4')); d.line((cx-4,cy,cx+3,cy),fill=hx('#e2b64a')); d.line((cx,cy-4,cx,cy+3),fill=hx('#e2b64a')); px(o,[(cx-2,cy-2),(cx+2,cy+2)],hx('#c8563c'))
+    d.polygon([(cx-9,g),(cx-9,g-20),(cx,g-31),(cx+9,g-20),(cx+9,g)],fill=(0,0,0)); d.polygon([(cx-8,g),(cx-8,g-20),(cx,g-29),(cx+8,g-20),(cx+8,g)],fill=hx('#cfd9d9')); d.polygon([(cx-6,g),(cx-6,g-18),(cx,g-26),(cx+6,g-18),(cx+6,g)],fill=(0,0,0)); d.polygon([(cx-5,g),(cx-5,g-17),(cx,g-24),(cx+5,g-17),(cx+5,g)],fill=hx('#7a4a2c'))
+    d.line((cx,g-23,cx,g),fill=(0,0,0))
+    for x in (cx-3,cx+3): d.line((x,g-18,x,g),fill=hx('#a66c40'))
+    for y in (g-5,g-13): d.line((cx-5,y,cx+5,y),fill=hx('#3b4450'))
+    d.rectangle((cx-11,g-1,cx+11,g+2),fill=(0,0,0)); d.line((cx-10,g,cx+10,g),fill=hx('#dbe4e4')); d.line((cx-10,g+1,cx+10,g+1),fill=hx('#9aa6aa'))
+    # agulha
+    sy=g-bh-1; sh=40; oh=Image.new('RGBA',(w,h+14)); oh.paste(o,(0,14)); o=oh; d=ImageDraw.Draw(o); sy+=14
+    d.polygon([(bx-3,sy),(cx,sy-sh-2),(bx+bw+2,sy)],fill=(0,0,0)); TX=telha(bw+6,sh,ARDOSIA)
+    for j in range(sh):
+        a=int((j+1)*(bw/2+1)/sh)
+        for i in range(-a,a):
+            c=TX.getpixel((i+bw//2+2,j)); f=1.15 if i<0 else .82; o.putpixel((cx+i,sy-sh+j),tuple(min(255,int(v*f)) for v in c[:3])+(255,))
+    for s in (bx-1,bx+bw-3):
+        d.polygon([(s-1,sy),(s+1,sy-12),(s+4,sy)],fill=(0,0,0)); d.polygon([(s,sy-1),(s+1,sy-9),(s+3,sy-1)],fill=hx('#b4c1c1'))
+    c2=Image.new('RGBA',(o.width,o.height+10)); c2.paste(o,(0,10)); cruz(c2,cx-1,1+max(0,sy-sh-2)); return trim(c2)
+# ---------- detalhes
+def musgo(im,s,y1=40):
+    r=random.Random(s); o=im.copy(); q=o.load()
+    for _ in range(5):
+        x,y=r.randrange(3,o.width-3),r.randrange(6,min(y1,o.height-6)); c=r.choice([(.78,.84,.7),(.84,.8,.78),(1.14,1.12,1.08)])
+        for i in range(-3,4):
+            for j in range(-1,2):
+                X,Y=x+i,y+j
+                if 0<=X<o.width and 0<=Y<o.height and q[X,Y][3] and max(q[X,Y][:3])>50 and r.random()<.75: q[X,Y]=tuple(min(255,int(a*b)) for a,b in zip(q[X,Y][:3],c))+(255,)
+    return o
+def hera(im,lado_,s,h=22):
+    r=random.Random(s); o=im.copy(); q=o.load(); H=o.height
+    for y in range(H-3,H-3-h,-1):
+        k=2+int(3*(y-(H-3-h))/h)+r.randint(-1,1)
+        cols=[x for x in range(o.width) if q[x,y][3]]
+        if not cols: continue
+        for i in range(k):
+            x=(min(cols)+2+i) if lado_==0 else (max(cols)-2-i)
+            if 0<=x<o.width: q[x,y]=r.choice([(54,92,48),(74,118,58),(98,146,72),(42,74,42)])+(255,)
+    return o
+def flores(im,x,y,w=10):
+    o=im.copy(); d=ImageDraw.Draw(o); d.rectangle((x-1,y,x+w,y+2),fill=(0,0,0)); d.line((x,y+1,x+w-1,y+1),fill=(122,74,44))
+    for i in range(w): o.putpixel((x+i,y),random.choice([(76,122,58),(204,62,58),(232,186,72),(96,146,72),(214,112,150)])+(255,))
+    return o
+def barril():
+    o=Image.new('RGBA',(8,10)); d=ImageDraw.Draw(o); d.rectangle((0,1,7,8),fill=(0,0,0)); d.rectangle((1,0,6,9),fill=(0,0,0)); d.rectangle((1,2,6,8),fill=(142,92,52)); d.line((2,2,2,8),fill=(182,126,76)); d.line((5,2,5,8),fill=(104,66,38)); d.line((1,3,6,3),fill=(92,100,108)); d.line((1,7,6,7),fill=(92,100,108)); d.line((2,1,5,1),fill=(196,142,88)); return o
+def caixa():
+    o=Image.new('RGBA',(9,9)); d=ImageDraw.Draw(o); d.rectangle((0,0,8,8),fill=(0,0,0)); d.rectangle((1,1,7,7),fill=(164,112,66)); d.line((1,1,7,7),fill=(112,72,42)); d.line((1,7,7,1),fill=(112,72,42)); d.line((1,1,7,1),fill=(204,150,96)); return o
+def lenha():
+    o=Image.new('RGBA',(18,10)); d=ImageDraw.Draw(o)
+    for r,(y,n) in enumerate(((6,4),(3,3),(0,2))):
+        for k in range(n): X=r*2+k*4; d.ellipse((X,y,X+4,y+3),fill=(0,0,0)); d.rectangle((X+1,y+1,X+3,y+2),fill=(196,148,96)); d.point((X+2,y+1),fill=(122,80,48))
+    return o
+def carroca():
+    o=Image.new('RGBA',(28,17)); d=ImageDraw.Draw(o); d.rectangle((3,3,21,9),fill=(0,0,0)); d.rectangle((4,4,20,8),fill=(140,92,54)); d.line((4,6,20,6),fill=(100,64,38)); d.ellipse((5,0,19,7),fill=(0,0,0)); d.ellipse((6,1,18,7),fill=(222,188,98)); d.line((8,3,11,5),fill=(180,140,64)); d.rectangle((4,5,20,8),fill=(140,92,54)); d.line((21,7,27,10),fill=(0,0,0),width=2)
+    for X in (5,14): d.ellipse((X,8,X+8,16),fill=(0,0,0)); d.ellipse((X+1,9,X+7,15),fill=(112,72,44)); d.ellipse((X+2,10,X+6,14),fill=(58,38,28)); d.line((X+4,9,X+4,15),fill=(150,102,62)); d.line((X+1,12,X+7,12),fill=(150,102,62))
+    return o
+def poste():
+    o=Image.new('RGBA',(6,20)); d=ImageDraw.Draw(o); d.rectangle((2,6,3,19),fill=(52,36,28)); d.rectangle((0,0,5,6),fill=(0,0,0)); d.rectangle((1,1,4,5),fill=(250,206,98)); d.rectangle((2,2,3,4),fill=(255,244,190)); return o
+def banco():
+    o=Image.new('RGBA',(14,7)); d=ImageDraw.Draw(o); d.rectangle((0,1,13,3),fill=(0,0,0)); d.line((1,2,12,2),fill=(176,122,74)); d.rectangle((1,4,2,6),fill=(0,0,0)); d.rectangle((11,4,12,6),fill=(0,0,0)); return o
+def cocho():
+    o=Image.new('RGBA',(18,8)); d=ImageDraw.Draw(o); d.rectangle((0,1,17,7),fill=(0,0,0)); d.rectangle((1,2,16,6),fill=(122,78,46)); d.rectangle((2,2,15,3),fill=(70,116,160)); return o
+def bandeira(c,h=12):
+    o=Image.new('RGBA',(12,h)); d=ImageDraw.Draw(o); d.line((0,0,0,h-1),fill=(0,0,0)); d.polygon([(1,0),(11,3),(1,7)],fill=(0,0,0)); d.polygon([(1,1),(9,3),(1,6)],fill=c); return o
+def pano(c,h=18):
+    o=Image.new('RGBA',(7,h)); d=ImageDraw.Draw(o); d.polygon([(0,0),(6,0),(6,h-1),(3,h-4),(0,h-1)],fill=(0,0,0)); d.polygon([(1,1),(5,1),(5,h-4),(3,h-6),(1,h-4)],fill=c); d.rectangle((2,5,4,8),fill=(232,196,92)); return o
+def castelo2():
+    c=castelo(); o=Image.new('RGBA',(c.width,c.height+10)); o.paste(c,(0,10)); g=o.height-1; V=(150,38,40)
+    for x,b in ((6,0),(245,0),(58,0),(194,0)): pass
+    top=c.getbbox()[1]+10
+    o.alpha_composite(bandeira(V,14),(125,max(0,top-10)))
+    for x in (6,58,110,142,194,245): 
+        y=next(y for y in range(g-60,g) if o.getpixel((min(x,251),y))[3]); o.alpha_composite(bandeira(V,11),(min(x,239),y-7))
+    for x in (34,82,156,206): o.alpha_composite(pano(V,16),(x,g-27))
+    for x in (117,129): o.alpha_composite(pano(V,22),(x-1 if x<120 else x+1,g-118))
+    d=ImageDraw.Draw(o); b=g-64
+    for x0 in (24,164):
+        for k in range(4):
+            X=x0+6+k*15; d.rectangle((X,b-16,X+5,b-8),fill=(0,0,0)); d.rectangle((X+1,b-15,X+4,b-9),fill=hx('#e6b85c')); d.line((X+2,b-15,X+2,b-9),fill=hx('#7a5626')); d.line((X+1,b-12,X+4,b-12),fill=hx('#7a5626'))
+    for im,x,y in ((carroca(),150,g-38),(barril(),62,g-34),(barril(),69,g-32),(caixa(),178,g-34),(lenha(),96,g-30),(poste(),108,g-46),(poste(),138,g-46)): o.alpha_composite(im,(x,y-im.height+4))
+    return o
+if __name__=='__main__':
+    S=Image.new('RGBA',(430,240),(104,128,78,255)); S.alpha_composite(igreja2(),(6,60)); S.alpha_composite(castelo2(),(160,10)); x=8
+    for im in (barril(),caixa(),lenha(),carroca(),poste(),banco(),cocho(),bandeira((150,38,40)),pano((150,38,40))): S.alpha_composite(im,(x,214)); x+=im.width+5
+    S.resize((1720,960),0).convert('RGB').save('kit2.png')

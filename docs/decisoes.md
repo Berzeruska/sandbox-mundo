@@ -1816,3 +1816,50 @@ Onde discordar do pedido da mudança de rumo, vale esta.
 - **Técnico (coordenador):** `docs/` fica fora do ESLint (`eslint.config.js`). Os scripts da folha 8 (`docs/sprites/folha-8/scripts/*.mjs`) são cópias
   empacotadas guardadas como registro de como a folha foi feita, não código do jogo; entraram num commit só de `docs/` (que a trava dispensa) e
   quebravam o `npm run check`. Alternativa descartada: apagar os scripts (perde o registro).
+
+## 2027-01-01 — Downloads, cérebro do projeto, feudo, cidade, plantação e vida de soldado (usuário)
+[proposta] = sugestão do orientador, que o usuário ainda pode trocar. O resto é decisão do usuário. O bloco 0 continua a prioridade; um agente por vez.
+- **Aprovados:** o **castelo** (64×64) e o **portão** (56×56), 8 vistas; cada pixel vira um pixel do chão; o portão também é fonte das peças da
+  muralha. Em `assets/sprites/originais/{castelo,portao}/` → `construcoes/{castelo,portao}/vistas/vista-1..8.png`. **Guerreiro de elite**
+  (`One_straight_section_of-Idle.png`, tira de 8 quadros de 56; o nome engana: é o homem grande de armadura), pixel fino, ~52 de altura contra ~30
+  do homem, **maior de propósito: não reduzir**. Em `originais/guerreiro-elite/` → `pessoas/guerreiro-elite/rotations/`.
+- **GitHub Pages:** autorizado acrescentar **só o branch `rumo-novo`** (configurações do ambiente e `pages.yml`). O `main` não muda.
+- **Downloads:** o usuário apaga tudo. Tudo comparado pelo conteúdo (zips e pastas abertos); o que é do jogo tem cópia. O que não é do jogo não vai
+  para o repositório (é público). `kit-feudo.zip` → `docs/sprites/feudo/` (rascunho do orientador, mostra nível, espaço e organização; nada entra no
+  jogo sem o crítico e o usuário), **menos a foto `referencia-aldeia.jpg`**, guardada fora do repositório em `~/Projetos/GodWarBox/referencias/`.
+- **Cérebro do projeto:** [proposta] `docs/CEREBRO.md`, no máximo 1.000 palavras, índice por assunto (regra em vigor, arquivo, estado: decidido,
+  proposta, feito), seções Visão; Mecânicas; Lógica e arquitetura; Personagens e bichos; Mundo, cidades e política; Arte; Próximos passos.
+  [proposta] ordem de leitura do `CLAUDE.md`: CEREBRO.md, estado-atual.md e só os arquivos da tarefa; `decisoes.md` e `historico.md` viram consulta
+  (buscar o assunto antes de cada tarefa, sem ler inteiros); nada é apagado. [proposta] `estado-atual.md` com no máximo 1.500 palavras; o antigo vai
+  para o histórico. **Toda decisão nova atualiza o CEREBRO.md no mesmo commit; o crítico confere se ele contradiz `decisoes.md`.**
+- **Artista (lotes numerados, crítico avalia):** construções partindo do kit e melhorando: 4 a 5 estruturas diferentes, cada uma com função e
+  interior ([proposta] sobrado com loja embaixo e família em cima, taverna, ferraria, igreja e quartel; depois o salão do rei). [proposta]
+  interiores a partir do interior aprovado da casa, trocando móveis e tamanho. Castelo grande e complexo (muralha, pátio, torre do rei, salões,
+  estábulo, poço); igreja com o detalhe do kit ou melhor. Muralha: lados, cantos e portão por onde o guerreiro de elite passe. Guerreiro de elite
+  **sem armadura**, roupa comum, 8 direções; maça de ferro na mão dele. O que não chegar ao nível das bases vem "não consegui".
+- **Cidade e feudo** (mecanicista; referência `docs/sprites/feudo/cidade-mapa.png`): modelo real de feudo, ruas, casas, praça, castelo, soldados e
+  plantação em lugares que façam sentido, com espaço. [proposta] ordem: terreno firme; castelo no ponto mais defensável; rua do portão ao castelo;
+  praça no cruzamento; igreja na praça; casas de frente para a rua, com horta; muro; campos fora. [proposta] moinho no rio; curtume fora do muro,
+  rio abaixo; ferraria junto ao muro; taverna perto do portão; quartel ao lado do castelo. [proposta] nenhuma cidade igual: muro e ruas seguem o
+  terreno, tamanho segue a população; aldeia pequena sem castelo nem muro de pedra. [proposta] cada construção tem gente em horário; destruída, a
+  função para. **As "4 vilas" viram duas aldeias e duas cidades**; o usuário escolhe antes do bloco 2.
+- **Plantação:** existe e aparece; **nunca em cima de água, rua ou casa**. [proposta] três campos em faixas, sem cerca (semeado no outono, na
+  primavera e em descanso, trocando a cada ano). [proposta] desenho segue a estação (arado, broto, verde, maduro, palha, descanso); é a mesma lavoura
+  da conta de comida (o que se vê é o que se colhe); guerra, fogo e seca estragam.
+- **Quem o lugar é e a quem obedece** (mecanicista, só documento): feudo, aldeia e cidade têm povo, cultura, língua e fé, e isso muda como tratam os
+  outros. [proposta] identidade (povo, língua, fé) separada da obediência (aldeia → senhor → senhor maior → rei); uma não segue a outra. [proposta]
+  aldeia ↔ feudo: comida e trabalho por proteção; sem proteção, revolta ou troca de senhor. Feudo menor ↔ maior: soldados e tributo, ou rival; pode
+  trair. Feudos do mesmo rei: comércio e briga; o rei convoca para a guerra; rei fraco não é obedecido. Outro reino: regras de guerra e guerra fria
+  já decididas. Outro lado do mundo: ninguém sabe do outro até viajante, barco ou rota; língua e fé diferentes dificultam. Rei forte une leis e
+  língua com o tempo e o reino vira país. Usar as contas de `guerra.md` e `05-civilizacao-politica.md`; **não criar segundo sistema**.
+- **Vida de soldado:** toda pessoa tem casa, soldado também; ninguém passa o dia todo na rua. Fora de serviço usa o sprite comum e vida normal; em
+  serviço troca para o de armadura. Ninguém é soldado até os 50 ou 60 anos, salvo cargo de elite. [proposta] sai aos 50; exceções rei, general,
+  comandante e guerreiro de elite. [proposta] casa da família, até 6 pessoas. [proposta] chamado para a guerra: busca a armadura e leva um tempo;
+  ataque surpresa: luta sem ela; casa destruída: perde a armadura; salvar e carregar mantém a roupa certa.
+- **Guerreiro de elite e moral:** é um tipo diferente de ser humano, maior e mais forte. [proposta] 1 em 500, em qualquer povo; come o dobro; casa
+  própria com porta maior. [proposta] golpe que acerta continua matando; a armadura desvia mais golpes e a maça acerta mais. Comandante, rei e
+  guerreiro de elite presentes aumentam a moral ([proposta] +10, +20, +10, um de cada); se um cai à vista da tropa, a moral perde o dobro; rei morto
+  abre disputa pelo trono.
+- **Onde entra:** [proposta] fatia, bloco 2: plantação, celeiro, poço, ruas, variações de casa, casa e roupa do soldado; bloco 4a: moral do
+  comandante. [proposta] **camada FEUDO, logo depois da fatia:** castelo, muralha, igreja, taverna, ferraria, quartel, moinho, curtume, rei,
+  cavalaria, guerreiro de elite e a cadeia de senhores. O que contradisser os docs volta ao usuário antes de mudar.

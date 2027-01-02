@@ -1,0 +1,201 @@
+import sys; sys.path.insert(0,'/home/claude/w')
+from pecas2 import *
+random.seed(23)
+GW,GH=1280,980
+# ---------- chao
+g0=Image.open('kit/grama.png').convert('RGB'); G=Image.new('RGB',(GW,GH))
+for X in range(0,GW,512):
+    for Y in range(0,GH,512): G.paste(g0,(X,Y))
+g=G.load()
+def ruido(x,y,s=7):
+    def h(a,b): 
+        n=(a*374761393+b*668265263)&0xffffffff; n=((n^(n>>13))*1274126177)&0xffffffff; return ((n^(n>>16))&0xffff)/65535
+    X,Y=x/s,y/s; i,j=int(X),int(Y); fx,fy=X-i,Y-j; fx=fx*fx*(3-2*fx); fy=fy*fy*(3-2*fy)
+    return (h(i,j)*(1-fx)+h(i+1,j)*fx)*(1-fy)+(h(i,j+1)*(1-fx)+h(i+1,j+1)*fx)*fy
+def seg(px,py,a,b):
+    ax,ay=a;bx,by=b;dx,dy=bx-ax,by-ay;t=max(0,min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy or 1))); return math.hypot(px-ax-t*dx,py-ay-t*dy)
+TERRA=[(150,122,82),(143,115,76),(156,128,88),(137,109,71)]
+PED=[(138,134,124),(126,122,114),(150,146,136),(114,110,104)]
+AGUA=[(62,104,148),(56,96,140),(70,114,158)]
+def trilha(pts,larg,cor,borda=None):
+    for a,b in zip(pts,pts[1:]):
+        x0=int(min(a[0],b[0])-larg-4);x1=int(max(a[0],b[0])+larg+4);y0=int(min(a[1],b[1])-larg-4);y1=int(max(a[1],b[1])+larg+4)
+        for y in range(max(0,y0),min(GH,y1)):
+            for x in range(max(0,x0),min(GW,x1)):
+                d=seg(x,y,a,b)+ (ruido(x,y,5)-.5)*4
+                if d<larg: g[x,y]=random.choice(cor)
+                elif borda and d<larg+2: 
+                    if g[x,y] not in cor: g[x,y]=borda
+def patio(x0,y0,x1,y1,cor,pedra=False):
+    for y in range(y0,y1):
+        for x in range(x0,x1):
+            e=min(x-x0,x1-1-x,y-y0,y1-1-y)
+            if e+ (ruido(x,y,4)-.5)*6>1:
+                c=random.choice(cor)
+                if pedra:
+                    k=(x+(y//4%2)*3)%6; c=PED[3] if y%4==0 or k==0 else PED[int(ruido(x//6*7,y//4*5,3)*2.99)]
+                g[x,y]=c
+def faixa(x0,y0,w,h,t):
+    for y in range(y0,y0+h):
+        for x in range(x0,x0+w):
+            if not(0<=x<GW and 0<=y<GH): continue
+            e=min(x-x0,x0+w-1-x,y-y0,y0+h-1-y)
+            if e==0 and random.random()<.5: continue
+            i,j=x-x0,y-y0; r=random.random()
+            if t=='trigo': c=[(214,176,84),(232,200,110),(190,146,62)][(i*2+j//2)%3]; c=(150,110,52) if i%4==3 else c; c=(246,222,140) if i%4==1 and j%5==0 else c
+            elif t=='verde': c=(112,84,54) if i%4==0 else (96,142,62) if i%4==2 else (76,118,54) if (j+i)%3 else (130,172,84)
+            elif t=='broto': c=(128,96,62) if i%4 else (112,82,52); c=(112,158,76) if i%4==2 and j%4<2 else c
+            elif t=='pousio': c=(126,98,64) if i%3 else (108,82,54); c=(104,130,70) if r<.13 else c
+            elif t=='restolho': c=(186,156,92) if i%3==1 and j%3 else (146,116,74)
+            g[x,y]=c
+def campo(x0,y0,n,w,h,tipos,gap=2):
+    for k in range(n): faixa(x0+k*(w+gap),y0+random.randint(-2,2),w,h+random.randint(-3,3),tipos[k%len(tipos)])
+
+
+MX0,MX1,MY0,MY1=300,980,262,752
+CX=640; PY=520
+for y in range(MY0,MY1):
+    for x in range(MX0,MX1):
+        if ruido(x,y,27)>.68 and random.random()<.5: g[x,y]=random.choice(TERRA[:2]+[(118,122,76)])
+RIO=[(84,-20),(112,90),(96,200),(126,320),(108,430),(132,540),(104,680),(122,820),(100,1000)]
+trilha(RIO,17,AGUA,(58,78,52))
+for _ in range(620):
+    k=random.randrange(len(RIO)-1); t=random.random(); a,b=RIO[k],RIO[k+1]; x=int(a[0]+(b[0]-a[0])*t+random.randint(-13,13)); y=int(a[1]+(b[1]-a[1])*t)
+    for i in range(random.randint(2,5)):
+        if 0<=x+i<GW and 0<=y<GH and g[x+i,y] in AGUA: g[x+i,y]=(112,156,190)
+trilha([(CX,1000),(CX+10,900),(CX,800),(CX,640),(CX-4,PY),(CX,350)],10,TERRA)
+trilha([(-10,548),(70,540),(190,546),(300,538),(430,534),(CX,PY+8)],8,TERRA)
+trilha([(CX,PY+8),(820,534),(980,538),(1110,548),(1290,536)],8,TERRA)
+trilha([(330,536),(322,420),(340,372),(500,372),(CX,372)],5,TERRA); trilha([(CX,372),(780,372),(950,396),(958,536)],5,TERRA)
+trilha([(330,538),(324,640),(344,706),(CX,710)],5,TERRA); trilha([(CX,710),(930,706),(958,640),(956,540)],5,TERRA)
+trilha([(200,546),(186,450),(170,350)],5,TERRA); trilha([(206,546),(196,680),(176,770)],5,TERRA)
+trilha([(CX+10,902),(860,914),(1060,900),(1290,910)],5,TERRA); trilha([(CX+8,904),(420,918),(190,904)],5,TERRA)
+patio(566,462,714,576,PED,True)
+patio(812,312,948,378,TERRA); patio(516,262,764,352,TERRA)
+for y in range(530,554):
+    for x in range(98,152): g[x,y]=(0,0,0) if y in(530,553) else ((96,62,38) if x%5==0 else (150,104,62) if y not in(531,552) else (184,134,84))
+campo(190,30,14,16,150,['trigo','trigo','trigo','restolho'])
+campo(1020,36,15,14,168,['verde','verde','broto'])
+campo(1020,256,15,14,168,['pousio'])
+campo(1020,610,15,14,118,['trigo','trigo','verde'])
+campo(1020,760,15,14,104,['trigo','restolho','trigo'])
+campo(200,800,17,16,76,['verde','trigo','broto'])
+campo(716,800,14,16,80,['broto','verde'])
+# ---------- itens (em pixel do chao) ordenados pelo pe
+IT=[]
+def put(im,x,base,sombra=True):
+    IT.append((base,im,x,sombra))
+TR=json.load(open('kit/arvores.json'))
+def arv(k,v):
+    t=[a for a in TR if a['k']==k and a['v']==v][0]; im=Image.frombytes('RGBA',(t['w'],t['h']),bytes(t['d'])); im.putalpha(im.getchannel('A').point(lambda q:255 if q>=128 else 0)); return trim(im)
+OC=[]
+def livre(x,y,m=9): return all(not(a-m<x<c+m and b-3<y<d+m+16) for a,b,c,d in OC)
+def pred(im,x,base,m=0):
+    put(im,x,base); OC.append((x,base-20,x+im.width,base))
+
+TT=torre(1); tb=MY0+36; bb=MY1+6
+def parede_h(x0,x1,base): put(muro(-(-(x1-x0)//10)),x0,base,False)
+parede_h(MX0,520,tb); parede_h(760,MX1,tb); parede_h(MX0,CX-32,bb); parede_h(CX+32,MX1,bb)
+def lat(x,y0,y1): put(lado(y1-y0),x-6,y1,False)
+for x in (MX0,MX1):
+    for a,b in ((tb-20,506),(560,bb-26)): lat(x,a,b)
+for x in (MX0,410,870,MX1): put(TT,x-9,tb+4)
+for x in (MX0,400,500,780,880,MX1): put(TT,x-9,bb+4)
+for x in (MX0,MX1):
+    for y in (400,512,574,668): put(TT,x-9,y)
+put(portao(),CX-32,bb+4)
+K=castelo2(); put(K,CX-K.width//2,356,False); OC.append((500,90,780,356))
+IG=igreja2(); pred(IG,742,522); 
+fl=(228,214,178); oc=(222,190,140); rs=(226,176,150); cz=(196,200,196)
+def casa(im,s,x,y,he=None,fw=None):
+    im=musgo(im,s)
+    if he is not None: im=hera(im,he,s,random.Random(s).randint(14,26))
+    if fw: im=flores(im,fw[0],im.height-fw[1],fw[2])
+    pred(im,x,y)
+S=lambda r,p,n=0:sobrado(r,p,n)
+C=lambda r=None,p=None:casa_frente(r,p)
+casa(S(TELHA,cz,1),1,338,358,0,(8,24,12)); casa(C(TELHA),2,436,356,1)
+casa(C(),3,338,518,0); casa(S(TABUA,rs),4,410,520,None,(6,24,10)); casa(S(TELHA,fl),5,484,520,1)
+casa(C(TABUA,oc),6,906,520,1)
+casa(C(TABUA,oc),7,344,622); casa(musgo(celeiro(),8),8,414,626)
+casa(C(),9,838,622,0); casa(ferraria(),10,906,624)
+casa(C(TELHA),11,344,696,0); casa(S(ARDOSIA,oc,1),12,416,698,None,(8,24,12)); casa(C(TABUA),13,508,696,1); casa(S(TELHA,rs),14,574,698,0)
+casa(taverna(),15,664,698,1,(8,24,14)); casa(S(ARDOSIA,fl),16,756,698,None,(6,24,10)); casa(C(),17,830,696); casa(S(TABUA,oc),18,904,698,1)
+pred(musgo(quartel(1),19),846,344)
+for i,(x,y,c) in enumerate(((582,492,(180,54,44)),(612,486,(64,104,160)),(680,494,(196,140,48)),(580,552,(84,130,76)),(610,562,(150,70,120)),(676,560,(180,54,44)))): put(banca(c),x,y)
+put(poco(),652,532)
+MO=musgo(moinho(),20).transpose(0); put(MO,126,346); OC.append((110,280,200,346))
+for im,s_,x,y in ((C(),21,210,440),(C(TABUA,oc),22,196,506),(C(),23,220,626),(C(TABUA),24,232,716),(C(),25,540,896),(C(TABUA,oc),26,484,892),(C(),27,1050,528),(C(TABUA),28,1126,532),(C(),29,1204,526)): casa(im,s_,x,y,random.choice([0,1,None]))
+CT=trim(parede(telhado(comprida(1,True),TABUA,11,41),(150,128,104),40,52)); pred(musgo(CT,30),140,800)
+def horta(x0,y0,w,h):
+    for y in range(y0,y0+h):
+        for x in range(x0,x0+w):
+            j=(y-y0)%5; g[x,y]=(116,86,56) if j in(0,4) else random.choice([(86,134,60),(110,156,74),(70,112,52)]) if (x-x0)%4<3 and j==2 else (132,100,66)
+    d=ImageDraw.Draw(G)
+    for x in range(x0-2,x0+w+2,4): d.line((x,y0-4,x,y0-1),fill=(96,64,40)); d.line((x,y0+h,x,y0+h+3),fill=(96,64,40))
+    d.line((x0-2,y0-3,x0+w+1,y0-3),fill=(140,98,60)); d.line((x0-2,y0+h+1,x0+w+1,y0+h+1),fill=(140,98,60))
+
+for a in ((342,384,54,20),(420,386,60,16),(342,560,0,0),(468,560,60,22),(500,640,44,18),(738,640,54,18),(800,560,60,22),(860,424,0,0),(890,412,56,20),(196,452,40,16),(226,646,42,16),(1050,548+14,66,18),(1140,562,70,18)): 
+    if a[2]: horta(*a)
+alvo=Image.new('RGBA',(9,13)); da=ImageDraw.Draw(alvo); da.line((4,6,4,12),fill=(90,58,36)); da.ellipse((0,0,8,8),fill=(0,0,0)); da.ellipse((1,1,7,7),fill=(226,206,150)); da.ellipse((3,3,5,5),fill=(180,48,40))
+for y in (362,376): put(alvo,818,y,False)
+feno=Image.new('RGBA',(13,11)); df=ImageDraw.Draw(feno); df.ellipse((0,0,12,14),fill=(0,0,0)); df.ellipse((1,1,11,14),fill=(214,180,92)); df.line((3,4,5,9),fill=(170,130,58)); df.line((8,3,9,9),fill=(240,214,132))
+for x,y in ((200,200),(300,198),(380,200),(1040,746),(1120,744),(1210,746),(494,628),(508,632)): put(feno,x,y)
+for im,x,y in ((barril(),728,700),(barril(),736,702),(barril(),662,704),(caixa(),950,628),(lenha(),880,628),(caixa(),492,612),(barril(),396,522),(caixa(),462,522),(lenha(),384,360),(barril(),818,700),(carroca(),540,540),(carroca(),596,640),(carroca(),760,552),(carroca(),330,760+40),(cocho(),300-60,566),(cocho(),880,352),(banco(),630,506),(banco(),660,508),(banco(),724,532),(banco(),880,530),(lenha(),266,442),(lenha(),186,804),(barril(),202,800),(caixa(),186,352),(barril(),196,352),(caixa(),604,498),(barril(),636,568),(caixa(),702,566),(lenha(),470,700),(barril(),562,700)): put(im,x,y)
+for x,y in ((560,470),(718,470),(560,584),(718,584),(624,420),(658,420),(624,640),(658,640),(624,720),(658,720),(440,548),(820,548),(900,548),(380,548)): put(poste(),x,y,False)
+def bosque(x0,y0,x1,y1,n,tipos,m=6):
+    for _ in range(n):
+        x,y=random.randint(x0,x1),random.randint(y0,y1)
+        if all(g[max(0,min(GW-1,x+i)),max(0,min(GH-1,y+j))] not in TERRA+AGUA+PED for i in(-5,0,5) for j in(-3,2)) and livre(x,y,m): put(arv(random.choice(tipos),random.randrange(3)),x-10,y)
+bosque(440,8,1000,190,120,['oak','pine','oak','midTree']); bosque(0,10,68,520,70,['oak','pine','pine']); bosque(0,570,76,980,62,['oak','pine','midTree'])
+bosque(1262,0,1280,980,16,['oak','pine']); bosque(170,930,1280,990,70,['oak','midTree','pine']); bosque(160,210,290,300,14,['midTree','oak'])
+for x,y in ((546,420),(734,404),(546,600),(734,606),(600,430),(690,430),(390,440),(470,436),(330,450),(930,470),(560,640),(810,640),(330,580),(960,590),(540,300-0),(700,720-80),(900,452),(856,408)): 
+    if not(516<x<764 and y<356): put(arv(random.choice(['oak','midTree']),random.randrange(3)),x-10,y)
+for _ in range(170):
+    x,y=random.randint(160,1270),random.randint(200,970)
+    if livre(x,y,2) and all(g[min(GW-1,x+i),min(GH-1,y)] not in TERRA+AGUA+PED and g[min(GW-1,x+i),y][1]>g[min(GW-1,x+i),y][0]+12 for i in(-3,0,3)): put(arv(random.choice(['shrub','berryShrub','flowers','tallGrass','flowers','rock']),random.randrange(3)),x-4,y,False)
+# ---------- monta: sombras no chao, depois itens em pixel fino com gente
+for base,im,x,s in IT:
+    if not s: continue
+    w=im.width
+    for y in range(base-7,base+1):
+        for X in range(x+3,x+w+6+(base-y)//2):
+            if 0<=X<GW and 0<=y<GH: g[X,y]=tuple(int(c*.68) for c in g[X,y])
+F=G.resize((GW*2,GH*2),0).convert('RGBA'); J=[(b*2,im.resize((im.width*2,im.height*2),0),x*2) for b,im,x,_ in IT]
+import vari
+Vs=[vari.pinta(L,m,**k) for L,m,k in vari.V]
+def sold(n,cor): 
+    L=[]
+    for dd in ('south','south-east','east','north-east','north','north-west','west','south-west'):
+        im=Image.open(R+f'assets/sprites/pessoas/{n}-medieval/rotations/{dd}.png').convert('RGBA'); q=im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r,gg,b,a=q[x,y]
+                if a and 12<y<27 and abs(r-gg)<34 and r>=gg>=b and 45<lum((r,gg,b))<150 and r-b<48: k=lum((r,gg,b))/95; q[x,y]=(int(150*k),int(46*k),int(42*k),255)
+        L.append(im)
+    return L
+SL={n:sold(n,0) for n in('lanceiro','espadachim','arqueiro','comandante')}
+E_=o_('7234462b-image.png'); EL=[E_.crop((i*56,0,i*56+56,56)) for i in range(8)]
+def gente(im,x,y): im=trim(im); J.append((int(y*2),im,int(x*2-im.width/2)))
+
+def povo(x,y,d=None): gente(random.choice(Vs)[random.randrange(8) if d is None else d],x,y)
+for x,y in ((590,500),(620,496),(690,502),(702,520),(588,562),(620,572),(686,570),(648,548),(668,540),(600,530),(640,470),(650,420),(634,392),(650,620),(636,660),(648,730),(700,706),(690,712),(540,528),(500,546),(420,538),(370,542),(780,540),(850,534),(930,542),(330,470),(326,610),(400,706),(540,712),(820,712),(900,704),(954,640),(950,460),(440,376),(520,374),(760,376),(720,374),(240,548),(270,540),(190,470),(200,640),(1090,548),(1160,552),(1230,538),(650,830),(630,870),(780,912),(480,918),(180,370),(170,810),(930,632),(880,636),(770,530),(800,530),(560,604),(240,452),(360,402),(790,656)): povo(x,y)
+for x,y in ((210,80),(250,120),(300,60),(350,140),(390,90),(1050,90),(1100,150),(1160,80),(1220,130),(1060,660),(1120,700),(1200,640),(1240,820),(1080,820),(1150,790),(240,840),(320,850),(400,836),(760,840),(830,850),(900,836),(1100,330)): povo(x,y)
+for n,x,y,d_ in (('lanceiro',620,764,0),('lanceiro',660,764,0),('espadachim',622,366,0),('espadachim',658,366,0),('lanceiro',314,520,6),('lanceiro',314,558,6),('lanceiro',966,520,2),('lanceiro',966,558,2)): gente(SL[n][d_],x,y)
+for i in range(6): gente(SL['espadachim'][2],850+i*13,362); gente(SL['lanceiro'][2],850+i*13,376)
+for i in range(2): gente(SL['arqueiro'][6],834,360+i*14)
+gente(SL['comandante'][6],936,370); gente(EL[0],640,384)
+for x,y,n,k in ((590,322,'espadachim',2),(604,322,'espadachim',2),(690,318,'lanceiro',6),(676,318,'lanceiro',6),(640,306,'comandante',0)): gente(SL[n][k],x,y)
+for x,y,v in ((520,150,'east'),(470,110,'south-west'),(860,120,'west')):
+    a=R+'docs/sprites/limpezas/cervo-base/'+v+'.png'; gente(Image.open(a).convert('RGBA'),x,y)
+J.sort(key=lambda t:t[0])
+for b,im,x in J:
+    y=b-im.height
+    if x<F.width and y<F.height and b>0: F.alpha_composite(im,(max(0,x),max(0,y)),(max(0,-x),max(0,-y)))
+fu=Image.new('RGBA',F.size); df=ImageDraw.Draw(fu)
+for x,y in ((925,562),(499,452),(427,630),(678,630),(353,290),(767,630)):
+    for k in range(8):
+        r=3+k*1.5; X=(x+k*2.4+math.sin(k)*3)*2; Y=(y-k*6)*2; X-=X%2;Y-=Y%2; df.rectangle((X-r,Y-r,X+r,Y+r),fill=(226,226,222,140-k*16))
+F.alpha_composite(fu)
+F.convert('RGB').save('cidade-feudal.png'); print(F.size)
+F.crop((1000,180,1960,1180)).resize((1920,2000),0).convert('RGB').save('cidade-de-perto.png')

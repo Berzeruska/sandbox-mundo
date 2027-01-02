@@ -10,9 +10,6 @@ Cópias byte a byte; os originais de `~/Downloads` não foram mexidos.
 | `lanceiro-andando.gif`, `lanceiro-atacando.gif`, `lanceiro-morrendo.gif` | prévias animadas (ignoradas pelo usuário em 2026-12-31) |
 | `lanceiro-medieval-ataque-8-direcoes(1).gif` | mesmos pixels do ataque aprovado (só a assinatura interna muda) |
 
-## `novos-sem-aprovacao/` (chegaram em `~/Downloads` às 21h38–21h39, sem mensagem de aprovação)
-| Arquivo | O que é |
-|---|---|
-| `Idle_rotations_8dir(4).gif` | castelo de pedra cinza com torres de telhado azul-ardósia, 64×64, 8 direções |
-| `Medieval_city_gatehouse._Two_square.zip` | portão de cidade (PixelLab): duas torres quadradas, arco, grade levantada e portas abertas, 56×56, 8 direções, com `metadata.json` (a pasta `Idle/` e o `metadata.json` soltos em Downloads são o mesmo conteúdo do zip) |
-Esperando o usuário dizer se estão aprovados.
+## Castelo e portão (saíram daqui)
+O castelo (`Idle_rotations_8dir(4).gif`, 64×64) e o portão (`Medieval_city_gatehouse._Two_square.zip`, 56×56) chegaram sem aprovação e ficaram
+aqui por pouco tempo; o usuário os **aprovou** em 2027-01-01 e eles foram para `assets/sprites/originais/castelo/` e `originais/portao/`.

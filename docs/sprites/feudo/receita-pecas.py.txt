@@ -1,0 +1,182 @@
+from PIL import Image, ImageSequence, ImageDraw
+import json, random, math
+R='/home/claude/w/repo/'; U='/mnt/user-data/uploads/'
+lum=lambda c:.3*c[0]+.59*c[1]+.11*c[2]
+hx=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))
+CAS=[x.convert('RGBA').copy() for x in ImageSequence.Iterator(Image.open(U+'080675b7-image.gif'))][1]
+import os
+def vista(i):
+    l=R+f'docs/sprites/limpezas/casa-medieval/vista-{i}.png'
+    return Image.open(l if os.path.exists(l) else R+f'assets/sprites/construcoes/casa-medieval/vistas/vista-{i}.png').convert('RGBA')
+V2,V5,V7=vista(2),vista(5),vista(7)
+trim=lambda im:im.crop(im.getbbox())
+def hcat(*L):
+    W=sum(i.width for i in L); H=max(i.height for i in L); o=Image.new('RGBA',(W,H)); x=0
+    for i in L: o.paste(i,(x,H-i.height)); x+=i.width
+    return o
+def vcat(*L):
+    W=max(i.width for i in L); o=Image.new('RGBA',(W,sum(i.height for i in L))); y=0
+    for i in L: o.paste(i,(0,y)); y+=i.height
+    return o
+cut=lambda im,x0,y0,x1,y1:im.crop((x0,y0,x1,y1))
+ARDOSIA=[hx(c) for c in('#23262f','#353c4c','#4a5467','#616d83','#7c899c')]
+TELHA=[hx(c) for c in('#4a1f1c','#74302a','#98443a','#b55f4b','#cc7d62')]
+TABUA=[hx(c) for c in('#2e211c','#4a352a','#64493a','#7d5f4a','#96765c')]
+VERDE=[hx(c) for c in('#26352c','#37503f','#4a6852','#618267','#7b9b7e')]
+def telhado(im,ramp,y0=12,y1=41):
+    o=im.copy(); p=o.load()
+    for y in range(y0,min(y1,im.height)):
+        for x in range(im.width):
+            r,g,b,a=p[x,y]
+            if a and max(r,g,b)>50 and r>g>b and r-b>38:
+                k=(lum((r,g,b))-70)/155; p[x,y]=ramp[max(0,min(4,int(k*5)))]+(255,)
+    return o
+def parede(im,cores,y0,y1):
+    o=im.copy(); p=o.load()
+    for y in range(y0,min(y1,im.height)):
+        for x in range(im.width):
+            r,g,b,a=p[x,y]
+            if a and lum((r,g,b))>115 and abs(r-g)<26 and r>=b-6:
+                k=lum((r,g,b))/235; p[x,y]=tuple(min(255,int(c*k)) for c in cores)+(255,)
+    return o
+def sem_chamine(v):
+    o=v.copy(); o.paste(Image.new('RGBA',(11,7)),(20,0)); o.paste(Image.new('RGBA',(12,7)),(20,0)); o.paste(cut(v,32,6,44,24),(20,6)); return o
+def comprida(n,chamine=True,andar=0):
+    v=V5 if chamine else sem_chamine(V5)
+    L=[cut(v,10,0,47,64)]+[cut(sem_chamine(V5),31,0,47,64)]*n+[cut(v,47,0,58,64)]
+    o=hcat(*L)
+    for _ in range(andar): o=vcat(cut(o,0,0,o.width,51),cut(o,0,41,o.width,51),cut(o,0,51,o.width,o.height))
+    return o
+PORTA=cut(V2,25,40,40,59)
+def com_porta(im,x,foot=None):
+    o=im.copy(); b=im.getbbox()[3]; o2=Image.new('RGBA',(o.width,max(o.height,b+1))); o2.paste(o,(0,0)); o2.alpha_composite(PORTA,(x,b-PORTA.height+1)); return o2
+def janela(im,x,y):
+    o=im.copy(); o.alpha_composite(cut(V7,26,41,39,49),(x,y)); return o
+PEDRA=(178,186,190)
+# muro e torre
+def o_(f): return Image.open(U+f).convert('RGBA')
+N=o_('78cf482f-image.png'); SE=o_('d9c9d5a0-image.png'); p=N.load()
+T=trim(N.crop((34,10,56,56)))
+xs=list(range(23,33)); W=Image.new('RGBA',(10,56)); w=W.load()
+for i,x in enumerate(xs):
+    d=max(y for y in range(56) if p[x,y][3])-42
+    for y in range(56):
+        if 0<=y-d<56: w[i,y-d]=p[x,y]
+b=W.getbbox(); W=W.crop((0,b[1],10,b[3]))
+def muro(n): return hcat(*[W if i%2==0 else W.transpose(0) for i in range(n)])
+def torre(extra=0):
+    return vcat(cut(T,0,0,19,24),*[cut(T,0,16,19,24)]*extra,cut(T,0,24,19,T.height))
+def lado(h):
+    # muro visto de cima, correndo de norte a sul
+    c=['#000000','#a9b6b6','#8b9899','#59646c','#7b878a','#84908f','#7b878a','#84908f','#59646c','#8b9899','#a9b6b6','#000000']; c=[hx(k) for k in c]
+    o=Image.new('RGBA',(12,h)); q=o.load()
+    for y in range(h):
+        for x in range(12):
+            k=c[x]
+            if x in(1,2,9,10) and y%7 in(4,5,6): k=hx('#3a434e') if y%7==4 else hx('#68737a')
+            if 3<x<8 and (y%5==0 or (x==5 and y%5<3 and (y//5)%2)): k=hx('#6b767b')
+            q[x,y]=k+(255,)
+    return o
+# portao reto
+def portao():
+    t=torre(1); arco=Image.new('RGBA',(26,t.height)); m=muro(3); top=m.height
+    arco.alpha_composite(cut(m,2,0,28,top),(0,t.height-top-3)); d=ImageDraw.Draw(arco); y=t.height-4
+    d.ellipse((4,y-25,21,y-8),fill=hx('#2a2230'),outline=(0,0,0)); d.rectangle((4,y-16,21,y),fill=hx('#2a2230')); d.line((4,y-16,4,y),fill=(0,0,0)); d.line((21,y-16,21,y),fill=(0,0,0))
+    for x in range(7,20,3): d.line((x,y-23,x,y-15),fill=hx('#5d6a78'))
+    for yy in(y-20,y-17): d.line((6,yy,19,yy),fill=hx('#5d6a78'))
+    for x in range(5,21):
+        for yy in range(y-5,y+1): arco.putpixel((x,yy),random.choice([(140,112,76),(132,104,70)])+(255,))
+    return hcat(t,arco,t)
+def casa_frente(ramp=None,par=None):
+    v=V2.copy()
+    if ramp: v=telhado(v,ramp,6,40)
+    if par: v=parede(v,par,20,52)
+    return trim(v)
+def cruz(im,x,y,c=(214,190,110)):
+    d=ImageDraw.Draw(im); d.rectangle((x-1,y-1,x+2,y+8),fill=(0,0,0)); d.rectangle((x-3,y+1,x+4,y+4),fill=(0,0,0)); d.line((x,y,x,y+8),fill=c); d.line((x+1,y,x+1,y+8),fill=c); d.line((x-2,y+2,x+3,y+2),fill=c); d.line((x-2,y+3,x+3,y+3),fill=c)
+CONE=cut(CAS,22,3,42,23)
+def igreja():
+    n=comprida(2,False); n=telhado(n,ARDOSIA,11,41); n=parede(n,PEDRA,40,52)
+    q=n.load()
+    for y in range(40,52):
+        for x in range(n.width):
+            r,g,b,a=q[x,y]
+            if a and r>g+18 and lum((r,g,b))>45: k=lum((r,g,b))/120; q[x,y]=tuple(int(c*min(1.2,k+.25)) for c in(128,136,142))+(255,)
+    d=ImageDraw.Draw(n)
+    for x in (30,46,62): d.rectangle((x,41,x+5,49),fill=(0,0,0)); d.rectangle((x+1,42,x+4,48),fill=hx('#4a7fb0')); d.line((x+2,43,x+2,48),fill=hx('#e0b84e')); d.point((x+1,41),fill=(0,0,0))
+    n=trim(n); t=torre(2); tw=Image.new('RGBA',(22,t.height+14)); tw.alpha_composite(t,(1,14)); tw.alpha_composite(CONE,(1,10)) 
+    c2=Image.new('RGBA',(22,tw.height+2)); c2.paste(tw,(0,2)); cruz(c2,10,4)
+    o=Image.new('RGBA',(n.width+18,c2.height+2)); o.alpha_composite(n,(16,o.height-n.height-3)); o.alpha_composite(c2,(0,0))
+    pt=PORTA.crop((2,2,14,18)); o.alpha_composite(pt,(5,o.height-18)); return trim(o)
+def sobrado(ramp,par,n=0):
+    o=comprida(n,True,1); o=telhado(o,ramp,11,41); o=parede(o,par,40,62)
+    w=o.width; o=com_porta(o,w//2-8); o=janela(o,8,41); o=janela(o,w-24,41); return trim(o)
+def taverna():
+    o=sobrado(VERDE,(226,206,160),1); d=ImageDraw.Draw(o); h=o.height
+    d.line((o.width-10,h-30,o.width-3,h-30),fill=(0,0,0)); d.rectangle((o.width-10,h-28,o.width-2,h-20),fill=(0,0,0)); d.rectangle((o.width-9,h-27,o.width-3,h-21),fill=hx('#b07a3e')); d.rectangle((o.width-7,h-26,o.width-5,h-23),fill=hx('#f0dc8c'))
+    return o
+def ferraria():
+    o=comprida(0,True); o=telhado(o,TABUA,11,41); o=parede(o,(150,140,132),40,52); d=ImageDraw.Draw(o)
+    d.rectangle((16,40,38,57),fill=(0,0,0)); d.rectangle((17,41,37,57),fill=hx('#33241f')); d.rectangle((20,47,29,57),fill=hx('#6b7580')); d.rectangle((21,49,28,56),fill=hx('#2a1512')); d.rectangle((22,51,27,55),fill=hx('#e2641c')); d.rectangle((23,52,26,54),fill=hx('#ffd45a'))
+    d.rectangle((31,52,36,53),fill=hx('#9aa6b0')); d.rectangle((33,54,34,57),fill=hx('#5b4030')); return trim(o)
+def celeiro():
+    o=comprida(2,False); o=parede(o,(150,104,66),40,52); w=o.width; d=ImageDraw.Draw(o); x=w//2-10
+    d.rectangle((x,40,x+20,57),fill=(0,0,0)); d.rectangle((x+1,41,x+19,57),fill=hx('#7a4a2c')); d.line((x+10,41,x+10,57),fill=(0,0,0)); d.line((x+1,41,x+9,57),fill=hx('#a66c40')); d.line((x+19,41,x+11,57),fill=hx('#a66c40')); return trim(o)
+def quartel(n=3):
+    o=comprida(n,True); o=telhado(o,ARDOSIA,11,41); o=parede(o,PEDRA,40,52); o=com_porta(o,o.width//2-8)
+    return trim(o)
+def moinho():
+    o=comprida(0,False); o=telhado(o,TABUA,11,41); o=trim(com_porta(o,10)); c=Image.new('RGBA',(o.width+16,o.height+4)); c.alpha_composite(o,(0,0)); d=ImageDraw.Draw(c); cx,cy,r=o.width+1,o.height-10,13
+    d.ellipse((cx-r,cy-r,cx+r,cy+r),outline=(0,0,0),width=4); d.ellipse((cx-r+1,cy-r+1,cx+r-1,cy+r-1),outline=hx('#8a5a34'),width=2)
+    for k in range(8):
+        a=k*math.pi/4; d.line((cx,cy,cx+(r-2)*math.cos(a),cy+(r-2)*math.sin(a)),fill=hx('#6a4228')); X,Y=cx+r*math.cos(a),cy+r*math.sin(a); d.rectangle((X-1,Y-1,X+1,Y+1),fill=hx('#a66c40'))
+    d.rectangle((cx-2,cy-2,cx+2,cy+2),fill=(0,0,0)); return trim(c)
+def banca(c1,c2=(236,228,204)):
+    o=Image.new('RGBA',(20,18)); d=ImageDraw.Draw(o); d.rectangle((0,1,19,8),fill=(0,0,0))
+    for x in range(1,19): d.line((x,2,x,7 if (x-1)//3%2 else 6),fill=c1 if (x-1)//3%2 else c2)
+    d.line((1,9,1,17),fill=(60,38,26)); d.line((18,9,18,17),fill=(60,38,26)); d.rectangle((2,11,17,15),fill=(0,0,0)); d.rectangle((3,12,16,14),fill=(150,104,62))
+    for x in range(3,17,2): d.point((x,11),fill=random.choice([(200,60,44),(226,172,60),(110,150,70),(214,196,150)]))
+    return o
+def poco():
+    o=Image.new('RGBA',(15,19)); d=ImageDraw.Draw(o); d.polygon([(7,0),(14,6),(0,6)],fill=(0,0,0)); d.polygon([(7,1),(12,5),(2,5)],fill=(122,74,44)); d.line((2,6,2,12),fill=(74,46,30)); d.line((12,6,12,12),fill=(74,46,30)); d.ellipse((0,9,14,18),fill=(0,0,0)); d.ellipse((1,10,13,17),fill=(140,150,154)); d.ellipse((3,11,11,14),fill=(38,58,86)); d.line((7,6,7,12),fill=(200,186,150)); return o
+def castelo():
+    tr=cut(CAS,38,25,51,59); q=tr.load()
+    for y in range(0,3):
+        for x in range(13):
+            if x<4 or x>9: q[x,y]=(0,0,0,0)
+    tr=vcat(cut(tr,0,0,13,24),*[cut(tr,0,15,13,24)]*2,cut(tr,0,24,13,34))
+    k=cut(CAS,22,3,41,42); PL=cut(k,0,27,19,31); sg=vcat(cut(k,0,20,19,30),PL,PL.transpose(0),PL); tor=lambda n:vcat(cut(k,0,0,19,30),PL,PL.transpose(0),PL,*[sg]*n,cut(k,0,30,19,39)); alta=tor(1)
+    larg=hcat(cut(alta,0,0,9,alta.height),cut(alta,9,0,19,alta.height))
+    m=muro(4); gate=cut(CAS,22,36,40,59)
+    Wd=252; H=206; o=Image.new('RGBA',(Wd,H)); g=H-1
+    def put(im,x,base): o.alpha_composite(im,(x,base-im.height))
+    F=58   # profundidade do patio
+    for x in range(8,240,20): put(muro(2),x,g-F-34)
+    for x in (0,58,180,239): put(tr,x,g-F-32)
+    hall=trim(telhado(parede(comprida(2,True),PEDRA,40,52),ARDOSIA,11,41))
+    put(hall,18,g-F-6); put(hall.transpose(0),Wd-18-hall.width,g-F-6)
+    put(alta,96,g-F-14); put(alta,137,g-F-14)
+    sup=tor(2)
+    put(sup,106,g-F-8); put(sup,127,g-F-8)
+    top=tor(3); put(top,116,g-F-4)
+    d=ImageDraw.Draw(o); pt=cut(CAS,26,43,38,58); put(pt,120,g-F-4)
+    # patio: estabulo, capela, poco
+    est=trim(telhado(comprida(0,False),TABUA,11,41)); de=ImageDraw.Draw(est); hh=est.height
+    for x in (8,20): de.rectangle((x,hh-16,x+9,hh-2),fill=(0,0,0)); de.rectangle((x+1,hh-15,x+8,hh-2),fill=hx('#3a2820')); de.rectangle((x+1,hh-7,x+8,hh-5),fill=hx('#a66c40'))
+    put(est,20,g-26)
+    put(est.transpose(0),Wd-20-est.width,g-26); put(poco(),84,g-36)
+    # laterais do patio
+    L=lado(F+20)
+    o.alpha_composite(L,(1,g-F-46)); o.alpha_composite(L,(Wd-13,g-F-46))
+    for x in range(10,100,20): put(muro(2),x,g-2)
+    for x in range(142,240,20): put(muro(2),x,g-2)
+    for x in (0,52,104,136,188,239): put(tr,x,g)
+    put(gate,117,g-1)
+    return o
+if __name__=='__main__':
+    L=[castelo(),igreja(),portao(),sobrado(TELHA,(228,214,178)),sobrado(ARDOSIA,(214,186,150)),taverna(),ferraria(),celeiro(),quartel(),moinho(),casa_frente(),casa_frente(TELHA),casa_frente(TABUA,(214,190,150)),banca((180,54,44)),poco(),torre(),muro(4),lado(40)]
+    S=Image.new('RGBA',(640,330),(104,128,78,255)); x=y=6; h=0
+    for im in L:
+        if x+im.width>634: x=6; y+=h+8; h=0
+        S.alpha_composite(im,(x,y)); x+=im.width+8; h=max(h,im.height)
+    S.resize((1920,990),0).convert('RGB').save('kit.png')
