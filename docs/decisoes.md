@@ -1869,3 +1869,10 @@ Onde discordar do pedido da mudança de rumo, vale esta.
   `decisoes.md`, `historico.md` e `pedido-2026-12-31.md` viram consulta por grep. Mecanicista e crítico corrigidos; testador e interface com `model: sonnet`.
 - [proposta] tarefa pequena sem agente; agente recebe caminhos e linhas e devolve ≤ 200 palavras; crítico de texto uma vez por bloco, imagens numa folha
   por lote; saída de teste só falhas e resumo; registro ≤ 5 linhas aqui + 1 no histórico + CEREBRO; relato ≤ 15 linhas; fim de bloco "PODE LIMPAR A SESSÃO".
+
+## 2027-01-01 — Limite da semana, placas paradas, interiores (usuário)
+- Limite em 79% até 4/jan 8h: **só o bloco 0**; feudo, artista e mecanicista esperam (se apertar, o lote 1 também). **T3 = (a):** o tempo geológico sai da fatia, código guardado.
+- **Placas paradas na fatia.** Conferido: com a velocidade das placas em 0, a recomposição das placas não acontece (`geology.ts`: sem tectônica); as do **clima** continuam e
+  passam pelo reaplicar de pinceladas e pela junção de camadas. A 0.1b trata desastres no relevo e o que passar de 16 ms; o conserto da recomposição segue obrigatório antes de sair da fatia.
+- Interiores bonitos e completos, também no castelo e na igreja (depois de 4/jan). [proposta] castelo de 4 andares e terraço; igreja com bancos, altar, vitrais, pia e escada do sino;
+  um andar por vez no lugar da construção (escada ao controlar, botão de andar de fora); cada cômodo com uso. Menu novo medieval em laranja e amarelo: decisão do usuário (registrada hoje).
