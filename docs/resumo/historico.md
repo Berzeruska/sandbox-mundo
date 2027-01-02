@@ -189,6 +189,7 @@ Como este arquivo funciona:
 | 178 | 2027-01-02 | Plano da cidade e do feudo (`docs/mecanicas/feudo.md`): crescimento por população, castelo em sede de senhor, ordem de montagem com medidas, 12 regras testáveis, plantação em faixas, obediência sem segundo sistema; "4 vilas" → duas aldeias e duas cidades; perguntas F1–F5 | Fila da noite, item 7 | Cidade e feudo organizados | mecanicista | rumo-novo (este commit) | aguardando o usuário | — |
 | 179 | 2027-01-02 | Crítico em Terra real e feudo (4 erros que travam, 10 observações) e correções do mecanicista; CEREBRO corrigido (Máx só na geologia); pergunta F6 (paliçada de Vau) | Fila da noite, itens 5 e 7 | Documento sem erro antes do código | crítico; mecanicista; coordenador | rumo-novo (este commit) | aguardando o usuário | 177, 178 |
 | 180 | 2027-01-02 | Bloco 0, 0.1b parte 1: recomposição, inverno de impacto e prévia do clima em pedaços fora do passo (`src/core/steps.ts`, `src/world/cell-keys.ts`); pior passo 232 → 107 ms (preliminar); mesmo estado que o código antigo | Fila da noite, item 2 | Nenhum passo > 16 ms | programador; coordenador (commit) | rumo-novo (este commit) | — | — |
+| 181 | 2027-01-02 | Teste da Terra real no branch `teste-terra` (`4f33368`): PaleoDEM + PALEOMAP (CC BY 4.0), 1,18 MB, 18 testes, mapa de hoje exato em p = 1, ~10 min no Máx; defeito grave na idade do fundo do mar (pede a grade Seton 2020) | Fila da noite, item 5 | Terra real na fatia | programador; coordenador (commit) | teste-terra `4f33368` | — | — |
 
 ## Já tentado, revertido ou reprovado
 

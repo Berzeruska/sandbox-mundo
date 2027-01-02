@@ -40,7 +40,14 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    check com 652 testes. Preliminar (Máx): chão e povos 149 → 15 ms; pinceladas 33 → 19; camadas 23 → 5; clima 140 → 69; pior passo 232 → 107
    (o que sobra é o ano das pessoas de hoje, trocado no bloco 2).
 
+7. **Teste da Terra real** (branch `teste-terra`, commit `4f33368`; `docs/testes/terra-real.md` lá). Dados baixados fora do repositório:
+   PaleoDEM 0,1° (zenodo 5460860, CC BY 4.0, 207 MB) e PaleoAtlas v3 (zenodo 10596610, CC BY 4.0, 58 MB, o `.rot` existe). Script
+   `scripts/terra/preparar.ts` (8 s) grava 1,18 MB; funções em `src/world/terra.ts` com 18 testes (check: 667 testes). Em p = 1 o mapa é o de
+   hoje em 100% das células; caminho máximo 84,8° (Índia), ~116 mil passos ≈ 10 min no Máx; `terraMap` 258–302 ms no Node (precisa ir em pedaços
+   ou no ajudante). Natal e Douala a 2,3° em 200 milhões de anos (a Pangeia fecha).
+
 ## Falhou ou ficou pela metade
+- **Terra real, defeito grave:** a idade do fundo do mar sai da profundidade; o talude só existe em p = 1 e os continentes viajam com um anel falso de −5.000 m; em p = 0,999, 6,25% do planeta fica descoberto e 6% das células mudam > 100 m no último passo. Conserto: a grade de idade real (Seton 2020, zenodo 6782543, CC BY 4.0, 915 MB), não baixada. Também: em p = 0 só 94,8% da crosta continental aparece; a Antártida sai meio alagada (dado sem gelo). Não medidos: tela e memória no Firefox (ligar ao jogo espera a aprovação da mecânica).
 - 0.1b ainda não fecha 16 ms: na volta do laço, o mar mudando no inverno (69 ms), pinceladas (~19), remendos das 6 faces (~15), `disasterApply` (~13) rodam inteiros; em 5× e 1× fica em 15–16 ms. Parte 2 em andamento.
 - Memória acima de 400 MB depois de séculos (ver item 1); conserto obrigatório antes de sair da fatia.
 
