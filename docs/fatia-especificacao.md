@@ -205,7 +205,7 @@ Calendário: 1 dia = 86.400 s, 1 mês = 30 dias, 1 ano = 360 dias; 1 passo = 1 m
 ### Bloco 1 — Cena de prova com os sprites aprovados
 **Começa quando:** a paleta e as limpezas aprovadas (Q4, feito), a Q15 decidida (feito) e o **lote 1 aprovado pelo usuário** (entregue na
 parada do bloco 0).
-**Termina com:** a cena de prova, **o lote 2 do artista e as 4 vilas numeradas** (`docs/mecanicas/vilas.md` 5) entregues ao usuário. **PARAR.**
+**Termina com:** a cena de prova, **o lote 2 do artista e as duas aldeias e as duas cidades numeradas** (`docs/mecanicas/vilas.md` 5) entregues ao usuário. **PARAR.**
 
 **O que é (decidido, 2027-01-01, opção a):** uma **cena de prova aberta pelo menu**, num chão firme fixo, com os lanceiros andando, atacando e
 caindo, a casa com interior, o cervo, o Dagon e o **camponês e a camponesa base** (parados, já aprovados; as 12 + 12 variações entram quando
@@ -240,7 +240,7 @@ com o da pessoa).
 
 ### Bloco 2 — Pessoas, aldeia, comida, casas e interiores
 **Começa quando:** `pessoas.md`, `interiores.md`, `agua.md` e `vilas.md` estiverem aprovados, os sprites civis do bloco 2 também (lote 2 e as
-poses), **uma das 4 vilas escolhida** pelo usuário, as bases de **paliçada e portão** (sem base hoje: o usuário e o orientador fazem; sem elas a 2.0b
+poses), **a aldeia e a cidade escolhidas** pelo usuário, as bases de **paliçada e portão de madeira** (o de pedra já aprovado; sem base hoje: o usuário e o orientador fazem; sem elas a 2.0b
 põe só a linha de posição), e as respostas Q7, Q9, Q12, Q14, A1 e T2 vierem. Os erros do 2º parecer que são deste bloco
 (comida, `pessoas.md` 3.1: seca −50% e 10% mobilizados) voltam com as perguntas dele (decisão de 2027-01-01).
 
@@ -366,7 +366,7 @@ No fim de cada bloco: a prévia publicada, o link e a lista numerada (o que faze
    o Dagon; camponês e camponesa base (e as variações do lote 2, se já aprovadas). Aproximar e afastar: zooms 1, 1/2, 1/4, 1/8, 1/16 e quebrados; abaixo de 0,3, nenhum ponto.
    Nas três velocidades, a animação acelera junto. Fechar a cena e ver o jogo igual ao de antes. **Homem e mulher base não aparecem.**
    **Defeito:** sprite borrado, pé fora do chão, cor diferente da aprovada, contorno piscando (critério do 1.5), ponto no globo, o jogo mudado
-   depois de fechar a cena. Na mesma parada: **o lote 2 e as 4 vilas**, pelos números.
+   depois de fechar a cena. Na mesma parada: **o lote 2, as duas aldeias e as duas cidades**, pelos números.
 3. **Bloco 2:** abrir o cenário e seguir um dia em Vau. Abrir uma casa com gente dentro. Controlar alguém, comer e dormir. Pôr seca em Vau e
    ver a fome chegar. **Defeito:** gente sumindo, atravessando parede ou com rotina sem sentido; fome sem seca.
 4. **Bloco 3:** ver um cervo caçado perto de Vau; afastar para a aldeia na tela em 4× e ver o corpo onde a caça não foi animada. **Defeito:** pescoço quebrado, bicho sumindo.
@@ -577,7 +577,7 @@ pessoa nem de bicho.** Tabela no bloco 1.5. As opções abaixo são o texto da p
 | Item | Onde | Como |
 |---|---|---|
 | A 0.3 sem valores | bloco 0.3; Q1 (mudada) | tabela de ritmo em 1×, 2× e 4× por distância; limites 0,3 e 2 com folga (0,27 e 1,8); prioridade do acontecimento; arquivos (`time.ts`, `core.ts` ~300, `protocol.ts`, `app.ts`, `hud.ts`, `menu-state.ts`, `meteor.ts`) |
-| B artista sem parada | bloco 1, tarefas 1.0 e 1.0b; "Termina com" dos blocos 0 e 1 | lote 1 na parada do bloco 0; lote 2 e 4 vilas na parada do bloco 1; crítico e lote numerado; nada entra antes |
+| B artista sem parada | bloco 1, tarefas 1.0 e 1.0b; "Termina com" dos blocos 0 e 1 | lote 1 na parada do bloco 0; lote 2 e aldeias/cidades vilas na parada do bloco 1; crítico e lote numerado; nada entra antes |
 | C moldes na aldeia | bloco 1 (texto e "Não sai nada"); seção 6 item 2 | homem e mulher base não aparecem; o desenho de hoje fica até o bloco 2 |
 | D sem lugar para lanceiro e casa | bloco 1.6 (cena de prova); arquivos do bloco 1 | cena de prova pelo menu; o jogo de hoje fica igual |
 | E 1.5 só pixel fino | bloco 1.5 (tabela) | pessoas e cervo mudam em `s` 2 e 1; casa e Dagon em 1 e 0,5; nada abaixo de 0,3; "não pisca" pela olhada do usuário, com critério |

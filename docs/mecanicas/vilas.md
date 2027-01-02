@@ -1,8 +1,9 @@
 # Vila organizada: estradas, praça e casas no lugar certo
 
-**Situação:** 1ª versão do mecanicista (2027-01-01). **Base decidida:** `docs/decisoes.md`, 2027-01-01, "Respostas ao 2º parecer", item Vilas.
-O que está marcado **[proposta]** é sugestão do orientador ou minha; o resto é decisão do usuário. **O artista monta 4 vilas numeradas e o
-usuário escolhe uma antes de o bloco 2 começar** (decidido). Código: **bloco 2, tarefa 2.0b** de `docs/fatia-especificacao.md`.
+**Situação:** 1ª versão do mecanicista (2027-01-01); atualizada em 2027-01-02 (duas aldeias e duas cidades; regra maior em `feudo.md`). **Base decidida:** `docs/decisoes.md`, 2027-01-01, "Respostas ao 2º parecer", item Vilas.
+O que está marcado **[proposta]** é sugestão do orientador ou minha; o resto é decisão do usuário. **As "4 vilas" viraram duas aldeias e duas
+cidades** (decidido em 2027-01-01; referência `docs/sprites/feudo/cidade-mapa.png`); **o usuário escolhe antes de o bloco 2 começar** (decidido).
+Esta regra é o degrau "aldeia" de `feudo.md` (como nasce, cresce e se monta qualquer lugar). Código: **bloco 2, tarefa 2.0b** de `docs/fatia-especificacao.md`.
 
 ## 1. O que é
 A regra que diz **onde ficam as estradas, a praça, as casas, a paliçada e as roças** de uma vila. Substitui os **7 lugares fixos** de
@@ -20,7 +21,7 @@ De longe, a forma da vila já diz se ela é grande, velha ou nova.
 - Toda peça (casa, praça, estrada, paliçada, roça) pergunta à **regra da água** (`agua.md` 3.2) se pode ficar ali, com a caixa inteira.
 
 ### 3.2 A forma (decidido: estradas; casas bem posicionadas em relação a elas)
-[proposta] do orientador, a regra que o artista segue para montar as 4 vilas:
+[proposta] do orientador, a regra que o artista segue para montar as duas aldeias (as duas cidades seguem `feudo.md` 3.3):
 1. **Estrada de terra** que entra pelo **portão** e se abre numa **praça**. A rua pode ser **curva** (segue o terreno).
 2. **Caminhos** curtos da estrada até a **porta** de cada casa.
 3. **Casas viradas para a estrada**, **sem encostar** umas nas outras.
@@ -34,7 +35,7 @@ De longe, a forma da vila já diz se ela é grande, velha ou nova.
 - O **interior de frente é mais largo** que a casa (Q9): o vão entre duas casas conta o **interior**, não o térreo, para a casa aberta não
   invadir a vizinha.
 
-### 3.4 Medidas ([proposta] minha, em pixel do chão; o artista confere nas 4 vilas)
+### 3.4 Medidas ([proposta] minha, em pixel do chão; o artista confere nas duas aldeias; as medidas de cidade estão em `feudo.md` 3.2)
 | O quê | Valor | Por quê |
 |---|---|---|
 | Casa (caixa de chão, de frente) | ~44 px de largura (o interior; notas do artista) | a maior das duas larguras (casa aberta) |
@@ -63,13 +64,16 @@ inteira cabe numa tela de 1920 × 1080**. No zoom máximo (`s = 8`) só umas 4 c
 - **Guerra** (`guerra.md`): a batalha chega pela estrada e pela paliçada (o desenho; a conta não muda na fatia).
 - **Cenário** (`cenario-ultima-aldeia.md`): Vau ~30 casas; Alto, 4 aldeias.
 
-## 5. As 4 vilas do artista (decidido: 4 numeradas; o usuário escolhe antes do bloco 2)
+## 5. Duas aldeias e duas cidades do artista (decidido: eram "4 vilas"; o usuário escolhe antes do bloco 2)
 - Montadas com a casa medieval aprovada, a estrada e a paliçada como desenho de chão ([proposta]: estrada = terra batida pintada no chão do jogo,
-  sem sprite novo; **paliçada e portão não têm base aprovada**: o artista não inventa, põe na lista de `docs/lista-sprites.md` e, na folha,
+  sem sprite novo; **paliçada e o portão de madeira dela não têm base** (o portão de **pedra**, 56 × 56, está aprovado e serve às cidades):
+  o artista não inventa, põe na lista de `docs/lista-sprites.md` e, na folha,
   marca a paliçada só como linha de posição).
-- [proposta] As 4 variam na forma para o usuário ver as diferenças: (1) rua reta até a praça; (2) rua curva seguindo o rio; (3) duas ruas em "Y"
-  a partir do portão; (4) praça no meio com ruas em volta. Todas com ~30 casas (tamanho de Vau) e também numa versão pequena (~8 casas, uma
-  aldeia de Alto).
+- [proposta] As quatro variam na forma para o usuário ver as diferenças. **Aldeias** (~30 casas, tamanho de Vau, e também numa versão pequena
+  de ~8 casas): (1) rua reta até a praça; (2) rua curva seguindo o rio. **Cidades** [mec, `feudo.md` 3.3]: (3) feudo pequeno como a referência
+  (~30–40 casas, castelo no morro, muro em trechos retos, campos em três faixas); (4) cidade maior (~150 casas) com duas ruas em "Y" a partir
+  do portão, praça de mercado e arrabalde fora do muro. As cidades usam só peças aprovadas (casa, portão de pedra, castelo) e marcam como
+  **lugar reservado** o que não tem base (templo, oficinas, muralha). Para que servem na fatia: pergunta F5 de `feudo.md`.
 - Folha única, numerada, no zoom da aldeia (`s = 2`) e no máximo, sobre o chão do jogo; passa pelo crítico antes.
 
 ## 6. O que pode dar errado
@@ -82,8 +86,8 @@ inteira cabe numa tela de 1920 × 1080**. No zoom máximo (`s = 8`) só umas 4 c
 | Vila grande não cabe no chão firme | cresce só onde "pode construir"; se não há, a vila para de crescer e a gente a mais vai para outra aldeia ([proposta]) |
 
 ## 7. Sprites
-Aprovada: casa medieval (8 vistas; usadas as retas). **Sem base:** paliçada, portão, poço, estrada desenhada (se o usuário quiser sprite e não
-chão pintado) → lista do artista (`docs/lista-sprites.md`); o usuário e o orientador fazem.
+Aprovada: casa medieval (8 vistas; usadas as retas). **Sem base:** paliçada e o portão de madeira dela, poço, celeiro, estrada desenhada (se o usuário quiser sprite e não
+chão pintado) → lista do artista (`docs/lista-sprites.md`); o usuário e o orientador fazem. Lista completa, com as de cidade: `feudo.md` 7.
 
 ## 8. Contradições
 - `src/pixel/villages.ts` (lugares fixos em volta da fogueira, cabanas de palha e tendas, paliçada retangular `RX`, `RZ`) × a vila organizada:

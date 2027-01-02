@@ -18,6 +18,12 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    chega a 0 num passo certo. ~7–10 min de tela no Máx. Sem dependência nova (script roda uma vez, ~1,2 MB). Fatia na costa atlântica da Europa
    (sugestão: foz do Loire). Teste em branch separado `teste-terra`: plano no documento. Crítico: pendente (uma leitura no fim da noite).
 
+3. **Plano da cidade e do feudo** (`docs/mecanicas/feudo.md`, resumo `docs/resumo/feudo.md`; `vilas.md` atualizado; mecanicista). Tamanho pela
+   população (degraus sugeridos 80 / 300 / 1.000), castelo só em sede de senhor; ordem de montagem com medidas tiradas do kit e da referência;
+   12 regras testáveis (`planoDoLugar`: nunca sobre água, rua ou casa; toda casa alcança a rua; mesma semente, mesmo lugar); plantação em três
+   faixas sem mudar a conta de comida; obediência com um dado novo só ("obedece a quem"), o resto nas contas de `guerra.md` e do `05`.
+   Falta no código: altura fina e sentido do rio. Crítico: pendente.
+
 ## Falhou ou ficou pela metade
 - Memória acima de 400 MB depois de séculos (ver item 1); conserto obrigatório antes de sair da fatia.
 
@@ -25,6 +31,8 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
 - **Terra real (TR-Q1 a Q5, em `docs/mecanicas/terra-real.md`):** Q1 quando o cenário começa (⭐ depois da chegada ao mapa de hoje); Q2 o que fazem as
   ferramentas de placa (⭐ empurrar/rachar tira o mundo do caminho, com aviso); Q3 de quando parte a abertura (⭐ 200 milhões de anos, botão "ir
   para hoje"); Q4 qual costa (⭐ foz do Loire); Q5 quão fiel é o caminho (⭐ um giro direto por placa).
+- **Feudo (F1 a F5, em `docs/mecanicas/feudo.md`):** limiares de tamanho; quando nasce o castelo; moinho e ponte × regra da água; uma ou
+  duas colheitas; para que servem as duas cidades na fatia.
 
 ## Imagens para aprovar (numeradas)
 - —
