@@ -2,8 +2,8 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  // `scripts/firefox` e `scripts/medir-tamanho`: roteiros de medição em Node e no navegador, fora do jogo.
-  { ignores: ['dist', 'node_modules', 'scripts/firefox', 'scripts/medir-tamanho', 'docs'] },
+  // `scripts/firefox`, `scripts/medir-tamanho` e `scripts/terra/medir.ts`: roteiros de medição em Node e no navegador, fora do jogo.
+  { ignores: ['dist', 'node_modules', 'scripts/firefox', 'scripts/medir-tamanho', 'scripts/terra/medir.ts', 'docs'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

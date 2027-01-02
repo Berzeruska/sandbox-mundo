@@ -1,0 +1,21 @@
+θmax = 84.8° (América do Norte 61.1°; América do Sul 33.8°; África e Madagascar 27.3°; Eurásia e Ibéria 26.9°; Índia 84.8°; Arábia 33.9°; Austrália 52.3°; Antártida 41.7°; Pacífico 64.7°; Nazca e Cocos 73.6°; Caribe 50.3°; Filipinas 41.9°)
+θmax só das placas com continente = 84.8°
+Placas 100%: 116276 passos até parar, 9690 anos, ~133 recomposições; no Máx (~190 passos/s) 10.2 min, a 4× (48/s) 40.4 min
+Placas 25%: 465101 passos até parar, 38758 anos, ~530 recomposições; no Máx (~190 passos/s) 40.8 min, a 4× (48/s) 161.5 min
+p=0 (200 Ma): continente 35.04%, fundo de hoje 0.00%, fenda 0.23%, oceano antigo 64.73%; crosta continental visível 94.78% da total; contra o PaleoDEM de 200 Ma: terra/mar igual em 86.4% das células, terra em comum (IoU) 64.8%
+p=0.25 (150 Ma): continente 36.65%, fundo de hoje 0.00%, fenda 0.28%, oceano antigo 63.08%; crosta continental visível 99.13% da total
+p=0.35 (130 Ma): continente 36.71%, fundo de hoje 0.00%, fenda 0.24%, oceano antigo 63.05%; crosta continental visível 99.30% da total; contra o PaleoDEM de 130 Ma: terra/mar igual em 76.9% das células, terra em comum (IoU) 43.1%
+p=0.5 (100 Ma): continente 36.71%, fundo de hoje 0.00%, fenda 0.22%, oceano antigo 63.07%; crosta continental visível 99.31% da total
+p=0.675 (65 Ma): continente 36.69%, fundo de hoje 18.55%, fenda 0.57%, oceano antigo 44.19%; crosta continental visível 99.25% da total; contra o PaleoDEM de 65 Ma: terra/mar igual em 80.6% das células, terra em comum (IoU) 49.4%
+p=0.75 (50 Ma): continente 36.73%, fundo de hoje 24.91%, fenda 0.62%, oceano antigo 37.74%; crosta continental visível 99.35% da total
+p=1 (0 Ma): continente 36.97%, fundo de hoje 63.03%, fenda 0.00%, oceano antigo 0.00%; crosta continental visível 100.00% da total; contra o PaleoDEM de 0 Ma: terra/mar igual em 100.0% das células, terra em comum (IoU) 100.0%
+terraMap (Node, processo principal, 27 rodadas): p50 258 ms, p95 265 ms, pior 302 ms
+Chegada (p = 1): altura igual à de hoje em 100.000% das células; descobertas 0
+Mesma entrada: hash em p = 0,5 9089b5be e 9089b5be (igual); a semente não entra no mapa
+Natal (Am. do Sul) e Douala (África) em 200 Ma: 2.3° de distância (hoje: 41,4°); deve ficar perto (< 10°)
+p = 0 girado 0° em longitude: terra em comum com o PaleoDEM de 200 Ma sobe para 64.8%
+p=0.9: descobertas 21.67% (85206; 10628 delas são talude de hoje entre −1.000 e −2.500 m); mudam mais de 100 m até p = 1: 83.75%
+p=0.99: descobertas 8.71% (34242; 16515 delas são talude de hoje entre −1.000 e −2.500 m); mudam mais de 100 m até p = 1: 46.97%
+p=0.999: descobertas 6.25% (24582; 21655 delas são talude de hoje entre −1.000 e −2.500 m); mudam mais de 100 m até p = 1: 6.04%
+Terra (> 0 m) em p = 0: 27.6%; no PaleoDEM de 200 Ma: 35.9%
+Memória (RSS do Node) com a grade, os dados, 4 PaleoDEMs e 7 mapas: +133 MB

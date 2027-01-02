@@ -1,0 +1,139 @@
+{
+ "n": 256,
+ "spanMa": 200,
+ "credit": "Relevo: Scotese & Wright (2018), PALEOMAP PaleoDEMs, CC BY 4.0; placas: Scotese (2016), PALEOMAP",
+ "plates": [
+  {
+   "name": "América do Norte",
+   "anchor": 101,
+   "axis": [
+    0.137150255169,
+    0.935982441496,
+    0.324232442421
+   ],
+   "angle": 1.066071071013,
+   "clampedAt200": false
+  },
+  {
+   "name": "América do Sul",
+   "anchor": 201,
+   "axis": [
+    -0.191410606057,
+    0.906907240921,
+    0.37534149285
+   ],
+   "angle": 0.590756648438,
+   "clampedAt200": false
+  },
+  {
+   "name": "África e Madagascar",
+   "anchor": 701,
+   "axis": [
+    0.315469488506,
+    -0.432592331252,
+    -0.84459628034
+   ],
+   "angle": 0.476585748613,
+   "clampedAt200": false
+  },
+  {
+   "name": "Eurásia e Ibéria",
+   "anchor": 301,
+   "axis": [
+    0.500295063075,
+    0.662113951037,
+    0.557951580072
+   ],
+   "angle": 0.469928109924,
+   "clampedAt200": false
+  },
+  {
+   "name": "Índia",
+   "anchor": 501,
+   "axis": [
+    -0.376029012456,
+    -0.39247065931,
+    -0.839386063365
+   ],
+   "angle": 1.479866473791,
+   "clampedAt200": false
+  },
+  {
+   "name": "Arábia",
+   "anchor": 503,
+   "axis": [
+    0.198422291678,
+    -0.489325271627,
+    -0.849228692822
+   ],
+   "angle": 0.590822201109,
+   "clampedAt200": false
+  },
+  {
+   "name": "Austrália",
+   "anchor": 801,
+   "axis": [
+    -0.868345738186,
+    -0.485553639087,
+    -0.101061083232
+   ],
+   "angle": 0.913017065179,
+   "clampedAt200": false
+  },
+  {
+   "name": "Antártida",
+   "anchor": 802,
+   "axis": [
+    -0.654773004231,
+    -0.495948054619,
+    0.57035764223
+   ],
+   "angle": 0.727933447677,
+   "clampedAt200": false
+  },
+  {
+   "name": "Pacífico",
+   "anchor": 901,
+   "axis": [
+    -0.89922684046,
+    0.30185400314,
+    0.316662675704
+   ],
+   "angle": 1.129824335384,
+   "clampedAt200": false
+  },
+  {
+   "name": "Nazca e Cocos",
+   "anchor": 902,
+   "axis": [
+    -0.295126364305,
+    -0.479867155319,
+    0.82621301269
+   ],
+   "angle": 1.284765403924,
+   "clampedAt200": false
+  },
+  {
+   "name": "Caribe",
+   "anchor": 224,
+   "axis": [
+    0.906240895188,
+    0.407854145456,
+    0.111276394278
+   ],
+   "angle": 0.878192844582,
+   "clampedAt200": false
+  },
+  {
+   "name": "Filipinas",
+   "anchor": 659,
+   "axis": [
+    -0.760581627317,
+    0.361025470365,
+    0.539607447998
+   ],
+   "angle": 0.73147636355,
+   "clampedAt200": false
+  }
+ ]
+}
