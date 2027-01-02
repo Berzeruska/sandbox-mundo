@@ -12,11 +12,19 @@ aldeias e duas cidades → 7 feudo (plano da cidade; construções com interiore
    - Memória do jogo: mundo novo 310 MB, de perto 317 MB (passam); depois de 1.014 / 2.029 / 3.030 / 4.043 anos no Máx: 432 / 478 / 461 / 498 MB
      (**acima de 400**, só depois de séculos: registrado em `bugs.md` e seguindo, como mandado).
 
+2. **Terra real — especificação** (`docs/mecanicas/terra-real.md`, resumo `docs/resumo/terra-real.md`; mecanicista). Mapa de hoje dos PaleoDEMs
+   (Scotese e Wright, 0,1°, CC BY 4.0, crédito na tela); giro das placas do PALEOMAP (CC BY 4.0; falta confirmar o arquivo `.rot` no zip).
+   Mundo montado de trás para a frente: as placas de hoje giram de volta até a Pangeia e um progresso único as leva ao mapa de hoje, velocidade
+   chega a 0 num passo certo. ~7–10 min de tela no Máx. Sem dependência nova (script roda uma vez, ~1,2 MB). Fatia na costa atlântica da Europa
+   (sugestão: foz do Loire). Teste em branch separado `teste-terra`: plano no documento. Crítico: pendente (uma leitura no fim da noite).
+
 ## Falhou ou ficou pela metade
 - Memória acima de 400 MB depois de séculos (ver item 1); conserto obrigatório antes de sair da fatia.
 
 ## Decisões [provisórias] e perguntas
-- —
+- **Terra real (TR-Q1 a Q5, em `docs/mecanicas/terra-real.md`):** Q1 quando o cenário começa (⭐ depois da chegada ao mapa de hoje); Q2 o que fazem as
+  ferramentas de placa (⭐ empurrar/rachar tira o mundo do caminho, com aviso); Q3 de quando parte a abertura (⭐ 200 milhões de anos, botão "ir
+  para hoje"); Q4 qual costa (⭐ foz do Loire); Q5 quão fiel é o caminho (⭐ um giro direto por placa).
 
 ## Imagens para aprovar (numeradas)
 - —

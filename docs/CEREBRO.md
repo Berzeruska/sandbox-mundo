@@ -39,7 +39,7 @@ no mesmo commit. Detalhe e motivo: `grep` em `docs/decisoes.md`, `docs/resumo/hi
 ## Lógica e arquitetura
 - TypeScript, Vite, Vitest, WebGL2; simulação em ajudantes; semente fixa. `01-arquitetura.md` D/F
 - Metas no notebook: 60 fps, nenhum quadro > 50 ms, memória ≤ 400 MB. `CLAUDE.md` regra 6 D
-- Terra real na fatia: placas andam até o mapa de hoje e param; Máx só para a geologia (T3). D
+- Terra real na fatia: placas andam até o mapa de hoje e param; Máx só para a geologia (T3). D; como: `mecanicas/terra-real.md` P
 - 200 mil pessoas: SEGUIR; defeitos antigos consertados antes de sair da fatia. `testes/200mil-resultado.md`, `bugs.md` D
 - Trava de commit `npm run check`; `docs/` sem ESLint. F
 - Pages: `main`, `marco-*`, `rumo-novo`. F
