@@ -1,0 +1,3 @@
+início 2027-01-01T23:58:34-03:00
+gpu ocupada: 0%
+ 23:58:34 up 4 days, 11:56,  1 user,  load average: 0,20, 0,37, 1,77

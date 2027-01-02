@@ -483,3 +483,8 @@ Formato: data — como reproduzir — causa — correção — commit.
   1.195 MB, que é o Firefox inteiro, não a "memória do jogo" da meta de 400 MB. Na fatia ([proposta], bloco 0.2): medir a memória do jogo
   (página + ajudantes), repetir com coleta de lixo forçada e comparar com 400 MB; o crescimento em séculos vai para a fila, porque a fatia
   dura décadas (a decidir pelo usuário, pergunta Q13 da especificação).
+
+## Memória do jogo passa de 400 MB depois de séculos (medição oficial do bloco 0, 2027-01-02)
+- **Como reproduzir:** `sh scripts/firefox/passo-oficial.sh` (parte 0.2), Terra, Máx com placas a 100%: 432 MB em ~1.000 anos, 498 MB em ~4.000
+  (PSS da página com os ajudantes, depois da coleta). Mundo novo 310 MB e de perto 317 MB passam. Resultado em `docs/testes/bloco0-memoria/oficial.md`.
+- **Causa:** não achada ainda; os ajudantes sobem de ~225 para ~275 MB. **Correção:** pendente, obrigatória antes de sair da fatia (decisão do usuário: registrar e seguir).

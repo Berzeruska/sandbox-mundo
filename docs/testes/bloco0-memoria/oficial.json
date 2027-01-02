@@ -1,0 +1,274 @@
+{
+ "at": "2027-01-02T03:18:19.957Z",
+ "url": "http://localhost:5299/?seed=terra",
+ "meta": 400,
+ "preliminar": false,
+ "curto": false,
+ "aviso": "oficial (máquina livre)",
+ "rows": [
+  {
+   "id": "aberto",
+   "label": "mundo novo, longe, pausado",
+   "tick": 244,
+   "pids": {
+    "game": 2413786,
+    "parent": 2413082,
+    "gpu": null,
+    "gameType": "withCoopCoep"
+   },
+   "antesDaColeta": {
+    "pss": 357,
+    "uss": 338
+   },
+   "jogo": {
+    "pss": 310,
+    "uss": 285
+   },
+   "coletas": 6,
+   "leituras": [
+    309,
+    318,
+    308,
+    319,
+    310,
+    310
+   ],
+   "convergiu": true,
+   "explicit": {
+    "outros": 2,
+    "gfx": 0,
+    "pagina": 47,
+    "js-fora-da-pagina": 3,
+    "workers": 225,
+    "sem-classe": 92
+   },
+   "webglMb": 50,
+   "principal": {
+    "pss": 498,
+    "uss": 464
+   },
+   "gpu": null,
+   "firefoxInteiro": 957,
+   "dadosDoJogo": 56.28024,
+   "passou": true
+  },
+  {
+   "id": "perto",
+   "label": "de perto na aldeia, depois de rodar em 1×",
+   "tick": 264,
+   "pids": {
+    "game": 2413786,
+    "parent": 2413082,
+    "gpu": null,
+    "gameType": "withCoopCoep"
+   },
+   "antesDaColeta": {
+    "pss": 435,
+    "uss": 410
+   },
+   "jogo": {
+    "pss": 317,
+    "uss": 292
+   },
+   "coletas": 6,
+   "leituras": [
+    333,
+    340,
+    317,
+    325,
+    317,
+    317
+   ],
+   "convergiu": true,
+   "explicit": {
+    "outros": 2,
+    "gfx": 0,
+    "pagina": 42,
+    "js-fora-da-pagina": 3,
+    "workers": 206,
+    "sem-classe": 96
+   },
+   "webglMb": 58,
+   "principal": {
+    "pss": 494,
+    "uss": 460
+   },
+   "gpu": null,
+   "firefoxInteiro": 951,
+   "dadosDoJogo": 56.28044,
+   "passou": true
+  },
+  {
+   "id": "seculos-1",
+   "label": "depois de 1014 anos no Máx, placas 100%",
+   "tick": 12443,
+   "pids": {
+    "game": 2413786,
+    "parent": 2413082,
+    "gpu": null,
+    "gameType": "withCoopCoep"
+   },
+   "antesDaColeta": {
+    "pss": 695,
+    "uss": 669
+   },
+   "jogo": {
+    "pss": 432,
+    "uss": 406
+   },
+   "coletas": 2,
+   "leituras": [
+    424,
+    432
+   ],
+   "convergiu": true,
+   "explicit": {
+    "outros": 2,
+    "gfx": 0,
+    "pagina": 49,
+    "js-fora-da-pagina": 5,
+    "workers": 264,
+    "sem-classe": 101
+   },
+   "webglMb": 67,
+   "principal": {
+    "pss": 497,
+    "uss": 462
+   },
+   "gpu": null,
+   "firefoxInteiro": 1070,
+   "dadosDoJogo": 107.154904,
+   "passou": false,
+   "segundos": 40
+  },
+  {
+   "id": "seculos-2",
+   "label": "depois de 2029 anos no Máx, placas 100%",
+   "tick": 24635,
+   "pids": {
+    "game": 2413786,
+    "parent": 2413082,
+    "gpu": null,
+    "gameType": "withCoopCoep"
+   },
+   "antesDaColeta": {
+    "pss": 761,
+    "uss": 735
+   },
+   "jogo": {
+    "pss": 478,
+    "uss": 452
+   },
+   "coletas": 2,
+   "leituras": [
+    469,
+    478
+   ],
+   "convergiu": true,
+   "explicit": {
+    "outros": 3,
+    "gfx": 0,
+    "pagina": 51,
+    "js-fora-da-pagina": 3,
+    "workers": 267,
+    "sem-classe": 102
+   },
+   "webglMb": 67,
+   "principal": {
+    "pss": 497,
+    "uss": 462
+   },
+   "gpu": null,
+   "firefoxInteiro": 1115,
+   "dadosDoJogo": 108.624464,
+   "passou": false,
+   "segundos": 65
+  },
+  {
+   "id": "seculos-3",
+   "label": "depois de 3030 anos no Máx, placas 100%",
+   "tick": 36669,
+   "pids": {
+    "game": 2413786,
+    "parent": 2413082,
+    "gpu": null,
+    "gameType": "withCoopCoep"
+   },
+   "antesDaColeta": {
+    "pss": 735,
+    "uss": 709
+   },
+   "jogo": {
+    "pss": 461,
+    "uss": 434
+   },
+   "coletas": 2,
+   "leituras": [
+    453,
+    461
+   ],
+   "convergiu": true,
+   "explicit": {
+    "outros": 2,
+    "gfx": 0,
+    "pagina": 54,
+    "js-fora-da-pagina": 3,
+    "workers": 272,
+    "sem-classe": 99
+   },
+   "webglMb": 67,
+   "principal": {
+    "pss": 497,
+    "uss": 462
+   },
+   "gpu": null,
+   "firefoxInteiro": 1098,
+   "dadosDoJogo": 114.142104,
+   "passou": false,
+   "segundos": 58
+  },
+  {
+   "id": "seculos-4",
+   "label": "depois de 4043 anos no Máx, placas 100%",
+   "tick": 48839,
+   "pids": {
+    "game": 2413786,
+    "parent": 2413082,
+    "gpu": null,
+    "gameType": "withCoopCoep"
+   },
+   "antesDaColeta": {
+    "pss": 765,
+    "uss": 739
+   },
+   "jogo": {
+    "pss": 498,
+    "uss": 472
+   },
+   "coletas": 2,
+   "leituras": [
+    490,
+    498
+   ],
+   "convergiu": true,
+   "explicit": {
+    "outros": 2,
+    "gfx": 0,
+    "pagina": 56,
+    "js-fora-da-pagina": 3,
+    "workers": 275,
+    "sem-classe": 99
+   },
+   "webglMb": 67,
+   "principal": {
+    "pss": 497,
+    "uss": 462
+   },
+   "gpu": null,
+   "firefoxInteiro": 1135,
+   "dadosDoJogo": 115.190464,
+   "passou": false,
+   "segundos": 52
+  }
+ ]
+}
